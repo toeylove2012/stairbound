@@ -568,7 +568,7 @@ button{font-family:inherit;cursor:pointer}
 #discoverPeekBtn{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:9px 22px;border-radius:20px;background:linear-gradient(180deg,#30426b,#19233c);border:2px solid #88c0ff;color:#eef6ff;font:800 13px/16px system-ui,'Noto Sans Thai',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.78);pointer-events:auto;z-index:90}
 #discoverPeekBtn:hover{background:linear-gradient(180deg,#3f588e,#213052)}
 
-/* === 8. STAIRBOUND ONLINE CAST BAR === */
+/* === 8. CAST BAR === */
 .cast-bar{position:absolute;left:50%;transform:translateX(-50%);width:154px;padding:3px 6px 5px;border-radius:8px;background:rgba(10,16,24,.92);border:1.5px solid #88f0a4;box-shadow:0 4px 14px rgba(0,0,0,.8);pointer-events:none;opacity:0;transition:opacity .12s ease;z-index:62}
 #castBar-0{top:586px;left:800px}
 #castBar-1{top:248px;left:800px}

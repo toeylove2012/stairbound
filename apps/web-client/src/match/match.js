@@ -76,7 +76,7 @@ export function startMatch({ box, mine, opp, deck, mastery, diff, opts = {}, nav
   g.players[0].goldenHero = !!mastery.golden; // cosmetic: golden Hero Power tokens + golden Job (hero) cards
   const S = mountStage({ parent: document.body, E, cards, heroes: HEROES, quests: questsData.QUESTS, asset, manifest, sfx: SFX });
   S.setMastery(mastery);
-  // battlefield board: The Long Stair > Lugunica (either side plays the Returner) > Aldermere
+  // battlefield board: The Long Stair > the Clockwright board (either side) > Aldermere
   S.setBoard(board);
   st.timer = !coachT && (S.timerOn() || !!opts.pvp); S.onTimer = (on) => { st.timer = !coachT && (on || !!opts.pvp); if (!st.timer) S.fuse(null); else st.left = TURN_SECONDS; render(); };
   primeAudio(); S.setMute(isMuted());
