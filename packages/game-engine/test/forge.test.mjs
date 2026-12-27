@@ -1,4 +1,4 @@
-// Two forges: weapons of Ragnarok Online are refined (+1 ... +10), cards of other worlds are forged once by dragging them onto the deck
+// Two forges: weapons of the old trades are refined (+1 ... +10), cards of other worlds are forged once by dragging them onto the deck
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -27,7 +27,7 @@ test('forging: 2 Mana, once, the card stays in its place; never on the enemy tur
     assert.equal(forgeCard(g, 0, i), false, 'only once'); assert.equal(p.mana, 8); assert.deepEqual(g.events.filter((e) => e.t === 'forged' || e.type === 'forged').length, 1);
   }
 });
-test('only weapons of Ragnarok Online are refined', () => {
+test('only weapons of the old trades are refined', () => {
   for (const c of Object.values(CARDS).filter((c) => c.type === 'weapon')) { const g = game(), i = hold(g, 0, c.id); assert.equal(canRefine(g, 0, i), !!c.weaponLv, c.id); const r = doRefine(g, 0, i, false); assert.equal(!!r, !!c.weaponLv, c.id); if (r) assert.equal(g.players[0].hand[i].refine, 1); else assert.equal(g.players[0].mana, 10); }
 });
 test('the forged effects are the ones on the card', () => {

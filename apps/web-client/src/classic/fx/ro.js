@@ -1,4 +1,4 @@
-// The painted Ragnarok skills: sixteen supplied pictures (assets/vfx/vfx_ro_atlas.webp, cells RO.* of gl.js), each with its own choreography
+// The painted skills of the old trades: sixteen supplied pictures (assets/vfx/vfx_ro_atlas.webp, cells RO.* of gl.js), each with its own choreography
 // in three beats: gather, contact, what stays on the ground. Same rule as jjk.js and strikes.js: the promise resolves AT contact, so the
 // number, the knock-back, the shake and the sound land on one frame. Which card uses which: STRIKE in helpers.js (attacks), AURA below (heals).
 import { K, RO, WIPE } from './gl.js';

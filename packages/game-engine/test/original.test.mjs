@@ -1,4 +1,4 @@
-// Cards that must do what the skill does in Ragnarok Online (checked on irowiki.org and divine-pride.net, 26 Dec 2026).
+// Cards whose rule is easy to break by accident: each one does what its text says.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/index.js';

@@ -57,7 +57,7 @@ for (let i = 0; i < N_PACKS; i++) {
 let mvpDrops = 0;
 for (let i = 0; i < 100000; i++) if (rollMvpCardDrop(rng)) mvpDrops++;
 
-console.log('=== RO CARD DUEL v2 MONOREPO VERIFICATION ===');
+console.log('=== STAIRBOUND: rules, packs, drops and matches ===');
 console.log(`Cards: ${Object.keys(CARDS).length} | ET Overlord Bosses: ${MVP_BOSSES.length} | Bad Boss Deck Cards: ${badDeckCards} | Bad Decks: ${badDecks} | Removed Overlord-name cards left: ${removedLeft} | Missing Assets: ${missingAssets}`);
 console.log(`10,000 Packs -> Rare+ Guarantee: ${(packsWithRarePlus/N_PACKS*100).toFixed(2)}% | Epics/Pack: ${(totalEpics/N_PACKS*100).toFixed(2)}% | Legs/Pack: ${(totalLegs/N_PACKS*100).toFixed(2)}% | Max Leg Pity Gap: ${maxGapLeg} (limit 40) | Golden Cards: ${totalGoldens}`);
 console.log(`100,000 ET Boss Kills -> 0.01% Overlord Drops: ${mvpDrops} (${(mvpDrops/100000*100).toFixed(4)}%)`);

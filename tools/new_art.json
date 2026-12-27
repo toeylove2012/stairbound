@@ -148,26 +148,26 @@
   "ow_hero_ranger.png": "/assets/ow/hero_ranger.webp",
   "ow_hero_bard.png": "/assets/ow/hero_bard.webp",
   "ow_hero_minstrel.png": "/assets/ow/hero_minstrel.webp",
-  "ow_hero_acolyte.png": "/assets/acolyte.webp",
-  "ow_hero_priest.png": "/assets/portrait_priest.webp",
-  "ow_hero_arch_bishop.png": "/assets/portrait_arch_bishop.webp",
-  "ow_hero_monk.png": "/assets/portrait_monk.webp",
-  "ow_hero_sura.png": "/assets/portrait_sura_v2.webp",
-  "ow_hero_merchant.png": "/assets/merchant.webp",
-  "ow_hero_blacksmith.png": "/assets/portrait_blacksmith.webp",
-  "ow_hero_mechanic.png": "/assets/portrait_mechanic.webp",
-  "ow_hero_alchemist.png": "/assets/portrait_alchemist.webp",
-  "ow_hero_genetic.png": "/assets/portrait_genetic_v2.webp",
-  "ow_hero_super_novice.png": "/assets/portrait_super_novice.webp",
-  "ow_hero_taekwon.png": "/assets/taekwon.webp",
-  "ow_hero_star_gladiator.png": "/assets/portrait_star_gladiator.webp",
-  "ow_hero_star_emperor.png": "/assets/portrait_star_emperor.webp",
-  "ow_hero_soul_linker.png": "/assets/portrait_soul_linker.webp",
-  "ow_hero_soul_reaper.png": "/assets/portrait_soul_reaper_v2.webp",
-  "ow_hero_ninja.png": "/assets/ninja.webp",
-  "ow_hero_kagerou.png": "/assets/portrait_kagerou.webp",
-  "ow_hero_gunslinger.png": "/assets/gunslinger.webp",
-  "ow_hero_rebellion.png": "/assets/portrait_rebellion.webp",
+  "ow_hero_acolyte.png": "/assets/ow/hero_acolyte.webp",
+  "ow_hero_priest.png": "/assets/ow/hero_priest.webp",
+  "ow_hero_arch_bishop.png": "/assets/ow/hero_arch_bishop.webp",
+  "ow_hero_monk.png": "/assets/ow/hero_monk.webp",
+  "ow_hero_sura.png": "/assets/ow/hero_sura.webp",
+  "ow_hero_merchant.png": "/assets/ow/hero_merchant.webp",
+  "ow_hero_blacksmith.png": "/assets/ow/hero_blacksmith.webp",
+  "ow_hero_mechanic.png": "/assets/ow/hero_mechanic.webp",
+  "ow_hero_alchemist.png": "/assets/ow/hero_alchemist.webp",
+  "ow_hero_genetic.png": "/assets/ow/hero_genetic.webp",
+  "ow_hero_super_novice.png": "/assets/ow/hero_super_novice.webp",
+  "ow_hero_taekwon.png": "/assets/ow/hero_taekwon.webp",
+  "ow_hero_star_gladiator.png": "/assets/ow/hero_star_gladiator.webp",
+  "ow_hero_star_emperor.png": "/assets/ow/hero_star_emperor.webp",
+  "ow_hero_soul_linker.png": "/assets/ow/hero_soul_linker.webp",
+  "ow_hero_soul_reaper.png": "/assets/ow/hero_soul_reaper.webp",
+  "ow_hero_ninja.png": "/assets/ow/hero_ninja.webp",
+  "ow_hero_kagerou.png": "/assets/ow/hero_kagerou.webp",
+  "ow_hero_gunslinger.png": "/assets/ow/hero_gunslinger.webp",
+  "ow_hero_rebellion.png": "/assets/ow/hero_rebellion.webp",
   "ow_goat_king.png": "/assets/ow/goat_king.webp",
   "ow_goat_imp.png": "/assets/ow/goat_imp.webp",
   "ow_horned_stalker.png": "/assets/ow/horned_stalker.webp",
@@ -201,34 +201,520 @@
   "ow_howling_blizzard.png": "/assets/card_art_storm_gust.webp",
   "ow_paper_charm_boy.png": "/assets/card_taekwon.webp",
   "ow_golden_kick.png": "/assets/card_taekwon.webp",
-  "ow_hero_novice.png": "/assets/ow/hero_novice.webp"
+  "ow_hero_novice.png": "/assets/ow/hero_novice.webp",
+  "ow_poison_cloud.png": "/assets/card_poison.webp",
+  "ow_trial_of_the_assassin.png": "/assets/card_poison.webp",
+  "ow_acid_flask_volley.png": "/assets/card_poison.webp",
+  "ow_deadly_coating.png": "/assets/card_poison.webp",
+  "ow_ballad_of_the_realm.png": "/assets/card_archer.webp",
+  "ow_storm_of_arrows.png": "/assets/card_archer.webp",
+  "ow_seraph_of_dawn.png": "/assets/card_sig_valkyrie.webp",
+  "ow_dawn_maiden.png": "/assets/card_sig_valkyrie.webp",
+  "ow_grace_of_the_high_altar.png": "/assets/card_sig_valkyrie.webp",
+  "ow_cross_of_light.png": "/assets/card_sig_valkyrie.webp",
+  "ow_shelter_of_prayer.png": "/assets/card_sig_valkyrie.webp",
+  "ow_book_of_the_sun_and_moon.png": "/assets/card_taekwon.webp",
+  "ow_noon_heat.png": "/assets/card_taekwon.webp",
+  "ow_holy_spirit.png": "/assets/card_holy.webp",
+  "ow_mark_of_judgment.png": "/assets/card_holy.webp",
+  "ow_forge_of_the_smith.png": "/assets/card_mado.webp",
+  "ow_melt_the_blade.png": "/assets/card_mado.webp",
+  "ow_all_in_punch.png": "/assets/card_sig_asura_strike.webp",
+  "ow_the_last_lesson.png": "/assets/card_sig_asura_strike.webp",
+  "ow_when_comets_align.png": "/assets/card_sig_asura_strike.webp",
+  "ow_sunfist_champion.png": "/assets/card_sig_asura_strike.webp",
+  "ow_borrowed_faces.png": "/assets/card_sig_shadow_clone.webp",
+  "ow_empty_robe.png": "/assets/card_sig_shadow_clone.webp",
+  "ow_empty_robe_trick.png": "/assets/card_ninja.webp",
+  "ow_seeds_of_tomorrow.png": "/assets/card_art_cart_homun.webp",
+  "ow_call_the_flock.png": "/assets/card_art_cart_homun.webp",
+  "ow_trusty_cart.png": "/assets/card_art_cart_homun.webp",
+  "ow_hundred_spears.png": "/assets/ow/trial_of_the_knight.webp",
+  "ow_haunted_armor.png": "/assets/ow/trial_of_the_knight.webp",
+  "ow_path_of_shadow.png": "/assets/card_ninja.webp",
+  "ow_shinobi.png": "/assets/card_ninja.webp",
+  "ow_dust_road_outlaw.png": "/assets/card_gun.webp",
+  "ow_disarm.png": "/assets/card_gun.webp",
+  "ow_oath_of_the_lion.png": "/assets/card_art_shield_wall.webp",
+  "ow_sworn_protection.png": "/assets/card_art_shield_wall.webp",
+  "ow_parrying_aura.png": "/assets/card_art_shield_wall.webp",
+  "ow_pact_with_the_quiet.png": "/assets/card_art_sohee_ninetail.webp",
+  "ow_spirit_barrage.png": "/assets/card_art_sohee_ninetail.webp",
+  "ow_moon_gate_spirit.png": "/assets/card_art_sohee_ninetail.webp",
+  "ow_amber_mossling.png": "/assets/ow/mossling.webp",
+  "ow_dark_illusion.png": "/assets/card_art_dark_lord.webp",
+  "ow_dragons_lesson.png": "/assets/card_art_dragon_fire.webp",
+  "ow_tigers_roar.png": "/assets/card_art_dragon_fire.webp",
+  "ow_trial_of_the_wizard.png": "/assets/card_lightning.webp",
+  "ow_piercing_high_note.png": "/assets/card_lightning.webp",
+  "ow_behind_the_veil.png": "/assets/card_sig_assassin_cross.webp",
+  "ow_knife_in_the_back.png": "/assets/card_sig_assassin_cross.webp",
+  "ow_corvin_master_assassin.png": "/assets/card_sig_assassin_cross.webp",
+  "ow_elemental_convergence.png": "/assets/card_art_scroll_book.webp",
+  "ow_reclaim_the_ground.png": "/assets/card_art_scroll_book.webp",
+  "ow_frostbound_guard.png": "/assets/card_art_khalitzburg.webp",
+  "ow_captain_drownbeard.png": "/assets/card_art_khalitzburg.webp",
+  "ow_the_fallen_bishop.png": "/assets/card_art_bloody_knight.webp",
+  "ow_queen_of_wasps.png": "/assets/card_art_wind_ghost.webp",
+  "ow_serpent_oracle.png": "/assets/card_art_sidewinder.webp",
+  "ow_pharaoh_of_ash.png": "/assets/card_art_apocalypse.webp",
+  "ow_ifrit.png": "/assets/card_art_blazing_dragon.webp",
+  "ow_the_nameless_ronin.png": "/assets/card_art_samurai_specter_v2.webp",
+  "ow_general_stoneback.png": "/assets/card_art_stalactic_golem.webp",
+  "ow_saddled_ridgebird.png": "/assets/ow/ridgebird_chick.webp",
+  "ow_land_mine.png": "/assets/card_art_trap_bomb.webp",
+  "ow_beyond_the_tower.png": "/assets/card_sig_meteor_storm.webp",
+  "ow_unstable_core.png": "/assets/card_sig_meteor_storm.webp",
+  "ow_loosen_the_string.png": "/assets/card_sig_falcon_hunter.webp",
+  "ow_trial_of_the_hunter.png": "/assets/card_sig_falcon_hunter.webp",
+  "ow_beginners_miracle.png": "/assets/ow/break_the_limit.webp",
+  "ow_the_prodigy.png": "/assets/ow/break_the_limit.webp",
+  "ow_tempest_rider.png": "/assets/card_sig_storm_gust.webp",
+  "ow_three_point_shot.png": "/assets/card_spell_arrow_trap.webp",
+  "ow_red_throwing_knife.png": "/assets/card_spell_shuriken.webp",
+  "ow_way_of_the_wilds.png": "/assets/card_art_warg.webp",
+  "ow_sister_clemence.png": "/assets/ow/trial_of_the_priest.webp",
+  "ow_war_gear_license.png": "/assets/card_sig_desperado_mech.webp",
+  "ow_chapel_caretaker.png": "/assets/ow/second_breath.webp",
+  "ow_lodestar_storage.png": "/assets/card_art_old_card_album.webp",
+  "ow_sweeping_blow.png": "/assets/ow/trial_of_the_knight.webp",
+  "ow_iron_bash.png": "/assets/ow/trial_of_the_knight.webp",
+  "ow_dragonfire.png": "/assets/card_art_dragon_fire.webp",
+  "ow_faith_shield.png": "/assets/card_art_shield_wall.webp",
+  "ow_lions_radiance.png": "/assets/card_sig_valkyrie.webp",
+  "ow_fire_bolt.png": "/assets/card_fire.webp",
+  "ow_creeping_frost.png": "/assets/card_ice.webp",
+  "ow_comet_shard.png": "/assets/card_lightning.webp",
+  "ow_unravel.png": "/assets/card_art_scroll_book.webp",
+  "ow_mind_wave.png": "/assets/card_sig_storm_gust.webp",
+  "ow_dirty_needle.png": "/assets/card_poison.webp",
+  "ow_twin_daggers.png": "/assets/card_poison.webp",
+  "ow_spinning_blades.png": "/assets/card_poison.webp",
+  "ow_light_fingers.png": "/assets/card_sig_shadow_clone.webp",
+  "ow_copycat.png": "/assets/card_sig_assassin_cross.webp",
+  "ow_double_shot.png": "/assets/card_archer.webp",
+  "ow_falcon_dive.png": "/assets/card_archer.webp",
+  "ow_storm_volley.png": "/assets/card_archer.webp",
+  "ow_battle_theme.png": "/assets/card_archer.webp",
+  "ow_one_more_song.png": "/assets/card_archer.webp",
+  "ow_small_mercy.png": "/assets/card_holy.webp",
+  "ow_holy_ground.png": "/assets/card_holy.webp",
+  "ow_lights_verdict.png": "/assets/card_holy.webp",
+  "ow_overcharge.png": "/assets/card_mado.webp",
+  "ow_perfect_edge.png": "/assets/card_mado.webp",
+  "ow_steam_fist.png": "/assets/card_mado.webp",
+  "ow_acid_splash.png": "/assets/card_poison.webp",
+  "ow_pumpkin_cannon.png": "/assets/card_art_cart_homun.webp",
+  "ow_beginners_luck.png": "/assets/ow/mossling.webp",
+  "ow_little_of_everything.png": "/assets/ow/mossling.webp",
+  "ow_kick_stance.png": "/assets/card_taekwon.webp",
+  "ow_suns_warmth.png": "/assets/card_taekwon.webp",
+  "ow_falling_stars.png": "/assets/card_taekwon.webp",
+  "ow_spirit_spark.png": "/assets/card_art_sohee_ninetail.webp",
+  "ow_quiet_harvest.png": "/assets/card_art_sohee_ninetail.webp",
+  "ow_shuriken_toss.png": "/assets/card_ninja.webp",
+  "ow_whirling_knives.png": "/assets/card_ninja.webp",
+  "ow_steady_shot.png": "/assets/card_gun.webp",
+  "ow_quick_volley.png": "/assets/card_gun.webp",
+  "ow_fists_of_breath.png": "/assets/card_sig_asura_strike.webp",
+  "ow_last_gate.png": "/assets/card_sig_asura_strike.webp",
+  "ow_twin_edges.png": "/assets/card_art_abysmal_knight.webp",
+  "ow_creeping_thorns.png": "/assets/card_art_abysmal_knight.webp",
+  "ow_fly_swarm.png": "/assets/ow/pitchfork_imp.webp",
+  "ow_dark_fang.png": "/assets/ow/rakta_ember_tiger.webp"
  },
- "keepOld": {
+ "keepOld": {},
+ "only": {
+  "ow_poison_cloud.png": [
+   "own_tok_poison_cloud"
+  ],
+  "ow_trial_of_the_assassin.png": [
+   "own_q_assassin"
+  ],
+  "ow_acid_flask_volley.png": [
+   "own_sig_acid_demo"
+  ],
+  "ow_deadly_coating.png": [
+   "own_sig_enchant_deadly"
+  ],
+  "ow_ballad_of_the_realm.png": [
+   "own_q_minstrel"
+  ],
+  "ow_storm_of_arrows.png": [
+   "own_sig_severe_rainstorm"
+  ],
+  "ow_seraph_of_dawn.png": [
+   "own_ac_judex_s"
+  ],
+  "ow_dawn_maiden.png": [
+   "own_tok_valk_slave"
+  ],
+  "ow_grace_of_the_high_altar.png": [
+   "own_q_archbishop"
+  ],
+  "ow_cross_of_light.png": [
+   "own_sig_grand_cross"
+  ],
+  "ow_shelter_of_prayer.png": [
+   "own_sig_assumptio"
+  ],
+  "ow_book_of_the_sun_and_moon.png": [
+   "own_q_starglad"
+  ],
+  "ow_noon_heat.png": [
+   "own_sig_solar_heat"
+  ],
+  "ow_holy_spirit.png": [
+   "own_tok_holy_spirit"
+  ],
+  "ow_mark_of_judgment.png": [
+   "own_sig_lex_aeterna"
+  ],
+  "ow_forge_of_the_smith.png": [
+   "own_q_blacksmith"
+  ],
+  "ow_melt_the_blade.png": [
+   "own_sig_meltdown"
+  ],
+  "ow_all_in_punch.png": [
+   "own_sig_asura_strike"
+  ],
+  "ow_the_last_lesson.png": [
+   "own_q_sura"
+  ],
+  "ow_when_comets_align.png": [
+   "own_q_staremp"
+  ],
+  "ow_sunfist_champion.png": [
+   "own_tk_st_glad"
+  ],
+  "ow_borrowed_faces.png": [
+   "own_q_shadow_chaser"
+  ],
+  "ow_empty_robe.png": [
+   "own_tok_cicada_clone"
+  ],
+  "ow_empty_robe_trick.png": [
+   "own_sig_cicada_shed"
+  ],
+  "ow_seeds_of_tomorrow.png": [
+   "own_q_genetic"
+  ],
+  "ow_call_the_flock.png": [
+   "own_sig_homunculus"
+  ],
+  "ow_trusty_cart.png": [
+   "own_mc_pushcart"
+  ],
+  "ow_hundred_spears.png": [
+   "own_sig_sonic_wave"
+  ],
+  "ow_haunted_armor.png": [
+   "own_sw_spear_m"
+  ],
+  "ow_path_of_shadow.png": [
+   "own_q_kagerou"
+  ],
+  "ow_shinobi.png": [
+   "own_nj_kunai"
+  ],
+  "ow_dust_road_outlaw.png": [
+   "own_gs_trigger"
+  ],
+  "ow_disarm.png": [
+   "own_sig_disarm"
+  ],
+  "ow_oath_of_the_lion.png": [
+   "own_q_royal_guard"
+  ],
+  "ow_sworn_protection.png": [
+   "own_sig_devotion"
+  ],
+  "ow_parrying_aura.png": [
+   "own_sig_parry_aura"
+  ],
+  "ow_pact_with_the_quiet.png": [
+   "own_q_soul_reaper"
+  ],
+  "ow_spirit_barrage.png": [
+   "own_sig_esma_barrage"
+  ],
+  "ow_moon_gate_spirit.png": [
+   "own_tk_mild_w"
+  ],
+  "ow_amber_mossling.png": [
+   "own_nv_por_bud"
+  ],
+  "ow_dark_illusion.png": [
+   "own_tok_dark_illusion"
+  ],
+  "ow_dragons_lesson.png": [
+   "own_q_rune_knight"
+  ],
+  "ow_tigers_roar.png": [
+   "own_sig_tiger_cannon"
+  ],
+  "ow_trial_of_the_wizard.png": [
+   "own_q_wizard"
+  ],
+  "ow_piercing_high_note.png": [
+   "own_sig_metallic_sound"
+  ],
+  "ow_behind_the_veil.png": [
+   "own_q_guillotine"
+  ],
+  "ow_knife_in_the_back.png": [
+   "own_sig_backstab"
+  ],
+  "ow_corvin_master_assassin.png": [
+   "own_th_sinx"
+  ],
+  "ow_elemental_convergence.png": [
+   "own_q_sorcerer"
+  ],
+  "ow_reclaim_the_ground.png": [
+   "own_sig_land_protector"
+  ],
+  "ow_frostbound_guard.png": [
+   "own_sw_spear_boom"
+  ],
+  "ow_captain_drownbeard.png": [
+   "art_boss_drake",
+   "boss_drake"
+  ],
+  "ow_the_fallen_bishop.png": [
+   "art_boss_hibram",
+   "boss_hibram"
+  ],
+  "ow_queen_of_wasps.png": [
+   "art_boss_mistress",
+   "boss_mistress"
+  ],
+  "ow_serpent_oracle.png": [
+   "art_boss_snake_lord",
+   "boss_snake_lord"
+  ],
+  "ow_pharaoh_of_ash.png": [
+   "art_boss_pharaoh",
+   "boss_pharaoh"
+  ],
+  "ow_ifrit.png": [
+   "art_boss_ifrit",
+   "boss_ifrit"
+  ],
+  "ow_the_nameless_ronin.png": [
+   "art_boss_samurai",
+   "boss_samurai"
+  ],
+  "ow_general_stoneback.png": [
+   "art_boss_turtle_gen",
+   "boss_turtle_gen"
+  ],
+  "ow_saddled_ridgebird.png": [
+   "own_tok_peco_charge"
+  ],
+  "ow_land_mine.png": [
+   "own_ar_landmine"
+  ],
+  "ow_beyond_the_tower.png": [
+   "own_q_warlock"
+  ],
+  "ow_unstable_core.png": [
+   "own_mc_self_des"
+  ],
+  "ow_loosen_the_string.png": [
+   "own_sig_unlimit"
+  ],
+  "ow_trial_of_the_hunter.png": [
+   "own_q_hunter"
+  ],
+  "ow_beginners_miracle.png": [
+   "own_sig_novice_miracle"
+  ],
+  "ow_the_prodigy.png": [
+   "own_nv_snov_ex"
+  ],
+  "ow_tempest_rider.png": [
+   "own_mg_stone_g"
+  ],
+  "ow_three_point_shot.png": [
+   "own_sig_triangle_shot"
+  ],
+  "ow_red_throwing_knife.png": [
+   "own_kunai_0"
+  ],
+  "ow_way_of_the_wilds.png": [
+   "own_q_ranger"
+  ],
+  "ow_sister_clemence.png": [
+   "own_ac_impos"
+  ],
+  "ow_war_gear_license.png": [
+   "own_q_mechanic"
+  ],
+  "ow_chapel_caretaker.png": [
+   "own_ac_magnif"
+  ],
+  "ow_lodestar_storage.png": [
+   "own_ro_kafra_storage"
+  ],
+  "ow_sweeping_blow.png": [
+   "pow_knight"
+  ],
+  "ow_iron_bash.png": [
+   "pow_swordsman"
+  ],
+  "ow_dragonfire.png": [
+   "pow_rune_knight"
+  ],
+  "ow_faith_shield.png": [
+   "pow_crusader"
+  ],
+  "ow_lions_radiance.png": [
+   "pow_royal_guard"
+  ],
+  "ow_fire_bolt.png": [
+   "pow_magician"
+  ],
+  "ow_creeping_frost.png": [
+   "pow_wizard"
+  ],
+  "ow_comet_shard.png": [
+   "pow_warlock"
+  ],
+  "ow_unravel.png": [
+   "pow_sage"
+  ],
+  "ow_mind_wave.png": [
+   "pow_sorcerer"
+  ],
+  "ow_dirty_needle.png": [
+   "pow_thief"
+  ],
+  "ow_twin_daggers.png": [
+   "pow_assassin"
+  ],
+  "ow_spinning_blades.png": [
+   "pow_guillotine_cross"
+  ],
+  "ow_light_fingers.png": [
+   "pow_rogue"
+  ],
+  "ow_copycat.png": [
+   "pow_shadow_chaser"
+  ],
+  "ow_double_shot.png": [
+   "pow_archer"
+  ],
+  "ow_falcon_dive.png": [
+   "pow_hunter"
+  ],
+  "ow_storm_volley.png": [
+   "pow_ranger"
+  ],
+  "ow_battle_theme.png": [
+   "pow_bard"
+  ],
+  "ow_one_more_song.png": [
+   "pow_minstrel"
+  ],
+  "ow_small_mercy.png": [
+   "pow_acolyte"
+  ],
+  "ow_holy_ground.png": [
+   "pow_priest"
+  ],
+  "ow_lights_verdict.png": [
+   "pow_arch_bishop"
+  ],
+  "ow_overcharge.png": [
+   "pow_merchant"
+  ],
+  "ow_perfect_edge.png": [
+   "pow_blacksmith"
+  ],
+  "ow_steam_fist.png": [
+   "pow_mechanic"
+  ],
+  "ow_acid_splash.png": [
+   "pow_alchemist"
+  ],
+  "ow_pumpkin_cannon.png": [
+   "pow_genetic"
+  ],
+  "ow_beginners_luck.png": [
+   "pow_novice"
+  ],
+  "ow_little_of_everything.png": [
+   "pow_super_novice"
+  ],
+  "ow_kick_stance.png": [
+   "pow_taekwon"
+  ],
+  "ow_suns_warmth.png": [
+   "pow_star_gladiator"
+  ],
+  "ow_falling_stars.png": [
+   "pow_star_emperor"
+  ],
+  "ow_spirit_spark.png": [
+   "pow_soul_linker"
+  ],
+  "ow_quiet_harvest.png": [
+   "pow_soul_reaper"
+  ],
+  "ow_shuriken_toss.png": [
+   "pow_ninja"
+  ],
+  "ow_whirling_knives.png": [
+   "pow_kagerou"
+  ],
+  "ow_steady_shot.png": [
+   "pow_gunslinger"
+  ],
+  "ow_quick_volley.png": [
+   "pow_rebellion"
+  ],
+  "ow_fists_of_breath.png": [
+   "pow_monk"
+  ],
+  "ow_last_gate.png": [
+   "pow_sura"
+  ],
+  "ow_twin_edges.png": [
+   "pow_boss_naght"
+  ],
+  "ow_creeping_thorns.png": [
+   "pow_boss_entweihen"
+  ],
+  "ow_fly_swarm.png": [
+   "pow_boss_beelzebub"
+  ],
+  "ow_dark_fang.png": [
+   "pow_boss_atroce"
+  ],
   "ow_kimono_doll.png": [
+   "art_kimono_doll"
+  ],
+  "ow_pale_widow.png": [
    "art_miyabi_ningyo",
    "art_boss_white_lady",
    "boss_white_lady"
   ],
-  "ow_pale_widow.png": [
-   "art_kimono_doll"
-  ],
-  "ow_howling_blizzard.png": [
+  "ow_sinking_mire.png": [
    "art_sinking_mire"
   ],
-  "ow_sinking_mire.png": [
+  "ow_howling_blizzard.png": [
    "art_storm_gust"
   ],
   "ow_paper_charm_boy.png": [
-   "taekwon",
-   "art_kick_spirit"
-  ],
-  "ow_kick_spirit.png": [
-   "taekwon",
    "art_paper_boy"
   ],
-  "ow_golden_kick.png": [
-   "art_paper_boy",
+  "ow_kick_spirit.png": [
    "art_kick_spirit"
+  ],
+  "ow_golden_kick.png": [
+   "taekwon"
   ]
  }
 }

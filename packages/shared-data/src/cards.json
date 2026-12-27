@@ -40,7 +40,7 @@
     "type": "spell",
     "cost": 0,
     "token": true,
-    "artKey": "spell_shuriken",
+    "artKey": "own_kunai_0",
     "target": "any",
     "effect": {
       "kind": "damage",
@@ -77,7 +77,7 @@
     "hp": 2,
     "charge": true,
     "token": true,
-    "artKey": "art_peco",
+    "artKey": "own_tok_peco_charge",
     "text": "<b>Charge</b>",
     "art": {
       "icon": "beast",
@@ -111,7 +111,7 @@
     "hp": 1,
     "poison": true,
     "token": true,
-    "artKey": "poison",
+    "artKey": "own_tok_poison_cloud",
     "text": "<b>Poisonous</b>",
     "art": {
       "icon": "tonic",
@@ -158,7 +158,7 @@
     "hp": 2,
     "taunt": true,
     "token": true,
-    "artKey": "holy",
+    "artKey": "own_tok_holy_spirit",
     "text": "<b>Taunt</b>",
     "art": {
       "icon": "sprite",
@@ -274,7 +274,7 @@
     "hp": 1,
     "shield": true,
     "token": true,
-    "artKey": "sig_valkyrie",
+    "artKey": "own_tok_valk_slave",
     "text": "<b>Ward</b>.",
     "art": {
       "icon": "crown",
@@ -291,7 +291,7 @@
     "hp": 2,
     "stealth": true,
     "token": true,
-    "artKey": "art_dark_lord",
+    "artKey": "own_tok_dark_illusion",
     "text": "<b>Stealth</b>.",
     "art": {
       "icon": "hornskull",
@@ -334,7 +334,8 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_rune_knight",
-    "artKey": "art_dragon_fire",
+    "elem": "fire",
+    "artKey": "own_q_rune_knight",
     "text": "<b>Job Quest:</b> Deal 12 damage to enemies.<br><b>Reward:</b> Evolve to <b>Dragonblade</b>.",
     "art": {
       "icon": "quest",
@@ -347,7 +348,8 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_wizard",
-    "artKey": "lightning",
+    "elem": "wind",
+    "artKey": "own_q_wizard",
     "text": "<b>Job Quest:</b> Cast 3 Spells.<br><b>Reward:</b> Evolve to <b>Wizard</b>.",
     "art": {
       "icon": "quest",
@@ -360,7 +362,8 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_warlock",
-    "artKey": "sig_meteor_storm",
+    "elem": "fire",
+    "artKey": "own_q_warlock",
     "text": "<b>Job Quest:</b> Cast 6 Spells.<br><b>Reward:</b> Evolve to <b>Warlock</b>.",
     "art": {
       "icon": "quest",
@@ -373,7 +376,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_assassin",
-    "artKey": "poison",
+    "artKey": "own_q_assassin",
     "text": "<b>Job Quest:</b> Hit Hero or kill minions 2 times.<br><b>Reward:</b> Evolve to <b>Assassin</b>.",
     "art": {
       "icon": "quest",
@@ -386,7 +389,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_guillotine",
-    "artKey": "sig_assassin_cross",
+    "artKey": "own_q_guillotine",
     "text": "<b>Job Quest:</b> Play 4 cards.<br><b>Reward:</b> Evolve to <b>Veilblade</b>.",
     "art": {
       "icon": "quest",
@@ -399,7 +402,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_hunter",
-    "artKey": "sig_falcon_hunter",
+    "artKey": "own_q_hunter",
     "text": "<b>Job Quest:</b> Cast Spells or attack 4 times.<br><b>Reward:</b> Evolve to <b>Hunter</b>.",
     "art": {
       "icon": "quest",
@@ -412,7 +415,8 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_ranger",
-    "artKey": "art_warg",
+    "elem": "wind",
+    "artKey": "own_q_ranger",
     "text": "<b>Job Quest:</b> Deal 10 damage to enemies.<br><b>Reward:</b> Evolve to <b>Ranger</b>.",
     "art": {
       "icon": "quest",
@@ -438,7 +442,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_archbishop",
-    "artKey": "sig_valkyrie",
+    "artKey": "own_q_archbishop",
     "text": "<b>Job Quest:</b> Play 5 cards.<br><b>Reward:</b> Evolve to <b>High Priest</b>.",
     "art": {
       "icon": "quest",
@@ -451,7 +455,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_blacksmith",
-    "artKey": "mado",
+    "artKey": "own_q_blacksmith",
     "text": "<b>Job Quest:</b> Play 5 minions.<br><b>Reward:</b> Evolve to <b>Blacksmith</b>.",
     "art": {
       "icon": "quest",
@@ -464,7 +468,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_mechanic",
-    "artKey": "sig_desperado_mech",
+    "artKey": "own_q_mechanic",
     "text": "<b>Job Quest:</b> Attack or Buff 6 times.<br><b>Reward:</b> Evolve to <b>Engineer</b>.",
     "art": {
       "icon": "quest",
@@ -490,7 +494,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_starglad",
-    "artKey": "taekwon",
+    "artKey": "own_q_starglad",
     "text": "<b>Job Quest:</b> Attack with minions 4 times.<br><b>Reward:</b> Evolve to <b>Sunfist</b>.",
     "art": {
       "icon": "quest",
@@ -503,7 +507,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_staremp",
-    "artKey": "sig_asura_strike",
+    "artKey": "own_q_staremp",
     "text": "<b>Job Quest:</b> Deal 12 damage to enemies.<br><b>Reward:</b> Evolve to <b>Comet Lord</b>.",
     "art": {
       "icon": "quest",
@@ -516,7 +520,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_kagerou",
-    "artKey": "ninja",
+    "artKey": "own_q_kagerou",
     "text": "<b>Job Quest:</b> Cast Spells or Ward 4 times.<br><b>Reward:</b> Evolve to <b>Shadowmaster</b>.",
     "art": {
       "icon": "quest",
@@ -542,7 +546,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_royal_guard",
-    "artKey": "art_shield_wall",
+    "artKey": "own_q_royal_guard",
     "text": "<b>Job Quest:</b> Play minions, attack, or buff 4 times.<br><b>Reward:</b> Evolve to <b>Lion Guard</b>.",
     "art": {
       "icon": "quest",
@@ -555,7 +559,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_sorcerer",
-    "artKey": "art_scroll_book",
+    "artKey": "own_q_sorcerer",
     "text": "<b>Job Quest:</b> Cast 4 Spells.<br><b>Reward:</b> Evolve to <b>Sorcerer</b>.",
     "art": {
       "icon": "quest",
@@ -568,7 +572,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_shadow_chaser",
-    "artKey": "sig_shadow_clone",
+    "artKey": "own_q_shadow_chaser",
     "text": "<b>Job Quest:</b> Play 5 cards.<br><b>Reward:</b> Evolve to <b>Phantom</b>.",
     "art": {
       "icon": "quest",
@@ -581,7 +585,8 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_minstrel",
-    "artKey": "archer",
+    "elem": "wind",
+    "artKey": "own_q_minstrel",
     "text": "<b>Job Quest:</b> Cast Spells or attack 4 times.<br><b>Reward:</b> Evolve to <b>Minstrel</b>.",
     "art": {
       "icon": "quest",
@@ -594,7 +599,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_sura",
-    "artKey": "sig_asura_strike",
+    "artKey": "own_q_sura",
     "text": "<b>Job Quest:</b> Deal 12 damage to enemies.<br><b>Reward:</b> Evolve to <b>Grandmaster</b>.",
     "art": {
       "icon": "quest",
@@ -607,7 +612,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_genetic",
-    "artKey": "art_cart_homun",
+    "artKey": "own_q_genetic",
     "text": "<b>Job Quest:</b> Play 4 Spells or Minions.<br><b>Reward:</b> Evolve to <b>Botanist</b>.",
     "art": {
       "icon": "quest",
@@ -620,7 +625,7 @@
     "type": "quest",
     "cost": 1,
     "questId": "q_soul_reaper",
-    "artKey": "art_sohee_ninetail",
+    "artKey": "own_q_soul_reaper",
     "text": "<b>Job Quest:</b> Cast Spells or attack 4 times.<br><b>Reward:</b> Evolve to <b>Soul Warden</b>.",
     "art": {
       "icon": "quest",
@@ -634,7 +639,7 @@
     "cost": 4,
     "token": true,
     "elem": "holy",
-    "artKey": "sig_valkyrie",
+    "artKey": "own_sig_grand_cross",
     "effect": {
       "kind": "aoe",
       "amount": 3,
@@ -654,7 +659,7 @@
     "cost": 2,
     "token": true,
     "elem": "holy",
-    "artKey": "art_shield_wall",
+    "artKey": "own_sig_devotion",
     "target": "friendlyMinion",
     "effect": {
       "kind": "buff",
@@ -675,7 +680,7 @@
     "cost": 3,
     "token": true,
     "elem": "arcane",
-    "artKey": "art_scroll_book",
+    "artKey": "own_sig_land_protector",
     "effect": {
       "kind": "landProtector",
       "armor": 3,
@@ -715,7 +720,7 @@
     "cost": 3,
     "token": true,
     "elem": "shadow",
-    "artKey": "sig_assassin_cross",
+    "artKey": "own_sig_backstab",
     "target": "any",
     "effect": {
       "kind": "damage",
@@ -736,7 +741,7 @@
     "cost": 4,
     "token": true,
     "elem": "wind",
-    "artKey": "spell_arrow_trap",
+    "artKey": "own_sig_triangle_shot",
     "effect": {
       "kind": "randomMulti",
       "hits": 3,
@@ -755,7 +760,7 @@
     "type": "spell",
     "cost": 3,
     "token": true,
-    "artKey": "lightning",
+    "artKey": "own_sig_metallic_sound",
     "target": "enemy",
     "effect": {
       "kind": "damage",
@@ -776,7 +781,7 @@
     "cost": 5,
     "token": true,
     "elem": "wind",
-    "artKey": "archer",
+    "artKey": "own_sig_severe_rainstorm",
     "effect": {
       "kind": "randomMulti",
       "hits": 6,
@@ -795,7 +800,7 @@
     "type": "spell",
     "cost": 3,
     "token": true,
-    "artKey": "sig_asura_strike",
+    "artKey": "own_sig_asura_strike",
     "target": "enemy",
     "effect": {
       "kind": "asuraStrike",
@@ -815,7 +820,7 @@
     "type": "spell",
     "cost": 4,
     "token": true,
-    "artKey": "art_dragon_fire",
+    "artKey": "own_sig_tiger_cannon",
     "effect": {
       "kind": "aoe",
       "amount": 3,
@@ -835,7 +840,7 @@
     "cost": 3,
     "token": true,
     "elem": "fire",
-    "artKey": "poison",
+    "artKey": "own_sig_acid_demo",
     "target": "enemy",
     "effect": {
       "kind": "acidDemo",
@@ -856,7 +861,7 @@
     "type": "spell",
     "cost": 3,
     "token": true,
-    "artKey": "art_cart_homun",
+    "artKey": "own_sig_homunculus",
     "effect": {
       "kind": "summon",
       "token": "tok_amistr",
@@ -898,7 +903,7 @@
     "cost": 4,
     "token": true,
     "elem": "arcane",
-    "artKey": "art_sohee_ninetail",
+    "artKey": "own_sig_esma_barrage",
     "effect": {
       "kind": "randomMulti",
       "hits": 4,
@@ -1002,7 +1007,7 @@
     "type": "spell",
     "cost": 3,
     "token": true,
-    "artKey": "knight",
+    "artKey": "own_sig_sonic_wave",
     "target": "enemy",
     "effect": {
       "kind": "damage",
@@ -1024,7 +1029,7 @@
     "cost": 2,
     "token": true,
     "elem": "holy",
-    "artKey": "art_shield_wall",
+    "artKey": "own_sig_parry_aura",
     "target": "friendlyMinion",
     "effect": {
       "kind": "buff",
@@ -1086,7 +1091,7 @@
     "cost": 2,
     "token": true,
     "elem": "shadow",
-    "artKey": "poison",
+    "artKey": "own_sig_enchant_deadly",
     "target": "friendlyMinion",
     "effect": {
       "kind": "buff",
@@ -1128,7 +1133,7 @@
     "cost": 3,
     "token": true,
     "elem": "wind",
-    "artKey": "sig_falcon_hunter",
+    "artKey": "own_sig_unlimit",
     "effect": {
       "kind": "unlimit",
       "atk": 2,
@@ -1150,7 +1155,7 @@
     "cost": 2,
     "token": true,
     "elem": "holy",
-    "artKey": "holy",
+    "artKey": "own_sig_lex_aeterna",
     "target": "enemyMinion",
     "effect": {
       "kind": "aeterna",
@@ -1170,7 +1175,7 @@
     "cost": 3,
     "token": true,
     "elem": "holy",
-    "artKey": "sig_valkyrie",
+    "artKey": "own_sig_assumptio",
     "effect": {
       "kind": "assumptio",
       "atk": 1,
@@ -1190,7 +1195,7 @@
     "cost": 2,
     "token": true,
     "elem": "fire",
-    "artKey": "mado",
+    "artKey": "own_sig_meltdown",
     "effect": {
       "kind": "divestWeapon",
       "steal": false,
@@ -1213,7 +1218,7 @@
     "cost": 2,
     "token": true,
     "elem": "holy",
-    "artKey": "sig_novice_chaos",
+    "artKey": "own_sig_novice_miracle",
     "effect": {
       "kind": "noviceMiracle",
       "healHero": 4,
@@ -1233,7 +1238,7 @@
     "cost": 3,
     "token": true,
     "elem": "fire",
-    "artKey": "taekwon",
+    "artKey": "own_sig_solar_heat",
     "effect": {
       "kind": "aoe",
       "amount": 2,
@@ -1273,7 +1278,7 @@
     "cost": 3,
     "token": true,
     "elem": "wind",
-    "artKey": "ninja",
+    "artKey": "own_sig_cicada_shed",
     "effect": {
       "kind": "cicadaShed",
       "armor": 3,
@@ -1293,7 +1298,7 @@
     "cost": 2,
     "token": true,
     "elem": "fire",
-    "artKey": "gun",
+    "artKey": "own_sig_disarm",
     "effect": {
       "kind": "divestWeapon",
       "steal": false,
@@ -1315,7 +1320,7 @@
     "atk": 2,
     "hp": 2,
     "token": true,
-    "artKey": "sig_shadow_clone",
+    "artKey": "own_tok_cicada_clone",
     "text": "<b>Dodge</b>",
     "art": {
       "icon": "dagger",
@@ -1528,7 +1533,7 @@
     "id": "sw_spear_m",
     "name": "Haunted Armor",
     "type": "minion",
-    "artKey": "knight",
+    "artKey": "own_sw_spear_m",
     "cost": 2,
     "atk": 2,
     "hp": 4,
@@ -1589,7 +1594,7 @@
     "id": "sw_spear_boom",
     "name": "Frostbound Guard",
     "type": "minion",
-    "artKey": "art_khalitzburg",
+    "artKey": "own_sw_spear_boom",
     "cost": 3,
     "atk": 3,
     "hp": 4,
@@ -1975,7 +1980,8 @@
     "cost": 5,
     "atk": 4,
     "hp": 5,
-    "artKey": "sig_storm_gust",
+    "elem": "water",
+    "artKey": "own_mg_stone_g",
     "taunt": true,
     "battlecry": {
       "kind": "freezeEnemy"
@@ -2300,7 +2306,7 @@
     "id": "th_sinx",
     "name": "Corvin, Master Assassin",
     "type": "minion",
-    "artKey": "sig_assassin_cross",
+    "artKey": "own_th_sinx",
     "cost": 6,
     "atk": 7,
     "hp": 6,
@@ -2368,7 +2374,7 @@
       }
     },
     "cost": 1,
-    "artKey": "art_trap_bomb",
+    "artKey": "own_ar_landmine",
     "text": "<b>Secret Trap:</b> When an enemy minion attacks, deal <b>3 dmg</b> to it.",
     "cardClass": "archer",
     "art": {
@@ -2748,7 +2754,7 @@
     "id": "ac_magnif",
     "name": "Chapel Caretaker",
     "type": "minion",
-    "artKey": "art_angeling_alice",
+    "artKey": "own_ac_magnif",
     "cost": 2,
     "atk": 2,
     "hp": 3,
@@ -2831,7 +2837,7 @@
     "id": "ac_impos",
     "name": "Sister Clemence",
     "type": "minion",
-    "artKey": "minion_cleric",
+    "artKey": "own_ac_impos",
     "cost": 3,
     "atk": 3,
     "hp": 3,
@@ -2986,7 +2992,7 @@
     "id": "ac_judex_s",
     "name": "Seraph of Dawn",
     "type": "minion",
-    "artKey": "sig_valkyrie",
+    "artKey": "own_ac_judex_s",
     "cost": 7,
     "atk": 5,
     "hp": 6,
@@ -3025,7 +3031,7 @@
     "id": "mc_pushcart",
     "name": "Trusty Cart",
     "type": "minion",
-    "artKey": "art_cart_homun",
+    "artKey": "own_mc_pushcart",
     "cost": 1,
     "atk": 2,
     "hp": 2,
@@ -3321,7 +3327,8 @@
     "id": "mc_self_des",
     "name": "Unstable Core",
     "type": "minion",
-    "artKey": "sig_meteor_storm",
+    "elem": "fire",
+    "artKey": "own_mc_self_des",
     "cost": 7,
     "atk": 7,
     "hp": 7,
@@ -3381,7 +3388,7 @@
     "id": "nv_por_bud",
     "name": "Amber Mossling",
     "type": "minion",
-    "artKey": "poring",
+    "artKey": "own_nv_por_bud",
     "cost": 1,
     "atk": 2,
     "hp": 2,
@@ -3593,7 +3600,7 @@
     "id": "nv_snov_ex",
     "name": "The Prodigy",
     "type": "minion",
-    "artKey": "sig_novice_chaos",
+    "artKey": "own_nv_snov_ex",
     "cost": 7,
     "atk": 4,
     "hp": 5,
@@ -3717,7 +3724,7 @@
     "id": "tk_mild_w",
     "name": "Moon-Gate Spirit",
     "type": "minion",
-    "artKey": "art_sohee_ninetail",
+    "artKey": "own_tk_mild_w",
     "cost": 2,
     "atk": 2,
     "hp": 3,
@@ -3901,7 +3908,7 @@
     "id": "tk_st_glad",
     "name": "Sunfist Champion",
     "type": "minion",
-    "artKey": "sig_asura_strike",
+    "artKey": "own_tk_st_glad",
     "cost": 6,
     "atk": 4,
     "hp": 6,
@@ -3919,7 +3926,7 @@
     "id": "nj_kunai",
     "name": "Shinobi",
     "type": "minion",
-    "artKey": "ninja",
+    "artKey": "own_nj_kunai",
     "cost": 1,
     "atk": 2,
     "hp": 1,
@@ -4399,7 +4406,7 @@
     "id": "gs_trigger",
     "name": "Dust-Road Outlaw",
     "type": "minion",
-    "artKey": "gun",
+    "artKey": "own_gs_trigger",
     "cost": 3,
     "atk": 3,
     "hp": 2,
@@ -4874,7 +4881,7 @@
     "hp": 2,
     "tribe": "Demi-Human",
     "rarity": "rare",
-    "artKey": "art_old_card_album",
+    "artKey": "own_ro_kafra_storage",
     "elem": "holy",
     "battlecry": {
       "kind": "discover",

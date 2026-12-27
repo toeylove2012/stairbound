@@ -23,10 +23,11 @@ for src in sorted(glob.glob(sys.argv[1] + '/ow_*.png')):
     new = f'/assets/ow/{name}.webp'; im = Image.open(src).convert('RGB'); w, h = im.size
     hero = name.startswith('hero_'); q = min(w, h) / 12 if hero else min(w / 4, h / 3) / 3; cw, ch = round(q * 12), round(q * (12 if hero else 9)); im = im.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2)); im.thumbnail((1024, 1024) if hero else (1920, 1440), Image.LANCZOS)
     im.resize((512, 512) if hero else (640, 480), Image.LANCZOS).save(f'{OW}/{name}.webp', quality=86, method=6); im.save(f'{OW}/hd/{name}.webp', quality=86, method=6)
-    keep = art.get('keepOld', {}).get(f, []); users = []  # users that get a picture of their own from another file
+    keep, only = art.get('keepOld', {}).get(f, []), art.get('only', {}).get(f); # only: these keys and no others
+    users = []  # users that get a picture of their own from another file
     for part in ('CARD_ARTS', 'PORTRAITS'):
         for k, u in man[part].items():
-            if u == old and k not in keep: man[part][k] = new; users.append(k)
+            if (k in only) if only else (u == old and k not in keep): man[part][k] = new; users.append(k)
     b, n = os.path.basename(old), name + '.webp'
     for l in ('HD', 'HD_NATIVE'): man[l] = sorted(set([x for x in man[l] if x != b or keep] + [n]))
     K[n] = K.get(b, 'dust'); art['to'][f] = new

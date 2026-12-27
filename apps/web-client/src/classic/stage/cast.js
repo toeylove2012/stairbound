@@ -2,9 +2,8 @@
 // Hero; when the target is chosen the queue claims it (castClaim) and lets it go. Nobody aims (AUTO, the enemy, a spell without a target): it forms first.
 import * as H from '../helpers.js';
 
-// Ragnarok's cast bar: black, it fills up with green above the caster's head, and the spell goes when it is full. Only for skills that have a cast
-// time in the game (seconds at the highest level before Renewal; rAthena db/pre-re/skill_db.yml); the instant ones (Sonic Blow, Arrow Shower,
-// Magnum Break, Mammonite...) and heroes of other worlds have none.
+// The cast bar: black, it fills up with green above the caster's head, and the spell goes when it is full. Only for skills that have a cast
+// time (in seconds); the instant ones and the four guest trades have none.
 export const CAST = {
   mg_cold_bolt: 7, mg_light_b: 7, mg_fire_ball: 1.5, mg_jupitel: 7, mg_storm_g: 15, mg_energy_c: 5, sig_diamond_dust: 7, sig_tetra_vortex: 9, ac_magnus: 15, ac_adoramus: 2, ac_resurrect: 6, sig_assumptio: 3, sig_grand_cross: 3, sig_asura_strike: 4,
   sig_tiger_cannon: 2, ar_arr_strm: 3.8, sig_severe_rainstorm: 3.5, sig_metallic_sound: 5.5, sig_acid_demo: 1, sig_divest_weapon: 1, gs_heat_b: 2, gs_madness: 3, nj_mirror: 4, ar_windwalk: 5.6, nj_watery: 3, sig_devotion: 3, sig_land_protector: 5, sig_esma_barrage: 2

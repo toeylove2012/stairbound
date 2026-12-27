@@ -1,4 +1,4 @@
-// Two forges. A weapon of Ragnarok Online is refined, +1 to +10, with its odds (doRefine). A card of another world is forged once: it is dragged onto the
+// Two forges. A weapon of the old trades is refined, +1 to +10, with its odds (doRefine). A card of another world is forged once: it is dragged onto the
 // deck, FORGE_COST Mana are paid, a hammer falls on it and it is its stronger self from then on (`forge` on the card names that card).
 import { elementOf, emit, note, foe, tribeOf } from './state.js';
 

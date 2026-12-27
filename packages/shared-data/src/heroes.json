@@ -39,7 +39,7 @@
         "cost": 2,
         "text": "Deal 1 dmg &amp; gain 1 Armor.",
         "target": "any",
-        "artKey": "knight",
+        "artKey": "pow_swordsman",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -63,7 +63,7 @@
         "cost": 2,
         "text": "Deal 2 dmg.",
         "target": "any",
-        "artKey": "knight",
+        "artKey": "pow_knight",
         "effect": {
           "kind": "damage",
           "amount": 2
@@ -85,7 +85,8 @@
         "cost": 2,
         "text": "Deal 2 dmg &amp; gain 2 Armor.",
         "target": "any",
-        "artKey": "art_dragon_fire",
+        "elem": "fire",
+        "artKey": "pow_rune_knight",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -137,7 +138,8 @@
         "cost": 2,
         "text": "Deal 1 damage (scales with Spell Dmg).",
         "target": "any",
-        "artKey": "fire",
+        "elem": "fire",
+        "artKey": "pow_magician",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -161,7 +163,8 @@
         "cost": 2,
         "text": "Deal 2 dmg &amp; Freeze target.",
         "target": "any",
-        "artKey": "ice",
+        "elem": "water",
+        "artKey": "pow_wizard",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -185,7 +188,8 @@
         "cost": 2,
         "text": "Deal 3 damage (scales with Spell Dmg).",
         "target": "any",
-        "artKey": "lightning",
+        "elem": "wind",
+        "artKey": "pow_warlock",
         "effect": {
           "kind": "damage",
           "amount": 3,
@@ -238,7 +242,7 @@
         "cost": 2,
         "text": "Deal 1 dmg. Combo: Deal 2.",
         "target": "any",
-        "artKey": "poison",
+        "artKey": "pow_thief",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -262,7 +266,7 @@
         "cost": 2,
         "text": "Give a friendly minion +2/+1.",
         "target": "friendlyMinion",
-        "artKey": "poison",
+        "artKey": "pow_assassin",
         "effect": {
           "kind": "buff",
           "atk": 2,
@@ -285,7 +289,7 @@
         "cost": 2,
         "text": "Deal 1 damage to ALL enemies.",
         "target": null,
-        "artKey": "poison",
+        "artKey": "pow_guillotine_cross",
         "effect": {
           "kind": "aoeAll",
           "amount": 1
@@ -335,7 +339,8 @@
         "cost": 2,
         "text": "Fire 2 random arrows (1 dmg each).",
         "target": null,
-        "artKey": "archer",
+        "elem": "wind",
+        "artKey": "pow_archer",
         "effect": {
           "kind": "randomMulti",
           "hits": 2,
@@ -360,7 +365,8 @@
         "cost": 2,
         "text": "Summon a 2/1 Charge Falcon.",
         "target": null,
-        "artKey": "archer",
+        "elem": "wind",
+        "artKey": "pow_hunter",
         "effect": {
           "kind": "summon",
           "token": "tok_falcon_charge",
@@ -383,7 +389,8 @@
         "cost": 2,
         "text": "Fire 4 random arrows (1 dmg each).",
         "target": null,
-        "artKey": "archer",
+        "elem": "wind",
+        "artKey": "pow_ranger",
         "effect": {
           "kind": "randomMulti",
           "hits": 4,
@@ -437,7 +444,7 @@
         "cost": 2,
         "text": "Restore 2 Health.",
         "target": "any",
-        "artKey": "holy",
+        "artKey": "pow_acolyte",
         "effect": {
           "kind": "heal",
           "amount": 2
@@ -460,7 +467,7 @@
         "cost": 2,
         "text": "Restore 4 Health.",
         "target": "any",
-        "artKey": "holy",
+        "artKey": "pow_priest",
         "effect": {
           "kind": "heal",
           "amount": 4
@@ -482,7 +489,7 @@
         "cost": 2,
         "text": "Deal 2 dmg to enemy &amp; heal Hero 2.",
         "target": "enemy",
-        "artKey": "holy",
+        "artKey": "pow_arch_bishop",
         "effect": {
           "kind": "damageAndHeal",
           "amount": 2,
@@ -532,7 +539,7 @@
         "cost": 2,
         "text": "Deal 1 dmg &amp; gain +2 Crowns.",
         "target": "any",
-        "artKey": "mado",
+        "artKey": "pow_merchant",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -556,7 +563,7 @@
         "cost": 2,
         "text": "Give a friendly minion +1/+1 &amp; +2 Crowns.",
         "target": "friendlyMinion",
-        "artKey": "mado",
+        "artKey": "pow_blacksmith",
         "effect": {
           "kind": "buff",
           "atk": 1,
@@ -580,7 +587,7 @@
         "cost": 2,
         "text": "Deal 3 dmg &amp; gain +2 Crowns.",
         "target": "any",
-        "artKey": "mado",
+        "artKey": "pow_mechanic",
         "effect": {
           "kind": "damage",
           "amount": 3,
@@ -629,7 +636,7 @@
         "cost": 2,
         "text": "Summon a 1/1 Mossling.",
         "target": null,
-        "artKey": "poring",
+        "artKey": "pow_novice",
         "effect": {
           "kind": "summon",
           "token": "tok_poring",
@@ -652,7 +659,7 @@
         "cost": 2,
         "text": "Summon a 1/1 Mossling or add a random Spell.",
         "target": null,
-        "artKey": "poring",
+        "artKey": "pow_super_novice",
         "effect": {
           "kind": "noviceLuck"
         },
@@ -699,7 +706,7 @@
         "cost": 2,
         "text": "Deal 1 dmg. <b>Combo:</b> Deal 2.",
         "target": "any",
-        "artKey": "taekwon",
+        "artKey": "pow_taekwon",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -723,7 +730,7 @@
         "cost": 2,
         "text": "Deal 2 dmg. <b>Combo:</b> Deal 3.",
         "target": "any",
-        "artKey": "taekwon",
+        "artKey": "pow_star_gladiator",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -746,7 +753,7 @@
         "cost": 2,
         "text": "Deal 3 dmg. <b>Combo:</b> Deal 4.",
         "target": "any",
-        "artKey": "taekwon",
+        "artKey": "pow_star_emperor",
         "effect": {
           "kind": "damage",
           "amount": 3,
@@ -796,7 +803,7 @@
         "cost": 2,
         "text": "Deal 1 dmg &amp; add 0-cost Kunai.",
         "target": "any",
-        "artKey": "ninja",
+        "artKey": "pow_ninja",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -819,7 +826,7 @@
         "cost": 2,
         "text": "Deal 2 dmg &amp; summon 1/1 Stealth Clone.",
         "target": "any",
-        "artKey": "ninja",
+        "artKey": "pow_kagerou",
         "effect": {
           "kind": "damageAndSummon",
           "amount": 2,
@@ -867,7 +874,7 @@
         "cost": 2,
         "text": "Deal 1 dmg &amp; gain +2 Coins.",
         "target": "any",
-        "artKey": "gun",
+        "artKey": "pow_gunslinger",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -890,7 +897,7 @@
         "cost": 2,
         "text": "Fire 2 random bullets &amp; gain +2 Coins.",
         "target": null,
-        "artKey": "gun",
+        "artKey": "pow_rebellion",
         "effect": {
           "kind": "randomMulti",
           "hits": 2,
@@ -916,7 +923,7 @@
         "cost": 2,
         "text": "Give a friendly minion +1/+2 &amp; Ward.",
         "target": "friendlyMinion",
-        "artKey": "art_shield_wall",
+        "artKey": "pow_crusader",
         "effect": {
           "kind": "buff",
           "atk": 1,
@@ -940,7 +947,7 @@
         "cost": 2,
         "text": "Deal 1 Holy AoE dmg &amp; restore 2 HP to your Hero.",
         "target": null,
-        "artKey": "sig_valkyrie",
+        "artKey": "pow_royal_guard",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -965,7 +972,7 @@
         "cost": 2,
         "text": "Silence enemy minion &amp; deal 1 dmg (scales with Spell Dmg).",
         "target": "enemy",
-        "artKey": "art_scroll_book",
+        "artKey": "pow_sage",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -989,7 +996,8 @@
         "cost": 2,
         "text": "Deal 2 AoE dmg to enemy minions (scales with Spell Dmg).",
         "target": null,
-        "artKey": "sig_storm_gust",
+        "elem": "water",
+        "artKey": "pow_sorcerer",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -1013,7 +1021,7 @@
         "cost": 2,
         "text": "Deal 1 dmg &amp; add a random Spell from another class.",
         "target": "any",
-        "artKey": "sig_shadow_clone",
+        "artKey": "pow_rogue",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -1036,7 +1044,7 @@
         "cost": 2,
         "text": "Deal 2 dmg &amp; add a random Spell from another class.",
         "target": "any",
-        "artKey": "sig_assassin_cross",
+        "artKey": "pow_shadow_chaser",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -1060,7 +1068,8 @@
         "cost": 2,
         "text": "Give all friendly minions +1/+1.",
         "target": null,
-        "artKey": "archer",
+        "elem": "wind",
+        "artKey": "pow_bard",
         "effect": {
           "kind": "buffAll",
           "atk": 1,
@@ -1083,7 +1092,8 @@
         "cost": 2,
         "text": "Give all friendly minions +1/+1 &amp; draw a card.",
         "target": null,
-        "artKey": "archer",
+        "elem": "wind",
+        "artKey": "pow_minstrel",
         "effect": {
           "kind": "buffAll",
           "atk": 1,
@@ -1108,7 +1118,7 @@
         "cost": 2,
         "text": "Deal 2 damage to any target.",
         "target": "any",
-        "artKey": "sig_asura_strike",
+        "artKey": "pow_monk",
         "effect": {
           "kind": "damage",
           "amount": 2
@@ -1130,7 +1140,7 @@
         "cost": 2,
         "text": "Deal 3 dmg to an enemy &amp; gain 1 Armor.",
         "target": "enemy",
-        "artKey": "sig_asura_strike",
+        "artKey": "pow_sura",
         "effect": {
           "kind": "damage",
           "amount": 3,
@@ -1154,7 +1164,7 @@
         "cost": 2,
         "text": "Deal 2 Poison dmg &amp; gain +2 Crowns.",
         "target": "any",
-        "artKey": "poison",
+        "artKey": "pow_alchemist",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -1178,7 +1188,7 @@
         "cost": 2,
         "text": "Deal 2 AoE dmg to enemy minions &amp; gain +2 Crowns.",
         "target": null,
-        "artKey": "art_cart_homun",
+        "artKey": "pow_genetic",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -1202,7 +1212,7 @@
         "cost": 2,
         "text": "Deal 2 dmg to enemy (scales with Spell Dmg) &amp; heal Hero 1.",
         "target": "enemy",
-        "artKey": "art_sohee_ninetail",
+        "artKey": "pow_soul_linker",
         "effect": {
           "kind": "damageAndHeal",
           "amount": 2,
@@ -1226,7 +1236,7 @@
         "cost": 2,
         "text": "Deal 3 dmg to enemy (scales with Spell Dmg) &amp; heal Hero 2.",
         "target": "enemy",
-        "artKey": "art_sohee_ninetail",
+        "artKey": "pow_soul_reaper",
         "effect": {
           "kind": "damageAndHeal",
           "amount": 3,
@@ -1452,7 +1462,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Wind dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_wind_ghost",
+        "artKey": "art_boss_mistress",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1470,7 +1480,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Wind dmg &amp; restore 1 HP.",
         "target": null,
-        "artKey": "art_wind_ghost",
+        "artKey": "art_boss_mistress",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -1613,7 +1623,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Water dmg, summon a 2/1 <b>Goat Imp</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_khalitzburg",
+        "artKey": "art_boss_drake",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1632,7 +1642,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Water dmg &amp; summon a 2/1 <b>Goat Imp</b>",
         "target": null,
-        "artKey": "art_khalitzburg",
+        "artKey": "art_boss_drake",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -1864,7 +1874,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Water dmg &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_stalactic_golem",
+        "artKey": "art_boss_turtle_gen",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1882,7 +1892,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Gain <b>2 Armor</b> &amp; deal 1 AoE Water dmg.",
         "target": null,
-        "artKey": "art_stalactic_golem",
+        "artKey": "art_boss_turtle_gen",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1942,7 +1952,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_samurai_specter",
+        "artKey": "art_boss_samurai",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -1959,7 +1969,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_samurai_specter",
+        "artKey": "art_boss_samurai",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2098,7 +2108,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Fire dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_apocalypse",
+        "artKey": "art_boss_pharaoh",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2116,7 +2126,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Fire dmg &amp; gain <b>2 Armor</b>.",
         "target": null,
-        "artKey": "art_apocalypse",
+        "artKey": "art_boss_pharaoh",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2177,7 +2187,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Water dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_sidewinder",
+        "artKey": "art_boss_snake_lord",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2195,7 +2205,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Water dmg &amp; gain <b>1 Armor</b>.",
         "target": null,
-        "artKey": "art_sidewinder",
+        "artKey": "art_boss_snake_lord",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2339,7 +2349,8 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Taunt Old Bear</b> &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "sig_eddga_wolf",
+        "elem": "fire",
+        "artKey": "pow_boss_atroce",
         "effect": {
           "kind": "summon",
           "token": "tok_bigfoot",
@@ -2357,7 +2368,8 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE Shadow dmg.",
         "target": null,
-        "artKey": "sig_eddga_wolf",
+        "elem": "fire",
+        "artKey": "pow_boss_atroce",
         "effect": {
           "kind": "summon",
           "token": "tok_bigfoot",
@@ -2660,7 +2672,7 @@
         "cost": 3,
         "text": "Deal 1 AoE Shadow dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_bloody_knight",
+        "artKey": "art_boss_hibram",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2678,7 +2690,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg &amp; restore 2 HP.",
         "target": null,
-        "artKey": "art_bloody_knight",
+        "artKey": "art_boss_hibram",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2740,7 +2752,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Fire dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_blazing_dragon",
+        "artKey": "art_boss_ifrit",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2758,7 +2770,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Fire dmg &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_blazing_dragon",
+        "artKey": "art_boss_ifrit",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -2899,7 +2911,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b> &amp; gain 3 Armor.",
         "target": null,
-        "artKey": "art_deviruchi",
+        "artKey": "pow_boss_beelzebub",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -2917,7 +2929,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_deviruchi",
+        "artKey": "pow_boss_beelzebub",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2979,7 +2991,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Shadow dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_abysmal_knight",
+        "artKey": "pow_boss_entweihen",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2997,7 +3009,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Shadow dmg &amp; gain <b>1 Armor</b>.",
         "target": null,
-        "artKey": "art_abysmal_knight",
+        "artKey": "pow_boss_entweihen",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -3060,7 +3072,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_abysmal_knight",
+        "artKey": "pow_boss_naght",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -3078,7 +3090,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Fire dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_abysmal_knight",
+        "artKey": "pow_boss_naght",
         "effect": {
           "kind": "aoe",
           "amount": 1,

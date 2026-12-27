@@ -207,7 +207,7 @@ export function mountInput(M) {
     if (!canAct && !peekMode) return;
     held = ev.pointerId;
     let peeking = false; const holdT = peekMode ? setTimeout(() => { peeking = S.peekAt(x0, y0) || peeking; }, 200) : 0;
-    // Forge (Hold-Drag only). A weapon of Ragnarok Online below +10 is dropped on #forgeDropZone and opens the refine window (1 Mana a step);
+    // Forge (Hold-Drag only). A weapon of the old trades below +10 is dropped on #forgeDropZone and opens the refine window (1 Mana a step);
     // a card of another world is dropped on your own deck and is forged at once (2 Mana)
     let inst, canForge, smash, tgts;
     const take = () => { inst = g.players[0].hand[idx]; smash = !!inst && E.canForge(g, 0, idx); canForge = smash || (!!inst && E.canRefine(g, 0, idx));
