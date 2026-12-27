@@ -97,7 +97,7 @@ export function mountInput(M) {
     if ((st.noClick && ev.isTrusted && ev.detail) || (S.noClickUntil || 0) > Date.now()) return;
     const t = ev.target, c = (s) => t.closest(s);
     let el;
-    // Hearthstone hand: a click on the docked hand opens it; any click outside the open hand folds it back
+    // classic hand: a click on the docked hand opens it; any click outside the open hand folds it back
     if (c('#hand') && (S.noHandClickUntil || 0) > Date.now()) return;
     if (c('#hand')) { if (!S.handOpen()) { S.setHandOpen(true); return; } if (lastPtr !== 'mouse' || (S.isCompact && S.isCompact())) return; } // touch: taps never play (see the hand state machine)
     else if (S.handOpen()) S.setHandOpen(false);
@@ -190,7 +190,7 @@ export function mountInput(M) {
   // drag a hand card: onto the board = play, onto a target = cast (arrow), onto the Forge = refine
   S.root.addEventListener('pointerdown', (ev) => {
     let cardEl = ev.target.closest('#hand .card[data-hand]') || (ev.target.id === 'hand' && !S.handOpen() && S.$('#hand .card[data-hand]')); if (!cardEl || ev.button > 0 || other(ev)) return; // the whole docked fan is one big button, gaps included
-    // Touch (or the phone layout) is a strict Hearthstone-mobile state machine — taps never play a card:
+    // Touch (or the phone layout) is a strict classic-mobile state machine — taps never play a card:
     //  docked hand: a tap only opens it · expanded hand: tap / double tap / hold / slide = Peek only ·
     //  a card is picked up only by a clear upward drag (PICKUP px); released back near the hand = cancelled.
     // Mouse on a desktop layout keeps click-to-select and drag-to-play.
@@ -234,7 +234,7 @@ export function mountInput(M) {
         else if (canForge && fdz) { S.$('#fdzTitle').textContent = L('FORGE', 'เตาตีบวก'); S.$('#fdzSub').textContent = L('Drop to Refine (1 Mana)', 'วางที่นี่เพื่อตีบวก (1 มานา)'); fdz.classList.remove('hot'); fdz.classList.add('on'); }
       }
       const p = stageXY(e.clientX, e.clientY);
-      // targeted card dragged above the hand: switch the ghost for the aiming arrow (Hearthstone style)
+      // targeted card dragged above the hand: switch the ghost for the aiming arrow (classic style)
       if (tgts.length && !overForge) {
         if (!aiming && p.y < 620 && !st.cancelledAim) { aiming = true; ghost.style.visibility = 'hidden'; st.mode = { type: 'play', hand: idx, card: inst.uid, targets: tgts, origin: (g.cards[g.players[0].hand[idx].id] || {}).type === 'spell' ? null : stageXY(x0, y0) }; /* a spell is aimed from the Hero, where it waits (stage/cast.js) */ st.aimHold = true; render(); S.$('#board-0').classList.remove('dropzone'); }
         else if (aiming && p.y > 660) { aiming = false; ghost.style.visibility = 'visible'; st.mode = null; st.aimHold = false; clearAim(); render(); S.$('#board-0').classList.add('dropzone'); }
@@ -261,7 +261,7 @@ export function mountInput(M) {
       if (e.type === 'pointercancel') return render();
       if (peekMode && e.clientY - y0 > -PICKUP) return render(); // let go back down by the hand: cancelled
       const p = stageXY(e.clientX, e.clientY);
-      if (canForge && inForge(p)) { cancel(); if (smash) { E.forgeCard(g, 0, g.players[0].hand.indexOf(inst)); M.afterAction(); return; } M.forge.openForge(inst); return; } // the hammer, or the RO Forge window
+      if (canForge && inForge(p)) { cancel(); if (smash) { E.forgeCard(g, 0, g.players[0].hand.indexOf(inst)); M.afterAction(); return; } M.forge.openForge(inst); return; } // the hammer, or the Forge window
       if (p.y > PLAY_Y) return render();
       S.dropAt = { x: p.x, y: p.y, t: performance.now() };
       const under = refUnder(e.clientX, e.clientY);

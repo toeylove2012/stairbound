@@ -1,5 +1,5 @@
 // A player's economy as the server keeps it: gold, packs, pity counters, collection. The client never sends any of these.
-import { rollHearthstonePack, PACK_COST_GOLD } from '../../../packages/shared-data/src/economy.js';
+import { rollCardPack, PACK_COST_GOLD } from '../../../packages/shared-data/src/economy.js';
 
 export const newVault = () => ({ gold: 300, packs: 2, dust: 0, pityEpic: 0, pityLeg: 0, firstLegDone: false, packsOpened: 0, collection: {} });
 // crypto randomness: Math.random() can be predicted from earlier results. Workers and Node 20+ have it as a global; Node 18 only as a module, whose name is
@@ -13,7 +13,7 @@ export function buyPack(v) {
 export function openPack(v, cards, rand = secureRandom) {
   if (v.packs < 1) return { error: 'no packs' };
   v.packs--;
-  const dropped = rollHearthstonePack(v, cards, rand);
+  const dropped = rollCardPack(v, cards, rand);
   for (const c of dropped) { const e = (v.collection[c.id] ??= { normal: 0, golden: 0 }); e[c.golden ? 'golden' : 'normal']++; }
   return { dropped };
 }

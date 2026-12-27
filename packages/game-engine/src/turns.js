@@ -60,7 +60,7 @@ export function startTurn(g, side) {
   resolveQuests(g); // a quest finished during the opponent's turn asks for its job path now
   credit(g, null); // what wore off with the turn
 }
-// Hearthstone thaw: at the end of its owner's turn, a character that missed its attack because of Freeze thaws.
+// classic thaw: at the end of its owner's turn, a character that missed its attack because of Freeze thaws.
 // One that was Frozen this very turn after it had already attacked stays Frozen through its owner's next turn.
 function thawSide(g, side) {
   const p = g.players[side], thaws = (ent, attacked) => ent.frozen && !(attacked && ent.frozenTurn === g.turn);

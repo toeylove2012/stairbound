@@ -109,7 +109,7 @@ export function summonN(g, side, token, n, at) {
 // Attack reductions stop at 1, but never raise a 0-Attack minion
 export const lowerAtk = (atk, n) => Math.min(atk, Math.max(1, atk - n));
 // ---------- death / game over ----------
-// Hearthstone death step: everything that died is removed first (active player's side first, then board order), so a
+// classic death step: everything that died is removed first (active player's side first, then board order), so a
 // Deathrattle sees the real free space; then the Deathrattles run in that order. Repeats until nobody is dead.
 // Used on its own in the middle of an effect; resolveDeaths (end of an action) also checks Phase 2 and the winner.
 export function sweepDeaths(g) {
@@ -135,7 +135,7 @@ export function sweepDeaths(g) {
     }
   }
 }
-// Hearthstone: a Deathrattle summons where its minion stood, i.e. right after the nearest left neighbour of the old row that
+// classic: a Deathrattle summons where its minion stood, i.e. right after the nearest left neighbour of the old row that
 // is still there (or after what that neighbour's own Deathrattle summoned)
 function slotAfterDeath(board, row, m, born) {
   for (let j = row.indexOf(m) - 1; j >= 0; j--) {

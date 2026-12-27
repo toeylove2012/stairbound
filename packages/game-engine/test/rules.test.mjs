@@ -1,4 +1,4 @@
-// Core rule regressions (Hearthstone parity). Each test plays real actions through the public API.
+// Core rule regressions (classic parity). Each test plays real actions through the public API.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/index.js';
@@ -181,7 +181,7 @@ test('empty deck: fatigue grows by one each draw, but costs the climber at most 
   const run = (opp) => { const g = newGame('archer', opp, 3); return [0, 1].map((s) => { const p = g.players[s]; p.deck = []; p.hp = p.maxHp = 99; p.armor = 0; const d = []; for (let i = 0; i < 4; i++) { const b = p.hp; E.draw(g, s); d.push(b - p.hp); } return d; }); };
   assert.deepEqual(run('magician'), [[1, 2, 3, 4], [1, 2, 3, 4]]); assert.deepEqual(run('boss_eddga'), [[1, 2, 3, 3], [1, 2, 3, 4]]);
 });
-test('RO jobs: a 2nd job starts the quest of its 3rd job by itself, and every 2nd job has a 3rd one to reach', () => {
+test('jobs: a 2nd job starts the quest of its 3rd job by itself, and every 2nd job has a 3rd one to reach', () => {
   const second = Object.keys(HEROES).filter((k) => HEROES[k].tier === 2); assert.ok(second.length >= 14);
   for (const k of second) { const q = QUESTS[HEROES[k].nextQuest]; assert.ok(q && HEROES[q.evolveTo] && HEROES[q.evolveTo].tier === 3, k); }
   const g = newGame('swordsman', 'magician', 5), p = g.players[0]; g.ai0 = false; p.hand = [{ uid: g.uid++, id: 'job_knight', job: { q: 'q_knight', branch: 0 } }]; p.mana = p.maxMana = 10; g.active = 0; g.pending = null;

@@ -11,7 +11,7 @@ const STRIKE = {
   nj_shurik: ['shadow', 'shuriken'], sw_dragon_br: ['fire', 'breath', 'fire'], nj_exp_drg: ['fire', 'breath', 'fire'], mvp_card_ifrit: ['fire', 'breath', 'fire'],
   mvp_card_maya: ['heal', 'crystal', 'heal'], mvp_card_turtle_gen: ['physical', 'crystal', 'stone'],
   rz_el_minya: ['arcane', 'crystal', 'arcane'], mc_arm_can: ['lightning', 'beam', 'lightning'], gs_round_t: ['holy', 'beam', 'holy'],
-  // The painted RO skills (fx/ro.js). 'power:<hero>' = the Hero Power of an advanced class
+  // The painted skills (fx/ro.js). 'power:<hero>' = the Hero Power of an advanced class
   sw_magnum: ['fire', 'roMagnumBreak', 'fire'], sig_solar_heat: ['fire', 'roMagnumBreak', 'fire'], sig_grand_cross: ['holy', 'roGrandCross', 'holy'], ac_magnus: ['holy', 'roGrandCross', 'holy'], ac_adoramus: ['holy', 'roGrandCross', 'holy'], 'power:arch_bishop': ['holy', 'roGrandCross', 'holy'],
   mg_fire_ball: ['fire', 'roMeteor', 'fire'], mvp_card_dark_lord: ['fire', 'roMeteor', 'fire'], sig_tetra_vortex: ['fire', 'roMeteor', 'fire'], 'power:warlock': ['fire', 'roMeteor', 'fire'], mg_storm_g: ['ice', 'roDiamondDust', 'ice'], sig_diamond_dust: ['ice', 'roDiamondDust', 'ice'], mg_lov: ['lightning', 'roVermilion', 'lightning'], mg_jupitel: ['lightning', 'roVermilion', 'lightning'],
   sig_asura_strike: ['fire', 'roAsura', 'gold'], sig_tiger_cannon: ['fire', 'roAsura', 'gold'], 'power:sura': ['fire', 'roAsura', 'gold'], 'power:monk': ['fire', 'roAsura', 'gold'], th_sonic_b: ['shadow', 'roSonicRush', 'shadow'], sig_backstab: ['shadow', 'roSonicBlow', 'shadow'], sig_meltdown: ['fire', 'roSonicBlow', 'shadow'], 'power:guillotine_cross': ['shadow', 'roSonicBlow', 'shadow'],

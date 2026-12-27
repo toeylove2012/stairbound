@@ -1,4 +1,4 @@
-// Starter Original decks — the canonical 30-card list of every playable class (10 RO classes + the crossover classes).
+// Starter Original decks — the canonical 30-card list of every playable class (10 classes + the crossover classes).
 // SSOT: the recipes are the `deck` field of each selectable hero in heroes.json (the AI plays the same list);
 // this module derives STARTER_DECK_RECIPES from it and holds the rules around them (pure functions, no I/O).
 import { getCardRarity } from './economy.js';

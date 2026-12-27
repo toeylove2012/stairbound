@@ -88,7 +88,7 @@ export function thCardText(raw){
     [/or add a random Spell/gi, 'หรือสุ่มรับเวท 1 ใบ'],
     [/Add (?:a |<b>)?(\d+)?\s*random (?:class )?Spells?(?:<\/b>)? from (?:another|other) class(?:es)?(?: to hand)?/gi, 'สุ่มรับเวทอาชีพอื่น $1 ใบขึ้นมือ'],
     [/Add a <b>random class Spell<\/b> to hand/gi, 'สุ่มรับเวทอาชีพอื่น 1 ใบขึ้นมือ'],
-    [/Cast (?:a |<b>)?(\d+)?\s*random (?:class )?Spells?(?:<\/b>)? from (?:another|other)(?: RO)? class(?:es)?!?/gi, 'สุ่มร่ายเวทอาชีพอื่น $1 ใบ!'],
+    [/Cast (?:a |<b>)?(\d+)?\s*random (?:class )?Spells?(?:<\/b>)? from (?:another|other) class(?:es)?!?/gi, 'สุ่มร่ายเวทอาชีพอื่น $1 ใบ!'],
     [/Cast a <b>random class Spell<\/b>!?/gi, 'สุ่มร่ายเวทอาชีพอื่น 1 ใบ!'],
     [/Cast <b>(\d+) random class Spells<\/b>!?/gi, 'สุ่มร่ายเวทอาชีพอื่น <b>$1</b> ใบ!'],
     [/Give all other friendly <b>Formless<\/b>/gi, 'มอบให้ <b>Formless</b> ฝั่งเราตัวอื่นทั้งหมด'],

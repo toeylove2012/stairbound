@@ -28,7 +28,7 @@ export function mountPreview(X) {
   const tokenOf = (d) => (d.effect && (d.effect.token || d.effect.card || d.effect.addCard)) || (d.battlecry && (d.battlecry.token || d.battlecry.card)) ||
     (d.deathrattle && (d.deathrattle.token || d.deathrattle.card)) || (d.secret && d.secret.effect && d.secret.effect.token) || (d.onEquip && (d.onEquip.token || d.onEquip.card)) || (d.locEffect && d.locEffect.token) || d.relatedCard;
   const questCardOf = (qid) => { for (const id in cards) if (cards[id].type === 'quest' && cards[id].questId === qid) return cards[id]; return null; };
-  // Hearthstone-style side cards: generated token, quest reward token, evolved hero + upgraded Hero Power
+  // classic-style side cards: generated token, quest reward token, evolved hero + upgraded Hero Power
   function sideCards(d) {
     const out = [];
     const tok = tokenOf(d);
@@ -45,7 +45,7 @@ export function mountPreview(X) {
   const previewContent = (g, el) => { const r = rawContent(g, el); if (r && r.tips) r.tips = keepWords(r.tips); return r; };
   // a Colossus's skills, on the board with what is spent, in hand as a list
   const titanTips = (d, m) => (d.titan && !(m && m.silenced) ? kwTip('titan') + d.titan.map((s, k) => { const used = m && m.titanUsed & (1 << k); return `<div${used ? ' class="kw-struck"' : ''}><b>${s.last ? '◆ ' : '◇ '}${s.name}</b>${used ? ` (${U('used', 'ใช้แล้ว')})` : ''}: ${isTH() ? s.textTH : s.text}${s.last ? ` <small>${U('Opens after the other two.', 'ใช้ได้หลังใช้อีก 2 สกิลครบ')}</small>` : ''}</div>`; }).join('') : '');
-  // What it carries, as Hearthstone lists enchantments: below the card, one row for each thing that was done to it, in the order it came
+  // What it carries, as classic lists enchantments: below the card, one row for each thing that was done to it, in the order it came
   // (engine: m.ench), with the picture and name of the card it came from; what will wear off or hurt it stands after them.
   let byName = null; const cardNamed = (n) => { if (!byName) { byName = new Map(); for (const id in cards) if (!byName.has(cards[id].name)) byName.set(cards[id].name, { ...cards[id], id }); } return byName.get(n) || byName.get(n.replace(/^\+\d+ /, '')) || null; };
   const signed = (n) => (n >= 0 ? `+${n}` : `−${-n}`), ENCH_MAX = 6;

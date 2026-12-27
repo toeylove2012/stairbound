@@ -1,4 +1,4 @@
-// What a minion carries: every buff and debuff remembers the card it came from (state.js credit), the way Hearthstone lists enchantments
+// What a minion carries: every buff and debuff remembers the card it came from (state.js credit), the way classic lists enchantments
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/index.js';

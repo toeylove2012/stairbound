@@ -223,7 +223,7 @@ export function mountHub(root) {
       if (k === 'snd') toggleMuted(); else if (k === 'bgm') { toggleBgm(); bgmPlay(false); } else if (k === 'art') setOfflineArt(!offlineArt()); else { try { localStorage.setItem('ro_turn_timer_v1', timer() ? '0' : '1'); } catch {} } list.innerHTML = body(); list.querySelector(`[data-set="${k}"]`).focus(); };
   }
 
-  // Hearthstone-style class select: crimson velvet backdrop, gold arched portraits, details panel, mastery progress.
+  // classic-style class select: crimson velvet backdrop, gold arched portraits, details panel, mastery progress.
   // Choose Your Deck -> Play (Duel VS AI or The Long Stair with the chosen deck)
   function playScreen(mode, towerBoss) {
     mountPlayScreen(box, {
@@ -312,7 +312,7 @@ export function mountHub(root) {
     });
   }
 
-  // The Long Stair as a Hearthstone Solo Adventure: pick a wing + boss, then Battle with the selected deck
+  // The Long Stair as a classic Solo Adventure: pick a wing + boss, then Battle with the selected deck
   function tower(deck, boss) {
     mountTowerScreen(box, {
       deck, boss,

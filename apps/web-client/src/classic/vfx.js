@@ -439,7 +439,7 @@ const VFX = (() => {
       drawDecal(d, a);
     }
   }
-  // ---- stage dim (Hearthstone-style contrast for big moments) ----
+  // ---- stage dim (classic-style contrast for big moments) ----
   function stageDim(peak=0.24, hold=0.5, inT=0.3, outT=0.6){
     start(); peak = clamp(peak, 0.1, 0.6);
     if (dim.on && dim.a > 0.01) { dim.peak = Math.max(dim.peak, peak); dim.t = Math.min(dim.t, dim.inT); dim.hold = Math.max(dim.hold, hold); return; }

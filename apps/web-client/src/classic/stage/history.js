@@ -8,7 +8,7 @@ import { preloadImages, isReady, painted } from '../../match/images.js';
 export function mountHistory(X) {
   const { E, cards, $, cardBox, cardInner, portraitOf } = X;
 
-  // ---------- combat history tiles (Hearthstone / Classic side strip) ----------
+  // ---------- combat history tiles (classic / Classic side strip) ----------
   const HISTORY = [];
   const HKIND_ICO = { attack: '&#9876;', weapon: '&#128481;', secret: '?', secret_trigger: '&#9889;', power: '&#9733;', location: '&#127963;', spell: '&#10022;', minion: '&#10022;' };
   function pushHistory(h) { HISTORY.unshift(h); if (HISTORY.length > 8) HISTORY.pop(); renderHistory(); return h; }
@@ -18,7 +18,7 @@ export function mountHistory(X) {
       const rows = [h.detail, h.dmg ? `<span class="h-pop-dmg">${U('Total damage', 'ดาเมจรวม')}: ${h.dmg}</span>` : '', h.heal ? `<span class="h-pop-heal">${U('Healed', 'ฟื้นฟู')}: ${h.heal}</span>` : '',
         h.kills && h.kills.length ? `&#9760; ${U('Destroyed', 'ทำลาย')}: <b>${h.kills.join(', ')}</b>` : ''].filter(Boolean);
       let card = h.card ? `<div class="h-card">${cardBox(h.card, h.card.type === 'power' ? {} : { cost: h.card.cost })}</div>` : '';
-      if (h.tgt) { // Hearthstone pair: [actor] -> [target] with the damage it took and a red X when it died
+      if (h.tgt) { // classic pair: [actor] -> [target] with the damage it took and a red X when it died
         const actor = h.card ? cardBox(h.card, h.card.type === 'power' ? {} : { cost: h.card.cost }) : `<div class="h-hero"><img src="${h.img}" alt=""><span>${h.title}</span></div>`;
         const tgt = h.tgt.card ? cardBox(h.tgt.card, { cost: h.tgt.card.cost }) : `<div class="h-hero"><img src="${h.tgt.img}" alt=""><span>${h.tgt.name}</span></div>`;
         const marks = (h.tgtDmg ? `<b class="h-dmg">-${h.tgtDmg}</b>` : '') + (h.tgtHeal ? `<b class="h-dmg heal">+${h.tgtHeal}</b>` : '') + (h.tgtKilled ? '<i class="h-x"></i>' : '');

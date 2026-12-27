@@ -2,7 +2,7 @@
 import cards from '@shared/cards.json';
 import heroesData from '@shared/heroes.json';
 import manifest from '@shared/assets-manifest.json';
-import { PACK_COST_GOLD, PITY_TIMERS, THREE_WIN_GOLD, DAILY_WIN_GOLD_CAP, ARCANE_DUST, getCardRarity, rollHearthstonePack, rollMvpCardDrop, rollMvpGolden, grantMvpCard } from '@shared/economy.js';
+import { PACK_COST_GOLD, PITY_TIMERS, THREE_WIN_GOLD, DAILY_WIN_GOLD_CAP, ARCANE_DUST, getCardRarity, rollCardPack, rollMvpCardDrop, rollMvpGolden, grantMvpCard } from '@shared/economy.js';
 import { DECK_SIZE, maxCopies, cardAllowedIn as cardAllowed } from '@shared/deckRules.js';
 import { loadUnifiedStore, saveUnifiedStore, exportSaveCode, importSaveCode } from '../store/useGameStore.js';
 import { audioCtx, isMuted, out, primeAudio, SFX } from '../match/sound.js';
@@ -454,7 +454,7 @@ export function mountMeta(box, screen, back) {
       if (pk.opening || pk.cards.length) return;
       const st = loadEcon(); if (st.packs <= 0) { tone(180, 0.16, 'sawtooth', 0.08); return; }
       st.packs--;
-      const rolled = rollHearthstonePack(st, cards).map((p) => { const a = addCardCapped(st, p.id, p.golden); return { ...p, isNew: a.isNew, dust: a.dust, revealed: false }; });
+      const rolled = rollCardPack(st, cards).map((p) => { const a = addCardCapped(st, p.id, p.golden); return { ...p, isNew: a.isNew, dust: a.dust, revealed: false }; });
       saveEcon(st); sync();
       pk.opening = true; pk.cards = rolled; preloadImages(rolled.map((p) => CMK.cardSrc(cards[p.id])), 0, true); // they load while the pack shakes
       // 3 beats: 1) rune surge on the altar (0.45s) 2) the pack floats, shakes and cracks gold-purple (0.55s) 3) flash + shockwave, cards burst out

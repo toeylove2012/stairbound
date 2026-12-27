@@ -1,4 +1,4 @@
-// Shared Hearthstone-style card markup + frame CSS.
+// Shared classic-style card markup + frame CSS.
 // The duel stage (hand, Mulligan, tooltips) and the meta screens (Collection, Inspect, Open Packs)
 // draw cards with the same HTML and the same frame CSS, so a card looks identical everywhere.
 import * as H from './helpers.js';

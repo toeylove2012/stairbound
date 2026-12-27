@@ -14,7 +14,7 @@ export function elementOf(d) {
   return null;
 }
 export const emit = (g, type, data = {}) => { g.events.push({ type, ...data }); };
-// ---------- RO job cards (Hearthstone-style hero cards) ----------
+// ---------- job cards (classic-style hero cards) ----------
 // A finished Job Quest puts a job card in hand; playing it (mana) performs the job change.
 // It is its own card type ('hero'): not a spell, so it never counts for spell synergies or spell triggers.
 export const jobCardId = (heroKey) => 'job_' + heroKey;
@@ -45,7 +45,7 @@ export function withSource(g, name, fn, attack = null) { // attack: { line: logS
   flushHits(g); const prev = g.src; credit(g, prev ? prev.name : null); g.src = { name, hits: [], ...attack, ...(attack && { toName: refName(g, attack.to) }) };
   try { return fn(); } finally { flushHits(g); credit(g, name); g.src = prev; }
 }
-// ---------- what a minion carries (shown under its card, as Hearthstone lists enchantments) ----------
+// ---------- what a minion carries (shown under its card, as classic lists enchantments) ----------
 // m.ench: [{ n: name of what gave it ('*hand' = buffed while in hand), a, h: Attack / Health, kw: keywords gained, c: how many times }], in the order it came.
 // Nobody writes it by hand: withSource() already knows whose effect is running, so whatever changed on a minion since the last look belongs to it.
 // Rows are replaced, never changed in place (copies of the game share them); the AI's copies do not keep the list (g.noEnch).

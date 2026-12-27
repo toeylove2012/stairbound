@@ -1,4 +1,4 @@
-// Golden "living art" — WebGL Auto-Mask UV-Flow shader (Hearthstone-style golden cards / Golden Hero).
+// Golden "living art" — WebGL Auto-Mask UV-Flow shader (classic-style golden cards / Golden Hero).
 //
 // ONE shared offscreen WebGL context renders every golden art frame; each frame on screen gets a cheap
 // 2D <canvas class="golden-art-canvas"> laid exactly over its <img>, and the shared GL canvas is blitted

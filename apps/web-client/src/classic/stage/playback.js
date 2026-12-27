@@ -141,7 +141,7 @@ export function mountPlayback(X) {
             if (form) await pace(Math.max(60, (X.castNeed(d.id, VFX.formNeed(d.id, d.cost, hits)) * brisk - form.age() * V.SPEED) * 1000));
           }
           if (!form) VFX.castWindup(heroPt(e.side), style);
-          if (!form && ((d.cost || 0) >= 6 || H.rarityOf(d) === 'legend')) VFX.stageDim(0.22, 0.7); // big spells: Hearthstone-style board dim
+          if (!form && ((d.cost || 0) >= 6 || H.rarityOf(d) === 'legend')) VFX.stageDim(0.22, 0.7); // big spells: classic-style board dim
           if (!form) await pace(420); if (d.vfx) X.needTechniques();
           if (DOMAINS[d.id]) { await X.openDomain(d.id, heroPt(e.side)); if (d.id === 'jjk_unlimited_void') { impactFrame({ x: 800, y: 420 }, 120); VFX.camera && VFX.camera({ x: 800, y: 420 }, 2.4); triggerShake(16); await pace(420); } }
           const k = groupEnd(i), grp = evs.slice(i + 1, k);
@@ -285,7 +285,7 @@ export function mountPlayback(X) {
         const p = ptOfRef(e.ref); if (p) VFX.silenceWave(p); await pace(160);
       } else if (e.type === 'poison') {
         const p = ptOfRef(e.ref) || (snap[e.ref.uid] || null); if (p) { VFX.poisonBurst(p); if (!swing) await pace(180); }
-      } else if (e.type === 'handbuff') { // Hearthstone's hand buff: the buffed cards light up and show what they gained (the enemy's: every card back glows)
+      } else if (e.type === 'handbuff') { // the classic hand buff: the buffed cards light up and show what they gained (the enemy's: every card back glows)
         refresh(); sfx.buff && sfx.buff();
         const els = e.side === 0 ? (e.uids || []).map((u) => $(`#hand .card[data-uid="${u}"]`)).filter(Boolean) : [...$('#enemyHand').children];
         for (const el of els) {

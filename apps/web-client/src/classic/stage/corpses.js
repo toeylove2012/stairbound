@@ -1,4 +1,4 @@
-// Board movement, Hearthstone style: a dying minion dissolves in its own slot while the others hold still, then every minion
+// Board movement, classic style: a dying minion dissolves in its own slot while the others hold still, then every minion
 // glides to its new slot. Any other change of the row (a summon opening a gap) glides too: no minion ever jumps.
 // X: the stage context (see classic/stage.js); X.V holds the view state every part shares (scale, speed, compact mode, last render...)
 export function mountCorpses(X) {

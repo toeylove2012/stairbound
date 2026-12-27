@@ -271,7 +271,7 @@ export function createGL(canvas) {
   function uploadAtlas() {
     const src = atlas, rows = extra ? 4 : 2; return send(src, src.naturalWidth || src.width, src.naturalHeight || src.height, 2, (t) => { if (atlasTex) gl.deleteTexture(atlasTex); atlasTex = t; gl.useProgram(prog); gl.uniform1f(U.rows, rows); sprites = true; });
   }
-  // two more sheets (4 x 4), each on its own texture unit: the RO skill pictures (cells 32-47) and what the cards throw, ram and bite with (cells 64-79)
+  // two more sheets (4 x 4), each on its own texture unit: the skill pictures (cells 32-47) and what the cards throw, ram and bite with (cells 64-79)
   function uploadSheet(s) {
     const im = s.im, w = BASE < 1 ? Math.min(im.naturalWidth, IS_WEBKIT ? 1024 : 1280) : im.naturalWidth, h = Math.round((w * im.naturalHeight) / im.naturalWidth); return send(im, w, h, s.unit, (t) => { if (s.tex) gl.deleteTexture(s.tex); s.tex = t; s.up = true; });
   }

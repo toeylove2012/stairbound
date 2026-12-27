@@ -179,7 +179,7 @@ test('the classic AI can play a the Glasswright or the Infernal Chef card anothe
   const g = game('swordsman', 'magician'); g.human1 = false; g.active = 1; const foe = put(g, 0, { hp: 3, maxHp: 3, atk: 6 }); g.players[1].hand = [{ uid: g.uid++, id: 'sk_cleave' }]; assert.ok(E.aiStep(g, 1)); assert.ok(foe.hp <= 0 || !g.players[0].board.includes(foe));
 });
 
-test('painted RO skills: every card that uses one exists, every choreography has its picture', async () => {
+test('painted skills: every card that uses one exists, every choreography has its picture', async () => {
   const fs = await import('node:fs'); const { default: path } = await import('node:path'); const { fileURLToPath } = await import('node:url'); const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), web = path.join(root, 'apps/web-client');
   const read = (f) => fs.readFileSync(path.join(web, f), 'utf8'), ro = read('src/classic/fx/ro.js'), helpers = read('src/classic/helpers.js'), gl = read('src/classic/fx/gl.js');
   const cards = JSON.parse(fs.readFileSync(path.join(root, 'packages/shared-data/src/cards.json'), 'utf8')), quests = fs.readFileSync(path.join(root, 'packages/shared-data/src/heroes.json'), 'utf8') + JSON.stringify(cards) + fs.readFileSync(path.join(root, 'packages/shared-data/src/quests.json'), 'utf8');

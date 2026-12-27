@@ -1,4 +1,4 @@
-// numbers on the cards in hand: Spell Damage in the text (EN + TH), and Hearthstone-style hand buffs
+// numbers on the cards in hand: Spell Damage in the text (EN + TH), and classic-style hand buffs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/index.js';

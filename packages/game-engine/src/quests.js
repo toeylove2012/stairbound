@@ -1,4 +1,4 @@
-// RO Job Quests: progress, job path choice, job card, job change.
+// Job Quests: progress, job path choice, job card, job change.
 import { resolveDeaths } from './combat.js';
 import { runEffect } from './effects.js';
 import { MAX_HAND, emit, jobCardId, note, withSource, isHuman, askPlayer, foe, mk, R } from './state.js';

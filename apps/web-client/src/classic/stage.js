@@ -81,7 +81,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   V.SCALE = 1; V.LEFT = 0; V.TOP = 0;
   V.COMPACT_ON = false; V.HSPAN = 0; // compact (phone) mode + the hand fan width in card units (0 = default 800)
   const CARD_W = 138, CARD_H = 194;
-  // Phone hand, measured on Hearthstone's own phone screenshots, in units of the SCREEN HEIGHT (H):
+  // Phone hand, measured on a phone card game's screenshots, in units of the SCREEN HEIGHT (H):
   // w = card width · y = centre of the middle card · step = distance between cards · drop = how far a card sinks per (offset from the middle)²
   // · rot = degrees per card · cx = centre of the fan, from the middle of the screen · span = widest the fan may get
   const HS_HAND = { dock: { w: 0.135, y: 0.974, step: 0.117, drop: 0.0117, rot: 8.5, cx: 0.566, span: 0.55 }, open: { w: 0.237, y: 0.938, step: 0.258, drop: 0.0106, rot: 8.5, cx: 0 } };
@@ -361,20 +361,20 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
       if (body) body.animate([{ filter: 'brightness(5) saturate(0)' }, { filter: 'brightness(5) saturate(0)', offset: 0.3 }, { filter: 'brightness(1.9) saturate(.5)', offset: 0.55 }, { filter: 'none' }], { fill: 'backwards', duration: 640 / V.SPEED, easing: 'ease-out' });
     });
   }
-  // Hearthstone hand: the fan is laid out at full size in an 800px box at the bottom centre (expanded);
+  // classic hand: the fan is laid out at full size in an 800px box at the bottom centre (expanded);
   // docked, the same box is shrunk into the bottom-right corner (CSS transform on #hand)
   // Desktop / large screens: the hand always sits at the bottom centre, ready to play (below the hero, clear of the Hero Power).
   // Small touch screens (phones): docked bottom-right -> tap to expand at the bottom centre.
   const DESK = { scale: 0.76, lift: 33, hover: 2.3, span: 790 }; // lift: the enlarged card ends at the screen edge
- // keep in sync with #hand.desk in classic.css (desktop: bottom centre under the Hero, as in Hearthstone)
+ // keep in sync with #hand.desk in classic.css (desktop: bottom centre under the Hero, as in classic)
   function handLayout(n) {
-    if (V.COMPACT_ON) { // phones: Hearthstone's fan (V.HSPAN = its width in card units, set by layoutCompactHand)
+    if (V.COMPACT_ON) { // phones: the classic fan (V.HSPAN = its width in card units, set by layoutCompactHand)
       const f = V.handOpen ? HS_HAND.open : HS_HAND.dock, u = CARD_W / f.w, span = V.HSPAN || 800, half = Math.max(0.5, (n - 1) / 2);
       const step = n > 1 ? Math.min(f.step * u, (span - CARD_W) / (n - 1)) : 0, drop = f.drop * u * Math.min(1, (2.5 / half) ** 2), rot = Math.min(f.rot, 42 / Math.max(1, n - 1));
       return (i) => { const off = i - (n - 1) / 2; return { x: span / 2 - CARD_W / 2 + off * step, y: off * off * drop, r: off * rot }; };
     }
     const desk = deskMode(), W = 138, span = desk ? DESK.span : V.HSPAN || 800, step = n > 1 ? Math.min(desk ? 142 : 118, (span - W) / (n - 1)) : 0, total = W + step * Math.max(0, n - 1), sx = span / 2 - total / 2;
-    const phoneOpen = V.COMPACT_ON && V.handOpen; // phones, expanded: a gentle Hearthstone arc
+    const phoneOpen = V.COMPACT_ON && V.handOpen; // phones, expanded: a gentle classic arc
     return (i) => { const off = i - (n - 1) / 2; return { x: sx + i * step, y: off * off * (desk ? 0.55 : phoneOpen ? (n > 6 ? 0.5 : 1.3) : n > 6 ? 0.45 : 0.8), r: off * (phoneOpen ? (n > 6 ? 2 : 3.2) : desk ? (n > 6 ? 1.6 : 2.4) : n > 6 ? 1.6 : 2.4) }; };
   }
   V.handOpen = false;
@@ -422,7 +422,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     $('#enemyHandCount').textContent = U(`${n} card${n === 1 ? '' : 's'} in hand`, `การ์ดบนมือ ${n} ใบ`);
   }
   let techAsked = false; const needTechniques = () => { if (techAsked || !VFX.extraSprites) return; techAsked = true; VFX.extraSprites(asset); }; X.needTechniques = needTechniques; let shadowAsked = false; X.needShadow = () => { if (shadowAsked || !VFX.slSprites) return; shadowAsked = true; VFX.slSprites(asset); }; // the Grave Conductor's painted effects: only when he or one of his cards is there
-  setTimeout(() => VFX.roSprites && VFX.roSprites(asset), 3500); /* the RO skill pictures: after the opening, before the first spell */ // the eight painted techniques: only when such a card can be cast
+  setTimeout(() => VFX.roSprites && VFX.roSprites(asset), 3500); /* the skill pictures: after the opening, before the first spell */ // the eight painted techniques: only when such a card can be cast
   const memLast = [null, null];
   function renderMemory(g, o) {
     const P = g.players[o], el = $('#mem-' + o); if (!el) return;
@@ -456,7 +456,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     if (o === 0) renderHudMana(P);
   }
   // Phone (compact) player mana: one hexagonal X/Y crystal above the docked hand that slides open into a
-  // Hearthstone vertical tray (fraction at the bottom, crystals stacked upward) while the hand is expanded.
+  // classic vertical tray (fraction at the bottom, crystals stacked upward) while the hand is expanded.
   let trayCost = 0;
   function renderHudMana(P) {
     const el = $('#hudMana'); if (!el) return;

@@ -1,4 +1,4 @@
-// The Long Stair as a Hearthstone Solo Adventure (Book of Mercenaries style):
+// The Long Stair as a classic Solo Adventure (Book of Mercenaries style):
 // left = featured showcase + parchment description, right = "Choose a Wing / Floor" banners -> boss list,
 // big glowing Choose / Battle button + Back. Wings follow the game's own ET sections (etSec) and floors.
 import heroesData from '@shared/heroes.json';

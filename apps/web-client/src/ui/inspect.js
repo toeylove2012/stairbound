@@ -1,4 +1,4 @@
-// Hearthstone-style Card Inspect & Crafting Pedestal (opened from My Collection).
+// classic-style Card Inspect & Crafting Pedestal (opened from My Collection).
 // Unowned = spectral blue blueprint, owned = full colour + x1/x2. Parchment panel on the right
 // (lore, set, rarity, Obtain), crafting pedestal below the card (Disenchant | dust crystal | Create) with Undo.
 import { keepWords } from '../classic/cardText.js';
@@ -76,7 +76,7 @@ export function openInspect(host, id, { onClose, held = false } = {}) { // held:
       : n >= cap ? L(`Collection limit reached (${cap})`, `ครบเพดานแล้ว (${cap} ใบ)`)
       : (s.dust || 0) < craft ? L('Not enough Arcane Dust', 'Arcane Dust ไม่พอ') : '';
     const disGain = e.normal > 0 ? dis.normal : e.golden > 0 ? dis.golden : dis.normal;
-    const keepStarter = n <= (STARTER_COPIES[id] || 0); // Starter Original copies (like Hearthstone Basic) can't be disenchanted
+    const keepStarter = n <= (STARTER_COPIES[id] || 0); // Starter Original copies (like classic Basic) can't be disenchanted
     const lore = RO_LOCATION_LORE[id] ? (isTH() ? RO_LOCATION_LORE[id].loreTh : RO_LOCATION_LORE[id].loreEn) : (isTH() && c.flavorTH) || c.flavor || '';
     const kws = cardKeywords(c); if (c.type === 'location') kws.push('location'); if (c.type === 'weapon') kws.push('weapon');
     const setName = c.mvpDrop ? L('The Long Stair Overlord', 'Overlord บันไดไร้สิ้นสุด') : STARTER_OF[id] ? L('Core · Starter', 'ชุดหลัก · เริ่มต้น') : L('Core', 'ชุดหลัก');

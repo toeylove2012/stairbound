@@ -1,8 +1,8 @@
-// Official Hearthstone Pack Drop Rates, Pity Timers, Arcane Dust & 0.01% RO Overlord Drop
+// Official classic Pack Drop Rates, Pity Timers, Arcane Dust & 0.01% Overlord Drop
 export const PACK_COST_GOLD = 100;
 export const THREE_WIN_GOLD = 10;
 export const DAILY_WIN_GOLD_CAP = 100;
-export const RO_MVP_CARD_DROP_RATE = 0.0001; // Authentic classic RO 0.01% Overlord drop rate
+export const RO_MVP_CARD_DROP_RATE = 0.0001; // Authentic classic 0.01% Overlord drop rate
 export const MVP_GOLDEN_RATE = 0.5; // a second roll, only when an Overlord card has dropped: is it golden? (0.005% of kills in all)
 
 export const PITY_TIMERS = {
@@ -35,7 +35,7 @@ export const ARCANE_DUST = {
 
 export function getCardRarity(card) {
   if (!card) return 'common';
-  if (card.type === 'quest') return 'legend'; // Hearthstone quests are Legendary (quests are never in packs)
+  if (card.type === 'quest') return 'legend'; // classic quests are Legendary (quests are never in packs)
   if (card.rarity === 'legend' || card.rarity === 'legendary' || card.mvpDrop) return 'legend';
   if (card.rarity === 'epic') return 'epic';
   if (card.rarity === 'rare') return 'rare';
@@ -56,7 +56,7 @@ export function buildPackPools(cardsMap) {
   return pools;
 }
 
-export function rollHearthstonePack(state, cardsMap, rand = Math.random) {
+export function rollCardPack(state, cardsMap, rand = Math.random) {
   const pools = buildPackPools(cardsMap);
   state.pityEpic = (state.pityEpic || 0) + 1;
   state.pityLeg = (state.pityLeg || 0) + 1;

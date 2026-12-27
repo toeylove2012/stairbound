@@ -59,7 +59,7 @@ await page.evaluate(() => { __T.S.fxStats = { aoe: 0, proj: 0 }; Q.clear(); });
     while (__T.st.pendingFx && performance.now() - t0 < 15000) { if (document.querySelector('#corpseLayer .corpse')) seen = true; await new Promise((f) => setTimeout(f, 15)); } return { seen, board: g.players[0].board.length, left: document.querySelectorAll('#corpseLayer .corpse').length }; });
   check('minion killed by a trap on arrival is still shown', r.seen && r.board === 0 && r.left === 0, r); }
 
-// 4b. rows move the Hearthstone way: the dead dissolve in their own slot, the others hold, then glide once; nobody jumps
+// 4b. rows move the classic way: the dead dissolve in their own slot, the others hold, then glide once; nobody jumps
 { await page.evaluate(() => { window.Q.track = async (fn) => { const at = () => { const o = {}; for (const e of document.querySelectorAll('.minion[data-uid]')) { const s = document.getElementById('shaker').getBoundingClientRect(), r = e.getBoundingClientRect(), z = s.width / document.getElementById('shaker').offsetWidth / (window.Q.z0 ||= s.width / document.getElementById('shaker').offsetWidth); o[e.dataset.uid] = { x: (r.left + r.width / 2 - s.left) / z, y: (r.top + r.height / 2 - s.top) / z, // (the camera's zoom is not movement)
         dead: e.classList.contains('corpse') }; } return o; };
       const sh = document.getElementById('shaker'), wide = () => sh.getBoundingClientRect().width; for (let i = 0, w = 0; i < 20 && w !== (w = wide()); i++) await new Promise((r) => setTimeout(r, 120)); window.Q.z0 = 0; // a slow machine is still moving the camera of the step before

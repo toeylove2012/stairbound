@@ -17,3 +17,7 @@ test('own world: no line of the interface, the page or the log does either', () 
   for (const f of files) read(f).split('\n').forEach((l, i) => { const s = l.replace(/(^|\s)\/\/.*$/, ''); for (const m of s.matchAll(/(?:\b[UL]\(|\[)\s*(['`"])((?:\\.|(?!\1).)*)\1\s*,\s*(['`"])((?:\\.|(?!\3).)*)\3|note\(g, (`)((?:\\.|[^`])*)`/g)) { const t = [m[2], m[4], m[6]].filter(Boolean).join(' | '); if (OLD.test(t.replace(/\$\{[^}]*\}/g, '').replace(/\b(?:ro|spend)[A-Z]\w*/g, ''))) bad.push(`${f}:${i + 1} ${t.slice(0, 120)}`); } });
   assert.deepEqual(bad, []); for (const p of ['apps/web-client/index.html', 'apps/web-client/public/manifest.json']) assert.doesNotMatch(read(p).replace(/<!--[\s\S]*?-->/g, ''), /RO Card|Ragnarok|Hearthstone/i, p);
 });
+test('the client source names no other game or show, not even in a placeholder or a comment', () => { // 28 Dec 2026: "PRONTERA SANCTUARY" was still the standing text of the arena title
+  const bad = [], walk = (d) => { for (const e of fs.readdirSync(new URL(d, root), { withFileTypes: true })) { const p = `${d}/${e.name}`; if (e.isDirectory()) walk(p); else if (/\.(js|css|html)$/.test(e.name)) for (const m of read(p).matchAll(/Hearthstone|Ragnarok|(?<!loc_)prontera|Jujutsu|Solo Leveling|Re:Zero/gi)) bad.push(`${p}: ${m[0]}`); } };
+  walk("apps/web-client/src"); /* card ids such as loc_... wait for the save migration */ assert.deepEqual(bad, []);
+});

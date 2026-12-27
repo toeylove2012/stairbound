@@ -232,7 +232,7 @@ const EFFECTS = {
     if (n) { trackQuest(g, side, 'heal_or_buff'); trackQuest(g, side, 'attack_or_buff'); }
     if (e.draw) for (let i = 0; i < e.draw; i++) draw(g, side);
   },
-  // Hearthstone's hand buffs. { kind: 'buffHand', atk, hp, type = 'minion' | 'weapon', tribe?, n? = that many at random (default: all) }
+  // the classic hand buffs. { kind: 'buffHand', atk, hp, type = 'minion' | 'weapon', tribe?, n? = that many at random (default: all) }
   buffHand({ g, e, side, p }) {
     const type = e.type || 'minion';
     let list = p.hand.filter((c) => { const d = g.cards[c.id]; return d && d.type === type && (!e.tribe || tribeOf(d) === e.tribe); });

@@ -104,7 +104,7 @@ export const STAGE_INNER = `  <div id="shaker">
     <div class="lc-flash"></div>
     <div class="lc-typo">
       <div id="lcKicker" class="lc-kicker">&#10022; TERRITORY LIBERATION &middot; RUNE-MIDGARTS &#10022;</div>
-      <div id="lcTitle" class="lc-title">PRONTERA SANCTUARY</div>
+      <div id="lcTitle" class="lc-title">ALDERMERE CATHEDRAL</div>
       <div class="lc-divider"></div>
       <div id="lcLore" class="lc-lore"></div>
     </div>

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CARDS, HEROES, DECKS, MVP_BOSSES, ASSETS_MANIFEST, rollHearthstonePack, rollMvpCardDrop, getCardRarity } from '../../../packages/shared-data/src/index.js';
+import { CARDS, HEROES, DECKS, MVP_BOSSES, ASSETS_MANIFEST, rollCardPack, rollMvpCardDrop, getCardRarity } from '../../../packages/shared-data/src/index.js';
 import { buildRecommended, validateStarterRecipe } from '../../../packages/shared-data/src/starterDecks.js';
 import { createSeededRng } from '../../../packages/game-engine/src/index.js';
 import { fuzz, aiMatches } from '../../../packages/game-engine/test/fuzz-lib.mjs';
@@ -35,13 +35,13 @@ for (const rel of new Set([...Object.values(ASSETS_MANIFEST.CARD_ARTS), ...Objec
   if (rel.startsWith('/assets/') && !existsSync(join(assetsDir, rel))) missingAssets++;
 }
 
-// 2. Verify Hearthstone Pack Drop Rates & Pity Timers over 10,000 Packs
+// 2. Verify classic Pack Drop Rates & Pity Timers over 10,000 Packs
 const rng = createSeededRng(20261220);
 const st = { pityEpic: 0, pityLeg: 0, firstLegDone: false, collection: {} };
 let packsWithRarePlus = 0, totalEpics = 0, totalLegs = 0, totalGoldens = 0, maxGapLeg = 0, curGapLeg = 0;
 const N_PACKS = 10000;
 for (let i = 0; i < N_PACKS; i++) {
-  const pack = rollHearthstonePack(st, CARDS, rng);
+  const pack = rollCardPack(st, CARDS, rng);
   if (pack.some(c => c.rarity !== 'common')) packsWithRarePlus++;
   const hasLeg = pack.some(c => c.rarity === 'legend');
   if (hasLeg) { maxGapLeg = Math.max(maxGapLeg, curGapLeg + 1); curGapLeg = 0; }
@@ -53,7 +53,7 @@ for (let i = 0; i < N_PACKS; i++) {
   }
 }
 
-// 3. Verify 0.01% RO Overlord Drop Rate over 100,000 Kills
+// 3. Verify 0.01% Overlord Drop Rate over 100,000 Kills
 let mvpDrops = 0;
 for (let i = 0; i < 100000; i++) if (rollMvpCardDrop(rng)) mvpDrops++;
 

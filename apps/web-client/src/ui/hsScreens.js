@@ -1,4 +1,4 @@
-// Hearthstone-style meta screens: "Choose Your Deck" (play screen) and the Collection book + deck builder.
+// classic-style meta screens: "Choose Your Deck" (play screen) and the Collection book + deck builder.
 import cards from '@shared/cards.json';
 import heroesData from '@shared/heroes.json';
 import manifest from '@shared/assets-manifest.json';
@@ -502,7 +502,7 @@ const CSS = `
 .hs-wood .hb-card .hb-in{top:32px;right:auto;left:-9px;width:auto;min-width:24px;height:24px;padding:0 5px;box-sizing:border-box;border-radius:12px;font:900 12px/20px system-ui;box-shadow:0 2px 6px #0009}
 @media (max-width:900px){.hs-wood .hb-filters{grid-template-columns:minmax(0,1fr) auto}.hs-wood .hb-dust{grid-column:1/-1;justify-self:end;font-size:13px}}
 
-/* === Choose Your Deck — Hearthstone wooden book: 3x3 horizontal deck banners | hero, Play ================= */
+/* === Choose Your Deck — classic wooden book: 3x3 horizontal deck banners | hero, Play ================= */
 .hs-wood .hp-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;align-content:start;flex:none;gap:36px 18px;padding:6px 4px 0}
 .hs-wood .hp-deck{display:block;min-height:0;aspect-ratio:1.9/1;border-radius:10px;border:3px solid #d6a33c;background:#2a0a10;box-shadow:0 5px 12px #000b,inset 0 0 0 1px #fff3}
 .hs-wood .hp-deck .hp-banner{position:absolute;left:0;right:0;top:0;bottom:30px;min-height:0;height:auto;border-radius:7px 7px 0 0;clip-path:none}

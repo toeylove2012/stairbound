@@ -1,7 +1,7 @@
 // Headless duel engine (no DOM): the public API. Data (cards / heroes / quests / kafra pools) is injected, so it runs in the
 // browser, Node and the game server. The rules live in these parts:
 //   state     constants, players, minions          turns    setup, mulligan, draw, turn flow
-//   combat    damage, summons, deaths, winner      quests   RO job quests and job change
+//   combat    damage, summons, deaths, winner      quests   job quests and job change
 //   effects   one handler per card effect          actions  play / attack / power / Location / choices / Secrets
 //   sl        the Grave Conductor (Echoes, Arise!, the shadow army)
 //   jjk       the Glasswright (Lenses, Infinity, Purple) and the Infernal Chef (Fingers, Fuga, Binding Vow, Shrine)

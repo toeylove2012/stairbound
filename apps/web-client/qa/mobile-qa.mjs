@@ -8,7 +8,7 @@
 //      deck-count badge vs NEW!/element icon, the Tower Go label inside its circle)
 //   2. interactive controls >= 40px (END TURN / ☰ / quick toggles >= 44px, Hero Power >= 52px)
 //   3. no horizontal overflow, no console errors, no HTTP errors
-//   4. phone battlefield: no black side bars; docked and expanded hand in Hearthstone's proportions (0.135 / 0.237 of the screen height) + X/Y crystal; + vertical
+//   4. phone battlefield: no black side bars; docked and expanded hand in the classic proportions (0.135 / 0.237 of the screen height) + X/Y crystal; + vertical
 //      mana tray; touch-hold peek (~74% of the screen) lighting the crystals it costs; slide = other card; drag up = play;
 //      enemy plays revealed big on the left; History tiles open the full card
 //   6. 21:9 boards (all 3, QA hook localStorage ro_qa_board): edge to edge, no vertical crop on >= 16:9, Heroes in their
@@ -339,7 +339,7 @@ for (const vp of VIEWPORTS) {
       const others = ['#hero-0 .hero-frame', '#hero-0', '#power-0', '#hudMana', '#mem-0.on', '#endTurn'].map((s) => [s, document.querySelector(s)]).filter(([, e]) => e && e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden').map(([s, e]) => [s, box(e)]);
       return { n: cards.length, cardW: c0 ? c0.offsetWidth * scaleOf(c0.parentElement) : 0, cards: cards.map((c) => c.b), others }; });
     if (!r.n) { fail(vp, 'match', `${state} hand is empty`); return; }
-    if (Math.abs(r.cardW / vp.height - minW) > 0.004) fail(vp, 'match', `${state} hand cards are ${(r.cardW / vp.height).toFixed(3)} of the screen height wide (Hearthstone: ${minW})`);
+    if (Math.abs(r.cardW / vp.height - minW) > 0.004) fail(vp, 'match', `${state} hand cards are ${(r.cardW / vp.height).toFixed(3)} of the screen height wide (classic: ${minW})`);
     const hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
     for (const [s, o] of r.others) { if (state === 'open' && /hero|power/.test(s)) continue; if (r.cards.some((c) => hit(c, o))) fail(vp, 'match', `${state} hand overlaps ${s}`); }
     console.log(`  ${vp.width}x${vp.height} ${state} hand: ${r.n} cards, ${r.cardW.toFixed(0)}px wide on screen`);
@@ -476,7 +476,7 @@ for (const vp of VIEWPORTS) {
   // mana: one X/Y crystal while docked, the vertical tray while expanded
   { const st = await page.evaluate(() => { const m = document.getElementById('hudMana'), tr = m && m.querySelector('.hm-tray'); return m && { open: m.classList.contains('open'), trayOp: +getComputedStyle(tr).opacity, gems: m.querySelectorAll('.hm-gem').length, trayH: tr.getBoundingClientRect().height }; });
     if (!st || !st.open || st.trayOp < 0.9 || st.gems !== 10) fail(vp, 'match', `expanded hand: vertical mana tray not shown (${JSON.stringify(st)})`); }
-  { const ov = await page.evaluate(() => { const et = document.getElementById('endTurn'); if (getComputedStyle(et).visibility === 'hidden') return false; const a = document.querySelector('#hudMana .hm-tray').getBoundingClientRect(), b = et.getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > b.width * 0.45 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1; }); /* 16:9: the tray may lie over its right part, as in Hearthstone */ if (ov) fail(vp, 'match', 'mana tray overlaps END TURN'); }
+  { const ov = await page.evaluate(() => { const et = document.getElementById('endTurn'); if (getComputedStyle(et).visibility === 'hidden') return false; const a = document.querySelector('#hudMana .hm-tray').getBoundingClientRect(), b = et.getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > b.width * 0.45 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1; }); /* 16:9: the tray may lie over its right part, as in classic */ if (ov) fail(vp, 'match', 'mana tray overlaps END TURN'); }
   // C: touch-hold peek, slide to another card, release keeps the hand open
   { const cs = await page.evaluate(() => [...document.querySelectorAll('#hand .card[data-hand]')].map((c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(r.top + r.height * 0.62, innerHeight - 14), p: c.classList.contains('playable') }; }));
     const pick = cs.find((c) => c.p) || cs[0];

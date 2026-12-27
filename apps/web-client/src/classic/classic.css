@@ -304,7 +304,7 @@ button{font-family:inherit;cursor:pointer}
 #deckTip{position:absolute;z-index:var(--z-preview);pointer-events:none;display:none;background:#0b0e16f2;border:1.5px solid #d9b46a88;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.4;color:#f5ebd6;box-shadow:0 8px 20px #000d;width:210px}
 #deckTip.on{display:block}
 #deckTip b{color:#ffe48f}
-/* ---------- Phase 4: RO Elemental Badges & Overlord Phase 2 Enrage ---------- */
+/* ---------- Phase 4: Elemental Badges & Overlord Phase 2 Enrage ---------- */
 .elem-pip{position:absolute;z-index:8;width:24px;height:24px;font-size:0;line-height:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #0009);pointer-events:none} /* a glass stone, the same on cards, minions and Heroes (cardSkin.js --mf-*) */
 .c-art .elem-pip{top:4px;right:4px}
 .hero .elem-pip{top:8px;left:8px;width:32px;height:32px}
@@ -448,7 +448,7 @@ button{font-family:inherit;cursor:pointer}
 .card.is-secret .c-type{color:#86ffae;background:rgba(16,80,44,.75);border-color:rgba(100,255,155,.55)}
 .card.is-secret .c-seal{background:radial-gradient(circle,#68ff9a,#188a3a 70%,#0a3a18);border-color:#c6ffd6;color:#fff;font-family:'Cinzel','RO Card',Georgia,'Noto Sans Thai',serif;font-weight:900;font-size:17px;text-shadow:0 1px 2px #000}
 
-/* === RO LOCATION CARDS (HAND & BOARD) === */
+/* === LOCATION CARDS (HAND & BOARD) === */
 .card.is-location{background:linear-gradient(165deg,#2a3442,#161f2c 55%,#0e1520);border:2px solid #5ad8d2;box-shadow:0 6px 18px rgba(0,0,0,.7),inset 0 0 0 1px rgba(120,245,235,.32)}
 .card.is-location .c-art{border-radius:52% 52% 10px 10px / 28% 28% 10px 10px;border-color:#78ebe4}
 .card.is-location .c-type{color:#8cf7f0;background:rgba(16,74,84,.8);border-color:rgba(110,240,235,.55)}
@@ -465,7 +465,7 @@ button{font-family:inherit;cursor:pointer}
 .target-hover{box-shadow:0 0 0 4px #ffe066,0 0 22px 4px rgba(255,224,102,.85) !important;transform:scale(1.07) !important;z-index:25 !important}
 #dragLayer,.card.ghost,#arrowLayer{pointer-events:none !important}
 
-/* === DYNAMIC RO LOCATION FULL-BOARD ARENA SWAP (100% FULL OR 50/50 SPLIT) === */
+/* === DYNAMIC LOCATION FULL-BOARD ARENA SWAP (100% FULL OR 50/50 SPLIT) === */
 #envLayer{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:0;transition:opacity .55s ease}
 #envLayer.on{opacity:1}
 .env-half{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .55s ease}
@@ -483,7 +483,7 @@ button{font-family:inherit;cursor:pointer}
 #envSeam{position:absolute;left:0;right:0;top:50%;height:5px;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .45s ease;background:linear-gradient(90deg,transparent 2%,rgba(255,245,190,.95) 18%,#ffffff 50%,rgba(120,245,255,.95) 82%,transparent 98%);box-shadow:0 0 18px 4px rgba(255,235,160,.8),0 0 32px 8px rgba(100,230,255,.55)}
 #envLayer.split #envSeam{opacity:1}
 
-/* === 1. HEARTHSTONE LEFT-EDGE HISTORY TILE BAR === */
+/* === 1. CLASSIC LEFT-EDGE HISTORY TILE BAR === */
 #historyBar{position:absolute;left:12px;top:178px;width:54px;display:flex;flex-direction:column;gap:7px;z-index:28;pointer-events:auto}
 .h-tile{position:relative;width:48px;height:48px;border-radius:11px;background:#121826;border:2.5px solid #4fa8ff;box-shadow:0 4px 12px rgba(0,0,0,.72),inset 0 0 8px rgba(79,168,255,.35);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease;overflow:visible}
 .h-tile.foe{border-color:#ff5b5b;box-shadow:0 4px 12px rgba(0,0,0,.72),inset 0 0 8px rgba(255,91,91,.35)}
@@ -568,7 +568,7 @@ button{font-family:inherit;cursor:pointer}
 #discoverPeekBtn{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:9px 22px;border-radius:20px;background:linear-gradient(180deg,#30426b,#19233c);border:2px solid #88c0ff;color:#eef6ff;font:800 13px/16px system-ui,'Noto Sans Thai',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.78);pointer-events:auto;z-index:90}
 #discoverPeekBtn:hover{background:linear-gradient(180deg,#3f588e,#213052)}
 
-/* === 8. RAGNAROK ONLINE CAST BAR === */
+/* === 8. STAIRBOUND ONLINE CAST BAR === */
 .cast-bar{position:absolute;left:50%;transform:translateX(-50%);width:154px;padding:3px 6px 5px;border-radius:8px;background:rgba(10,16,24,.92);border:1.5px solid #88f0a4;box-shadow:0 4px 14px rgba(0,0,0,.8);pointer-events:none;opacity:0;transition:opacity .12s ease;z-index:62}
 #castBar-0{top:586px;left:800px}
 #castBar-1{top:248px;left:800px}
@@ -589,7 +589,7 @@ button{font-family:inherit;cursor:pointer}
   100%{transform:translate(-50%,-105%) scale(.88) rotate(0deg);opacity:0}
 }
 
-/* === HEARTHSTONE CARD POLISH: RARITY GEM, DRAGON CREST, TRIBE/SCHOOL PLATES, CLASS BORDERS === */
+/* === CLASSIC CARD POLISH: RARITY GEM, DRAGON CREST, TRIBE/SCHOOL PLATES, CLASS BORDERS === */
 .c-gem{position:absolute;left:50%;top:107px;transform:translateX(-50%);width:13px;height:16px;border-radius:50% 50% 48% 48%/40% 40% 60% 60%;border:2px solid #2b1a08;z-index:5;box-shadow:0 2px 5px rgba(0,0,0,.85),inset 0 1px 2px rgba(255,255,255,.75)}
 .c-gem.common{background:radial-gradient(circle at 35% 30%,#ffffff 0%,#dfe8f2 55%,#9aa8ba 100%);border-color:#444b58}
 .c-gem.rare{background:radial-gradient(circle at 35% 30%,#d4f2ff 0%,#2d96ff 55%,#0e44a8 100%);border-color:#1c2d52;box-shadow:0 0 8px rgba(45,150,255,.75),0 2px 5px rgba(0,0,0,.85)}
@@ -607,7 +607,7 @@ button{font-family:inherit;cursor:pointer}
 .c-school.s-shadow{background:linear-gradient(180deg,#622694,#320e52);border-color:#d8a4ff;color:#f5e6ff}
 .c-text{bottom:18px}
 
-/* Class-Colored Card Borders & Frames (Hearthstone Style) */
+/* Class-Colored Card Borders & Frames (classic Style) */
 .card.cls-swordsman{border-color:#d6563c;background:linear-gradient(170deg,#5e2318 0%,#35140e 54%,#1c0a07 100%)}
 .card.cls-magician{border-color:#56a8ff;background:linear-gradient(170deg,#1c3b7a 0%,#10224a 54%,#081228 100%)}
 .card.cls-thief{border-color:#9672c8;background:linear-gradient(170deg,#2c243a 0%,#191424 54%,#0e0b14 100%)}
@@ -628,7 +628,7 @@ button{font-family:inherit;cursor:pointer}
 .dv-meta{font:700 10px/13px system-ui,'Noto Sans Thai',sans-serif;color:#cbd6ea;text-align:center;margin-top:4px;letter-spacing:.2px;white-space:nowrap}
 .dv-meta b{color:#ffe28a}
 
-/* === HEARTHSTONE MY COLLECTION / DECK BUILDER === */
+/* === CLASSIC MY COLLECTION / DECK BUILDER === */
 #deckViewModal .hs-shell{width:1460px;max-width:96%;height:836px;max-height:94%;display:grid;grid-template-columns:1fr 336px;gap:14px;padding:16px;border-radius:18px;background:radial-gradient(ellipse at 35% 15%,#38271b 0%,#1d140e 58%,#110b08 100%);border:2.5px solid #c99d56;box-shadow:0 24px 70px rgba(0,0,0,.92),inset 0 0 0 1px rgba(255,224,160,.25);position:relative;overflow:hidden}
 .hs-book{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 45%,#efe0be 0%,#dcc696 62%,#bfa16b 100%);border-radius:14px;border:3px solid #75532a;box-shadow:inset 0 0 42px rgba(68,40,12,.48),0 6px 24px rgba(0,0,0,.6);padding:12px 14px 10px;position:relative;overflow:hidden}
 .hs-book::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:18px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(56,30,10,.22) 50%,transparent);pointer-events:none}
@@ -729,7 +729,7 @@ button{font-family:inherit;cursor:pointer}
 /* === 1. PREVENT NATIVE BROWSER IMAGE DRAGGING === */
 #stage img,.card img,.minion img,.hero img,.weapon-slot img,.power img,.h-tile img{-webkit-user-drag:none;user-drag:none;user-select:none;pointer-events:none}
 
-/* === 3. HEARTHSTONE-INSPIRED DISTINCT CARD FRAMES (ZERO TYPE TEXT LABELS) === */
+/* === 3. CLASSIC-INSPIRED DISTINCT CARD FRAMES (ZERO TYPE TEXT LABELS) === */
 .card .c-type{display:none!important}
 .card .c-text{top:118px!important}
 .card.is-spell .c-text{top:116px!important}
@@ -821,7 +821,7 @@ button{font-family:inherit;cursor:pointer}
 .rf-btn.forge{background:linear-gradient(180deg,#fde047 0%,#eab308 55%,#ca8a04 100%);color:#291a00;border:1.5px solid #854d0e}
 .rf-btn.equip{background:linear-gradient(180deg,#60a5fa 0%,#2563eb 100%);color:#ffffff;border:1.5px solid #1d4ed8}
 
-/* === 4. CINEMATIC RO LOCATION WARP TRANSITION CUTSCENE === */
+/* === 4. CINEMATIC LOCATION WARP TRANSITION CUTSCENE === */
 /* === WUWA / HONKAI STAR RAIL ULTIMATE TERRITORY LIBERATION CUTSCENE === */
 #stage.ult-zoom{transition:transform .9s cubic-bezier(.22,1,.36,1);transform:scale(1.045)}
 #stage.ult-settle{transition:transform 1.15s cubic-bezier(.16,1,.3,1);transform:scale(1)}
@@ -1056,7 +1056,7 @@ button{font-family:inherit;cursor:pointer}
 
 
 
-/* ═══ ECONOMY & HEARTHSTONE PACK OPENING UI ═══ */
+/* ═══ ECONOMY & CLASSIC PACK OPENING UI ═══ */
 .gold-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:linear-gradient(180deg,#3d2b10,#1f1506);border:1.5px solid #e6b84c;color:#ffe699;font:800 13px/1 system-ui,'Noto Sans Thai',sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,232,160,.35);transition:transform .15s,filter .15s}
 .gold-pill:hover{transform:translateY(-1px);filter:brightness(1.12)}
 .gold-coin-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b82e 58%,#a86a08);color:#4a2600;font:900 11px/1 system-ui,'Noto Sans Thai',sans-serif;box-shadow:0 0 6px rgba(255,204,77,.7)}
@@ -1134,7 +1134,7 @@ button{font-family:inherit;cursor:pointer}
 .pk-stage.active{display:block}
 .pk-slot{position:absolute;width:188px;height:262px;perspective:1100px;cursor:pointer;transform:translate(-50%,-50%) scale(.15);opacity:0;transition:transform .52s cubic-bezier(.18,.9,.28,1.08),opacity .35s ease}
 .pk-slot.dealt{transform:translate(-50%,-50%) scale(1);opacity:1}
-/* Classic Hearthstone 5-Card Pentagon Positions */
+/* classic 5-Card Pentagon Positions */
 .pk-slot[data-idx="0"]{left:50%;top:26%}
 .pk-slot[data-idx="1"]{left:24%;top:35%}
 .pk-slot[data-idx="2"]{left:76%;top:35%}
@@ -1150,7 +1150,7 @@ button{font-family:inherit;cursor:pointer}
 .pk-back img{width:100%;height:100%;object-fit:cover;display:block}
 .pk-back::after{content:'';position:absolute;inset:0;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}
 
-/* Hearthstone Authentic Pre-Click Hover Rarity Aura Glow */
+/* classic Authentic Pre-Click Hover Rarity Aura Glow */
 .pk-slot:not(.revealed)[data-rar="common"]:hover .pk-back{border-color:#e2e8f0;box-shadow:0 0 24px rgba(226,232,240,.85),0 0 48px rgba(148,163,184,.55),0 14px 30px rgba(0,0,0,.85)}
 .pk-slot:not(.revealed)[data-rar="rare"]:hover .pk-back{border-color:#60a5fa;box-shadow:0 0 28px rgba(59,130,246,.95),0 0 60px rgba(37,99,235,.78),0 14px 30px rgba(0,0,0,.85)}
 .pk-slot:not(.revealed)[data-rar="rare"]:hover .pk-back::after{opacity:1;box-shadow:inset 0 0 28px rgba(96,165,250,.75)}
@@ -1205,7 +1205,7 @@ button{font-family:inherit;cursor:pointer}
 }
 
 
-/* ═══ HEARTHSTONE WOODEN BOX HUB (PC + MOBILE) ═══ */
+/* ═══ CLASSIC WOODEN BOX HUB (PC + MOBILE) ═══ */
 #hubScreen{z-index:85;background:radial-gradient(ellipse at 50% 42%,#1d3258 0%,#0d1b36 48%,#070d1c 100%);flex-direction:column;justify-content:space-between;padding:0!important;overflow:hidden}
 #hubScreen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 42px,rgba(0,0,0,.08) 42px 84px),linear-gradient(180deg,rgba(120,70,22,.42) 0%,transparent 12%,transparent 88%,rgba(80,45,12,.55) 100%);pointer-events:none}
 .hub-velvet-band{position:absolute;left:-5%;right:-5%;top:11%;bottom:13%;background:linear-gradient(176deg,#0f234a 0%,#1b3c75 35%,#10254d 68%,#091630 100%);border-top:5px solid #c99d42;border-bottom:5px solid #c99d42;box-shadow:0 0 60px rgba(0,0,0,.85),inset 0 0 90px rgba(0,0,0,.6);transform:rotate(-1.2deg);pointer-events:none}
@@ -1337,7 +1337,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes skullIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes skullPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 
-/* === TOOLTIP v2: [side cards][main card][tips] in one row (Hearthstone style) === */
+/* === TOOLTIP v2: [side cards][main card][tips] in one row (classic style) === */
 #preview.pv2{width:auto;display:none;gap:14px;align-items:flex-start}
 #preview.pv2.on{display:flex}
 #preview.pv2 .pv-main{position:relative;width:194px;height:272px;flex:none}
@@ -1474,7 +1474,7 @@ button{font-family:inherit;cursor:pointer}
 #clsModal .mull-x svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:4.4;stroke-linecap:round}
 #clsModal .mull-panel .mrow{gap:32px;margin-top:26px}
 @keyframes mullX{from{transform:translate(-50%,-50%) scale(2);opacity:0}}
-/* === HEARTHSTONE HAND: docked bottom-right (right of the Hero Power, above the mana bar) -> click to open at the bottom centre === */
+/* === CLASSIC HAND: docked bottom-right (right of the Hero Power, above the mana bar) -> click to open at the bottom centre === */
 #hand{left:400px;top:680px;width:800px;height:200px;transform-origin:0 0;transition:transform .32s cubic-bezier(.2,.85,.25,1)}
 #hand.docked{transform:translate(600px,34px) scale(.55);z-index:var(--z-hand);cursor:pointer}
 #hand.expanded{transform:none;z-index:var(--z-hand-open)}
@@ -1710,7 +1710,7 @@ button{font-family:inherit;cursor:pointer}
 /* stat numbers always readable: damaged Health stays crisp white on the red drop (it used to turn red-on-red) */
 .badge b{z-index:1;opacity:1;color:#fff}
 .badge b{-webkit-text-stroke:3px #120404;paint-order:stroke fill}
-/* Hearthstone's colours: white = full, red = damaged, green = raised above the card. The drop goes dark behind a red number so it stays readable */
+/* the classic colours: white = full, red = damaged, green = raised above the card. The drop goes dark behind a red number so it stays readable */
 .badge.damaged b{color:#ff7a5e;-webkit-text-stroke:3px #1c0202;text-shadow:0 2px 2px #000}
 .badge.damaged svg path:first-child{filter:brightness(.5) saturate(1.2)}
 .badge.buffed b{color:#5dff62;-webkit-text-stroke:3px #04180a}
@@ -1738,7 +1738,7 @@ button{font-family:inherit;cursor:pointer}
 .hud-row .hud-ver{margin-left:auto;padding-left:8px;font:700 11px system-ui,'Noto Sans Thai',sans-serif;color:#cdb98e;opacity:.9;white-space:nowrap}
 #hudMenu #hudUpdBtn{width:42px;height:42px;font-size:22px;display:grid;place-items:center}
 
-/* phones: Hearthstone-mobile proportions — minions ~25% bigger (their badges are counter-scaled already) */
+/* phones: classic-mobile proportions — minions ~25% bigger (their badges are counter-scaled already) */
 #clsRoot.compact .board{gap:8px}
 
 
@@ -1752,7 +1752,7 @@ button{font-family:inherit;cursor:pointer}
 #hand.desk{left:500px;top:772px;width:790px;height:200px;transform:scale(.76);transform-origin:0 0;z-index:var(--z-hand-desk)}
 #hand.desk .card.f2:not(:hover) .badge:is(.atk,.hp,.dur){translate:0 -52px} /* a resting card runs off the edge, as on a PC board; its numbers stay in sight */
 #hand.desk .card:hover{transform:translate3d(var(--hx),-33px,0) scale(2.3) rotate(0deg) skewY(calc(var(--ry,0deg)*-.24)) skewX(calc(var(--rx,0deg)*.14)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important;z-index:100!important}
-/* === PC layout (boardPick.js deskMode), measured on Hearthstone's own 16:9 screenshots: Hero 66-85 % of the height, hand from 87 % at the
+/* === PC layout (boardPick.js deskMode), measured on the classic own 16:9 screenshots: Hero 66-85 % of the height, hand from 87 % at the
    bottom centre, mana right of it, the enemy's hand top centre. The boards are BOARDS_PC, whose arch stands higher. === */
 #clsRoot.desk.desk #board-1{top:270px}#clsRoot.desk.desk #board-0{top:436px}
 #clsRoot.desk.desk #power-0{top:636px}#clsRoot.desk.desk #weapon-0{top:640px}
@@ -1813,7 +1813,7 @@ button{font-family:inherit;cursor:pointer}
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130'%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 58 L38 34 L41 18 L30 4'/%3E%3Cpath d='M50 58 L66 40 L78 36 L92 20'/%3E%3Cpath d='M50 58 L72 66 L96 62'/%3E%3Cpath d='M50 58 L60 84 L56 104 L64 126'/%3E%3Cpath d='M50 58 L34 76 L18 80 L4 96'/%3E%3Cpath d='M50 58 L26 52 L6 46'/%3E%3Cpath d='M38 34 L26 30' stroke-width='1.4'/%3E%3Cpath d='M60 84 L76 92' stroke-width='1.4'/%3E%3Cpath d='M34 76 L36 96' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
   filter:drop-shadow(0 0 3px #ffd9a0) drop-shadow(0 0 6px rgba(255,120,60,.8))}
 
-/* ---- History: Hearthstone pair  [actor] -> [target]  with damage badge and a red X on a killed target ---- */
+/* ---- History: classic pair  [actor] -> [target]  with damage badge and a red X on a killed target ---- */
 .h-pop.has-pair{flex-direction:column;align-items:center;gap:8px;--pk:1.05}
 .h-pair{display:flex;align-items:center;gap:8px}
 .h-pop .h-card.pair{width:calc(138px * var(--pk));height:calc(194px * var(--pk))}
@@ -1966,8 +1966,8 @@ button{font-family:inherit;cursor:pointer}
 #clsRoot:not(.compact) #enemyHand{left:1214px}
 #clsRoot:not(.compact) #enemyHandCount{left:1394px;transform:translateX(-50%);white-space:nowrap}
 
-/* ================= phones: Hearthstone's proportions =================
-   Measured on Hearthstone's phone screenshots in units of the screen height H (900 stage units = H):
+/* ================= phones: the classic proportions =================
+   Measured on the classic phone screenshots in units of the screen height H (900 stage units = H):
    hero 0.193 wide, 0.88 / 0.15 down · Hero Power 0.174, 0.193 right of the hero · minion 0.165 x 0.21, 0.212 apart, rows at 0.381 / 0.617
    · END TURN 0.206 x 0.094 · deck 0.10 x 0.187 · hand: HS_HAND in stage.js */
 #clsRoot.compact .hero .badge.hp,#clsRoot.compact .hero .badge.armor{scale:max(1,var(--hbk,1))}
@@ -1985,7 +1985,7 @@ button{font-family:inherit;cursor:pointer}
 #clsRoot.compact #endTurn{left:1282px;top:413px;width:186px;height:84px;border-radius:42px;font-size:25px;letter-spacing:0;z-index:30}
 #clsRoot.compact #endTurn::before{content:"";position:absolute;inset:-18px -12px} /* the finger's target stays >= 46 px tall */
 #clsRoot.compact #hand.docked .card .badge.cost,#clsRoot.compact #hand.docked .card .c-cost{scale:1.25}
-#clsRoot.compact #power-0 .pw-name{display:none} /* below the screen edge, as in Hearthstone; hold the Hero Power to read it */
+#clsRoot.compact #power-0 .pw-name{display:none} /* below the screen edge, as in classic; hold the Hero Power to read it */
 #clsRoot.compact #hand .card{transform-origin:50% 50%}
 #clsRoot.compact #hand.docked::before{content:"";position:absolute;left:-24px;top:-34px;width:calc(var(--hspan,800px) + 48px);height:260px}
 #clsRoot.compact #hand.docked{width:0}
