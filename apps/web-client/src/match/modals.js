@@ -14,10 +14,10 @@ export function mountModals(M) {
     const info = towerRunInfo(), r = info.run || {};
     if (won && info.state === 'active') {
       const nb = HEROES[r.boss] || {};
-      return `<div class="modal-sub">${L(`Weekly Run · ${r.wins} floor${r.wins === 1 ? '' : 's'} cleared. Next: ${nb.etFloorLabel || ''} ${nb.name || ''}`, `ลงหอคอยประจำสัปดาห์ · ผ่านแล้ว ${r.wins} ชั้น ถัดไป: ${nb.etFloorLabel || ''} ${nb.name || ''}`)}${st.auto ? L(' — AUTO continues…', ' — AUTO กำลังไปต่อ…') : ''}</div><button class="btn" id="runNext">${L('Next floor', 'ชั้นถัดไป')}</button>`;
+      return `<div class="modal-sub">${L(`Weekly Run · ${r.wins} floor${r.wins === 1 ? '' : 's'} cleared. Next: ${nb.etFloorLabel || ''} ${nb.name || ''}`, `ไต่บันไดประจำสัปดาห์ · ผ่านแล้ว ${r.wins} ชั้น ถัดไป: ${nb.etFloorLabel || ''} ${nb.name || ''}`)}${st.auto ? L(' — AUTO continues…', ' — AUTO กำลังไปต่อ…') : ''}</div><button class="btn" id="runNext">${L('Next floor', 'ชั้นถัดไป')}</button>`;
     }
     const left = info.nextAt ? formatCountdown(info.nextAt - Date.now()) : '';
-    return `<div class="modal-sub">${L(`Weekly Run over · ${r.wins || 0} floor${r.wins === 1 ? '' : 's'} cleared.${left ? ` Next run in ${left}.` : ''}`, `จบการลงหอคอยประจำสัปดาห์ · ผ่าน ${r.wins || 0} ชั้น${left ? ` ลงรอบใหม่ได้อีกใน ${left}` : ''}`)}</div>`;
+    return `<div class="modal-sub">${L(`Weekly Run over · ${r.wins || 0} floor${r.wins === 1 ? '' : 's'} cleared.${left ? ` Next run in ${left}.` : ''}`, `จบการไต่บันไดประจำสัปดาห์ · ผ่าน ${r.wins || 0} ชั้น${left ? ` ลงรอบใหม่ได้อีกใน ${left}` : ''}`)}</div>`;
   }
   // a Colossus's three skills: spent ones are struck out, the last one is chained until the other two are used
   const TITAN_ICO = {

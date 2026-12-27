@@ -239,11 +239,11 @@ export function recordMatchEconomy(won, oppKey, isBoss, ctx = {}) {
   return r;
 }
 export function formatReward(r) {
-  if (r && r.practice && !r.gold) return L('Practice fight: no rewards (Gold and Overlord card drops come from the Weekly Run).', 'โหมดซ้อม: ไม่มีรางวัล (Gold และการ์ด Overlord ได้จากการลงหอคอยประจำสัปดาห์เท่านั้น)');
+  if (r && r.practice && !r.gold) return L('Practice fight: no rewards (Gold and Overlord card drops come from the Weekly Run).', 'โหมดซ้อม: ไม่มีรางวัล (Gold และการ์ด Overlord ได้จากการไต่บันไดประจำสัปดาห์เท่านั้น)');
   if (!r || !r.won) return '';
   const lines = [];
   if (r.gold > 0) {
-    const notes = r.items.map((it) => it.k === 'threeWin' ? L(`3-win bonus +${it.g} G`, `โบนัสชนะ 3 ครั้ง +${it.g} G`) : it.k === 'tower' ? L(`Tower reward +${it.g} G`, `รางวัลหอคอย +${it.g} G`)
+    const notes = r.items.map((it) => it.k === 'threeWin' ? L(`3-win bonus +${it.g} G`, `โบนัสชนะ 3 ครั้ง +${it.g} G`) : it.k === 'tower' ? L(`Tower reward +${it.g} G`, `รางวัลบันได +${it.g} G`)
       : L(`Quest "${questName(it)}" +${it.g} G`, `เควสต์ "${questName(it)}" +${it.g} G`));
     lines.push(`🪙 +${r.gold} G (${notes.join(' · ')}) · ${L('Total', 'รวม')} ${r.total} G`);
   } else if (!r.threeWinCapped) lines.push(L(`3-win bonus: ${r.winsTowardBonus}/3 (+${THREE_WIN_GOLD} G)`, `ชนะครบ 3 ครั้ง: ${r.winsTowardBonus}/3 (+${THREE_WIN_GOLD} G)`));
@@ -568,7 +568,7 @@ export function mountMeta(box, screen, back) {
         <div class="jr-three"><b>${L('3-win bonus', 'ชนะครบ 3 ครั้ง')}</b><span class="jr-pips">${[0, 1, 2].map((i) => `<i class="${i < s.winsTowardBonus ? 'on' : ''}"></i>`).join('')}</span><span class="jr-gain">${ic('gold')}+${THREE_WIN_GOLD} G</span></div>
         <div class="jr-three"><b>${L('Win Gold today', 'Gold จากการชนะวันนี้')}</b>${bar(s.dailyWinGold, DAILY_WIN_GOLD_CAP)}<span class="jr-gain">${s.dailyWinGold}/${DAILY_WIN_GOLD_CAP} G</span></div>
         <div class="jr-save"><button id="exp" class="mt-btn" type="button">${ic('copy')}<span>${L('Back up save', 'สำรองข้อมูล')}</span></button><button id="imp" class="mt-btn" type="button">${ic('install')}<span>${L('Restore save', 'กู้คืนข้อมูล')}</span></button></div></section>
-      <section class="jr-panel"><h3>${L('Overlord cards', 'การ์ด Overlord')} <u>${got}/${all.length}</u></h3><p>${L('0.01% drop from each boss of the Weekly Run', 'ดรอป 0.01% จากบอสแต่ละตัวในการลงหอคอยประจำสัปดาห์')}</p>
+      <section class="jr-panel"><h3>${L('Overlord cards', 'การ์ด Overlord')} <u>${got}/${all.length}</u></h3><p>${L('0.01% drop from each boss of the Weekly Run', 'ดรอป 0.01% จากบอสแต่ละตัวในการไต่บันไดประจำสัปดาห์')}</p>
         <div class="jr-mvp">${all.map(([, cid]) => `<span class="${has(cid) ? 'got' : ''}" title="${esc(cards[cid].name)}"><img src="${asset(manifest.CARD_ARTS[cards[cid].artKey])}" alt="" loading="lazy">${has(cid) ? '' : ic('lock')}<small>${esc(cards[cid].name)}</small></span>`).join('')}</div></section></main>`);
     box.querySelector('#exp').onclick = () => exportModal(L('Back up save', 'สำรองข้อมูล'), exportSaveCode(loadEcon()), L('Keep this code somewhere safe. It holds your cards, decks, Gold and progress.', 'เก็บโค้ดนี้ไว้ในที่ปลอดภัย มีการ์ด เด็ค Gold และความคืบหน้าทั้งหมด'));
     box.querySelector('#imp').onclick = () => importModal(L('Restore save', 'กู้คืนข้อมูล'), L('This replaces everything on this device.', 'ข้อมูลในเครื่องนี้จะถูกแทนที่ทั้งหมด'), (code) => { try { importSaveCode(code); } catch (e) { return /room/.test(e.message) ? L('This device is out of storage space.', 'พื้นที่ในเครื่องเต็ม') : L('This is not a valid save code.', 'Save Code ไม่ถูกต้อง'); } journal(); return ''; });

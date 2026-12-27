@@ -170,7 +170,7 @@ export function mountHub(root) {
         <button id="bMute" class="hwb-pill icon" type="button" aria-label="${isMuted() ? L('Sound off', 'ปิดเสียง') : L('Sound on', 'เปิดเสียง')}">${ic(isMuted() ? 'soundOff' : 'soundOn')}</button><button id="bLang" class="hwb-pill" type="button">${ic('globe')}<span>${isTH() ? 'ไทย' : 'EN'}</span></button><button id="bSet" class="hwb-pill icon" type="button" aria-label="${L('Settings', 'ตั้งค่า')}">${ic('gear')}</button></div>
       <div class="hwb-box"><div class="hwb-title"><span>STAIRBOUND</span></div>
         ${mode('bDuel', 'sword', L('Duel', 'ดวลการ์ด'), L('Choose your deck and duel the AI', 'เลือกเด็คแล้วดวลกับ AI'))}
-        ${mode('bTower', 'tower', L('The Long Stair', 'หอคอยไร้สิ้นสุด'), L('Climb 23 Overlord bosses · Weekly Run', 'ไต่ 23 บอส Overlord · ลงได้สัปดาห์ละครั้ง'))}
+        ${mode('bTower', 'tower', L('The Long Stair', 'บันไดไร้สิ้นสุด'), L('Climb 23 Overlord bosses · Weekly Run', 'ไต่ 23 บอส Overlord · ลงได้สัปดาห์ละครั้ง'))}
         ${mode('bPvp', 'shield', L('PvP Arena', 'สนาม PvP'), L('Duel other players', 'ดวลกับผู้เล่นคนอื่น'), true)}</div>
       <nav class="hwb-bar">${dock('bCol', 'book', L('My Collection', 'คลังการ์ด'))}${dock('bPacks', 'pack', L('Open Packs', 'เปิดซอง'), s.packs ? `<i class="hwb-count">${s.packs}</i>` : '')}${dock('bShop', 'shop', L('Shop', 'ร้านค้า'))}${dock('bJournal', 'quest', L('Journal', 'เควสต์'), questsOpen ? '<i class="hwb-dot"></i>' : '')}</nav>
       <button id="bVer" class="hwb-ver" type="button" title="${L('Check for updates', 'ตรวจหาอัปเดต')}">${versionLabel()} ${ic('refresh')}</button></div>`;
@@ -195,7 +195,7 @@ export function mountHub(root) {
   function offer(instead) {
     const m = waiting(); if (!m) return instead && instead();
     const run = m.opts.towerRun, w = modal({ title: L('Continue your match?', 'เล่นแมตช์ที่ค้างต่อไหม?'),
-      body: `<div class="wl-art" aria-hidden="true"><img src="${portrait(m.g.players[0].heroId)}" alt=""><i>VS</i><img src="${portrait(m.g.players[1].heroId)}" alt=""></div><p><b>${esc(HEROES[m.g.players[0].heroId]?.name || '')} VS ${esc(HEROES[m.opp].name)}</b> · ${L('Turn', 'เทิร์น')} ${Math.max(1, Math.ceil(m.g.turn / 2))} · ${L('Health', 'เลือด')} ${m.g.players[0].hp} : ${m.g.players[1].hp}${run ? ` · ${L('Weekly Run', 'หอคอยประจำสัปดาห์')}` : ''}</p>${run ? `<p>${L('Giving up ends your Weekly Run.', 'ถ้ายอมแพ้ การลงหอคอยประจำสัปดาห์จะจบ')}</p>` : ''}
+      body: `<div class="wl-art" aria-hidden="true"><img src="${portrait(m.g.players[0].heroId)}" alt=""><i>VS</i><img src="${portrait(m.g.players[1].heroId)}" alt=""></div><p><b>${esc(HEROES[m.g.players[0].heroId]?.name || '')} VS ${esc(HEROES[m.opp].name)}</b> · ${L('Turn', 'เทิร์น')} ${Math.max(1, Math.ceil(m.g.turn / 2))} · ${L('Health', 'เลือด')} ${m.g.players[0].hp} : ${m.g.players[1].hp}${run ? ` · ${L('Weekly Run', 'บันไดประจำสัปดาห์')}` : ''}</p>${run ? `<p>${L('Giving up ends your Weekly Run.', 'ถ้ายอมแพ้ การไต่บันไดประจำสัปดาห์จะจบ')}</p>` : ''}
         <div class="mm-row"><button class="mt-btn" data-drop type="button">${L('Give up', 'ยอมแพ้')}</button><button class="mt-btn gold" data-cont type="button">${ic('sword')}<span>${L('Continue', 'เล่นต่อ')}</span></button></div>` });
     w.el.querySelector('[data-drop]').onclick = () => { if (run) endTowerRun(); clearMatch(); w.close(); if (instead && !run) instead(); else hub(); };
     w.el.querySelector('[data-cont]').onclick = () => { w.close(); goOn(); };

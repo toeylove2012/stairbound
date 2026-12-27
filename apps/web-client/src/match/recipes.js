@@ -33,7 +33,7 @@ export const RECIPES = {
     { file: O('bell_toll'), delayMs: 0, gain: 1, rate: LOW, hp: 120 }, { file: O('shockwave'), delayMs: 130, gain: 1.25, rate: LOW, hp: 60 }, { file: O('sub_drop'), delayMs: 134, gain: 0.6, rate: LOW }] },
   dark_boss_entry: { name: ['Dark Boss Entry', 'บอสความมืดลงสนาม'], when: ['Lord of the Last Candle, Baphomet, Beelzebub land', 'Lord of the Last Candle, Baphomet, Beelzebub ลงสนาม'], hit: 420, layers: [
     { file: O('dark_rise'), delayMs: 0, gain: 0.95, rate: LOW, hp: 110 }, { file: F('shrine_bell'), delayMs: 420, gain: 1.15, rate: LOW }, { file: O('wail'), delayMs: 470, gain: 0.35, rate: [0.84, 0.92] }] },
-  boss_phase: { name: ['Boss Phase 2', 'บอสเข้าเฟส 2'], when: ['A tower boss reaches phase 2', 'บอสหอคอยเข้าเฟส 2'], hit: 0, layers: [
+  boss_phase: { name: ['Boss Phase 2', 'บอสเข้าเฟส 2'], when: ['A tower boss reaches phase 2', 'บอสบันไดเข้าเฟส 2'], hit: 0, layers: [
     { file: O('shockwave'), delayMs: 0, gain: 1.05, rate: LOW }, { file: O('bell_toll'), delayMs: 40, gain: 0.75, rate: [0.8, 0.88] }] },
   secret: { name: ['Secret Trigger', 'กับดักทำงาน'], when: ['A Secret is revealed', 'กับดักลับเปิดเผย'], hit: 0, layers: [
     { file: O('seal_stamp'), delayMs: 0, gain: 0.9, rate: R }, { file: O('wail'), delayMs: 60, gain: 0.5, rate: LOW }] },

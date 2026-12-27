@@ -79,7 +79,7 @@ export function openInspect(host, id, { onClose, held = false } = {}) { // held:
     const keepStarter = n <= (STARTER_COPIES[id] || 0); // Starter Original copies (like Hearthstone Basic) can't be disenchanted
     const lore = RO_LOCATION_LORE[id] ? (isTH() ? RO_LOCATION_LORE[id].loreTh : RO_LOCATION_LORE[id].loreEn) : (isTH() && c.flavorTH) || c.flavor || '';
     const kws = cardKeywords(c); if (c.type === 'location') kws.push('location'); if (c.type === 'weapon') kws.push('weapon');
-    const setName = c.mvpDrop ? L('The Long Stair Overlord', 'Overlord หอคอยไร้สิ้นสุด') : STARTER_OF[id] ? L('Core · Starter', 'ชุดหลัก · เริ่มต้น') : L('Core', 'ชุดหลัก');
+    const setName = c.mvpDrop ? L('The Long Stair Overlord', 'Overlord บันไดไร้สิ้นสุด') : STARTER_OF[id] ? L('Core · Starter', 'ชุดหลัก · เริ่มต้น') : L('Core', 'ชุดหลัก');
     const cls = (c.cardClass || 'neutral') === 'neutral' ? L('Neutral', 'ทั่วไป') : HEROES[c.cardClass]?.name || c.cardClass;
     const z = zoom();
     // unowned look: spectral blue when it can be crafted right now, dim grey when Dust is short or it is an Overlord card

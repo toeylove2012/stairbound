@@ -21,7 +21,7 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 
 ## OPEN
 - Godot needs `downloads.godotengine.org`, `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com`, `dl.google.com` allowed in claude.ai > Settings > Capabilities, then a NEW chat: this one cannot download it.
-- 93 pictures are stand-ins (28 Dec 2026; #23-#46 are in) (`ow/soon_*.webp`). Real ones: `tools/new_art.json` lists the file names, `python3 tools/take_new_art.py <folder>` puts a batch in.
+- 81 pictures are stand-ins (28 Dec 2026; #23-#58 are in) (`ow/soon_*.webp`). Real ones: `tools/new_art.json` lists the file names, `python3 tools/take_new_art.py <folder>` puts a batch in.
 - Films of guest minions wait for their new pictures (eye positions belong to the picture): `FILM_OF` in `classic/stage/film.js` skips a card whose picture is a stand-in.
 - Ultimate scenes of the four new trades, own designs. Film shaders compile at play time: warm them up at the start of a match.
 - VFX technique the owner wants kept in mind (28 Dec 2026, NOT to be built yet): the game stays 2D and turn-based; a big skill is a real-time 3D scene (Three.js / WebGL 2) laid over the board, about 8 s, one at a time. Own VFX kit: GLSL shaders, particles, instancing, bloom. What the reference clip does well: one dark round floor and a fixed high camera for every skill; each skill is ONE object with a story (bell, butterfly, giant hand, scroll, tea bowls), never "a bigger explosion"; three acts: a drawing on the floor shows the area, the object strikes in rhythm, then the object itself breaks; one or two colours per skill, the rest nearly black. Take the method, never its designs or names.
