@@ -438,5 +438,20 @@
  "trial_of_the_hunter.webp": "wind",
  "unstable_core.webp": "fire",
  "war_gear_license.webp": "fire",
- "way_of_the_wilds.webp": "wind"
+ "way_of_the_wilds.webp": "wind",
+ "comet_shard.webp": "bolt",
+ "copycat.webp": "venom",
+ "creeping_frost.webp": "ice",
+ "dirty_needle.webp": "venom",
+ "dragonfire.webp": "fire",
+ "faith_shield.webp": "holy",
+ "fire_bolt.webp": "fire",
+ "iron_bash.webp": "dust",
+ "light_fingers.webp": "mist",
+ "lions_radiance.webp": "holy",
+ "mind_wave.webp": "ice",
+ "spinning_blades.webp": "venom",
+ "sweeping_blow.webp": "dust",
+ "twin_daggers.webp": "venom",
+ "unravel.webp": "star"
 }
