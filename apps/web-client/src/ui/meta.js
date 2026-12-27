@@ -52,6 +52,7 @@ const PACK_FULLBLEED = `
 #packModal.pk-full .pk-stone-socket{background:none;border:0;box-shadow:none;justify-content:flex-end;padding-bottom:0;height:176px;width:230px;margin-top:-30px}#packModal.pk-full .pk-socket-rune{display:none}#packModal.pk-full .pk-altar-txt{font-size:13px!important;color:#ffe3a0!important;letter-spacing:.02em}
 #packModal.pk-full .pk-altar.drag-over{transform:scale(1.05);filter:drop-shadow(0 26px 30px #000c) drop-shadow(0 0 26px #ffcf6acc)}#packModal.pk-full .pk-altar.drag-over .pk-stone-socket{box-shadow:none}
 #packModal.pk-full .pk-shop-orb{width:auto;height:auto;flex-direction:row;gap:8px;padding:11px 20px;border:0;border-radius:0;background:linear-gradient(180deg,#8a5a24,#4a2c10);box-shadow:inset 0 0 0 2px #e2b765,0 8px 18px #000a;clip-path:polygon(7px 0,calc(100% - 7px) 0,calc(100% - 7px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 7px) calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,7px calc(100% - 7px),0 calc(100% - 7px),0 7px,7px 7px)}
+@media (max-height:520px){#packModal.pk-full .pk-altar{width:330px;height:322px;margin-top:26px}#packModal.pk-full .pk-runes i{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-180px)!important}}
 /* beat 1: the pack lands; the lights flare and race round the altar (0.45s) */
 #packModal.pk-full .pk-altar.placed .pk-altar-pack{display:block;animation:pkLand .3s cubic-bezier(.2,1.4,.4,1)}
 #packModal.pk-full .pk-altar.placed .pk-stone-socket{display:none}

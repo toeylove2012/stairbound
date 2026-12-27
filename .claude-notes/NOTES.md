@@ -10,6 +10,10 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - 27 Dec 2026 · every picture follows `ART_RULES.md`: one style text word for word, one head size for all heroes.
 - 28 Dec 2026 · Stairbound goes to Godot (owner's words: "stairbound ใช้ godot นะ"). First step is the trial scene in `GODOT_TRIAL.md`; the web game in this repo stays playable and is the reference for rules, data and look until the Godot version can replace it. Goal: big skill films, smooth, Play Store too.
 - Owner writes Thai on a phone: short answers, clips or pictures before a visual change goes in.
+- 28 Dec 2026: no stand-in picture is left (#1-#141 are painted in the locked style by Gemini, `tools/new_art.json`). New ones: `python3 tools/take_new_art.py <folder>`, `make_motion_maps.py`, `node tools/media_lock.mjs`. `ow_hero_*` files are square, the rest 4:3.
+- The stair is the brand, so the UI says it: menu plates climb, a pack deals its five cards as a flight, Mana is ten lit steps (`.gems`, `.hm-gems`), the tower's progress is 23 steps, packs open on the same stepped landing the decks lie on, END TURN is a stepped brass plate.
+- Six finishers of our own in `fx/ownFilms.js` (prism, kaleido, flambe, lastcut, banquet, symphony), made of the card's own picture. The six older ones that followed an anime are deleted, do not bring them back. The prism film uses a cut gem, not a triangle: a triangle with a rainbow is a famous album cover.
+- Panels of the menu are indigo glass (70 %), so the painted hall behind stays visible.
 
 ## TRIED
 - Gemini (the owner's chat, model Neon, in the app's own browser pane): Claude types the order, Gemini paints 12 pictures and packs one zip with the right file names, about 5-8 minutes a batch · works, one hand in the whole batch. The in-app browser pane blocks its download button (new tab); Chrome with the Claude extension works: open the chat at gemini.google.com/u/0, click Download, the zip lands in Downloads. `take_new_art.py` puts it in.
@@ -20,10 +24,8 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - CI draws slowly · two timing checks failed 3 runs with the same 17 ms median frame · limits widened with QA_SLOW, passed.
 
 ## OPEN
+- Film shaders compile at play time: warm them up at the start of a match.
 - Godot needs `downloads.godotengine.org`, `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com`, `dl.google.com` allowed in claude.ai > Settings > Capabilities, then a NEW chat: this one cannot download it.
-- 69 pictures are stand-ins (28 Dec 2026; #23-#70 are in) (`ow/soon_*.webp`). Real ones: `tools/new_art.json` lists the file names, `python3 tools/take_new_art.py <folder>` puts a batch in.
-- Films of guest minions wait for their new pictures (eye positions belong to the picture): `FILM_OF` in `classic/stage/film.js` skips a card whose picture is a stand-in.
-- Ultimate scenes of the four new trades, own designs. Film shaders compile at play time: warm them up at the start of a match.
 - VFX technique the owner wants kept in mind (28 Dec 2026, NOT to be built yet): the game stays 2D and turn-based; a big skill is a real-time 3D scene (Three.js / WebGL 2) laid over the board, about 8 s, one at a time. Own VFX kit: GLSL shaders, particles, instancing, bloom. What the reference clip does well: one dark round floor and a fixed high camera for every skill; each skill is ONE object with a story (bell, butterfly, giant hand, scroll, tea bowls), never "a bigger explosion"; three acts: a drawing on the floor shows the area, the object strikes in rhythm, then the object itself breaks; one or two colours per skill, the rest nearly black. Take the method, never its designs or names.
 - Name check: "Stairbound" is one letter from Starbound, and a small itch.io game has the same name. No trademark search done.
 - Names that are ordinary words but come from the old game's skill list (Frost Diver, Envenom, Flip Tatami, Energy Coat, Elder Willow, Spell Breaker ...): rename before the release.
