@@ -1,11 +1,7 @@
 // The finishers of the two Glasswright and Infernal Chef classes as short films, made from the card's art (u_card) and the Hero's portrait (u_art).
 // Same rules as the Colossus film in ultimate.js: one WebGL canvas that lives only while the film runs, every frame a function of time,
 // (full-screen flashes are kept to three or fewer in any second), and the last scene tears itself open (alpha) so the damage lands on the real board underneath.
-//   purple  two printing plates · blue and red fall into each other · the sphere · it eats the screen
-//   void    into his eye, again and again · the sign and the black hole · falling through infinity · everything stops · it shatters
-//   fuga    a woodblock print that burns · the bow of fire · the arrow · one spark in the dark · the furnace
-//   world   one line over the real board · a sleeping city · one line · the picture itself comes apart
-//   shrine  blood over the real board · the shrine rises out of the blood · every cut · what is left falls away
+// Our own six (prism, kaleido, flambe, lastcut, banquet, symphony) are in ownFilms.js.
 import { bakeNoise } from './gl.js';
 import { VERT, HEAD } from './ultimate.js';
 import { OWN_SCENES, OWN_SPECS } from './ownFilms.js';

@@ -19,7 +19,7 @@ const STRIKE = {
   sig_acid_demo: ['fire', 'roAcidBomb', 'poison'], th_v_splash: ['poison', 'roAcidBomb', 'poison'], 'power:alchemist': ['poison', 'roAcidBomb', 'poison'], ar_arr_show: ['arrow', 'roArrowShower', 'wind'], ar_arr_strm: ['arrow', 'roArrowShower', 'wind'], sig_severe_rainstorm: ['arrow', 'roArrowShower', 'wind'], 'power:ranger': ['arrow', 'roArrowShower', 'wind'],
   gs_desper: ['bullet', 'roDesperado', 'bullet'], gs_rapid_s: ['bullet', 'roDesperado', 'bullet'], gs_firednc: ['bullet', 'roDesperado', 'bullet'], nj_huuma: ['physical', 'roHuumaShuriken', 'wind'], nj_sw_pet: ['shadow', 'roHuumaShuriken', 'wind'], sig_esma_barrage: ['arcane', 'roSoulEsma', 'arcane'], 'power:soul_linker': ['arcane', 'roSoulEsma', 'arcane'], 'power:soul_reaper': ['arcane', 'roSoulEsma', 'arcane'],
   // the Glasswright / the Infernal Chef: painted techniques (fx/jjk.js); their fighters use the shared kinds, read off the art like everyone else's
-  jjk_blue: ['lightning', 'jjkBlue', 'lightning'], jjk_red: ['fire', 'jjkRed', 'red'], jjk_hollow_purple: ['shadow', 'purple', 'shadow'], jjk_black_flash: ['physical', 'blackFlash', 'red'], sk_dismantle: ['physical', 'dismantle', 'red'], art_suk_dismantle: ['physical', 'dismantle', 'red'],
+  jjk_blue: ['lightning', 'jjkBlue', 'lightning'], jjk_red: ['fire', 'jjkRed', 'red'], jjk_hollow_purple: ['holy', 'beam', 'holy'], jjk_black_flash: ['physical', 'blackFlash', 'red'], sk_dismantle: ['physical', 'dismantle', 'red'], art_suk_dismantle: ['physical', 'dismantle', 'red'],
   sk_cleave: ['physical', 'cleaveWeb', 'red'], sk_fuga: ['fire', 'fuga', 'fire'], sk_world_slash: ['physical', 'worldSlash', 'red'], sk_malevolent_shrine: ['physical', 'shrineCuts', 'red'], art_jjk_six_eyes: ['lightning', 'beam', 'lightning'],
   jjk_nobara: ['physical', 'axe', 'ice'], jjk_nanami: ['holy', 'slash', 'gold'], jjk_02s_domain: ['arcane', 'crystal', 'arcane'], jjk_simple_domain: ['ice', 'crystal', 'frost'], sk_domain_amp: ['ice', 'crystal', 'frost'], sk_jogo: ['fire', 'breath', 'fire'],
   // One motion per way of attacking, read off the art and the skill it is named after (fx/moves.js)
@@ -45,7 +45,7 @@ const AIM = {
 export const unforged = (id) => String(id).replace(/_forged$/, ''); // a forged card moves, strikes and sounds like the card it was
 export const aimOf = (id) => AIM[unforged(id)] || null;
 export const strikeOf = (d) => { const k = d && (STRIKE[unforged(d.id)] || STRIKE[d.artKey]); return k && k[1] ? k : null; };
-export const BIG_HIT = new Set(['purple', 'fuga', 'worldSlash', 'shrineCuts', 'roGrandCross', 'roDiamondDust', 'roVermilion']); // the finishers: black-and-white frame, hard camera, long shake
+export const BIG_HIT = new Set(['fuga', 'worldSlash', 'shrineCuts', 'roGrandCross', 'roDiamondDust', 'roVermilion']); // the finishers: black-and-white frame, hard camera, long shake
 export function vfxStyleOf(d){
   if (!d) return 'arcane';
   if (!STRIKE[unforged(d.id)] && /^art_(jjk|suk)_/.test(d.artKey || '')) return STRIKE[d.artKey][0];

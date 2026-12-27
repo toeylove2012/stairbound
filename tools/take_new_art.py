@@ -4,7 +4,7 @@
     python3 tools/take_new_art.py <folder>        then: python3 tools/make_motion_maps.py && node tools/media_lock.mjs
 
 new_art.json "to": new picture -> the old picture it stands for. Every card, Hero Power and portrait that used the old one gets the new one
-(public/assets/ow/, sharp copy in ow/hd/). The old picture goes with its sharp copy, its motion map and its golden clip.
+(public/assets/ow/, sharp copy in ow/hd/). A Hero's face (ow_hero_*.png) is square, everything else 4:3. The old picture goes with its sharp copy, its motion map and its golden clip.
 A second try of a picture that is in already gets the next name (_v2, _v3): browsers keep pictures by name for good."""
 import glob, json, os, re, subprocess, sys
 from PIL import Image
@@ -21,8 +21,8 @@ for src in sorted(glob.glob(sys.argv[1] + '/ow_*.png')):
     name = f[3:-4]
     if old.startswith('/assets/ow/') and '/soon_' not in old and tracked(PUB + old): v = int((re.search(r'_v(\d+)\.webp$', old) or [0, 1])[1]) + 1; name += f'_v{v}'
     new = f'/assets/ow/{name}.webp'; im = Image.open(src).convert('RGB'); w, h = im.size
-    q = min(w / 4, h / 3); cw, ch = round(q * 4), round(q * 3); im = im.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2)); im.thumbnail((1920, 1440), Image.LANCZOS)
-    im.resize((640, 480), Image.LANCZOS).save(f'{OW}/{name}.webp', quality=86, method=6); im.save(f'{OW}/hd/{name}.webp', quality=86, method=6)
+    hero = name.startswith('hero_'); q = min(w, h) / 12 if hero else min(w / 4, h / 3) / 3; cw, ch = round(q * 12), round(q * (12 if hero else 9)); im = im.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2)); im.thumbnail((1024, 1024) if hero else (1920, 1440), Image.LANCZOS)
+    im.resize((512, 512) if hero else (640, 480), Image.LANCZOS).save(f'{OW}/{name}.webp', quality=86, method=6); im.save(f'{OW}/hd/{name}.webp', quality=86, method=6)
     keep = art.get('keepOld', {}).get(f, []); users = []  # users that get a picture of their own from another file
     for part in ('CARD_ARTS', 'PORTRAITS'):
         for k, u in man[part].items():

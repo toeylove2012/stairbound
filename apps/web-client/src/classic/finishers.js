@@ -10,7 +10,7 @@ export const BY_WAY = { cut: 'split', thrust: 'pierce', smash: 'shatter', claw: 
 export const BY_STRIKE = {
   ball: 'shatter', axe: 'split', club: 'shatter', slash: 'split', shuriken: 'split', breath: 'burn', meteor: 'burn', crystal: 'shatter', beam: null,
   roMagnumBreak: 'burn', roGrandCross: 'light', roMeteor: 'burn', roDiamondDust: 'frozen', roVermilion: 'zap', roAsura: 'launch', roSonicBlow: 'rip', roSonicRush: 'rip', roStripShadow: 'void', roMammonite: 'squash', roAcidBomb: 'melt', roArrowShower: 'pierce', roDesperado: 'pierce', roHuumaShuriken: 'split', roSoulEsma: 'void',
-  jjkBlue: 'void', jjkRed: 'launch', purple: 'void', blackFlash: 'shatter', dismantle: 'split', cleaveWeb: 'rip', fuga: 'burn', worldSlash: 'split', shrineCuts: 'rip',
+  jjkBlue: 'void', jjkRed: 'launch', blackFlash: 'shatter', dismantle: 'split', cleaveWeb: 'rip', fuga: 'burn', worldSlash: 'split', shrineCuts: 'rip',
   mvVenomKnife: 'melt', mvKunai: 'burn', mvArrow: 'pierce', mvFocus: 'pierce', mvFeatherShot: 'pierce', mvCondor: 'rip', mvNue: 'zap', mvSound: 'shatter', mvSkyBolt: 'zap', mvColdBolt: 'frozen', mvSpearRain: 'frozen', mvLex: 'light', mvSolar: 'burn', mvSpears: 'pierce', mvTrap: 'frozen', mvDisarm: 'pierce',
   mvCart: 'launch', mvTatami: 'squash', mvWater: 'frozen', mvBlossom: 'burn', mvMist: 'void', mvLoop: 'void', mvPlasma: 'burn', mvHeat: 'burn', mvTrack: 'pierce', mvSnake: 'chomp', mvVines: 'rip', slVital: 'pierce', slMutilate: 'split', slRuler: 'squash', slTusk: 'burn', slDomain: 'void', slVenom: 'melt', slWave: 'split'
 };

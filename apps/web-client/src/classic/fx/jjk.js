@@ -32,17 +32,6 @@ export function createTechniques({ add, run, after, times, safe, sfx, base, shak
         rays(p.x, p.y, 20, 70, 380, 1, 'red', 0.3); boltRing(p.x, p.y, 110, 'red', 5); chunks(p.x, p.y + 30, 12, 'stone', { size: 11, speed: 520, up: 260 }); dust(p.x, p.y + 34, 9, 56, 420); base.addDecal(p.x, p.y + 30, 'scorch', 86); shake(12); camera(p, 1.2);
       });
     },
-    // Hollow Technique: Purple. Blue and Red circle each other, become one, and the thing that is left erases the row
-    purple(from, pts, { power }) {
-      const c = mid(pts), M = 0.52, D = 0.46, h = { x: from.x, y: from.y - 34 }, b = orb(SPR.blue, h.x, h.y, 54, 'lightning', M + 0.02), r = orb(SPR.red, h.x, h.y, 54, 'red', M + 0.02); base.stageDim(0.62, M + D + 0.5, 0.14, 0.5); sfx('cue', 'charge_up', { rate: 0.95 / (M + D), vol: 1.2, jitter: 0 }, ['cast', 'shadow']); light(h.x, h.y, 620, 'shadow', M + D, 0.5);
-      return safe(run(M, (u, dt) => { const a = -Math.PI / 2 + u * u * 15, R = 128 * (1 - u) ** 0.8; [[b, 1], [r, -1]].forEach(([q, s]) => { if (!q) return; q.x = h.x + Math.cos(a) * R * s; q.y = h.y + Math.sin(a) * R * 0.62 * s; q.w = q.h = 58 + 14 * u; q.rot += dt * 9 * s; }); if (b && r && Math.random() < 0.7) arc(b, r, { pal: u > 0.5 ? 'shadow' : 'lightning', w: 9, jag: 26, segs: 7, forks: 1, life: 0.08 }); if (u > 0.55) rays(h.x, h.y, 3, 90, 210, -1, 'shadow', 0.17); }), M).then(() => {
-        const o = orb(SPR.purple, h.x, h.y, 90, 'shadow', D + 0.05, { layer: 3 }); sfx('impact', 'shadow', 1); sfx('vsSlam'); glow(h.x, h.y, 220, 'shadow', 0.18); shake(8);
-        return safe(fly(o, h, c, D, 96, 190, 2.4, (x, y, u) => { glow(x, y, 150 + 80 * u, 'shadow', 0.12, { alpha: 0.4 }); boltRing(x, y, 90 + 70 * u, Math.random() < 0.5 ? 'shadow' : 'lightning', 1); chunks(x + rnd(-120, 120), y + rnd(40, 110), 1, 'stone', { size: 8, speed: 60, up: 190 }); smoke(x + rnd(-60, 60), y + rnd(-40, 60), rnd(40, 70), { pal: 'shadow', alpha: 0.5, life: 0.5 }); }), D);
-      }).then(() => {
-        land('hollow_purple', () => { sfx('cue', 'boom', { jitter: 0 }, ['aoe', 'shadow', 1.2]); sfx('impact', 'shadow', 1.5); }); sprite(SPR.purple, c.x, c.y, 260, { grow: 2.1, life: 0.72, vrot: 1.4, env: [0.02, 0.35], layer: 3 }); glow(c.x, c.y, 620, 'shadow', 0.3, { grow: 1.4 }); [0, 0.09, 0.2].forEach((d, i) => add(K.ring, c.x, c.y, { w: 110, grow: 7 - i, q: 0.07, pal: i === 1 ? 'arcane' : 'shadow', life: 0.62, add: 0.4, delay: d, squash: 0.62 }));
-        boltRing(c.x, c.y, 240, 'shadow', 10); rays(c.x, c.y, 34, 120, 620, 1, 'shadow', 0.36); pts.forEach((p, i) => after(i * 0.02, () => { glow(p.x, p.y, 130, 'shadow', 0.24); chunks(p.x, p.y + 20, 7, 'stone', { size: 10, speed: 420, up: 280 }); base.addDecal(p.x, p.y + 32, 'crack', 80); })); fissure({ x: c.x, y: c.y + 40 }, 9, 420, 'shadow', 0.6); shake(12 + 6 * power);
-      });
-    },
     // Black Flash: one frame of nothing, then the blow and the black lightning after it
     blackFlash(from, pts, { k }) {
       const p = pts[0], dir = Math.atan2(p.y - from.y, p.x - from.x); sfx('throw', 'physical'); run(0.12, (u) => times(3, () => add(K.streak, from.x + (p.x - from.x) * u + rnd(-20, 20), from.y + (p.y - from.y) * u + rnd(-20, 20), { w: 60, h: 4, rot: dir, pal: 'red', life: 0.14, add: 0.4, env: [0, 0.2] })));
