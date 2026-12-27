@@ -1,0 +1,29 @@
+# NOTES
+Read this first. Fix or delete a line that is wrong or old. No tokens, keys or private data in here.
+
+## DECISIONS
+- 28 Dec 2026 · new repo `stairbound`, started without the old history: the old public repo (`ro-card-duel-v2`, last commit of branch `stairbound`) keeps anime and RO pictures in its past, and deleting files there does not remove them.
+- 28 Dec 2026 · nothing goes online by itself: `pages.yml` runs only by hand, after a clear yes from the owner. The old site stays up until this one is ready.
+- 28 Dec 2026 · all sounds cut from anime and games are out (142 files). Ours are synthesised (`tools/make_own_sfx.py`, `make_film_sfx.py`); the two songs come from Gemini. A test refuses any other sound file.
+- 28 Dec 2026 · ids (`jjk_`, `sk_`, `rz_`, `sl_`, `mvp_card_`) and save keys (`ro_*`) stay for now, because saves point at them. They still carry old names in public code: rename them with a save migration before the release.
+- 27 Dec 2026 · everything a player reads, sees or hears is our own: names, worlds, boards, looks. Mechanics and numbers unchanged. Base 30 Health of classes and tower bosses unchanged; balance 45-55 %, tuning stopped.
+- 27 Dec 2026 · every picture follows `ART_RULES.md`: one style text word for word, one head size for all heroes.
+- 28 Dec 2026 · Stairbound goes to Godot (owner's words: "stairbound ใช้ godot นะ"). First step is the trial scene in `GODOT_TRIAL.md`; the web game in this repo stays playable and is the reference for rules, data and look until the Godot version can replace it. Goal: big skill films, smooth, Play Store too.
+- Owner writes Thai on a phone: short answers, clips or pictures before a visual change goes in.
+
+## TRIED
+- Gemini (the owner's chat, model Neon, in the app's own browser pane): Claude types the order, Gemini paints 12 pictures and packs one zip with the right file names, about 5-8 minutes a batch · works, one hand in the whole batch. The in-app browser pane blocks its download button (new tab); Chrome with the Claude extension works: open the chat at gemini.google.com/u/0, click Download, the zip lands in Downloads. `take_new_art.py` puts it in.
+- Text beside a picture about a tool or an engine: checked against the code first; several claims were wrong (we use our own WebGL 1 layer; `pixi.js` is installed but unused).
+- iOS Safari: no OffscreenCanvas hand-over, no createImageBitmap, no regex lookbehind · broke or crashed · do not use.
+- Replacing a picture or sound under its old name · players kept the old one for good · new name every time, then `node tools/media_lock.mjs`.
+- Two browser QAs at once · false timing failures · run one at a time.
+- CI draws slowly · two timing checks failed 3 runs with the same 17 ms median frame · limits widened with QA_SLOW, passed.
+
+## OPEN
+- Godot needs `downloads.godotengine.org`, `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com`, `dl.google.com` allowed in claude.ai > Settings > Capabilities, then a NEW chat: this one cannot download it.
+- 93 pictures are stand-ins (28 Dec 2026; #23-#46 are in) (`ow/soon_*.webp`). Real ones: `tools/new_art.json` lists the file names, `python3 tools/take_new_art.py <folder>` puts a batch in.
+- Films of guest minions wait for their new pictures (eye positions belong to the picture): `FILM_OF` in `classic/stage/film.js` skips a card whose picture is a stand-in.
+- Ultimate scenes of the four new trades, own designs. Film shaders compile at play time: warm them up at the start of a match.
+- VFX technique the owner wants kept in mind (28 Dec 2026, NOT to be built yet): the game stays 2D and turn-based; a big skill is a real-time 3D scene (Three.js / WebGL 2) laid over the board, about 8 s, one at a time. Own VFX kit: GLSL shaders, particles, instancing, bloom. What the reference clip does well: one dark round floor and a fixed high camera for every skill; each skill is ONE object with a story (bell, butterfly, giant hand, scroll, tea bowls), never "a bigger explosion"; three acts: a drawing on the floor shows the area, the object strikes in rhythm, then the object itself breaks; one or two colours per skill, the rest nearly black. Take the method, never its designs or names.
+- Name check: "Stairbound" is one letter from Starbound, and a small itch.io game has the same name. No trademark search done.
+- Names that are ordinary words but come from the old game's skill list (Frost Diver, Envenom, Flip Tatami, Energy Coat, Elder Willow, Spell Breaker ...): rename before the release.

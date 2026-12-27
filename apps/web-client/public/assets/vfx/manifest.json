@@ -1,0 +1,10 @@
+{
+  "sprites": {
+    "flare": "flare.webp",
+    "smoke": "smoke.webp",
+    "decal_scorch": "decal_scorch.webp",
+    "decal_frost": "decal_frost.webp",
+    "decal_crack": "decal_crack.webp",
+    "decal_poison": "decal_poison.webp"
+  }
+}

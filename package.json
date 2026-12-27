@@ -1,0 +1,25 @@
+{
+  "name": "stairbound",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "version": "2.0.0-alpha.1",
+  "description": "Stairbound: a card battler for the browser (WebGL, PWA, online PvP server)",
+  "scripts": {
+    "dev:client": "pnpm --filter @ro-duel/web-client dev",
+    "build:client": "pnpm --filter @ro-duel/web-client build",
+    "dev:server": "pnpm --filter @ro-duel/game-server dev",
+    "balance": "node apps/balance-cli/src/balance.mjs",
+    "sim:decks": "node apps/balance-cli/src/decks.mjs",
+    "sim:pairs": "node apps/balance-cli/src/decks.mjs --pairs",
+    "sim:balance": "node apps/balance-cli/src/winrate.mjs",
+    "sim:bot": "node apps/balance-cli/src/bot.mjs",
+    "sim:botduel": "node apps/balance-cli/src/botduel.mjs",
+    "sim:try": "node apps/balance-cli/src/try.mjs",
+    "sim:tune": "node apps/balance-cli/src/tune.mjs",
+    "lab:web": "node apps/balance-cli/web/build.mjs",
+    "sim:puzzles": "node apps/balance-cli/src/puzzles.mjs",
+    "sim:verify": "node apps/balance-cli/src/run-sim.mjs",
+    "test": "node --test packages/game-engine/test/*.test.mjs apps/game-server/test/*.test.mjs",
+    "qa:mobile": "node apps/web-client/qa/mobile-qa.mjs"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Stairbound",
+  "short_name": "Stairbound",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070d1c",
+  "theme_color": "#2a1708",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "description": "Stairbound, a card battler: choose a trade, duel the AI, climb the Long Stair, open packs and build decks. Works offline.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/board_stair.webp",
+      "sizes": "1280x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Duel the AI on the classic board"
+    },
+    {
+      "src": "screenshots/hub_stair.webp",
+      "sizes": "1280x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Main hub: Duel, The Long Stair, packs and collection"
+    }
+  ]
+}
