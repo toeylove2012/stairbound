@@ -31,7 +31,7 @@ const PACK_FULLBLEED = `
 #packModal.pk-full .pk-stone-bg{display:none}
 #packModal.pk-full .pk-bottom-bar{background:rgba(0,0,0,.38);border:none;color:#f5ebd6}
 #packModal.pk-full .pk-gold{font:900 15px system-ui,'Noto Sans Thai',sans-serif;color:#ffe699}
-#packModal.pk-full .pk-act{cursor:pointer;padding:10px 26px;border-radius:10px;border:2px solid #c99d56;background:linear-gradient(#3a2e17,#241b0c);color:#fde68a;font:800 15px Georgia,'Noto Sans Thai',serif}
+#packModal.pk-full .pk-act{cursor:pointer;padding:10px 26px;border-radius:10px;border:2px solid #c99d56;background:linear-gradient(#3a2e17,#241b0c);color:#fde68a;font:800 15px 'RO Card',Georgia,'Noto Sans Thai',serif}
 #packModal.pk-full .hidden{display:none!important}
 #packModal.pk-full .pk-drag-ghost{display:none;z-index:950}
 /* --- the pack itself (no square frame): cut-out art with its own shadow + glow --- */
@@ -51,7 +51,7 @@ const PACK_FULLBLEED = `
 #packModal.pk-full .pk-altar::before{display:none}
 #packModal.pk-full .pk-stone-socket{background:none;border:0;box-shadow:none;justify-content:flex-end;padding-bottom:0;height:176px;width:230px;margin-top:-30px}#packModal.pk-full .pk-socket-rune{display:none}#packModal.pk-full .pk-altar-txt{font-size:13px!important;color:#ffe3a0!important;letter-spacing:.02em}
 #packModal.pk-full .pk-altar.drag-over{transform:scale(1.05);filter:drop-shadow(0 26px 30px #000c) drop-shadow(0 0 26px #ffcf6acc)}#packModal.pk-full .pk-altar.drag-over .pk-stone-socket{box-shadow:none}
-#packModal.pk-full .pk-shop-orb{width:auto;height:auto;flex-direction:row;gap:8px;padding:11px 20px;border:0;border-radius:0;background:linear-gradient(180deg,#8a5a24,#4a2c10);box-shadow:inset 0 0 0 2px #e2b765,0 8px 18px #000a;clip-path:polygon(7px 0,calc(100% - 7px) 0,calc(100% - 7px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 7px) calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,7px calc(100% - 7px),0 calc(100% - 7px),0 7px,7px 7px)}
+#packModal.pk-full .pk-shop-orb{width:auto;height:auto;flex-direction:row;gap:8px;padding:11px 20px;border:2px solid #e2b765;border-radius:10px;background:linear-gradient(180deg,#8a5a24,#4a2c10);box-shadow:inset 0 0 0 2px #2a1708,0 8px 18px #000a}
 @media (max-height:520px){#packModal.pk-full .pk-altar{width:330px;height:322px;margin-top:26px}#packModal.pk-full .pk-runes i{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-180px)!important}}
 /* beat 1: the pack lands; the lights flare and race round the altar (0.45s) */
 #packModal.pk-full .pk-altar.placed .pk-altar-pack{display:block;animation:pkLand .3s cubic-bezier(.2,1.4,.4,1)}
@@ -109,8 +109,8 @@ const PACK_FULLBLEED = `
 #packModal.pk-full .pk-fx{position:absolute;pointer-events:none}#packModal.pk-full .pk-arena.dim .pk-top-bar{z-index:44}#packModal.pk-full .pk-arena.dim .pk-plaque{opacity:0}
 #packModal.pk-full .pk-slot[data-gold]:not([data-rar="legend"]) .pk-vortex{background:conic-gradient(from 0deg,#fff6cf,#ffc53d,#c27a12,#ffe58a,#e0951d,#fff6cf);box-shadow:0 0 70px #ffc23dcc}
 @media (max-width:820px){#packModal.pk-full .pk-shell{grid-template-columns:1fr;grid-template-rows:auto 1fr 40px}}
-#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="0"]{left:10%!important;top:calc(50% + var(--rise)*2)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="1"]{left:30%!important;top:calc(50% + var(--rise)*1)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="2"]{left:50%!important;top:calc(50% + var(--rise)*0)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="3"]{left:70%!important;top:calc(50% + var(--rise)*-1)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="4"]{left:90%!important;top:calc(50% + var(--rise)*-2)!important}
-@media (max-width:1000px),(max-height:560px){#packModal.pk-full.revealing .pk-side{display:none}#packModal.pk-full.revealing .pk-shell{grid-template-columns:1fr;grid-template-rows:1fr 40px}#packModal.pk-full.revealing .pk-stage{height:calc(100vh - 110px)}#packModal.pk-full.revealing .pk-plaque{display:none}#packModal.pk-full.revealing .pk-top-bar{top:4px!important}}
+#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="0"]{left:11.4%!important;top:calc(50% + var(--rise)*2)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="1"]{left:30.7%!important;top:calc(50% + var(--rise)*1)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="2"]{left:50%!important;top:calc(50% + var(--rise)*0)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="3"]{left:69.3%!important;top:calc(50% + var(--rise)*-1)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="4"]{left:88.6%!important;top:calc(50% + var(--rise)*-2)!important}
+@media (max-width:1000px),(max-height:560px){#packModal.pk-full.revealing .pk-side{display:none}#packModal.pk-full.revealing .pk-shell{grid-template-columns:1fr;grid-template-rows:1fr 40px}#packModal.pk-full.revealing .pk-stage{height:calc(100vh - 110px)}#packModal.pk-full.revealing .pk-plaque{display:none}#packModal.pk-full.revealing .pk-top-bar{top:4px!important}}@media (max-height:560px){#packModal.pk-full .pk-foot-bar{bottom:3px}#packModal.pk-full .pk-foot-bar .pk-act{padding:9px 26px}}
 `;
 function ensurePackCss() { if (document.getElementById('pack-css')) return; const st = document.createElement('style'); st.id = 'pack-css'; st.textContent = packCss + PACK_FULLBLEED; document.head.appendChild(st); }
 
@@ -480,7 +480,7 @@ export function mountMeta(box, screen, back) {
       const st = $('#pkStage'); if (!st) return; const r = st.getBoundingClientRect(); if (!r.width) return;
       // wide: the cards climb like a flight of stairs, one step each; upright phones keep 3 + 2
       const wide = r.width / r.height > 1.25; st.classList.toggle('row5', wide);
-      const sc = wide ? Math.max(0.4, Math.min(1.14, (r.width * 0.186) / 188, (r.height * 0.74) / 262)) : Math.max(0.42, Math.min(1.12, (r.width * 0.26) / 188, (r.height * 0.4) / 262));
+      const sc = wide ? Math.max(0.4, Math.min(1.14, (r.width * 0.178) / 188, (r.height * 0.74) / 262)) : Math.max(0.42, Math.min(1.12, (r.width * 0.26) / 188, (r.height * 0.4) / 262));
       st.style.setProperty('--rise', `${Math.max(0, Math.min(64, (r.height - 262 * sc - 24) / 4)).toFixed(1)}px`);
       st.style.setProperty('--s', sc.toFixed(3));
     }
