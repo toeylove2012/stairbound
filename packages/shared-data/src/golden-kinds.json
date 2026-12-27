@@ -423,5 +423,20 @@
  "saddled_ridgebird.webp": "dust",
  "serpent_oracle.webp": "dust",
  "the_fallen_bishop.webp": "mist",
- "the_nameless_ronin.webp": "blood"
+ "the_nameless_ronin.webp": "blood",
+ "beginners_miracle.webp": "star",
+ "beyond_the_tower.webp": "fire",
+ "chapel_caretaker.webp": "holy",
+ "land_mine.webp": "fire",
+ "lodestar_storage.webp": "dust",
+ "loosen_the_string.webp": "wind",
+ "red_throwing_knife.webp": "fire",
+ "sister_clemence.webp": "holy",
+ "tempest_rider.webp": "ice",
+ "the_prodigy.webp": "star",
+ "three_point_shot.webp": "wind",
+ "trial_of_the_hunter.webp": "wind",
+ "unstable_core.webp": "fire",
+ "war_gear_license.webp": "fire",
+ "way_of_the_wilds.webp": "wind"
 }

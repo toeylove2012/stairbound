@@ -21,7 +21,8 @@ for src in sorted(glob.glob(sys.argv[1] + '/ow_*.png')):
     name = f[3:-4]
     if old.startswith('/assets/ow/') and '/soon_' not in old and tracked(PUB + old): v = int((re.search(r'_v(\d+)\.webp$', old) or [0, 1])[1]) + 1; name += f'_v{v}'
     new = f'/assets/ow/{name}.webp'; im = Image.open(src).convert('RGB'); w, h = im.size
-    hero = name.startswith('hero_'); q = min(w, h) / 12 if hero else min(w / 4, h / 3) / 3; cw, ch = round(q * 12), round(q * (12 if hero else 9)); im = im.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2)); im.thumbnail((1024, 1024) if hero else (1920, 1440), Image.LANCZOS)
+    hero = name.startswith('hero_') or w == h  # a Hero Power button is square too
+    q = min(w, h) / 12 if hero else min(w / 4, h / 3) / 3; cw, ch = round(q * 12), round(q * (12 if hero else 9)); im = im.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2)); im.thumbnail((1024, 1024) if hero else (1920, 1440), Image.LANCZOS)
     im.resize((512, 512) if hero else (640, 480), Image.LANCZOS).save(f'{OW}/{name}.webp', quality=86, method=6); im.save(f'{OW}/hd/{name}.webp', quality=86, method=6)
     keep, only = art.get('keepOld', {}).get(f, []), art.get('only', {}).get(f); # only: these keys and no others
     users = []  # users that get a picture of their own from another file
