@@ -408,5 +408,20 @@
  "spirit_barrage.webp": "petal",
  "sworn_protection.webp": "holy",
  "tigers_roar.webp": "fire",
- "trial_of_the_wizard.webp": "bolt"
+ "trial_of_the_wizard.webp": "bolt",
+ "behind_the_veil.webp": "venom",
+ "captain_drownbeard.webp": "ice",
+ "corvin_master_assassin.webp": "venom",
+ "elemental_convergence.webp": "star",
+ "frostbound_guard.webp": "ice",
+ "general_stoneback.webp": "star",
+ "ifrit.webp": "fire",
+ "knife_in_the_back.webp": "venom",
+ "pharaoh_of_ash.webp": "dust",
+ "queen_of_wasps.webp": "bolt",
+ "reclaim_the_ground.webp": "star",
+ "saddled_ridgebird.webp": "dust",
+ "serpent_oracle.webp": "dust",
+ "the_fallen_bishop.webp": "mist",
+ "the_nameless_ronin.webp": "blood"
 }
