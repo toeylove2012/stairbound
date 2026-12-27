@@ -46,16 +46,22 @@ const PACK_FULLBLEED = `
 #packModal.pk-full .pk-drag-ghost img{object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(96,165,250,.8))}
 #packModal.pk-full .pk-altar-pack{border:none!important;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:visible!important;width:150px;height:286px}
 #packModal.pk-full .pk-altar-pack img{object-fit:contain;filter:drop-shadow(0 16px 22px rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(96,165,250,.85))}
-/* beat 1: the pack lands; blue runes flare and race round the altar (0.45s) */
+/* the altar is a stepped landing with our stair on its cloth, the same one the decks lie on in a duel; 24 small lights stand round it and only wake with a pack */
+#packModal.pk-full .pk-altar{width:392px;height:383px;border:0;border-radius:0;background:var(--altar) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 26px 30px #000c)}
+#packModal.pk-full .pk-altar::before{display:none}
+#packModal.pk-full .pk-stone-socket{background:none;border:0;box-shadow:none;justify-content:flex-end;padding-bottom:0;height:176px;width:230px;margin-top:-30px}#packModal.pk-full .pk-socket-rune{display:none}#packModal.pk-full .pk-altar-txt{font-size:13px!important;color:#ffe3a0!important;letter-spacing:.02em}
+#packModal.pk-full .pk-altar.drag-over{transform:scale(1.05);filter:drop-shadow(0 26px 30px #000c) drop-shadow(0 0 26px #ffcf6acc)}#packModal.pk-full .pk-altar.drag-over .pk-stone-socket{box-shadow:none}
+#packModal.pk-full .pk-shop-orb{width:auto;height:auto;flex-direction:row;gap:8px;padding:11px 20px;border:0;border-radius:0;background:linear-gradient(180deg,#8a5a24,#4a2c10);box-shadow:inset 0 0 0 2px #e2b765,0 8px 18px #000a;clip-path:polygon(7px 0,calc(100% - 7px) 0,calc(100% - 7px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 7px) calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,7px calc(100% - 7px),0 calc(100% - 7px),0 7px,7px 7px)}
+/* beat 1: the pack lands; the lights flare and race round the altar (0.45s) */
 #packModal.pk-full .pk-altar.placed .pk-altar-pack{display:block;animation:pkLand .3s cubic-bezier(.2,1.4,.4,1)}
 #packModal.pk-full .pk-altar.placed .pk-stone-socket{display:none}
-#packModal.pk-full .pk-runes{position:absolute;inset:-10px;border-radius:50%;pointer-events:none;opacity:.35;transition:opacity .3s}
-#packModal.pk-full .pk-runes i{position:absolute;left:50%;top:50%;font:700 15px/1 serif;font-style:normal;color:#7dd3fc;text-shadow:0 0 8px #38bdf8;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-176px)}
+#packModal.pk-full .pk-runes{position:absolute;inset:-10px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
+#packModal.pk-full .pk-runes i{position:absolute;left:50%;top:50%;width:14px;height:9px;background:#ffe9a8;box-shadow:0 0 10px 3px #ffb84acc;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-212px)}
 #packModal.pk-full .pk-runes::before{content:'';position:absolute;inset:6px;border-radius:50%;opacity:0;background:conic-gradient(from 0deg,transparent 0 70%,rgba(125,211,252,.0) 70%,rgba(125,211,252,.95) 92%,#fff 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%,#000 74%,transparent 76%);mask:radial-gradient(circle,transparent 62%,#000 64%,#000 74%,transparent 76%)}
 #packModal.pk-full .pk-altar.surge .pk-runes,#packModal.pk-full .pk-altar.charging .pk-runes{opacity:1}
 #packModal.pk-full .pk-altar.surge .pk-runes i{animation:pkRuneFlare .45s ease-out both;animation-delay:var(--d)}
 #packModal.pk-full .pk-altar.surge .pk-runes::before{animation:pkRuneSweep .45s linear}
-#packModal.pk-full .pk-altar.surge{box-shadow:0 0 70px rgba(56,189,248,.75),inset 0 0 50px rgba(56,189,248,.55)}
+#packModal.pk-full .pk-altar.surge{filter:drop-shadow(0 26px 30px #000c) drop-shadow(0 0 34px #ffc65acc)}
 /* beat 2: the pack floats up, shakes harder and harder, gold-purple cracks + sparks (0.55s) */
 #packModal.pk-full .pk-altar.charging{animation:none!important;transform:none!important}
 #packModal.pk-full .pk-altar.charging .pk-stone-socket{display:none}
@@ -372,9 +378,9 @@ export function mountMeta(box, screen, back) {
         <div class="pk-stone-bg"></div>
         <div class="pk-plaque">${T('Open Packs', 'เปิดซองการ์ด')}</div>
         <div class="pk-top-bar" style="top:70px"><div></div><div id="pkBanner" class="pk-banner"></div><div></div></div>
-        <div id="pkAltar" class="pk-altar">
+        <div id="pkAltar" class="pk-altar" style="--altar:url('${asset('/assets/ui/board/deck_rest_aldermere.webp')}')">
           <div class="pk-stone-socket"><div class="pk-socket-rune">${ic('sparkle')}</div><div class="pk-altar-txt" style="font-size:11.5px;color:rgba(214,195,165,.7)">${T('Drop Pack Here', 'วางซองที่นี่')}</div></div>
-          <div class="pk-runes" aria-hidden="true">${'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ'.split('').map((r, i) => `<i style="--a:${i * 15}deg;--d:${(i * 0.0125).toFixed(4)}s">${r}</i>`).join('')}</div>
+          <div class="pk-runes" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg;--d:${(i * 0.0125).toFixed(4)}s"></i>`).join('')}</div>
           <div class="pk-altar-pack"><img src="${PACK}" alt="">
             <svg class="pk-cracks" viewBox="0 0 100 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pkCrackG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffcf4a"/><stop offset="1" stop-color="#c06bff"/></linearGradient></defs>
               <path d="M50 4 L44 38 L56 62 L41 96 L58 128 L47 160 L53 186"/><path d="M44 38 L22 52 L8 47"/><path d="M56 62 L78 70 L94 64"/><path d="M41 96 L18 112 L6 132"/><path d="M58 128 L82 140 L95 160"/><path d="M47 160 L28 172"/></svg>

@@ -240,7 +240,7 @@
     "atk": 2,
     "hp": 1,
     "token": true,
-    "artKey": "art_baphomet_true",
+    "artKey": "art_goat_imp",
     "text": "",
     "art": {
       "icon": "hornskull",
@@ -2218,7 +2218,7 @@
     "id": "th_clone",
     "name": "Horned Stalker",
     "type": "minion",
-    "artKey": "art_baphomet_true",
+    "artKey": "art_horned_stalker",
     "cost": 3,
     "atk": 3,
     "hp": 4,
