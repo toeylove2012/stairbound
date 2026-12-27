@@ -2047,11 +2047,16 @@ button{font-family:inherit;cursor:pointer}
 #endTurn .et-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.45,.05,.3,1.25)}#endTurn.foe .et-in{transform:rotateX(180deg)}
 #endTurn{font-size:18px!important}#clsRoot.compact #endTurn{font-size:27px!important}
 #endTurn .et-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font:900 1em/1.05 'RO Card',Georgia,'Noto Sans Thai',serif;white-space:nowrap;transition:filter .2s}
-#endTurn .et-face.f{color:#3a2004;text-shadow:0 1px 0 #ffeeb4;background:linear-gradient(180deg,#ffeaa6 0%,#eec05a 42%,#b67c22 78%,#8d5a14 100%);border:3px solid #5c3a0e;box-shadow:inset 0 2px 0 #fff6d2,inset 0 -5px 8px #7a480c88,0 0 0 2px #e8c476,0 5px 0 2px #3a2208,0 9px 16px 2px #000b}
-#endTurn .et-face.b{transform:rotateX(180deg);color:#d9b98a;text-shadow:0 1px 2px #000;background:linear-gradient(180deg,#3b3f4c 0%,#23262f 45%,#14161c 100%);border:3px solid #0c0d11;box-shadow:inset 0 1px 0 #7a7f8e,inset 0 -5px 8px #0008,0 0 0 2px #7a5a30,0 5px 0 2px #14100a,0 9px 16px 2px #000b}
-#endTurn.wait .et-face.f{filter:saturate(.55) brightness(.82)}#endTurn:active:not(:disabled) .et-face.f{transform:translateY(4px)}
-#endTurn.nomoves .et-face.f{color:#04260c;text-shadow:0 1px 0 #d6ffd6;background:linear-gradient(180deg,#d2ffc4 0%,#62e06a 42%,#1f9a3c 78%,#0f6126 100%);border-color:#0b4a1c;box-shadow:inset 0 2px 0 #f0ffe8,inset 0 -5px 8px #0b521f88,0 0 0 2px #b9ffb0,0 5px 0 2px #08300f,0 0 26px 8px #45ff6a99}
-#endTurn.nomoves::after{border-radius:18px!important;inset:-7px!important;border-color:#7dff8c!important;box-shadow:0 0 26px #4dff72cc!important}
+/* END TURN: a brass plate cut like the steps of a stair (two steps at every corner). Ready to go = the plate is lit from behind, amber; the enemy's side is slate */
+#endTurn .et-face{--cut:polygon(9% 0,91% 0,91% 14%,95.5% 14%,95.5% 28%,100% 28%,100% 72%,95.5% 72%,95.5% 86%,91% 86%,91% 100%,9% 100%,9% 86%,4.5% 86%,4.5% 72%,0 72%,0 28%,4.5% 28%,4.5% 14%,9% 14%);border-radius:0;border:0;background:none!important;box-shadow:none!important;filter:drop-shadow(0 5px 0 #2a1806) drop-shadow(0 8px 8px #000a)}
+#endTurn .et-face::before,#endTurn .et-face::after{content:"";position:absolute;clip-path:var(--cut);z-index:-1}
+#endTurn .et-face::before{inset:-4px;background:linear-gradient(180deg,#fff0b8,#b27a24 45%,#5a370c)}#endTurn .et-face::after{inset:0}
+#endTurn .et-face.f{color:#ffe9b4;text-shadow:0 2px 2px #1a0d02,0 0 10px #0008}#endTurn .et-face.f::after{background:radial-gradient(ellipse 70% 90% at 50% 0,#8a5a26 0,#0000 70%),linear-gradient(180deg,#6b4320,#472a12 55%,#2e1a0a);box-shadow:inset 0 0 0 2px #0006}
+#endTurn .et-face.b{transform:rotateX(180deg);color:#b9c1d4;text-shadow:0 1px 2px #000}#endTurn .et-face.b::before{background:linear-gradient(180deg,#8d96aa,#454c5e 50%,#1d212b)}#endTurn .et-face.b::after{background:linear-gradient(180deg,#333948,#20242e 55%,#14171e)}
+#endTurn.wait .et-face.f{filter:saturate(.6) brightness(.8) drop-shadow(0 5px 0 #2a1806)}#endTurn:active:not(:disabled) .et-face.f{transform:translateY(4px);filter:drop-shadow(0 1px 0 #2a1806)}
+#endTurn.nomoves .et-face.f{color:#3a1d00;text-shadow:0 1px 0 #fff3c4}#endTurn.nomoves .et-face.f::after{background:radial-gradient(ellipse 75% 100% at 50% 55%,#fff6cf 0,#ffd467 45%,#f09a22 100%)}
+#endTurn.nomoves .et-face.f::before{background:linear-gradient(180deg,#fffbe6,#ffc84e 50%,#a35a08)}
+#endTurn.nomoves::after{inset:-16px -14px!important;border:0!important;border-radius:50%!important;background:radial-gradient(closest-side,#ffb63a99,#ff8a1a33 65%,#0000);box-shadow:none!important;z-index:-1}
 #clsRoot.compact #endTurn .et-face,#hudEnd #endTurn .et-face{border-radius:16px}
 /* Hero Power: a two-sided medallion */
 .pw-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.45,.05,.3,1.2)}.power{perspective:420px}.power.used .pw-flip{transform:rotateY(180deg)}
