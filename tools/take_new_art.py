@@ -29,7 +29,7 @@ for src in sorted(glob.glob(sys.argv[1] + '/ow_*.png')):
         for k, u in man[part].items():
             if (k in only) if only else (u == old and k not in keep): man[part][k] = new; users.append(k)
     b, n = os.path.basename(old), name + '.webp'
-    for l in ('HD', 'HD_NATIVE'): man[l] = sorted(set([x for x in man[l] if x != b or keep] + [n]))
+    for l in ('HD', 'HD_NATIVE'): man[l] = sorted(set([x for x in man[l] if x != b or keep or any(u == old for p in ('CARD_ARTS', 'PORTRAITS') for u in man[p].values())] + [n]))
     K[n] = K.get(b, 'dust'); art['to'][f] = new
     if new != old and not any(u == old for p in ('CARD_ARTS', 'PORTRAITS') for u in man[p].values()):
         K.pop(b, None); d, s = os.path.split(PUB + old)
