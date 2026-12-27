@@ -109,7 +109,7 @@ test('damage events carry Health and Armor before and after', () => {
 test('every tribe is card data (the UI shows what the engine uses)', () => {
   const ok = ['Dragon', 'Undead', 'Demon', 'Insect', 'Angel', 'Formless', 'Brute', 'Plant', 'Demi-Human'];
   for (const [id, d] of Object.entries(CARDS)) if (d.tribe) assert.ok(ok.includes(d.tribe) && d.type === 'minion', id);
-  // checked against the pre-renewal rAthena mob_db
+  // what each monster is
   for (const [id, t] of Object.entries({ sw_spear_m: 'Demi-Human', ar_charge_a: 'Demon', gs_quick_d: 'Undead', nj_sh_scr: 'Formless', nj_cicada: 'Demon', tk_lunar_p: 'Demon', neu_ktullanux: 'Brute' })) assert.equal(CARDS[id].tribe, t, id);
 });
 test('the log counter keeps growing after the log is full', () => {
