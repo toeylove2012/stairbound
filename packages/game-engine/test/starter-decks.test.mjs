@@ -60,3 +60,7 @@ test('recommended: every card of the three decks is owned, so a player can mix t
 test('pictures: a card without one is on the waiting list, and nothing on the list has one', () => {
   const none = [...new Set(Object.values(CARDS).filter((c) => c.artKey && !ASSETS_MANIFEST.CARD_ARTS[c.artKey] && !ASSETS_MANIFEST.PORTRAITS[c.artKey]).map((c) => c.artKey))]; assert.deepEqual([...ASSETS_MANIFEST.ART_PENDING].sort(), none.sort());
 });
+test('every trade shows a face of its own: a Hero portrait is a hero_ picture, and no two trades share one', () => { // 28 Dec 2026: a card picture landed on the Striker's portrait because both use the key "taekwon"
+  const P = Object.entries(ASSETS_MANIFEST.PORTRAITS).filter(([k]) => !k.startsWith('boss_')); assert.ok(P.length >= 45);
+  assert.deepEqual(P.filter(([, u]) => !/\/ow\/hero_\w+\.webp$/.test(u)).map(([k]) => k), []); assert.equal(new Set(P.map(([, u]) => u)).size, P.length);
+});
