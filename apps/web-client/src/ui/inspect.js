@@ -149,7 +149,7 @@ export function openInspect(host, id, { onClose, held = false } = {}) { // held:
 }
 
 const CSS = `
-.ins-ov{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;font-family:Georgia,'Noto Sans Thai',serif;color:#3a2410}
+.ins-ov{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;font-family:'RO Card',Georgia,'Noto Sans Thai',serif;color:#3a2410}
 .ins-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(30,20,10,.55),rgba(4,3,2,.88));backdrop-filter:blur(9px) saturate(.8);-webkit-backdrop-filter:blur(9px) saturate(.8)}
 .ins-titan{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px;font:600 12.5px/1.35 system-ui,'Noto Sans Thai',sans-serif;color:#4a2a14}.ins-titan li{padding:5px 9px;border-left:3px solid #a3182c;background:#a3182c14}.ins-titan li.last{border-color:#d9781a;background:#d9781a1f}
 .ins-peek{display:block;margin:6px auto;min-height:44px;padding:0 20px;border:2px solid #f7d56b;border-radius:4px;background:linear-gradient(180deg,#f7d56b,#a8721a);color:#2a1606;font:800 15px system-ui,'Noto Sans Thai',sans-serif;cursor:pointer}
@@ -174,26 +174,26 @@ const CSS = `
 @keyframes insSpec{50%{box-shadow:0 0 46px 12px rgba(70,190,255,.75),inset 0 0 36px rgba(90,210,255,.6)}}
 @keyframes insCreate{0%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes insDis{0%{transform:scale(1)}40%{transform:scale(.94)}100%{transform:scale(1)}}
-.ins-count{min-width:64px;text-align:center;font:900 18px Georgia,'Noto Sans Thai',serif;color:#3a2410;background:linear-gradient(180deg,#fff1c8,#e0c07a);border:2px solid #8a5a24;border-radius:12px;padding:2px 14px;box-shadow:0 3px 8px #000a}
+.ins-count{min-width:64px;text-align:center;font:900 18px 'RO Card',Georgia,'Noto Sans Thai',serif;color:#3a2410;background:linear-gradient(180deg,#fff1c8,#e0c07a);border:2px solid #8a5a24;border-radius:12px;padding:2px 14px;box-shadow:0 3px 8px #000a}
 .ins-count b{color:#a06a00}
 .ins-pedestal{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px 18px 26px 26px;background:linear-gradient(180deg,#6a4a26,#3a2510 70%,#24170a);border:3px solid #b8862c;box-shadow:inset 0 2px 0 #e8c47688,0 10px 22px #000c}
-.ins-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:108px;height:58px;border-radius:12px;cursor:pointer;font:900 14px Georgia,'Noto Sans Thai',serif;color:#fff;text-shadow:0 1px 2px #000;border:2px solid}
+.ins-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:108px;height:58px;border-radius:12px;cursor:pointer;font:900 14px 'RO Card',Georgia,'Noto Sans Thai',serif;color:#fff;text-shadow:0 1px 2px #000;border:2px solid}
 .ins-btn b{font-size:15px}
 .ins-btn.dis{background:linear-gradient(180deg,#8a4ad0,#4a1a8a);border-color:#d8b4ff}
 .ins-btn.create{background:linear-gradient(180deg,#3aa0ff,#145aa8);border-color:#bfe6ff}
 .ins-btn:disabled{filter:grayscale(.85) brightness(.7);cursor:not-allowed}
 .ins-btn:not(:disabled):hover{filter:brightness(1.18)}
 .ins-dust{display:flex;flex-direction:column;align-items:center;min-width:92px;color:#dff4ff}
-.ins-dust b{font:900 20px Georgia,'Noto Sans Thai',serif;text-shadow:0 0 10px #4cc9ff}
+.ins-dust b{font:900 20px 'RO Card',Georgia,'Noto Sans Thai',serif;text-shadow:0 0 10px #4cc9ff}
 .ins-dust small{font:700 10px system-ui,'Noto Sans Thai',sans-serif;color:#9fd8ff}
 .ins-crystal{width:26px;height:34px;clip-path:polygon(50% 0,100% 30%,82% 100%,18% 100%,0 30%);background:linear-gradient(160deg,#e9fbff,#5ad0ff 45%,#1a6ad0);box-shadow:0 0 18px #4cc9ff;animation:insGlow 1.8s ease-in-out infinite}
 @keyframes insGlow{50%{filter:brightness(1.35)}}
 .ins-msg{min-height:18px;font:700 13px system-ui,'Noto Sans Thai',sans-serif;color:#ffe7a8;text-shadow:0 1px 2px #000;text-align:center}
-.ins-undo{cursor:pointer;border:2px solid #c99d56;background:linear-gradient(180deg,#5a3d18,#2e1e08);color:#ffe7a8;border-radius:10px;padding:7px 16px;font:800 14px Georgia,'Noto Sans Thai',serif}
+.ins-undo{cursor:pointer;border:2px solid #c99d56;background:linear-gradient(180deg,#5a3d18,#2e1e08);color:#ffe7a8;border-radius:10px;padding:7px 16px;font:800 14px 'RO Card',Georgia,'Noto Sans Thai',serif}
 .ins-parch{width:clamp(240px,26vw,400px);max-height:80vh;overflow:auto;padding:22px 24px;border-radius:6px;
   background:radial-gradient(ellipse at 50% 40%,#fbf1d8,#ecd8aa 70%,#d6b880);border:2px solid #8a5a24;box-shadow:0 0 0 4px #3a2410,0 0 0 6px #b8862c,0 18px 40px #000c,inset 0 0 40px rgba(138,90,36,.45)}
-.ins-parch h3{margin:0 0 10px;font:900 24px Georgia,'Noto Sans Thai',serif;color:#3a1a06;text-align:center}
-.ins-flavor{margin:0 0 12px;font:italic 15px/1.45 Georgia,'Noto Sans Thai',serif;color:#5a3a16;text-align:center}
+.ins-parch h3{margin:0 0 10px;font:900 24px 'RO Card',Georgia,'Noto Sans Thai',serif;color:#3a1a06;text-align:center}
+.ins-flavor{margin:0 0 12px;font:italic 15px/1.45 'RO Card',Georgia,'Noto Sans Thai',serif;color:#5a3a16;text-align:center}
 .ins-parch dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font:600 14px system-ui,'Noto Sans Thai',sans-serif}
 .ins-parch dt{color:#7a5426;font-weight:800}.ins-parch dd{margin:0;color:#2a1606;display:flex;align-items:center;gap:6px}
 .ins-gem{display:inline-block;width:11px;height:14px;border-radius:50% 50% 48% 48%/40% 40% 60% 60%;border:1.5px solid #2b1a08}
