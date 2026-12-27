@@ -64,3 +64,8 @@ test('every trade shows a face of its own: a Hero portrait is a hero_ picture, a
   const P = Object.entries(ASSETS_MANIFEST.PORTRAITS).filter(([k]) => !k.startsWith('boss_')); assert.ok(P.length >= 45);
   assert.deepEqual(P.filter(([, u]) => !/\/ow\/hero_\w+\.webp$/.test(u)).map(([k]) => k), []); assert.equal(new Set(P.map(([, u]) => u)).size, P.length);
 });
+test('every Hero Power button has a picture of its own, made for it', () => { // 28 Dec 2026: 19 tower bosses showed their own portrait twice, once as the Hero and once as the button
+  const M = ASSETS_MANIFEST.CARD_ARTS, P = Object.entries(HEROES).filter(([, h]) => h && h.power).map(([k, h]) => [k, h.power.artKey]); assert.ok(P.length >= 60);
+  assert.deepEqual(P.filter(([, a]) => !M[a]).map(([k]) => k), []); assert.equal(new Set(P.map(([, a]) => M[a])).size, P.length);
+  assert.deepEqual(P.filter(([k, a]) => M[a] === ASSETS_MANIFEST.PORTRAITS[k]).map(([k]) => k), []);
+});

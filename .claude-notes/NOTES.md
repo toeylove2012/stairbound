@@ -21,6 +21,8 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - Gemini has a limit: about 18 batches of 10-16 pictures, then it says when it starts again. Never press Upgrade.
 
 ## TRIED
+- Hero Powers (28 Dec, 04:00): 64 square button pictures (`pow_<hero>` → `ow/<name>.webp`, 512 px, HD 1024). One bold thing on a dark ground, because the button is 70 px wide. A square source stays square in `take_new_art.py`. Test: every power has its own picture, never the Hero's portrait.
+- Batches 19 and 20 are in; about 130 older pictures stay: plain fantasy, no known character, same paint style.
 - Gemini (the owner's chat, model Neon, in the app's own browser pane): Claude types the order, Gemini paints 12 pictures and packs one zip with the right file names, about 5-8 minutes a batch · works, one hand in the whole batch. The in-app browser pane blocks its download button (new tab); Chrome with the Claude extension works: open the chat at gemini.google.com/u/0, click Download, the zip lands in Downloads. `take_new_art.py` puts it in.
 - Text beside a picture about a tool or an engine: checked against the code first; several claims were wrong (we use our own WebGL 1 layer; `pixi.js` is installed but unused).
 - iOS Safari: no OffscreenCanvas hand-over, no createImageBitmap, no regex lookbehind · broke or crashed · do not use.
