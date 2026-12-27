@@ -5,7 +5,7 @@ const CLASSES = ['swordsman', 'magician', 'archer', 'acolyte', 'thief', 'merchan
 // golden copies with a real animation instead of the living-art shader; still: its first picture, sharper than the small card art
 // made by tools/make_golden_film.sh; only the ones on screen load and play (goldenCardShader.js)
 const film = (n) => ({ still: `/assets/anim/${n}.webp`, film: `/assets/anim/${n}` });
-const FILMS = { mvp_card_samurai: film('card_art_samurai_specter') };
+const FILMS = {}; // card id: film('picture name'). The one clip we had (the old Ronin) went with its picture
 export const skinOf = (d) => (d && d.type ? (d.mvpDrop || d.mvpPower ? 'mvp' : CLASSES.includes(d.cardClass) ? d.cardClass : 'neutral') : null);
 // a Hero Power as a card: in the frame of its Hero's class (a Knight's is the Swordsman's), a boss's in the Overlord frame
 export function baseClass(heroId, heroes, quests) {

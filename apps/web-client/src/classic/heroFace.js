@@ -6,8 +6,8 @@ export const FACE = {
   acolyte: [50, 27, 36], priest: [50, 27, 36], arch_bishop: [50, 27, 36], monk: [50, 25, 32], sura: [50, 25, 32], merchant: [48, 27, 32], blacksmith: [48, 25, 32], mechanic: [47, 26, 32], alchemist: [49, 34, 41], genetic: [49, 34, 41],
   novice: [49, 28, 35], super_novice: [50, 29, 35], taekwon: [58, 27, 33], star_gladiator: [57, 27, 33], star_emperor: [56, 27, 33], soul_linker: [48, 31, 37], soul_reaper: [47, 31, 37], ninja: [50, 31, 34], kagerou: [48, 31, 34], gunslinger: [50, 32, 36], rebellion: [50, 32, 36],
   returner: [52, 32, 32], limitless: [50, 23, 25], curseking: [48, 23, 33], shadowmonarch: [58, 32, 27],
-  boss_eddga: [49, 32, 35], boss_gtb: [50, 40, 60], boss_mistress: [53, 21, 24], boss_maya: [50, 25, 24], boss_drake: [50, 26, 24], boss_moonlight: [50, 26, 28], boss_white_lady: [48, 21, 19], boss_turtle_gen: [45, 36, 40], boss_samurai: [53, 27, 24], boss_osiris: [51, 25, 27], boss_pharaoh: [46, 21, 30], boss_snake_lord: [55, 48, 42],
-  boss_doppel: [48, 26, 24], boss_atroce: [60, 32, 34], boss_orc_hero: [52, 30, 32], boss_dark_lord: [49, 24, 25], boss_baphomet: [52, 36, 26], boss_hibram: [54, 30, 25], boss_ifrit: [47, 33, 42], boss_valkyrie: [55, 28, 24], boss_beelzebub: [42, 23, 25], boss_entweihen: [52, 25, 26], boss_naght: [53, 22, 24]
+  boss_eddga: [49, 32, 35], boss_gtb: [50, 40, 60], boss_mistress: [49, 26, 24], boss_maya: [50, 25, 24], boss_drake: [51, 22, 27], boss_moonlight: [50, 26, 28], boss_white_lady: [48, 21, 19], boss_turtle_gen: [41, 44, 34], boss_samurai: [49, 20, 24], boss_osiris: [51, 25, 27], boss_pharaoh: [50, 19, 30], boss_snake_lord: [50, 25, 34],
+  boss_doppel: [48, 26, 24], boss_atroce: [60, 32, 34], boss_orc_hero: [52, 30, 32], boss_dark_lord: [49, 24, 25], boss_baphomet: [52, 36, 26], boss_hibram: [48, 27, 30], boss_ifrit: [54, 28, 34], boss_valkyrie: [55, 28, 24], boss_beelzebub: [42, 23, 25], boss_entweihen: [52, 25, 26], boss_naght: [53, 22, 24]
 };
 const HEAD = 42, EYE = 44, ZOOM = 1.6; // the head and the eye line in % of the opening's height
 const mid = (v, a, b) => Math.min(b, Math.max(a, v)), r = (n) => +n.toFixed(2);

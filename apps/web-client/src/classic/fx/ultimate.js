@@ -40,9 +40,9 @@ const SCENES = {
     float g = fb(q * 1.5 + 5.0), g2 = fb(q * 4.0 + 9.0);
     vec3 pap = vec3(0.86, 0.855, 0.84) - 0.30 * smoothstep(0.52, 0.86, fb(q * 0.8 + 1.7)) - 0.05 * g2;
     pap *= 1.0 - 0.30 * dot(p, p) / (max(a0, 1.0) * max(a0, 1.0)) * 2.0;
-    float z = mix(0.80, 0.70, 1.0 - exp(-t * 3.0)); vec2 uv = vec2(0.550, 0.44) + vec2(q.x * 0.75, q.y) * z + vec2(0.03 * t, 0.012 * t);
+    float z = mix(0.80, 0.70, 1.0 - exp(-t * 3.0)); vec2 uv = vec2(0.520, 0.46) + vec2(q.x * 0.75, q.y) * z + vec2(0.03 * t, 0.012 * t);
     vec3 a = crisp(uv, 0.9); float l = lum(a), inside = smoothstep(0.0, 0.03, uv.x) * smoothstep(1.0, 0.97, uv.x) * smoothstep(0.0, 0.03, uv.y) * smoothstep(1.0, 0.97, uv.y);
-    vec2 fd = (uv - vec2(0.635, 0.52)) / vec2(0.30, 0.52); float body = smoothstep(1.02, 0.72, length(fd) + (g - 0.5) * 0.65) * inside;   // a torn, wet edge around the figure
+    vec2 fd = (uv - vec2(0.530, 0.48)) / vec2(0.31, 0.50); float body = smoothstep(1.02, 0.72, length(fd) + (g - 0.5) * 0.65) * inside;   // a torn, wet edge around the figure
     float k = smoothstep(0.13, 0.36, l + (g2 - 0.5) * 0.14); vec3 col = pap;
     col = mix(col, mix(vec3(0.035, 0.03, 0.04), pap * 0.93, k), body);
     float wash = smoothstep(0.50, 1.05, fb(vec2(q.x * 0.5 - t * 0.12, q.y * 2.2)) * 0.6 + smoothstep(0.16, 0.56, q.y) * 0.75); col = mix(col, vec3(0.05, 0.05, 0.06), wash * 0.94);

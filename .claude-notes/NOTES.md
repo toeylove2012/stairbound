@@ -16,6 +16,9 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - Panels of the menu are indigo glass (70 %), so the painted hall behind stays visible.
 - 28 Dec 2026: 36 card and power names that came from the old game's skill list have names of their own (Frost Diver is Creeping Frost, Envenom is Dirty Needle ...). Class names stay: Swordsman, Thief, Priest are plain words. Card ids still carry the old short names: rename with a save migration before the release.
 - Hero portraits: one person per trade, the same face through all three ranks (`ow_hero_*`), adults of all ages, no anime faces. A new one needs a line in `heroFace.js`, and `eyes` in films.js if a film shows it (sura, magician, assassin).
+- Own picture for every card and Hero Power: a card that shared a picture has a key of its own (`own_<card id>`, `pow_<hero id>`); `only` in tools/new_art.json says which keys a new picture goes to. An element must be written on the card (`elem`): `elementOf` still reads a few old picture keys (fire, ice, lightning, archer ...).
+- A film that shows a face belongs to a picture: new picture of sura, magician, assassin, Dark Lord, Ifrit, Nightfall, Thorn Lich, the Ronin (`SAMURAI` in stage/film.js and `ink` in ultimate.js), Lake Queen, Minute-Hand, Master of Measures = new positions, then look at the stills.
+- Gemini has a limit: about 18 batches of 10-16 pictures, then it says when it starts again. Never press Upgrade.
 
 ## TRIED
 - Gemini (the owner's chat, model Neon, in the app's own browser pane): Claude types the order, Gemini paints 12 pictures and packs one zip with the right file names, about 5-8 minutes a batch · works, one hand in the whole batch. The in-app browser pane blocks its download button (new tab); Chrome with the Claude extension works: open the chat at gemini.google.com/u/0, click Download, the zip lands in Downloads. `take_new_art.py` puts it in.
