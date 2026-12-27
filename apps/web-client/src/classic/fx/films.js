@@ -283,6 +283,18 @@ export function planFilm(id, brief = false) {
   const F = specOf(id, brief), at = []; let t = F.lib ? 0 : DRAIN; for (const [, d] of F.beats) { at.push(t); t += d; } const last = at[at.length - 1], b = (k, s) => at[k] + s;
   return { at, last, end: t, open: last + F.open, hit: last + F.hit, wide: F.lib || F.live ? at[F.wideAt || 1] - 0.02 : undefined, name: b(...F.name), unname: at[F.name[0] + 1], cues: [...(F.lib ? [] : [[0, 'filmDrain']]), ...F.cues.map(([k, s, ...c]) => [b(k, s), ...c])], jolts: F.jolts.map(([k, s, a, f]) => [b(k, s), a, f]) };
 }
+// The shaders of a film take a moment to build, and that moment used to fall on the first frame of the film. When its card comes to the hand they are built once in
+// a canvas nobody sees: the browser keeps the result (by source) and the film finds it ready. Nothing here waits for the graphics card.
+const built = new Set();
+export function warmFilm(id) {
+  const F = FILM_SPECS[id]; if (!F || built.has(id) || typeof document === 'undefined') return; built.add(id);
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 2; const gl = cv.getContext('webgl'); if (!gl) return;
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }, vs = sh(gl.VERTEX_SHADER, VERT);
+    for (const [k] of F.beats) { const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, LIB + SCENES[k])); gl.bindAttribLocation(p, 0, 'a_p'); gl.linkProgram(p); }
+    gl.flush(); setTimeout(() => { try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch {} }, 6000);
+  } catch { /* the film builds them itself */ }
+}
 // art: the Hero's portrait, card: the card's picture. src / dst: where the caster and its targets are, in viewport px
 // tgt: the picture of the first one hit and rad: its half height in px (only films with `lift` use them)
 export function createFilm({ id, brief = false, canvas, art, card, fx = [], tgt, rad = 0, src, dst, w, h, quality = 1 }) {

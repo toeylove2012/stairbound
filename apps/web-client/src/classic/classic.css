@@ -417,7 +417,7 @@ button{font-family:inherit;cursor:pointer}
 .start-foot{margin-top:12px;padding-top:9px;border-top:1px solid #d9b46a2c;font-size:12px;color:#b9a88c;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .start-foot b{color:#ffe294}
 
-.panel{background:linear-gradient(#2b2014,#17100a);border:3px solid var(--gold);border-radius:20px;padding:28px 42px;text-align:center;box-shadow:0 20px 80px #000,inset 0 0 40px #0008}
+.panel{background:linear-gradient(180deg,#231c44f5,#100c22fa);border:2px solid var(--gold);border-radius:16px;padding:28px 42px;text-align:center;box-shadow:0 20px 80px #000,inset 0 0 40px #0008}
 .btn{display:inline-block;margin:18px 8px 0;padding:14px 34px;border-radius:30px;border:3px solid #6b4a12;background:linear-gradient(#ffe08a,#d9a23a);color:#3a2306;font:900 20px Georgia,'Noto Sans Thai',serif;box-shadow:0 6px 16px #000b}
 .btn:hover{filter:brightness(1.1)}
 .btn.ghost{background:transparent;color:#e8d6a8;border-color:#d9b46a88}
@@ -1905,11 +1905,12 @@ button{font-family:inherit;cursor:pointer}
 .endscreen{--c1:#ffd56a;--c2:#ff9d2e;--c3:#fff6d8;position:absolute!important;inset:0;zoom:1!important;overflow:hidden;color:#fff;font-family:system-ui,'Noto Sans Thai',sans-serif}
 .endscreen.es-loss{--c1:#ff4a4a;--c2:#7a0d1c;--c3:#ffd9d4}.endscreen.es-draw{--c1:#9fc4ff;--c2:#3d5f9e;--c3:#eef4ff}
 .es-bg{position:absolute;inset:0;background:linear-gradient(105deg,#05060b 0 38%,#0a0c15 62%,#05060b);animation:esIn .35s both}
-.es-win .es-bg{background:linear-gradient(105deg,#07060a 0 34%,#1c1206 62%,#3a2408)}.es-loss .es-bg{background:linear-gradient(105deg,#040406 0 36%,#0c080b 64%,#1d060a)}
+/* won: the hall at the top of the stair; lost: the same stair with the lights out */
+.es-win .es-bg{background:linear-gradient(100deg,#0a0716d0 0 14%,#140d2a80 44%,#3a240870),var(--bg-tower,none) center/cover #0a0716}.es-loss .es-bg{background:linear-gradient(100deg,#040408f5 0 16%,#0b0812d9 50%,#1d060ad0),var(--bg-hub,none) center/cover #040406}
 /* light shafts: painted once, then only moved, by one period of the pattern; the veil over them does what a mask would */
 .es-shafts{position:absolute;inset:0;overflow:hidden;opacity:.55;animation:esIn .9s .25s both}
 .es-shafts i{position:absolute;inset:0 -30vw;background:repeating-linear-gradient(68deg,transparent 0 5vw,color-mix(in srgb,var(--c1) 26%,transparent) 5.4vw 6.6vw,transparent 7vw 13vw);animation:esShafts 14s linear infinite}
-.es-veil{position:absolute;inset:0;background:linear-gradient(200deg,transparent,#0a0806 62%)}
+.es-veil{position:absolute;inset:0;background:linear-gradient(200deg,transparent,#0a0806aa 62%)}
 .es-loss .es-shafts{opacity:.14}
 .es-hero{position:absolute;right:-3%;top:-4%;bottom:-4%;width:58%;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%)}
 .es-win .es-hero{animation:esHero 1s cubic-bezier(.08,.85,.2,1) both}
