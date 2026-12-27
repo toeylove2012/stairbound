@@ -7,7 +7,7 @@ export const SLOT = {
   board_the_long_stair: [[723, 879, 74, 241], [724, 877, 671, 840]],
   board_the_long_stair_pc: [[722, 880, 79, 242], [724, 876, 584, 751]],
   board_candlewick_court: [[727, 876, 65, 236], [724, 876, 689, 858]],
-  board_candlewick_court_pc: [[727, 877, 69, 236], [724, 876, 595, 782]]
+  board_candlewick_court_pc: [[727, 877, 69, 236], [724, 876, 588, 758]]
 };
 const r = (n) => +n.toFixed(1);
 // the arch as a path; origin: the opening's own top left corner. grow: that much wider on every side

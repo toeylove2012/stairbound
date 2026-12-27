@@ -321,7 +321,21 @@
   "ow_creeping_thorns.png": "/assets/card_art_abysmal_knight.webp",
   "ow_fly_swarm.png": "/assets/ow/pitchfork_imp.webp",
   "ow_dark_fang.png": "/assets/ow/rakta_ember_tiger.webp",
-  "ow_all_or_nothing.png": "/assets/ow/all_or_nothing.webp"
+  "ow_all_or_nothing.png": "/assets/ow/all_or_nothing.webp",
+  "ow_blessing.png": "/assets/card_art_blessing.webp",
+  "ow_doppelganger.png": "/assets/card_art_doppelganger.webp",
+  "ow_focused_volley.png": "/assets/card_art_focused_volley.webp",
+  "ow_slip_of_the_tongue.png": "/assets/card_art_hocus_pocus.webp",
+  "ow_bram_master_smith.png": "/assets/card_art_howard.webp",
+  "ow_shadowmaster.png": "/assets/card_art_kagerou_master.webp",
+  "ow_battle_cry.png": "/assets/card_art_kihop.webp",
+  "ow_blazing_sweep.png": "/assets/card_art_magnum_break.webp",
+  "ow_money_talks.png": "/assets/card_art_mammonite.webp",
+  "ow_tea_break.png": "/assets/card_art_peaceful_break.webp",
+  "ow_rapid_fire.png": "/assets/card_art_rapid_shower.webp",
+  "ow_borrowed_breeze.png": "/assets/card_art_windwalk.webp",
+  "ow_linnea_eagle_eye.png": "/assets/card_sig_falcon_hunter.webp",
+  "ow_discount_coin.png": "/assets/card_spell_zeny_coins.webp"
  },
  "keepOld": {},
  "only": {
@@ -715,6 +729,50 @@
   ],
   "ow_golden_kick.png": [
    "taekwon"
+  ],
+  "ow_blessing.png": [
+   "art_blessing"
+  ],
+  "ow_doppelganger.png": [
+   "art_doppelganger",
+   "art_boss_doppel",
+   "boss_doppel"
+  ],
+  "ow_focused_volley.png": [
+   "art_focused_volley"
+  ],
+  "ow_slip_of_the_tongue.png": [
+   "art_hocus_pocus"
+  ],
+  "ow_bram_master_smith.png": [
+   "art_howard"
+  ],
+  "ow_shadowmaster.png": [
+   "art_kagerou_master"
+  ],
+  "ow_battle_cry.png": [
+   "art_kihop"
+  ],
+  "ow_blazing_sweep.png": [
+   "art_magnum_break"
+  ],
+  "ow_money_talks.png": [
+   "art_mammonite"
+  ],
+  "ow_tea_break.png": [
+   "art_peaceful_break"
+  ],
+  "ow_rapid_fire.png": [
+   "art_rapid_shower"
+  ],
+  "ow_borrowed_breeze.png": [
+   "art_windwalk"
+  ],
+  "ow_linnea_eagle_eye.png": [
+   "sig_falcon_hunter"
+  ],
+  "ow_discount_coin.png": [
+   "spell_zeny_coins"
   ]
  }
 }

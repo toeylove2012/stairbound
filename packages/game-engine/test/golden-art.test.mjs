@@ -36,3 +36,7 @@ test('boards: every board, computer and phone version, has the measure of its tw
   assert.deepEqual(urls.filter((u) => !SLOT[path.posix.basename(u, '.webp')]), []);
   for (const u of urls) for (const o of [0, 1]) { const s = slotOf(u, o); assert.ok(Math.abs(s.x + s.w / 2 - 800) < 3 && s.w > 140 && s.w < 165 && s.h > 150 && s.h < 195, `${u} ${o}`); }
 });
+test("on a PC no board puts your Hero's frame under your hand", async () => { // 28 Dec 2026: 10 px of it was hidden on Candlewick Court; the browser check met that board only one time in three
+  const { SLOT } = await import(new URL('apps/web-client/src/classic/heroSlot.js', root)); const pc = Object.entries(SLOT).filter(([k]) => k.endsWith('_pc')); assert.ok(pc.length >= 3);
+  assert.deepEqual(pc.filter(([, [, me]]) => me[3] > 760).map(([k]) => k), []); // the hand begins at 770 of 900
+});
