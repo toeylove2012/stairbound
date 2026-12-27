@@ -453,5 +453,20 @@
  "spinning_blades.webp": "venom",
  "sweeping_blow.webp": "dust",
  "twin_daggers.webp": "venom",
- "unravel.webp": "star"
+ "unravel.webp": "star",
+ "acid_splash.webp": "venom",
+ "battle_theme.webp": "wind",
+ "beginners_luck.webp": "dust",
+ "double_shot.webp": "wind",
+ "falcon_dive.webp": "wind",
+ "holy_ground.webp": "holy",
+ "lights_verdict.webp": "holy",
+ "little_of_everything.webp": "dust",
+ "one_more_song.webp": "wind",
+ "overcharge.webp": "fire",
+ "perfect_edge.webp": "fire",
+ "pumpkin_cannon.webp": "dust",
+ "small_mercy.webp": "holy",
+ "steam_fist.webp": "fire",
+ "storm_volley.webp": "wind"
 }
