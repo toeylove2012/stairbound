@@ -5,9 +5,9 @@ See also `ARCHITECTURE.md` (Locked Project Rules and migration plan).
 
 ## 1. Stairbound: a world of its own
 
-- The game is **Stairbound**. Nothing a player reads, sees or hears may come from Ragnarok Online, Hearthstone, an anime or any other work: no name, character, place, skill name, look or line. A renamed look-alike is not enough, the design itself has to be ours.
-- Mechanics, numbers and ids are unchanged. Ids and code names (`jjk_`, `sk_`, `rz_`, `sl_`, `mvp_card_`, `loc_prontera`, the save keys `ro_*`) stay because saves point at them. Never show an id to the player.
-- New names: `packages/shared-data/src/cards.json`, `heroes.json`, `quests.json`. Four guest trades: Clockwright (returner), Glasswright (limitless), Infernal Chef (curseking), Grave Conductor (shadowmonarch). Words: Crowns, Overlord, The Long Stair, Ward, Flurry, Edge, Strain, Find, Colossus, Lenses, Tempered Glass, Spice, Echoes, Spectacle.
+- The game is **Stairbound**. Nothing a player reads, sees or hears may come from Ragnarok Online, classic card games, an anime or any other work: no name, character, place, skill name, look or line. A renamed look-alike is not enough, the design itself has to be ours.
+- Ids are made from the names (28 Dec 2026): `<class prefix>_<name>` for a card (`sw_`, `mg_`, `th_`, `ar_`, `ac_`, `mc_`, `nv_`, `tk_`, `nj_`, `gs_`, `clk_` Clockwright, `gls_` Glasswright, `chf_` Infernal Chef, `cnd_` Grave Conductor, `lord_` Overlord cards, `tok_`, `q_`, `sig_`, `wpn_`, `loc_`, `neu_`), the job's own name for a Hero, `boss_<name>`, `art_<name>` for a picture, `pow_<hero>` for a Hero Power button. Save keys are `sb_*`. After the release an id never changes again: saves point at it. Never show an id to the player.
+- Four guest trades: `clockwright`, `glasswright`, `infernal_chef`, `grave_conductor`. Words: Crowns, Overlord, The Long Stair, Ward, Flurry, Edge, Strain, Find, Colossus, Lenses, Tempered Glass, Spice, Echoes, Spectacle.
 - Boards: `board_aldermere`, `board_candlewick_court`, `board_the_long_stair` (each with `_pc`). A new board needs its line in `heroSlot.js`, its four places in `boardToys.js` SPOTS, its four props in `wreck.js` PROPS, then `python3 tools/make_shatter_art.py` (the broken props are made out of the painting) and `node tools/media_lock.mjs`.
 - Decks lie on a landing of four steps in the stone of the board (`ui/board/deck_rest_<board>.webp`, `tools/make_deck_rest.py`; a new board needs one). `.deck-pile` and the first frame of a drawn card (`drawFx.js` STAND) share one angle. Card back: `assets/cardback_stair.webp` + `cls/cardback_stair.webp` (`tools/make_card_back.mjs`).
 - **Every picture follows `ART_RULES.md`** (locked by the owner, 27 Dec 2026): one style text word for word, one head size for all heroes (30 % of the picture, eye line at 30 %), minions inside the middle half. A prompt for a new picture is the subject plus those rules.
@@ -16,7 +16,7 @@ See also `ARCHITECTURE.md` (Locked Project Rules and migration plan).
 
 ## 2. Locked gameplay and UI rules
 
-- **Armor (Hearthstone original rule):** Armor counts as damage dealt (for Lifesteal, quests, etc.). Flag: `GAME_RULES.ARMOR_COUNTS_AS_DAMAGE_DEALT = true`.
+- **Armor (classic card games original rule):** Armor counts as damage dealt (for Lifesteal, quests, etc.). Flag: `GAME_RULES.ARMOR_COUNTS_AS_DAMAGE_DEALT = true`.
 - **Turn Timer:** does NOT pause when the Graveyard is opened. Flag: `GAME_RULES.TURN_TIMER_PAUSES_ON_GRAVEYARD = false`.
 - **Forge:** Hold-Drag interaction only. No click-to-forge or other input. Weapons of Ragnarok Online (`weaponLv`) are refined +1 to +10 at the RO Forge; cards of other worlds have no "+": they are dragged onto the deck once (section 2bm).
 - **Language:** UI defaults to English (`en`) with a 100% complete Thai (`th`) toggle. Every new UI string, card text, log line and banner needs both languages.
@@ -42,7 +42,7 @@ See also `ARCHITECTURE.md` (Locked Project Rules and migration plan).
 - Art shown across the screen (cut-ins, films, result screen) must go through `classic/hd.js`. Source art under 512px gets a high-resolution version: `python3 tools/upscale_art.py in.webp assets/hd/<same name>.webp 3`, then add the file name to `HD` in `assets-manifest.json`. New full-screen art should be at least 1200px wide. A face that is not near the top of the picture needs an entry in `FACE`.
 
 ## 2f. Painted card frames
-- Every card uses the painted frames in `assets/frames/` (`classic/cardSkin.js` + the PAINTED FRAMES block of `cardFrame.css`): one frame per class (its colour in the stone and the cracks), black stone and lava for MVP cards, ornate gold for golden copies, sculpted Mana / ATK / HP / Durability badges. The art lies behind the frame's window.
+- Every card uses the painted frames in `assets/frames/` (`classic/cardSkin.js` + the PAINTED FRAMES block of `cardFrame.css`): one frame per class (its colour in the stone and the cracks), black stone and lava for OVERLORD cards, ornate gold for golden copies, sculpted Mana / ATK / HP / Durability badges. The art lies behind the frame's window.
 - Class frames are baked from the blank frame: `python3 tools/bake_frames.py <kit/frames> apps/web-client/public/assets/frames`. Never paint numbers or text into a frame.
 - A golden card can have a real animation: add it to `FILMS` in `cardSkin.js` (muted webm + mp4 + a still in `assets/anim/`). All others use the living-art shader (section 2q). Make the files with `tools/make_golden_film.sh` (AV1 + H.264, 440x404, no sound, about 0.3 MB each); a clip loads only when its card is on screen, and 4 (phone) / 8 play at once.
 
@@ -77,7 +77,7 @@ See also `ARCHITECTURE.md` (Locked Project Rules and migration plan).
 - Drawn by code on small canvases in `#glassLayer`, over the effects and under the numbers: `pane` (Deflect), `orb` ('on' / 'hit' / 'off': the shell of Infinity, its picture at rest is `--inf-shell`), `tear` (World Slash: pieces of the real board picture lift along the cut and close again, always slanted like the cut in the film). `shards(n)` = broken glass, `web(rays, rings)` = cracks out of one point. The reference clips gave the idea and the timing only.
 
 ## 2bf. Four set pieces (`stage/spectacle.js`, `fx/spectacle.js`)
-- Satella's Arrival = `blackHole`, Miwa's killing blow = `skyCut` (on copies, like the Death Duel), Mutilate = `rushHit` / `rushEnd` (one dash for every hit), Sonic Blow = `roSonicRush` + `rattle` (eight cuts, one number). They only show what the engine has decided; `playEvents` puts everyone back in its `finally`. Reduced motion or no WebGL: the plain effect.
+- The Hour That Ate the Sun's Arrival = `blackHole`, Miwa's killing blow = `skyCut` (on copies, like the Death Duel), Mutilate = `rushHit` / `rushEnd` (one dash for every hit), Sonic Blow = `skSlashRush` + `rattle` (eight cuts, one number). They only show what the engine has decided; `playEvents` puts everyone back in its `finally`. Reduced motion or no WebGL: the plain effect.
 
 ## 4. Before every push
 
@@ -101,7 +101,7 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - Every menu screen uses `ui/metaKit.js` (`topbar`, `toast`, `modal`, export / import modals), the icons of `ui/icons.js` (no emoji) and `ui/metaTheme.css` (obsidian + gold over `assets/ui/bg_*.webp`, class `meta-stage bg-…`). No `alert()`. Add `entering(box, sel)` so the fade plays when a screen opens, not on every redraw.
 
 ## 2k. Board gimmicks
-- The turn timer (`TURN_SECONDS`) is opt-in in solo play: the clock button or the phone menu, saved in `localStorage ro_turn_timer_v1`, off by default; PvP always runs it. When it runs, the rules of section 1 still hold (no pause for Graveyard, Forge or Discover). The rope is `stage/rope.js`. The clock is held (rope glowing, not burning) only while an action plays (`st.pendingFx`): `match/clock.js`, tested in `input.test.mjs`.
+- The turn timer (`TURN_SECONDS`) is opt-in in solo play: the clock button or the phone menu, saved in `localStorage sb_turn_timer`, off by default; PvP always runs it. When it runs, the rules of section 1 still hold (no pause for Graveyard, Forge or Discover). The rope is `stage/rope.js`. The clock is held (rope glowing, not burning) only while an action plays (`st.pendingFx`): `match/clock.js`, tested in `input.test.mjs`.
 - Opening: `stage/intro.js` (VS slam, coin, about 3 s, any click skips). While `st.intro` is true no modal opens and no timer runs, so tests wait for `#mullOk`.
 - `stage/boardToys.js`, `stage/cardTilt.js` and `ui/dustFx.js` are decoration only: they never touch the engine, never sit over a playable area and stop moving with reduced motion. Hover tilt uses skew + rotate, never `perspective()` (it blurs the enlarged card).
 
@@ -113,22 +113,22 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 ## 2m. First duel and Settings
 - `match/tutorial.js`: a scripted two-turn fight (Swordsman against Archer) offered in a welcome window on a save nobody has played on. The rules are the real engine; `tutorialRules` only limits which move may come next. It gives no gold and no stats. `tutorialDone` is in the v2 save; replay it from Settings (gear on the main menu).
 - Each step is one short title and one short line (EN + TH). A new step = an entry in `STEPS` plus where to point in `aimOf`.
-- Browser tests on fresh saves set `localStorage ro_qa_no_tutorial`; `qa/tutorial-qa.mjs` plays the lesson itself.
+- Browser tests on fresh saves set `localStorage sb_qa_no_tutorial`; `qa/tutorial-qa.mjs` plays the lesson itself.
 
 ## 2n. the Glasswright and the Infernal Chef
-- Classes `limitless` and `curseking`; every rule lives in `game-engine/src/jjk.js` (tests: `test/jjk.test.mjs`), limits in `rules.js` (`SIX_EYES_MAX`, `CURSED_FINGERS_MAX`, `SHRINE_ECHOES`).
-- One Six Eyes is spent by itself on the next Limitless spell for (1) less (on Reverse Cursed Technique: for the draw). Infinity negates one hit to the Hero, whatever its size; only World Cutting Slash goes through it, and Domain Amplification tears it.
+- Classes `glasswright` and `infernal_chef`; every rule lives in `game-engine/src/kiln.js` (tests: `test/kiln.test.mjs`), limits in `rules.js` (`LENS_MAX`, `SPICE_MAX`, `SHRINE_ECHOES`).
+- One Lens is spent by itself on the next Glasswright spell for (1) less (on Reverse Cursed Technique: for the draw). Infinity negates one hit to the Hero, whatever its size; only World Cutting Slash goes through it, and Domain Amplification tears it.
 - the Infernal Chef's minion stats are above the supplied kit on purpose: the kit's own numbers won about 31 %. Measure with `pnpm sim:balance starters` before touching them.
-- Resource pill: `renderJjk` in `stage.js` (it moves left when a weapon is equipped). Painted techniques: `fx/jjk.js`, sprite cells 8-15, loaded only when one of the classes is in the match. Domains: `stage/domain.js`.
+- Resource pill: `renderKiln` in `stage.js` (it moves left when a weapon is equipped). Painted techniques: `fx/kiln.js`, sprite cells 8-15, loaded only when one of the classes is in the match. Domains: `stage/domain.js`.
 - `setHTML` compares the whole child list before touching anything; keep it that way (patching half a list emptied the finger pips).
 
 ## 2o. Sounds
 - `SFX.cue(name, opt, fallback)` plays one sound for a technique; `weapons` in `audio-manifest.json` gives a card its own cut; `CAST` in `sound.js` gives each element its wind-up. The `cut_*` keys are names of a job, not of a file.
 - HD art goes in an `hd/` folder next to the small picture.
 
-## 2p. MVP card drop
-- Two rolls: `RO_MVP_CARD_DROP_RATE` (0.01%, RO), then `MVP_GOLDEN_RATE` (50%) only when a card dropped. `grantMvpCard` keeps one copy; a golden one replaces the normal one.
-- Scene: `match/mvpDrop.js` (times in `T`). A normal drop must never tease a golden one: it just ends. Try it at `?demo=mvp` (`ui/mvpDemo.js`, never touches the save).
+## 2p. OVERLORD card drop
+- Two rolls: `OVERLORD_DROP_RATE` (0.01%), then `OVERLORD_GOLDEN_RATE` (50%) only when a card dropped. `grantOverlordCard` keeps one copy; a golden one replaces the normal one.
+- Scene: `match/overlordDrop.js` (times in `T`). A normal drop must never tease a golden one: it just ends. Try it at `?demo=overlord` (`ui/overlordDemo.js`, never touches the save).
 
 ## 2q. Golden cards without a clip
 - `shaders/goldenCardShader.js` draws a transparent layer over the untouched picture: only fire, magic and lightning in it move, in place, plus light and quiet weather per element. See all of them at `?demo=gold`.
@@ -152,38 +152,38 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - Cards with a `cut_*` sound keep it. `spells` in `audio-manifest.json` gives a card's wind-up a recipe. The master ends in a limiter and a soft clipper (`out()` in `sound.js`).
 
 ## 2u. Numbers in the Combat Log, and room around cards
-- The engine writes every point of damage and healing: `withSource(g, name, fn)` names the cause, `dealDamage` / `heal` call `tally()` (`state.js`). An attack writes onto its own line, `Marin attacks Poring (-3, takes -1).`; everything else gets `↳ Magnum Break: Poring -2`. New code that deals damage outside a card, power or attack must be wrapped too; `log-thai.test.mjs` compares the log with the `dmg` / `heal` events of 120 matches. New kinds of line need their Thai pattern in `classic/i18n.js`.
+- The engine writes every point of damage and healing: `withSource(g, name, fn)` names the cause, `dealDamage` / `heal` call `tally()` (`state.js`). An attack writes onto its own line, `Mossling attacks Mosslings (-3, takes -1).`; everything else gets `↳ Blazing Sweep: Mosslings -2`. New code that deals damage outside a card, power or attack must be wrapped too; `log-thai.test.mjs` compares the log with the `dmg` / `heal` events of 120 matches. New kinds of line need their Thai pattern in `classic/i18n.js`.
 - Hand on large screens: see 2v.
 - The start of a duel is an opaque curtain, and the corner buttons are hidden while it is closed. The enemy's card stands right of the open log.
 - `#mulliganCards`, `#mulliganOverlay` and `.mull-flag` in `classic.css` are leftovers of the old build: the live Mulligan is `.mull-panel` / `.mull-x` (`match/modals.js`).
 
 ## 2v. PC layout (`#clsRoot.desk`)
-- Mouse screens over 1000 x 560 follow the Hearthstone PC board: your Hero sits on the hand, the hand is centred at the bottom (`DESK` in `stage.js`), Mana is right of it, the enemy hand is top centre. The boards have their own files (`board_*_pc.webp`, `tools/make_pc_boards.py`): the alcove of your Hero is higher there. Phones and tablets keep the older boards and layout.
+- Mouse screens over 1000 x 560 follow the classic card games PC board: your Hero sits on the hand, the hand is centred at the bottom (`DESK` in `stage.js`), Mana is right of it, the enemy hand is top centre. The boards have their own files (`board_*_pc.webp`, `tools/make_pc_boards.py`): the alcove of your Hero is higher there. Phones and tablets keep the older boards and layout.
 - A resting hand card runs off the bottom edge on purpose; its name and numbers stay in sight. Hover shows it whole.
 - `.desk.desk` in the rules is there to win over older `:not(.compact) #id` rules.
 - The Job Quest is a pin (`!`) at the top of the Hero: the rim fills up, the count shows for a moment when it moves, card, reward and count are on hover / hold. Secrets sit beside it.
 - `hd/` art: a real large original is always best. Install one with `python3 tools/upscale_art.py --native original.png name.webp` and add the name to `HD_NATIVE` in `assets-manifest.json` (then `--all` never overwrites it; all 27 Hero portraits are real ones). The rest is enlarged by `--all` with a small network taught on the game's own art (`tools/train_upscale.py`, checked against the real Acolyte, SSIM 0.93; no sharpening beyond what the tool does, it breaks edges). Every Hero has an `hd/` file: the Victory screen draws it over 1100 px wide. New Hero art: add it to `HD`. Replacing a picture under the same name: raise `MEDIA_CACHE` in `public/sw.js`.
 
 ## 2w. Ultimate sounds
-- `audio-manifest.json` -> `hits`: card id -> the recipe heard when its spell or skill lands; the painted techniques in `fx/jjk.js` call theirs with `land(id, fallback)`.
+- `audio-manifest.json` -> `hits`: card id -> the recipe heard when its spell or skill lands; the painted techniques in `fx/kiln.js` call theirs with `land(id, fallback)`.
 - A card that is still arriving never uses its own `hits` sound (`enteringUntil`), so an entrance is not mixed up with the skill after it.
 
 ## 2x. Finisher films
-- `stage/film.js` is the projector: it plays a plan (cues, jolts, name, `open`, `hit`) and `draw(t)`. `fx/ultimate.js` = the Samurai Specter, `fx/films.js` = Hollow Purple, Unlimited Void, Fuga, World Cutting Slash, Malevolent Shrine (`FILM_OF` card id -> film, `FILM_SPECS`). A film replaces the Legendary cut-in, the wind-up and the wave; the damage of the spell lands when the picture tears open on the real board.
+- `stage/film.js` is the projector: it plays a plan (cues, jolts, name, `open`, `hit`) and `draw(t)`. `fx/ultimate.js` = the Samurai Specter, `fx/films.js` = Hollow Purple, Unlimited Void, Flambe, World Cutting Slash, Malevolent Banquet (`FILM_OF` card id -> film, `FILM_SPECS`). A film replaces the Legendary cut-in, the wind-up and the wave; the damage of the spell lands when the picture tears open on the real board.
 - A film is made from our own card art (`hd/`) and portrait plus shaders. Never cut pictures or sounds out of anime, films or other games: references are for rhythm and ideas only. The film sounds are synthesised by `python3 tools/make_film_sfx.py`.
 - New film: scenes in `SCENES`, a spec in `FILM_SPECS`, the id in `FILM_OF`, a character in `GLYPH`. Under 5.5 s, tap to skip, no more than three full-screen flashes in any second, `prefers-reduced-motion` gets the normal cast. The test `finisher films` checks order and sounds. It can be watched from the card screen in My Collection.
 - `playRecipe(id, { part: 'hit' })` plays the blow now; before v2.0.88 it came late by the length of the wind-up.
 
 ## 2y. Collection on a phone, deck pile
 - On phones in landscape (`max-height:520px`) My Collection and the Deck Builder are one screen: tabs, one row of 4 large cards (`PER` in `hsScreens.js`), one filter row; only the deck list scrolls. The rare deck buttons are behind `#hbMore`. Styles: end of `metaTheme.css`.
-- The deck pile is cards standing on their lower edge seen from above, like Hearthstone: the top of the card back points to the gilded edges (`.stack::after`, turned 90 degrees); a drawn card leaves the pile in the same pose (`dlT` in `drawFx.js`).
+- The deck pile is cards standing on their lower edge seen from above, like classic card games: the top of the card back points to the gilded edges (`.stack::after`, turned 90 degrees); a drawn card leaves the pile in the same pose (`dlT` in `drawFx.js`).
 
-## 2z. Painted RO skills (`fx/ro.js`)
-- Sixteen supplied pictures in one 4x4 sheet (`assets/vfx/vfx_ro_atlas.webp`, texture unit 3, cells `RO.*` = 32-47 in `gl.js`; order from `ro-vfx-manifest.json`), loaded 3.5 s after a duel starts. The JJK/the Infernal Chef sheet is separate; never merge them (iOS limit 2048 px).
+## 2z. Painted RO skills (`fx/skills.js`)
+- Sixteen supplied pictures in one 4x4 sheet (`assets/vfx/vfx_skills_atlas.webp`, texture unit 3, cells `RO.*` = 32-47 in `gl.js`; order from `skills-manifest.json`), loaded 3.5 s after a duel starts. The Glasswright/the Infernal Chef sheet is separate; never merge them (iOS limit 2048 px).
 - Every skill is three beats (gather, contact, what stays on the ground) and its promise resolves AT contact. Card id or `power:<hero>` -> skill: `STRIKE` in `helpers.js`; heals and blessings: `AURA` in `ro.js`. While the sheet is not loaded the card uses its ordinary effect.
 - In a barrage each shot calls the skill once with `k` < 0.7: the big picture is drawn once per volley (`volleyAt`).
 
-## 2aa. RO ultimates (`ro_asura`, `ro_meteor`, `ro_sonic`)
+## 2aa. The ultimates (`all_in`, `meteor_fall`, `eightfold_film`)
 - `lib` films in `fx/films.js`: crest over the greyed board, the Hero's face, one held breath, then the picture breaks onto the live board (glass, a burning rift, seven ribbons). Full 2.3 s the first time in a duel, when it kills, and in Inspect; `brief` (about 1.3 s, damage at 0.7 s) for a repeat (`seen` in `stage/film.js`, keyed by the duel).
 - The face comes from `spec.hero` (a 1536 px `hd/` portrait), not from the caster; new ones need the two eye positions. The title is the card's own name on a slanted banner, `sub` in EN and TH.
 - At the hit, `VFX.ultBurst(spec.burst, points)` plays the painted skill on the board, a ground mark, 75 ms of slow particles (`G.hitstop`) and two seconds of embers, cinders or shadow. When bolts strike at random (Tetra Vortex) the film opens and the bolts then fall one by one.
@@ -197,14 +197,14 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - `AIM` in `helpers.js` (read off the ART): a card with a gun, a bow, a cannon or empty casting hands shoots (`takeAim` + `castProjectile`); everyone else lunges. A minion that holds a sword, an axe or a spear must have that sound in `audio-manifest.json` -> `weapons`; the default comes from tribe and class and is often wrong for bosses. New minions: check both.
 - Quest pin, on hover / hold: `showQuest` in `stage/preview.js` (quest, progress arrow, job cards) across the middle of the board, same on phones.
 - `showReveal` never shows an empty frame: the card lies face down until its picture is decoded, then turns over. `soon()` in `match.js` loads the art of both hands and both next draws first.
-- `match/firstHints.js`: three hints for the first real match of a save without a lesson (`localStorage ro_first_hints_v1`).
+- `match/firstHints.js`: three hints for the first real match of a save without a lesson (`localStorage sb_first_hints`).
 - `triggerShake(px, dir, roll)`: a direction for slams and cuts; without one it shakes every way. `VFX.hitstop(ms, scale)` slows particles only.
 - Mastery stays as decided: the Golden Hero at 25 wins is the only reward.
 
 ## 2ad. The 3rd job
-- `heroes.json` -> `nextQuest`: playing a 2nd job's card starts that quest at once (no card, no Mana, event `queststart`); its reward is the 3rd job's card. Until v2.0.96 nothing read `nextQuest`, so only Super Novice, Kagerou and Rebellion were ever seen.
+- `heroes.json` -> `nextQuest`: playing a 2nd job's card starts that quest at once (no card, no Mana, event `queststart`); its reward is the 3rd job's card. Until v2.0.96 nothing read `nextQuest`, so only Prodigy, Shadowmaster and Outlaw were ever seen.
 - Most games reach it, in the Tower almost always. A 3rd job's Hero Power must be a plain step up from the 2nd one; its strength counts most in long games, so tune it with `winrate.mjs bosses`, and use the quest's `goal` for when it arrives (change `goal`, `desc` and the quest card's text together).
-- Returner, the Glasswright and the Infernal Chef have no jobs: their decks carry a little more early strength instead.
+- Clockwright, the Glasswright and the Infernal Chef have no jobs: their decks carry a little more early strength instead.
 - Tower bosses: Health stays 30 / 40 / 50 with no opening Armor; difficulty lives in the Hero Power (Armor, small AoE, healing). Aim: the climber wins about 60 % on floors 4-30 and about 50 % from there up.
 
 ## 2ae. Every job has its own portrait
@@ -231,7 +231,7 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 ## 2ah. How every card strikes, and the signs a minion wears
 - Every card that deals damage when played has its own motion (`STRIKE` in `classic/helpers.js`); the last 29 cards use `classic/fx/moves.js` (kinds `mv*`), read off the card's art. Pictures: `assets/vfx/vfx_moves_atlas.webp`, made by `tools/make_move_sheet.py` (cells `MV.*` in `gl.js`, texture unit 4). A motion must also work without the sheet. Same rule as always: gather, one clear contact, aftermath; the promise resolves AT contact.
 - Every minion and weapon is either in `AIM` (it shoots) or in `classic/melee.js` (one of 11 ways: cut, thrust, smash, claw, bite, dive, bounce, fist, charge, ghost, elem). The way picks the flight, the mark on the target and the sound. A new card needs one of the two; a test says which is missing.
-- Engine event `cast { side, id, from, target }`: a random spell (Copycat Scroll, Super Novice EX...) says what it became. Never a Secret. The card is shown, goes into History and strikes with its own motion.
+- Engine event `cast { side, id, from, target }`: a random spell (Copycat Scroll, Prodigy EX...) says what it became. Never a Secret. The card is shown, goes into History and strikes with its own motion.
 - Signature cards carry no `id` in `cards.json`: playback adds it, or their `STRIKE` entry is never found.
 - Signs (`classic/symbols.js`): a CHARM hangs on the lower edge (what the minion does: skull = Last Breath, split heart = Lifesteal, flask = Poisonous, axe, spiked buckler, star, book, green heart, snowflake, lance, bolt = Passive); an AURA is its whole frame (steel shield = Taunt, golden bubble, blue ring = Reborn, golden mist = Elusive, wind, ice crystals = Frozen, grey smoke = Stealth, pink ribbons of light = Silenced; painted by `tools/make_state_art.py` into `assets/ui/state/`, green z z z = cannot attack yet). At most two charms and "+N"; one aura in full, the others are still lines. What you can do now (green frame) is never covered. The same drawing stands beside the definition (`kwTip`). A new sign needs a drawing, a line in `charmsOf()` and a definition in EN + TH.
 
@@ -245,43 +245,43 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - `images.js`: a failed picture is asked for again (0.5 s, 2 s); the pictures of the match are held until it ends (`holdMatch` / `releaseMatch`) and on phones what the menus had decoded is dropped first. `healImages` is the last net for every `<img>`.
 - Online matches: call the same two functions when an opponent is found. Never send the enemy's real deck list to the browser: send all cards of that class.
 
-## 2ak. the Grave Conductor (`shadowmonarch`, faction `sl`)
-- Rules in `packages/game-engine/src/sl.js`: Shadow Souls (0 to 10, `SHADOW_SOULS_MAX`; +1 whenever an enemy minion dies), Hero Power "Arise!" (1/1 Shadow Infantry; a 2/2 Knight if an enemy minion died this turn, or for 1 Soul), weapons with a bonus, Domain. Events `souls`, `feast`, `weaken`. Tests: `sl.test.mjs`.
+## 2ak. the Grave Conductor (`grave_conductor`, faction `sl`)
+- Rules in `packages/game-engine/src/music.js`: Shadow Souls (0 to 10, `ECHO_MAX`; +1 whenever an enemy minion dies), Hero Power "Downbeat!" (1/1 Shadow Infantry; a 2/2 Knight if an enemy minion died this turn, or for 1 Soul), weapons with a bonus, Domain. Events `souls`, `feast`, `weaken`. Tests: `sl.test.mjs`.
 - The numbers are NOT those of the first design (75% wins). Tuned to about 50% over 2,080 games; every class stays inside 45 to 55%. Re-measure after any change.
-- Pictures: 19 painted effects baked by `tools/make_sl_sheet.py` into `assets/vfx/vfx_sl_atlas.webp` (cells `SL.*`, texture unit 5); drawn by `classic/fx/sl.js`. The atlas and the two film pictures are loaded with the match only when the Grave Conductor is in it.
-- Film `sl_arise` (`fx/films.js`, scenes `sl_seal`, `sl_portrait`, `sl_army`): "ARISE!", full once, short afterwards, tap to skip, off with reduced motion.
+- Pictures: 19 painted effects baked by `tools/make_music_sheet.py` into `assets/vfx/vfx_music_atlas.webp` (cells `MUS.*`, texture unit 5); drawn by `classic/fx/music.js`. The atlas and the two film pictures are loaded with the match only when the Grave Conductor is in it.
+- Film `symphony` (`fx/films.js`, scenes `music_seal`, `music_portrait`, `music_army`): "DOWNBEAT!", full once, short afterwards, tap to skip, off with reduced motion.
 - Music: `match/theme.js` lists a song per Hero (intro + loop points, streamed, never decoded whole). It replaces the synth music when that Hero is in the match and Music is on; it stops with the page hidden. Songs live in `assets/audio/bgm/` and are not in the sound catalogue. Only songs the owner has the rights to.
 - A song can grow with the Hero (`jobs` in `THEMES`): the Archer's plays a lone violin as Archer, the orchestra from the 2nd job, the climax from the 3rd (`SFX.jobSong`, called by the `jobchange` event). It jumps on the bar (`bar`, 2 s = 120 BPM) and crosses over a third of a second. Only 1 match in 5 reaches the 3rd job, so never tie a whole song to it.
 - Mix: a song joins BEHIND the limiter (`out(ac).music`), gives up some deep bass and some 3 kHz for good (`ROOM`), and `makeDuck` dips it under every recorded sound, deeper for a louder one. A new song needs nothing more than its line in `THEMES`; set `vol` so that blows stay in front.
 
 ## 2al. Films of minions
-- A minion gets a film only if its Arrival hits hard (`FILM_OF` in `stage/film.js`, a spec with `self: true` in `fx/films.js`; `min` = the least damage for it): Dark Lord, Ifrit, Naght Sieger, Entweihen, Emilia (Memory 3), Nanami (only the blow for 5). Light damage keeps its motion on the board. No hit = no film, then the normal cut-in.
+- A minion gets a film only if its Arrival hits hard (`FILM_OF` in `stage/film.js`, a spec with `self: true` in `fx/films.js`; `min` = the least damage for it): Dark Lord, Ifrit, Nightfall Sieger, Thorn Lich, Queen of the Stopped Lake (Memory 3), Master of Measures (only the blow for 5). Light damage keeps its motion on the board. No hit = no film, then the normal cut-in.
 - Order: it lands, then the film, then everyone is hit at once. Full (about 2.1 s) once per match, about 1.3 s afterwards; tap to skip; off with reduced motion.
 - **Every film needs a technique of its own**, never the same film in another colour. The old recipe (glowing eyes, ink frames, screen breaks) is gone: the player must not be able to guess the next cut. A test checks that no two films open with the same scene.
-  Hollow Purple = two printing plates slide into one colour; Unlimited Void = into his eye, again and again; Fuga = a woodblock print that burns; World Slash = one line over the real board; Malevolent Shrine = blood fills the real board, he is in the reflection; Asura Strike = five spheres go into the fist and light him; Meteor = only a growing shadow on the real board; Sonic Blow = a strip of film; Arise = a shadow theatre; Samurai = ink and cuts; Dark Lord = eyes in the dark (the only film with it) and seven stones; Ifrit = a camera running along its body; Naght = a comic page; Entweihen = stained glass; Emilia = frost on the player's own screen; Nanami = a measured line.
+  Hollow Purple = two printing plates slide into one colour; Unlimited Void = into his eye, again and again; Flambe = a woodblock print that burns; World Slash = one line over the real board; Malevolent Banquet = blood fills the real board, he is in the reflection; All-In Strike = five spheres go into the fist and light him; Meteor = only a growing shadow on the real board; Sonic Blow = a strip of film; Downbeat = a shadow theatre; Samurai = ink and cuts; Dark Lord = eyes in the dark (the only film with it) and seven stones; Ifrit = a camera running along its body; Nightfall = a comic page; Thorn Lich = stained glass; Queen of the Stopped Lake = frost on the player's own screen; Master of Measures = a measured line.
   `live: true` in a spec: the first scene is drawn over the real board. Free ideas: paper cut-out, map, mirror, security camera, chess board, music score.
 - They are drawn from the card's own picture (u_card), so a new film adds no download.
-- Meteor opens in space (`me_space`), cuts to the real board under a growing light (`wideAt: 2` = the scene from which the board may be hidden), then the impact. Crusch (`crusch_gale`, `lift: true`): the minion that is hit is taken off the board (its own picture = `u_tgt`, its size = `u_rad`), whirled up, cut four times from four sides and driven back down. `long: true` allows 3.3 s instead of 2.5 s; use it only for a film in three acts.
+- Meteor opens in space (`me_space`), cuts to the real board under a growing light (`wideAt: 2` = the scene from which the board may be hidden), then the impact. Minute-Hand Duelist (`duelist_gale`, `lift: true`): the minion that is hit is taken off the board (its own picture = `u_tgt`, its size = `u_rad`), whirled up, cut four times from four sides and driven back down. `long: true` allows 3.3 s instead of 2.5 s; use it only for a film in three acts.
 
 ## 2am. Damage numbers
 - `classic/stage/numbers.js`: a number is made of what hit (`LOOKS`: fire, ice, lightning, shadow, holy, wind, poison, arcane, bullet, steel = blade, stone = blunt) and weighs what it says (`weightOf`: 1-2 hops, 3-4 pops, 5-7 is slammed, 8+ falls from above and cracks the board). A blade also cuts an elemental number in two.
 - Drawn once per look and size on a canvas (cache), then only moved. It must be readable within a tenth of a second: dark edge, light rim. Healing and words keep `.float`.
 
 ## 2an. The scenery breaks and is mended
-- `classic/stage/wreck.js` (show only, the engine knows nothing of it): damage 5+ or a sweep for 2+ breaks one prop, 8+ or a sweep for 4+ breaks all, 3-4 rattles them. Two `turn` events later a crew of Porings mends one prop at a time; poked they drop the hammer, a new heavy blow drives them off until next turn. Nothing waits for it.
+- `classic/stage/wreck.js` (show only, the engine knows nothing of it): damage 5+ or a sweep for 2+ breaks one prop, 8+ or a sweep for 4+ breaks all, 3-4 rattles them. Two `turn` events later a crew of Mosslings mends one prop at a time; poked they drop the hammer, a new heavy blow drives them off until next turn. Nothing waits for it.
 - Props per board in `PROPS` (all three boards; `phone: false` = not shown on phones; `spotKey` = the clickable place it is). A new board needs its own broken pictures and its own crew. Pictures are cut by `tools/make_wreck_art.py`; the broken fountain is a repaint of the board's own corner, so it must be made again if that board picture changes.
 
 ## 2ao. Domain Expansion (`packages/game-engine/src/domain.js`)
-- `p.domain = { id: 'void' | 'shrine', barrier, max, left, cast, dmg }`, stays open for `DOMAIN_TURNS`. Always replace the object, never change it in place: the AI thinks on copies that share it.
+- `p.domain = { id: 'void' | 'banquet', barrier, max, left, cast, dmg }`, stays open for `DOMAIN_TURNS`. Always replace the object, never change it in place: the AI thinks on copies that share it.
 - Everybody can play with it: damage the caster's Hero takes from the enemy comes off the Barrier. At 0 it breaks: the breaker draws a card, the caster has no Hero Power on its next turn (`p.burnout`).
 - Only one Domain at a time. A second one clashes: the lower Barrier is taken off the higher one, which stays open.
-- Unlimited Void: enemy cards cost (1) more, its strongest minion is Frozen each turn. Malevolent Shrine: cuts every enemy when it opens and again at each of the caster's turn ends.
+- Unlimited Void: enemy cards cost (1) more, its strongest minion is Frozen each turn. Malevolent Banquet: cuts every enemy when it opens and again at each of the caster's turn ends.
 - Opened by the card, or once per match by the Hero Power (`domainPower` in heroes.json) after `DOMAIN_CHARGE` = 5 spells. Barriers are in rules.js. Domain Amplification takes 4 off an enemy Barrier.
 - Events `domain`, `barrier`, `clash`; the plaque and the board change are in `classic/stage/domain.js`.
 - Win rates measured for these two only (the Glasswright about 52 %, the Infernal Chef about 48 %). The full table and the bosses have NOT been measured since this change: do it with the next balance pass.
 
 ## 2ap. Class picker by world
-- `WORLDS` in `ui/duel.js` (RO, Clockwright, Jujutsu, Grave Conductor): small tabs, one world at a time, the last one is remembered. A new faction needs an entry there or its Heroes cannot be picked.
+- `WORLDS` in `ui/duel.js` ( Clockwright, Kilnhouse, Grave Conductor): small tabs, one world at a time, the last one is remembered. A new faction needs an entry there or its Heroes cannot be picked.
 
 ## 2aq. Three recommended decks per class
 - `balanced` = the Starter Original (`deck` in heroes.json, also what the AI plays); `aggro` and `control` = `packages/shared-data/src/decks.json`. Rules around them: `buildRecommended`, `styleOf`, `allRecipes` in `starterDecks.js`. The class picker offers all three (`.cs-style`), a deck that is exactly one of them wears its name.
@@ -319,7 +319,7 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - The engine's `secret` event carries `on`, `target` (who set it off) and `to` (what it was going for). A new trap card needs a line in `BLOW` (how it looks) and in `MARK` (how its damage looks); a test checks both. The one who was caught always ends at home before the next event, so deaths and attacks after it start from the right place.
 
 ## 2ax. The tempo of a spell (`classic/fx/forms.js`, `classic/stage/cast.js`)
-- Measured against Hearthstone: the thing exists BEFORE it is let go. While you aim, the card burns up and becomes the spell, which hangs at your Hero (that wait costs nothing); cancel = the card is back. AUTO, the enemy and spells without a target take shape first (`need` seconds), through the same code.
+- Measured against classic card games: the thing exists BEFORE it is let go. While you aim, the card burns up and becomes the spell, which hangs at your Hero (that wait costs nothing); cancel = the card is back. AUTO, the enemy and spells without a target take shape first (`need` seconds), through the same code.
 - Every damage spell and every aimed spell works this way. `FORM` = spells whose own flight is written there (Cold Bolt, Jupitel, the arrow rains); all others hold a picture by the way they strike (`THING`, by the STRIKE kind; a new kind needs a line, tested), draw back, burst, and their strike takes over. A spell that hurts nobody flies to its target by itself (`toss`). Time to take shape: 0.42 s (up to 3 mana), 0.6 (4-5), 0.85 (6+), 40 % shorter from the third spell of a turn.
 - On release: a short draw back, slow start, fast arrival. First the blow is seen, the number follows 0.19 s later and stays longer. 6+ mana may take about 2 s to the first hit. A new one = a line in `FORM` (`make` returns `go`, and `shot` for a rain); a test runs every form. Its `h.launch` / `h.drop` must always end the held particles.
 - The board is a table seen from above: whatever falls out of the sky is announced by its shadow (`shade`): a small faint dot that grows, darkens and slides in under the thing until they meet.
@@ -337,7 +337,7 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - **Bleed X** (after For The King II: rare but heavy): X damage at every second end of turn (either side's), twice. Again = X adds up, the clock goes on. Healing (also at full Health) or Silence stops it; Divine Shield takes the hit; minions only. Fields `bleed` / `bleedIn` / `bleedLeft`; events `bleed`, `bleedhit` (before its `dmg`), `bleedstop`. A card gives it with `"bleed": X` on a `damage` effect or with `bleedMinion`.
 - **Death Duel**: steal 1/1 for good, then blow for blow until one falls (12 rounds at most). Everything between the events `duel` and `duelend` is one scene, played on copies of the two minions; the fallen need no second death. Reduced motion: the blows show like any others.
 - On the board Bleed is two runs of blood below the Health drop that drip, and a red glow (`stage/bloodDrip.js`, faster on the turn it opens, `.soon`), without a number. The numbers stand in the status list.
-- **Status list** (as Hearthstone lists enchantments): `m.ench = [{ n, a, h, kw, c }]`, one row per giver in the order received. `withSource` credits every change of Attack, Health or keywords to the card that runs (`credit` / `enchSeen` in `state.js`), so new cards need nothing; a change a minion makes to itself inside another card's effect goes through `byItself`. Silence empties it; AI copies skip it (`noEnch`). `enchHTML` in `stage/preview.js` draws it **under the card** (desktop and phones; on phones the card shrinks for a long list), then Silenced, Frozen, Bleed, damage and when it can attack. **Right of the card** stand only the meanings of the keywords. The notes never repeat what the card shows (rarity, tribe, element).
+- **Status list** (as classic card games lists enchantments): `m.ench = [{ n, a, h, kw, c }]`, one row per giver in the order received. `withSource` credits every change of Attack, Health or keywords to the card that runs (`credit` / `enchSeen` in `state.js`), so new cards need nothing; a change a minion makes to itself inside another card's effect goes through `byItself`. Silence empties it; AI copies skip it (`noEnch`). `enchHTML` in `stage/preview.js` draws it **under the card** (desktop and phones; on phones the card shrinks for a long list), then Silenced, Frozen, Bleed, damage and when it can attack. **Right of the card** stand only the meanings of the keywords. The notes never repeat what the card shows (rarity, tribe, element).
 - Dark Lord keeps his Meteor (he casts Meteor Storm in RO); the duel belongs to the Doppelganger.
 
 ## 2bb. The minion on the board: painted kit (`classic/symbols.js` BOARD_ART / STATE_ART / CHARMS, last blocks of `classic.css`)
@@ -358,30 +358,30 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 ## 2bh. Balance pass, 26 Dec 2026
 - Allowed by the user: any card number or a new style of play inside the theme. NEVER touched: the 30 Health of a class and the Health of the Endless Tower bosses.
 - Duels: 42 of 42 recommended decks inside 45-55 %. Tower: bosses win 36-56 % (GTB 36, on an early floor, left easier).
-- the Grave Conductor hung on one card: without Monarch's Domain he fell from 49 % to 27 %. It is now 2 minions, Rush, 2 damage (numbers in its `effect`: raise, dmg), and his daily cards are stronger.
+- the Grave Conductor hung on one card: without Conductor's Domain he fell from 49 % to 27 %. It is now 2 minions, Rush, 2 damage (numbers in its `effect`: raise, dmg), and his daily cards are stronger.
 - Acolyte won only 31 % against the Tower: her cards were fine, the recommended deck had too few big minions for a long match. 4 cards changed (in: Margaretha, Valkyrie Seraph, Stalactic Golem, High Orc; out: Angeling, Lex Divina, Grand Cross, Resurrection, one each): Tower 50 %, duels 50 %.
-- Still uneven: against the Tower Merchant wins 65 %, Archer 61; the lowest are Thief and Returner, 45.
+- Still uneven: against the Tower Merchant wins 65 %, Archer 61; the lowest are Thief and Clockwright, 45.
 
 ## 2bi. The bots and the balance bench (`packages/game-engine/src/ai.js`, `apps/balance-cli/src/`)
-- Both bots look for a sure kill first (`killingMove`, `finishMove`). The look-ahead bot also values a finished quest, Coins/Zeny, weapons, Locations and waits for Combo, Memory and finishers (`tooEarly`).
-- `pnpm sim:bot` (20-30 s): does the bot play each deck the right way? Kills missed, mana wasted, idle minions, cards played without their condition. Run it after any change to a mechanic: a win rate from a bot that misplays a deck is worthless.
+- Both bots look for a sure kill first (`killingMove`, `finishMove`). The look-ahead bot also values a finished quest, Coins/Crowns, weapons, Locations and waits for Combo, Memory and finishers (`tooEarly`).
+- `pnpm sim:bot` (20-30 s): does the bot play each deck the right way? Kills missed, mana wasted, idle minions, cards played without their condition. Run it after any change to a engineer: a win rate from a bot that misplays a deck is worthless.
 - `pnpm sim:try change.json [n]`: what if? Nothing in the game changes. `pnpm sim:tune [class:style,...] --write`: swaps cards until a deck is inside 45-55 % (about 1 min a deck). Then always confirm with `pnpm sim:decks`.
 - The same bench as a page for a phone: `apps/balance-cli/web/` (`pnpm lab:web [out]` bundles the engine and data into index.html + sim.js; rebuild it after a card or bot change). Its Copy button gives JSON for `sim:try`; `heroes` and `decks` in it are read by the page only.
-- the Grave Conductor won 72 % in the Tower: long matches let him cast Monarch's Domain (without it 55 %). Now the Domain gives Rush but no +1/+1, and his balanced deck has fewer late cards: Tower 54 % with the bot of that day, 67 % with the stronger one (class average 60 %), duels 49 %. Measure a Tower change with n=60 for one class (`lab.tower(n, undefined, [class])`): n=24 was 5 points off.
+- the Grave Conductor won 72 % in the Tower: long matches let him cast Conductor's Domain (without it 55 %). Now the Domain gives Rush but no +1/+1, and his balanced deck has fewer late cards: Tower 54 % with the bot of that day, 67 % with the stronger one (class average 60 %), duels 49 %. Measure a Tower change with n=60 for one class (`lab.tower(n, undefined, [class])`): n=24 was 5 points off.
 - Control decks win more in the Tower for every class (Archer 82, the Grave Conductor 79, the Infernal Chef 78): fewer bosses punish slow play. Not changed.
 - A stronger bot moves every number: after a change in `ai.js` run `pnpm sim:botduel` (new bot against the committed one, same decks), then `sim:decks` and `sim:tune` again.
 - 26 Dec 2026, after an outside review: the look-ahead reads both seeds two moves deep AND scores sure moves the same way (deepening only the unsure ones did nothing: 48.5 %), sees an attack as the follow-up, and sees every target. Together 54.0 % +-1.3 against the old bot, 5,600 matches.
 - Bosses use the simple bot, so the Tower now reads easier (classes win 47-71 %, average 60): that is the AUTO player getting better, not the bosses getting weaker.
-- `decks.mjs`: the fingerprint now covers the whole job tree (quests, later Hero Powers, signature cards), Kafra rewards, and every card for decks that create random ones. Draws and stalls are counted apart; results.json is written whole or not at all; stopping early needs 95 % over three looks (z 2.289); `--meta` plays all three styles of every class.
+- `decks.mjs`: the fingerprint now covers the whole job tree (quests, later Hero Powers, signature cards), Storage rewards, and every card for decks that create random ones. Draws and stalls are counted apart; results.json is written whole or not at all; stopping early needs 95 % over three looks (z 2.289); `--meta` plays all three styles of every class.
 
 ## 2bj. A card does what the skill does in RO (`packages/game-engine/test/original.test.mjs`)
-- Corrected against irowiki / divine-pride, 26 Dec 2026: Cold Bolt is now Frost Diver (it freezes); Suffragium: only the next Spell is cheaper; Magnus Exorcismus: more to Undead and Demons; Adoramus lowers Attack; Lex Aeterna doubles the next damage (`m.aeterna`, a cross of light on the minion); Kaizel gives Reborn; Kaupe, Cicada and Wind Walk give Dodge; Final Strike burns your own Hero; Heat Barrel spends Coins; Asura Strike, Tiger Cannon, Hundred Spears and Metallic Sound have no element; Frus is a Neutral Demon.
+- Corrected against irowiki / divine-pride, 26 Dec 2026: Cold Bolt is now Frost Diver (it freezes); Suffragium: only the next Spell is cheaper; Magnus Exorcismus: more to Undead and Demons; Adoramus lowers Attack; Lex Mark doubles the next damage (`m.judged`, a cross of light on the minion); Kaizel gives Reborn; Drifting Spirit, Cicada and Wind Walk give Dodge; Final Strike burns your own Hero; Heat Barrel spends Coins; All-In Strike, Tiger's Roar, Hundred Spears and Metallic Sound have no element; Frus is a Neutral Demon.
 - Hero Powers named after the class's own skills: Bard, Assassin, Priest, Wizard, Merchant, Royal Guard.
 - Not verified, left as it was: the element of Acid Demonstration. Left on purpose: Provoke (friendly Taunt buff), Mirror Image (copies a minion).
 
 ## 2bk. One picture for each number (last block of `classic.css`, `cardFrame.css`, `cardSkin.js`)
 - The same on cards, minions, Heroes, weapon, Hero Power and HUD: Attack = round shield with the sword (`badge_atk`), Health = drop of blood (`mf_hp`), Mana = blue crystal (`badge_mana`; spent = darker, Overload = red), Durability = dark shield (`badge_dur`), Armor = steel shield (`badge_armor_plain`). A new place that shows one of these numbers uses these variables, never a new drawing.
-- The hold-to-peek panel on phones may not clip (`overflow`): the crystal, the numbers and the tag stand outside their card. `mobile-qa.mjs` checks it with Bellion.
+- The hold-to-peek panel on phones may not clip (`overflow`): the crystal, the numbers and the tag stand outside their card. `mobile-qa.mjs` checks it with Choirmaster.
 
 ## 2bl. Smooth on a phone (`stage/warm.js`, `fx/governor.js`)
 - Read from the player's own clip (FPS panel, 26 Dec 2026): frames of 100-170 ms when the enemy showed a card of another class (Novice casts random spells), when a minion broke and at a job change. The bot was not the cause: 99 % of its decisions take under 6 ms here.
@@ -400,7 +400,7 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 
 ## 2bn. The bot thinks about the next turn (`ai.js`, `apps/balance-cli/src/puzzles.mjs`)
 - `enemyReply` takes away what the enemy minions will do next turn, an attack is judged together with the attacks that can follow it (`chain`), and what a minion leaves behind when it dies counts. Weights `reply` and `chain` were chosen by self-play: 54.9 % ±2.1 against the bot before.
-- The enemy on normal difficulty picks its cards by a table and its attacks by the look-ahead; bosses and Hard duels (`aiDiff 'mvp'`) use the look-ahead for all of it. A decision takes 14 ms at most.
+- The enemy on normal difficulty picks its cards by a table and its attacks by the look-ahead; bosses and Hard duels (`aiDiff 'overlord'`) use the look-ahead for all of it. A decision takes 14 ms at most.
 - Bots forge and refine with Mana that is left over, and only steps that cannot fail.
 - "A person would have ..." becomes a puzzle: one board, one right idea (`pnpm sim:puzzles`). `puzzles.test.mjs` keeps the solved ones solved.
 - What a bot remembers between two moves is on `g` (`g.killAsked`), never in a WeakMap: a saved match must go on the same.
@@ -412,9 +412,9 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - A balanced deck is judged twice: duels 45-55 %, bosses 44-60 %. Tuned for duels alone, Swordsman ran to 66 % against bosses. The tuner never adds neutral cards to a class.
 - Why classes differ against bosses: a boss has 30-50 Health and gains about 20 Armor, so matches last 30-45 turns. Classes that empty their hand (the Glasswright, Ninja) ran dry; a sweep with a body (Dragon Breath) is what carried Swordsman.
 - `sim:pairs` lists lopsided pairs (70 % or more), `feel.mjs stats` the vanilla test, `feel.mjs burst` finishes from the hand; `sim:try` with `"help": true` prints drawn and opening-hand win rates. The bots never mulligan.
-- Magician against Archer (28 % for the balanced deck, about 10 % for the control deck) was a matter of small bodies: 1-damage arrows ate them. Sturdier walls helped, neither Block (it only counts for attacks) nor weaker traps did: Safety Wall, Ice Wall and Wind Ghost (`mg_lov`) have 5 Health, Bathory (`mg_sp_rec`) 4, and the decks hold more bodies and fewer single bolts. Judge one pair with 1000 matches: at 200 it still moves by 10 %.
+- Magician against Archer (28 % for the balanced deck, about 10 % for the control deck) was a matter of small bodies: 1-damage arrows ate them. Sturdier walls helped, neither Block (it only counts for attacks) nor weaker traps did: Safety Wall, Ice Wall and Wind Ghost (`mg_storm_wraith`) have 5 Health, Bathory (`mg_clocktower_witch`) 4, and the decks hold more bodies and fewer single bolts. Judge one pair with 1000 matches: at 200 it still moves by 10 %.
 - `sim:pairs` replays every suspect 400 times: at 40 games 17 pairs looked lopsided (73-88 %), 2 really were (77 and 71 %). Never quote a pair from 40 games.
-- The numbers above are for two careful bots. With the quick bot on both sides (one move deep, a stand-in for casual play) the 42 decks spread over 37-65 % instead of 45-55 %: simple decks (Novice, Swordsman, Merchant control) gain, tricky ones (Ninja, Thief, Returner) lose. So do not polish the careful numbers further; 45-55 % is enough.
+- The numbers above are for two careful bots. With the quick bot on both sides (one move deep, a stand-in for casual play) the 42 decks spread over 37-65 % instead of 45-55 %: simple decks (Novice, Swordsman, Merchant control) gain, tricky ones (Ninja, Thief, Clockwright) lose. So do not polish the careful numbers further; 45-55 % is enough.
 
 ## 2bp. What the other player may see (`apps/game-server/src/match.js`)
 - `g.human1` is true on the server, so the engine writes both players' secrets into its log and events. Hiding is the server's work: `viewEvent` strips `id`, `uid`, `was` from `draw`, `forged`, `refine` of the other side; a log line made in the hand goes through `atForge` (own line for the owner, a line without a name for the other). A new event or log line about a hand card needs the same, and a line in `server.test.mjs`.
@@ -423,13 +423,13 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 ## 2bq. Places in the painting (`classic/stage/boardToys.js`), quest badge and banner
 - Each of the 12 places (four corners on every board) answers three ways: a tap (`INTACT`), a run of quick taps (`COMBO` + `EASTER`, forgotten after 2.2 s; the brazier turns its colour instead) and a tap in ruins (`BROKEN` + `<place>_b` in `fx/recipes.js toy()`). Show only, no Gold, nothing under `prefers-reduced-motion` but the sound
 - A blown-out candle or a dyed flame is a piece of the painting laid over the painting (`patch`): shifted to clean wood, or `hue-rotate`. `settle(place)` takes it away; `wreck.js show()` calls it so nothing hangs over the ruins
-- The quest preview (`stage/preview.js`) never covers the hand card it belongs to; the quest badge sits on the hero's left shoulder, off the minion row; the offline-art question is at the top of the screen (`#roPwaToast.top`)
-- The loose lantern (all boards) and the pink Poring (Prontera) were taken off at the user's wish: do not bring them back. The skull (Endless Tower) and the ice crystal (Lugunica) stay; the Poring crew that mends things stays
+- The quest preview (`stage/preview.js`) never covers the hand card it belongs to; the quest badge sits on the hero's left shoulder, off the minion row; the offline-art question is at the top of the screen (`#sbPwaToast.top`)
+- The loose lantern (all boards) and the pink Mosslings (Aldermere) were taken off at the user's wish: do not bring them back. The skull (Endless Tower) and the ice crystal (Clockwright board) stay; the Mosslings crew that mends things stays
 
 ## 2br. Presence (`classic/stage/aura.js`, `match/deeds.js`): show only, never awaited, so no turn is longer for it
 - `S.lethal(refs)` with the enemy Hero in it turns on `.aura-lethal` (dark edges, trembling frame, `sfx.loom` at most every 2.6 s) and `wreck.stare` (the crew stops and looks). Only opacity and transform move
 - `aura.hit()` in `playback.js`: a Hero with 60 %+ Health and at most 2 damage in this turn does not flinch (dust and one `…`); the enemy Hero says at most one line a turn (6+ damage, first time at 8 Health, your Legendary); a boss only growls; silent in the tutorial and during the last blow
-- `aura.bow()`: your minions bow for 0.4 s after the 3rd job and after the Grave Conductor's Arise. All of it scales with `V.SPEED`; reduced motion keeps the edges and the words, no shaking, dust or bow
+- `aura.bow()`: your minions bow for 0.4 s after the 3rd job and after the Grave Conductor's Downbeat. All of it scales with `V.SPEED`; reduced motion keeps the edges and the words, no shaking, dust or bow
 - Stamps on the result screen: OVERKILL (5+ below zero), UNTOUCHED (no Health lost), FORGED FINISHER (last blow by a card with `forged`), JOB 3. No Gold. `st.deeds` is saved with the match; an older save claims nothing
 
 ## 2bs. Walk-through as a player (27 Dec)
@@ -440,14 +440,14 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 
 ## 2bt. Phone: frames, sharpness, edges (from a player's screenshot, 27 Dec)
 - Effect sheets go to the GPU in strips of 96 rows, one strip a frame (`gl.js send`); outside WebKit they are unpacked with `createImageBitmap` beside the page, on WebKit with `decode()`. Never `texImage2D` with a whole sheet: 150-550 ms on a phone
-- A film (`stage/film.js`) starts at the sharpness this phone managed last time (`ro_film_q_v1`) and drops only when 10 of 14 frames are slow, never under `FILM_LOWEST`. Every card art used by a film needs an `HD` version (`tools/upscale_art.py`)
+- A film (`stage/film.js`) starts at the sharpness this phone managed last time (`sb_film_q`) and drops only when 10 of 14 frames are slow, never under `FILM_LOWEST`. Every card art used by a film needs an `HD` version (`tools/upscale_art.py`)
 - The stage is 1600 units, a phone shows up to 2200: every dark or white sheet over the board needs `inset: -40px -640px` (`#plate`, `#veil`, `#stageShade`); the GPU canvas is widened by `resize()` (`u_half`)
 - Between the two Heroes of a phone are 423 units: minion scale 1.24, rows at 290 / 498
 - HD art (`hd.js`) is only for what is enlarged: films and Legendary cut-ins (a test asks for one for each). Measured 27 Dec: collection, inspect, mulligan and preview show the small file at 0.36-1.0x on phones and PCs up to 1440p, 1.24x at most on 4K, so do NOT upscale the other ~215 pictures (about 20 MB for nothing visible)
 - Audit of 27 Dec: `aura.js` BEASTS (Brutes/Insects growl, other bosses speak); the low-Health word is spent only when heard; `deeds.js` reads the weapon in the hand from the snapshot; `clientHooks.mjs` lets the client tests run before Node 22.15; stage layers are `--z-*` in `:root` of classic.css; nothing on the table may pulse for ever by filter/box-shadow on phones (tested)
-- A card shown large (`showReveal`, a tapped History tile) is built whole first: `painted(el)` in images.js waits for art AND frame, `#reveal.ready` paints it once unseen. A Hero Power is shown through `powerCard(pw, heroId, g)` (cardSkin.js): painted frame of its class, MVP frame for a boss, plate "Hero Power"
-- Coin toss (`stage/intro.js` TOSS): 3.2 s, two faces (you / the enemy), three landings, up on its edge, then over; a tap skips it. The toss is real in a duel (`createGame({ first })`, chosen in match.js; `ro_qa_first` = 0/1 fixes it for QA); against a boss and in the lesson the player always starts (the owner's choice: bosses are balanced that way). Going first wins 58.1 % of duels between recommended decks (n 4903, 27 Dec)
-- Save (`store/useGameStore.js`): a save that cannot be read is moved to `ro_duel_store_bad`, never written over; `ro_duel_store_prev` holds the last state of the day before and comes back by itself; `saveUnifiedStore` returns false when it could not write. The player is told by `ui/saveNotice.js`
+- A card shown large (`showReveal`, a tapped History tile) is built whole first: `painted(el)` in images.js waits for art AND frame, `#reveal.ready` paints it once unseen. A Hero Power is shown through `powerCard(pw, heroId, g)` (cardSkin.js): painted frame of its class, OVERLORD frame for a boss, plate "Hero Power"
+- Coin toss (`stage/intro.js` TOSS): 3.2 s, two faces (you / the enemy), three landings, up on its edge, then over; a tap skips it. The toss is real in a duel (`createGame({ first })`, chosen in match.js; `sb_qa_first` = 0/1 fixes it for QA); against a boss and in the lesson the player always starts (the owner's choice: bosses are balanced that way). Going first wins 58.1 % of duels between recommended decks (n 4903, 27 Dec)
+- Save (`store/useGameStore.js`): a save that cannot be read is moved to `sb_save_bad`, never written over; `sb_save_prev` holds the last state of the day before and comes back by itself; `saveUnifiedStore` returns false when it could not write. The player is told by `ui/saveNotice.js`
 - `errorLog.js`: the last 20 errors stay on the device (Settings > Copy error report). Ask a player for that text. `console.error('where', err)` is enough to log a caught error
 - A match lets go of everything in `leave()`: a listener on window / document inside a match needs its `removeEventListener` in `S.destroy()` or `M.input.destroy()` (QA 21f counts them)
 - CI: `.github/workflows/qa.yml` builds the test page (`qa/build-test.mjs`) and runs the three browser scripts and `npm test` on Node 20 and 22; the deploy waits for it. Other branches run it too and publish nothing

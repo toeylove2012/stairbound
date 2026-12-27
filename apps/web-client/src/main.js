@@ -1,3 +1,4 @@
+import './store/oldSave.js'; // first: it brings the language and sound settings over
 import { watchErrors } from './errorLog.js';
 import { mountHub } from './ui/duel.js';
 import { startGoldenArt } from './shaders/goldenCardShader.js';
@@ -9,7 +10,7 @@ watchErrors(); watchSave();
 mountHub(document.getElementById('app'));
 boot().then(tellSaveNote);
 startGoldenArt(); // one shared WebGL context: living art on golden cards / Golden Hero / Golden Hero Power (falls back to <img>)
-const demo = new URLSearchParams(location.search).get('demo'); // ?demo=mvp: the drop scene, ?demo=gold: every golden card, ?demo=sfx: every layered sound
-if (demo === 'mvp' || demo === 'gold') import('./ui/mvpDemo.js').then((m) => (demo === 'mvp' ? m.openMvpDemo() : m.openGoldDemo()));
+const demo = new URLSearchParams(location.search).get('demo'); // ?demo=overlord: the drop scene, ?demo=gold: every golden card, ?demo=sfx: every layered sound
+if (demo === 'overlord' || demo === 'gold') import('./ui/overlordDemo.js').then((m) => (demo === 'overlord' ? m.openOverlordDemo() : m.openGoldDemo()));
 if (demo === 'sfx') import('./ui/sfxLab.js').then((m) => m.openSfxLab());
 initPwa(); // service worker (offline), install button, update toast

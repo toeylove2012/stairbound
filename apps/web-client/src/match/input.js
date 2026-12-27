@@ -88,7 +88,7 @@ export function mountInput(M) {
     M.asking = m; m.el.querySelector('[data-stay]').onclick = m.close;
     m.el.querySelector('[data-out]').onclick = () => { m.close(); if (st.gone) return; if (!g.over) { clearMatch(); if (run) endTowerRun(); } M.leave(M.nav.hub); };
   }
-  // one finger at a time: while a card / attack is being dragged, other fingers neither move nor drop it, nor start a second drag
+  // one finger at a time: while a card / attack is being dragged, other spice neither move nor drop it, nor start a second drag
   let held = null; const other = (ev) => held !== null && held !== ev.pointerId && !ev.isPrimary;
   let lastPtr = 'mouse'; S.root.addEventListener('pointerdown', (ev) => { lastPtr = ev.pointerType || 'mouse'; }, true);
   // the click that ends a drag is not a click: it is forgotten at the next press, however late the browser sends it

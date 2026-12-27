@@ -4,7 +4,7 @@
 import { getCardRarity } from './economy.js';
 
 export const STARTER_DECK_SIZE = 30;
-export const STARTER_CLASSES = ['swordsman', 'magician', 'archer', 'acolyte', 'thief', 'merchant', 'novice', 'taekwon', 'ninja', 'gunslinger', 'returner', 'limitless', 'curseking', 'shadowmonarch'];
+export const STARTER_CLASSES = ['swordsman', 'magician', 'archer', 'acolyte', 'thief', 'merchant', 'novice', 'striker', 'ninja', 'gunslinger', 'clockwright', 'glasswright', 'infernal_chef', 'grave_conductor'];
 
 // { classId: { cardId: copies } } — frozen copies of heroes.json decks
 export function buildStarterRecipes(HEROES) {
@@ -35,7 +35,7 @@ export function validateStarterRecipe(classId, recipe, cards) {
     const c = cards[id];
     if (!c) { errs.push(`${classId}: unknown card ${id}`); continue; }
     if (!cardLegalFor(classId, id, cards)) errs.push(`${classId}: ${id} is not legal for this class`);
-    if (c.mvpDrop) errs.push(`${classId}: ${id} is an Overlord drop`);
+    if (c.overlordDrop) errs.push(`${classId}: ${id} is an Overlord drop`);
     if (!(n >= 1) || n > copyLimit(c)) errs.push(`${classId}: ${id} x${n} (max ${copyLimit(c)})`);
   }
   return errs;

@@ -1,4 +1,4 @@
-// RO Weapon Forge window. It opens by Hold-Drag only (locked rule) and never pauses the turn timer.
+// SKL Weapon Forge window. It opens by Hold-Drag only (locked rule) and never pauses the turn timer.
 import { L, esc, artOf, sleep } from './shared.js';
 import { SFX } from './sound.js';
 import { isTH } from '../classic/i18n.js';

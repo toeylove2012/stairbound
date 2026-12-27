@@ -1,17 +1,13 @@
 // Game state building blocks: constants, players, minions, references, small status helpers. No rules that change turns.
-import { jjkState } from './jjk.js';
-import { slState } from './sl.js';
+import { kilnState } from './kiln.js';
+import { musicState } from './music.js';
 import { GAME_RULES } from './rules.js';
 
 export const MAX_HAND = GAME_RULES.MAX_HAND, MAX_BOARD = GAME_RULES.MAX_BOARD, MAX_MANA = GAME_RULES.MAX_MANA;
 export function elementOf(d) {
   if (!d) return null;
   if (d.elem) return d.elem;
-  const k = d.artKey || '';
-  if (['fire', 'art_dragon_fire', 'sig_meteor_storm', 'sig_eddga_wolf', 'art_elder_willow', 'art_moonlight_flower'].includes(k)) return 'fire';
-  if (['ice', 'art_ice_wall', 'sig_storm_gust'].includes(k)) return 'water';
-  if (['lightning', 'art_warg', 'archer'].includes(k)) return 'wind';
-  return null;
+  return d.elemIcon || null; // drawn on the card, and what it hits with in a fight; a spell or an Arrival gets the bonus only with `elem`
 }
 export const emit = (g, type, data = {}) => { g.events.push({ type, ...data }); };
 // ---------- job cards (classic-style hero cards) ----------
@@ -52,7 +48,7 @@ export function withSource(g, name, fn, attack = null) { // attack: { line: logS
 const ENCH_ON = ['taunt', 'shield', 'charge', 'rush', 'lifesteal', 'cleave', 'poison', 'stealth', 'windfury', 'reborn', 'elusive', 'dodge', 'parry', 'deflect'], ENCH_N = ['thorns', 'block', 'spellDmg'];
 const looks = (o, atk, hp) => [atk, hp, ...ENCH_ON.map((k) => (o[k] ? 1 : 0)), ...ENCH_N.map((k) => o[k] || 0)];
 export const enchSeen = (m) => { m.seen = looks(m, m.atk, m.maxHp); };
-// what a minion does to itself while somebody else's effect runs (Mahoraga adapts, Beru feeds, Spell Growth...)
+// what a minion does to itself while somebody else's effect runs (Elder Sourdough adapts, Locust Tenor feeds, Spell Growth...)
 export function byItself(g, m, fn) { credit(g, g.src ? g.src.name : null); fn(); credit(g, m.name); }
 export function credit(g, name) {
   if (g.noEnch) return;
@@ -102,10 +98,10 @@ export function makePlayer(g, side, heroId, customDeck) {
   return {
     side, heroId, baseHeroId: heroId, name: h.name, hp, maxHp: hp, armor: h.bossArmor || 0, frozen: false, frozenTurn: 0,
     mana: 0, maxMana: 0, deck, hand: [], board: [], graveyard: [], secrets: [], weapon: null, quest: null,
-    powerUsed: false, fatigue: 0, heroAttacks: 0, heroAttacked: false, played: 0, zeny: 0, coins: 0, spellDiscount: 0, enraged: false, overload: 0, overloaded: 0, // overload: Mana locked next turn; overloaded: locked now
-    // Returner (Clockwright) state — kept for every player so effects never read undefined; only a Returner hero gains Memory from deaths
+    powerUsed: false, fatigue: 0, heroAttacks: 0, heroAttacked: false, played: 0, crowns: 0, coins: 0, spellDiscount: 0, enraged: false, overload: 0, overloaded: 0, // overload: Mana locked next turn; overloaded: locked now
+    // Clockwright (Clockwright) state — kept for every player so effects never read undefined; only a Clockwright hero gains Memory from deaths
     memory: 0, memoryGainedThisTurn: false, minionDiedSinceLastTurn: false, totalMemorySpent: 0, healthAtStartOfLastTurn: hp, deadFriendlyHistory: [],
-    ...jjkState(), ...slState() // the Glasswright / the Infernal Chef (jjk.js), the Grave Conductor (sl.js)
+    ...kilnState(), ...musicState() // the Glasswright / the Infernal Chef (kiln.js), the Grave Conductor (music.js)
   };
 }
 export const heroPower = (g, side) => { const h = g.heroes[g.players[side].heroId]; const p = g.players[side], d = h.domainPower; return p.enraged && h.phase2Power ? h.phase2Power : d && !p.domainUsed && !p.domain && p[d.needs] >= d.at ? d : h.power; }; // full of charges: the Domain
@@ -142,5 +138,5 @@ export function freezeRef(g, ref) {
 }
 // Flurry grants ONE more attack this turn (a minion that already swung gets its second, never a third)
 export function grantWindfury(m) { if (m.windfury) return; m.windfury = true; m.attacks += 1; }
-export function gainZeny(g, p, n) { const b = p.zeny; p.zeny = Math.min(20, p.zeny + n); if (p.zeny > b) emit(g, 'coin', { side: p.side, kind: 'zeny', n: p.zeny - b }); }
+export function gainCrowns(g, p, n) { const b = p.crowns; p.crowns = Math.min(20, p.crowns + n); if (p.crowns > b) emit(g, 'coin', { side: p.side, kind: 'crowns', n: p.crowns - b }); }
 export function gainCoins(g, p, n) { const b = p.coins; p.coins = Math.min(10, p.coins + n); if (p.coins > b) emit(g, 'coin', { side: p.side, kind: 'coins', n: p.coins - b }); }

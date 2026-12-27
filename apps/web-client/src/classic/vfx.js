@@ -226,8 +226,8 @@ const VFX = (() => {
   }
   function realmShift(locId, isSplit=false){
     const map = {
-      loc_prontera: PAL.holy, loc_geffen: PAL.arcane, loc_morroc: PAL.fire,
-      loc_payon: PAL.heal, loc_juperos: PAL.ice
+      loc_aldermere_cathedral: PAL.holy, loc_starglass_tower: PAL.arcane, loc_sunsear_pyramid: PAL.fire,
+      loc_lantern_woods: PAL.heal, loc_gearfall_ruins: PAL.ice
     };
     const pal = map[locId] || PAL.arcane;
     const cy = H * 0.5;
@@ -485,7 +485,7 @@ const VFX = (() => {
       screenFlash.a *= Math.pow(0.84, dt*60);
     }
 
-    // 3. Rotating RO Magic Circles (Runes)
+    // 3. Rotating SKL Magic Circles (Runes)
     for (let i=runes.length-1; i>=0; i--){
       const rn = runes[i]; rn.life -= dt; if (rn.life <= 0){ runes.splice(i,1); continue; }
       const u = 1 - rn.life/rn.maxLife;
@@ -750,7 +750,7 @@ const VFX = (() => {
 if (!G) return VFX;
 const fx = createRecipes({ G, base: VFX, shake: triggerShake, camera, SFX, centerOf, $ });
 // what the 2D set does for effects that only exist on the GPU
-const OLD = { hitstop: () => {}, ultBurst: (kind, pts) => (pts || []).forEach((p) => VFX.hitSpark(p, { asura: 'holy', meteor: 'fire', sonic: 'shadow' }[kind])), land: (p) => VFX.summonPop(p), enter: (k, p, o = {}) => { setTimeout(() => (o.big === false ? VFX.summonPop(p) : VFX.legendSlam(p)), (o.hit || 0) * 1000 / speed()); }, impact: (p, s) => VFX.hitSpark(p, s), heroDefeat: (p) => VFX.legendSlam(p), turnFlare: () => {}, speedLines: () => {}, camera, extraSprites: () => {}, signature: () => {}, roSprites: () => {}, mote: (p) => VFX.hitSpark(p, 'arcane'), wheel: (p) => VFX.buffAura(p), infinity: (p, on) => (on ? VFX.buffAura(p) : VFX.shieldBreak(p)) };
+const OLD = { hitstop: () => {}, ultBurst: (kind, pts) => (pts || []).forEach((p) => VFX.hitSpark(p, { allIn: 'holy', meteor: 'fire', eightfold: 'shadow' }[kind])), land: (p) => VFX.summonPop(p), enter: (k, p, o = {}) => { setTimeout(() => (o.big === false ? VFX.summonPop(p) : VFX.legendSlam(p)), (o.hit || 0) * 1000 / speed()); }, impact: (p, s) => VFX.hitSpark(p, s), heroDefeat: (p) => VFX.legendSlam(p), turnFlare: () => {}, speedLines: () => {}, camera, extraSprites: () => {}, signature: () => {}, skillSprites: () => {}, mote: (p) => VFX.hitSpark(p, 'arcane'), wheel: (p) => VFX.buffAura(p), tempered: (p, on) => (on ? VFX.buffAura(p) : VFX.shieldBreak(p)) };
 const out = { ...VFX, gl: G };
 for (const k of Object.keys(fx)) out[k] = (...a) => (G.ok() ? fx[k] : VFX[k] || OLD[k] || (() => {}))(...a);
 return out;

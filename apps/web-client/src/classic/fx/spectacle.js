@@ -1,5 +1,5 @@
 // The pictures of the set pieces in stage/spectacle.js: a black hole over the board, a fight in the air, a dash through many targets. Particles only.
-import { K, SL } from './gl.js';
+import { K, MUS } from './gl.js';
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), io = (u) => u * u * (3 - 2 * u);
 export function createSpectacle({ add, run, after, times, sfx, base, shake, camera, hitstop, glow, light, sparks, stars, dust, chunks, fissure, slash, ring, smoke, blade, sprite }) {
   return {
@@ -37,7 +37,7 @@ export function createSpectacle({ add, run, after, times, sfx, base, shake, came
     // the mark a dash leaves on its target: thin, waiting
     rushMark(p, r) { return add(K.glow, p.x, p.y, { w: 150, h: 3, rot: r, pal: 'lightning', life: 9, q: 9, add: 0.9, alpha: 0.55, env: [0, 1], layer: 3 }); },
     // and all of them open at once
-    rushFlash(marks) { sfx('cue', 'cut_snap'); sfx('impact', 'physical', 1.2); hitstop(90, 0.05); marks.forEach(({ p, r, q }, i) => { if (q) q.life = 0; after(i * 0.02, () => { slash(p.x, p.y, 200, 'arcane', r, { life: 0.3, layer: 3 }); slash(p.x, p.y, 170, 'lightning', r + 1.35, { life: 0.24, layer: 3 }); blade(p.x, p.y, 340, 'lightning', r); glow(p.x, p.y, 120, 'shadow', 0.16); sparks(p.x, p.y, 12, 'arcane', { speed: 660 }); if (sprite) sprite(SL.mutilate, p.x, p.y, 118, { rot: r, life: 0.36, grow: 1.2, env: [0, 0.4], layer: 3 }); }); }); shake(9); camera({ x: 800, y: 430 }, 0.9); },
+    rushFlash(marks) { sfx('cue', 'cut_snap'); sfx('impact', 'physical', 1.2); hitstop(90, 0.05); marks.forEach(({ p, r, q }, i) => { if (q) q.life = 0; after(i * 0.02, () => { slash(p.x, p.y, 200, 'arcane', r, { life: 0.3, layer: 3 }); slash(p.x, p.y, 170, 'lightning', r + 1.35, { life: 0.24, layer: 3 }); blade(p.x, p.y, 340, 'lightning', r); glow(p.x, p.y, 120, 'shadow', 0.16); sparks(p.x, p.y, 12, 'arcane', { speed: 660 }); if (sprite) sprite(MUS.mutilate, p.x, p.y, 118, { rot: r, life: 0.36, grow: 1.2, env: [0, 0.4], layer: 3 }); }); }); shake(9); camera({ x: 800, y: 430 }, 0.9); },
     airShade: (p) => { const q = add(K.glow, p.x, p.y + 44, { w: 90, h: 50, pal: 'shade', life: 60, add: 0, alpha: 0.6, env: [0, 1], layer: 0 }); return { at(z) { if (q) { q.w = 118 - 78 * z; q.h = q.w * 0.5; q.alpha = 0.85 - 0.5 * z; q.x = p.x + 26 * z; q.y = p.y + 50 + 14 * z; } }, off() { if (q) q.life = 0; } }; }
   };
 }

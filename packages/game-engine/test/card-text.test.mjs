@@ -15,8 +15,8 @@ test('card text: every card fits 4 lines (EN + TH <= 100 visible chars)', () => 
   assert.deepEqual(long, []);
 });
 
-test('card text: shortened Returner cards still point at their generated card', () => {
-  for (const [id, tok] of [['rz_satella', 'rz_tok_rbd'], ['rz_reinhard', 'rz_wpn_reid'], ['rz_felt', 'rz_tok_insignia']]) {
+test('card text: shortened Clockwright cards still point at their generated card', () => {
+  for (const [id, tok] of [['clk_hour_that_ate_the_sun', 'tok_turn_back_the_clock'], ['clk_noon_blade_of_day', 'clk_noonday_blade'], ['clk_pocketwatch_thief', 'tok_stolen_cog']]) {
     assert.equal(CARDS[id].relatedCard, tok, id); assert.ok(CARDS[tok], tok);
   }
 });

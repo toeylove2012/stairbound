@@ -10,7 +10,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); PUB = ROOT + '/apps/web-client/public'; S = ROOT + '/packages/shared-data/src'; MAP = ROOT + '/tools/new_art.json'
 load = lambda f: json.load(open(f)); man, kinds, art = load(S + '/assets-manifest.json'), load(S + '/golden-kinds.json'), load(MAP)
 K = kinds if any(k.endswith('.webp') for k in kinds) else next(v for v in kinds.values() if isinstance(v, dict) and any(k.endswith('.webp') for k in v))
-HUE = {'jjk': .56, 'sk': .02, 'rz': .11, 'sl': .74}
+HUE = {'kiln': .56, 'sk': .02, 'clock': .11, 'sl': .74}
 def paint(name, hue):
     r = random.Random(name); h = (hue + r.uniform(-.03, .03)) % 1; W, H = 640, 480
     c = lambda s, v: tuple(int(255 * x) for x in colorsys.hsv_to_rgb(h, s, v)); im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)

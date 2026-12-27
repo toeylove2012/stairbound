@@ -1,24 +1,24 @@
 // How a minion takes the field. A boss or Legendary gets its own entrance, chosen from what it is; ordinary minions use the
 // quick drop, or a short version of an entrance that fits their tribe. The light and debris are in ../fx/recipes.js (enter).
 const BY_ID = {
-  mvp_card_eddga: 'burrow', mvp_card_gtb: 'dive', mvp_card_mistress: 'thunder', mvp_card_maya: 'burrow', mvp_card_drake: 'grave', mvp_card_moonlight: 'petals', mvp_card_white_lady: 'petals',
-  mvp_card_turtle_gen: 'burrow', mvp_card_samurai: 'rift', mvp_card_osiris: 'grave', mvp_card_pharaoh: 'burrow', mvp_card_snake_lord: 'burrow', mvp_card_doppel: 'rift', mvp_card_atroce: 'thunder',
-  mvp_card_orc_hero: 'meteor', mvp_card_dark_lord: 'meteor', mvp_card_baphomet: 'rift', mvp_card_hibram: 'grave', mvp_card_ifrit: 'meteor', mvp_card_valkyrie: 'descend', mvp_card_beelzebub: 'dive',
-  mvp_card_entweihen: 'grave', mvp_card_naght: 'rift', neu_ktullanux: 'glacier', rz_emilia: 'glacier', rz_satella: 'rift', rz_reinhard: 'blade',
-  jjk_gojo_awakened: 'descend', jjk_yuta: 'rift', sk_mahoraga: 'grave',
-  sl_igris: 'arise', sl_kaisel: 'dive', sl_beru: 'arise', sl_bellion: 'arise', sl_iron: 'arise', sl_tank: 'arise', sl_tusk: 'arise', tok_sl_shadow_infantry: 'arise', tok_sl_shadow_knight: 'arise', tok_sl_shadow_mage: 'arise', tok_sl_ice_bear: 'arise'
+  lord_rakta_ember_tiger: 'burrow', lord_gilded_scarab: 'dive', lord_queen_of_wasps: 'thunder', lord_antlion_empress: 'burrow', lord_captain_drownbeard: 'grave', lord_lady_of_foxfires: 'petals', lord_pale_widow: 'petals',
+  lord_general_stoneback: 'burrow', lord_nameless_ronin: 'rift', lord_osiris: 'grave', lord_pharaoh_of_ash: 'burrow', lord_serpent_oracle: 'burrow', lord_doppelganger: 'rift', lord_red_moon_wolf: 'thunder',
+  lord_warchief_ugarth: 'meteor', lord_lord_of_the_last_candle: 'meteor', lord_baphomet: 'rift', lord_fallen_bishop: 'grave', lord_ifrit: 'meteor', lord_valkyrie_of_dawn: 'descend', lord_beelzebub: 'dive',
+  lord_thorn_lich: 'grave', lord_blade_of_nightfall: 'rift', neu_glacier_wyrm: 'glacier', clk_queen_of_the_stopped_lake: 'glacier', clk_hour_that_ate_the_sun: 'rift', clk_noon_blade_of_day: 'blade',
+  gls_stained_glass_giant: 'descend', gls_copyist_and_reflection: 'rift', chf_elder_sourdough: 'grave',
+  cnd_first_violin: 'downbeat', cnd_bellows_drake: 'dive', cnd_locust_tenor: 'downbeat', cnd_choirmaster_of_bones: 'downbeat', cnd_brass_sentinel: 'downbeat', cnd_timpani_ghoul: 'downbeat', cnd_organist_of_ash: 'downbeat', tok_bone_fiddler: 'downbeat', tok_grave_cellist: 'downbeat', tok_flute_phantom: 'downbeat', tok_snare_ghoul: 'downbeat'
 };
 const BY_TRIBE = { Angel: 'descend', Dragon: 'dive', Insect: 'dive', Undead: 'grave', Demon: 'rift', Plant: 'burrow' };
 const PAL = { fire: 'fire', water: 'ice', wind: 'lightning', holy: 'holy', shadow: 'shadow' };
-const PAL_OF = { rz_satella: 'shadow', mvp_card_moonlight: 'blood', mvp_card_white_lady: 'holy', jjk_gojo_awakened: 'holy', jjk_yuta: 'ice', sk_mahoraga: 'gold', sl_kaisel: 'shadow' };
-const HIT = { dive: 520, burrow: 620, grave: 640, rift: 560, meteor: 560, glacier: 660, thunder: 560, blade: 560, petals: 620, descend: 760, arise: 420 }; // ms until the body arrives
+const PAL_OF = { clk_hour_that_ate_the_sun: 'shadow', lord_lady_of_foxfires: 'blood', lord_pale_widow: 'holy', gls_stained_glass_giant: 'holy', gls_copyist_and_reflection: 'ice', chf_elder_sourdough: 'gold', cnd_bellows_drake: 'shadow' };
+const HIT = { dive: 520, burrow: 620, grave: 640, rift: 560, meteor: 560, glacier: 660, thunder: 560, blade: 560, petals: 620, descend: 760, downbeat: 420 }; // ms until the body arrives
 
 // { kind, hit (ms), pal, big }; kind 'drop' = the ordinary landing
 export function entryOf(d, legend, elem) {
   if (!d) return { kind: 'drop', hit: 200, pal: 'gold', big: false };
   const big = !!legend, kind = BY_ID[d.id] || BY_TRIBE[d.tribe] || (big ? { fire: 'meteor', water: 'glacier', wind: 'thunder', holy: 'descend', shadow: 'rift' }[elem] || 'blade' : 'drop');
   const pal = PAL_OF[d.id] || (kind === 'burrow' ? 'gold' : PAL[elem] || 'gold');
-  if (kind === 'arise') return { kind, hit: big ? 420 : 300, pal: d.cost > 1 ? 'arcane' : 'shadow', big }; // the Grave Conductor's army comes out of the floor: 'shadow' = Infantry, 'arcane' = a Knight or better
+  if (kind === 'downbeat') return { kind, hit: big ? 420 : 300, pal: d.cost > 1 ? 'arcane' : 'shadow', big }; // the Grave Conductor's army comes out of the floor: 'shadow' = Infantry, 'arcane' = a Knight or better
   if (big) return { kind, hit: HIT[kind], pal, big };
   return (d.cost || 0) >= 3 && kind !== 'drop' ? { kind, hit: 260, pal, big } : { kind: 'drop', hit: 200, pal, big }; // small bodies stay quick
 }
@@ -32,7 +32,7 @@ export function entryFrames(kind, hit) {
   const hidden = (o) => ({ opacity: 0, offset: o });
   const F = {
     dive: [{ transform: 'translate(-460px,-340px) rotate(-26deg) scale(1.9)', opacity: 0, easing: 'cubic-bezier(.4,0,.7,.6)' }, { opacity: 1, offset: 0.12 }, { transform: 'translate(-120px,-150px) rotate(-14deg) scale(1.5)', opacity: 1, offset: 0.4, easing: 'cubic-bezier(.5,0,1,.7)' }, ...settle],
-    arise: rise(140, 'cubic-bezier(.2,.9,.3,1.1)'), burrow: rise(150, 'cubic-bezier(.2,.9,.3,1.15)'), grave: rise(150, 'cubic-bezier(.4,0,.4,1)'),
+    downbeat: rise(140, 'cubic-bezier(.2,.9,.3,1.1)'), burrow: rise(150, 'cubic-bezier(.2,.9,.3,1.15)'), grave: rise(150, 'cubic-bezier(.4,0,.4,1)'),
     rift: [{ opacity: 0, transform: 'scale(.02,1.5)' }, { opacity: 0, transform: 'scale(.02,1.5)', offset: at * 0.6 }, { opacity: 1, transform: 'scale(.1,1.35) skewY(-6deg)', offset: at * 0.72, easing: 'cubic-bezier(.2,.9,.2,1)' }, { transform: 'scale(1.08)', opacity: 1, offset: at }, { transform: 'none', opacity: 1 }],
     meteor: [hidden(0), hidden(at * 0.97), { opacity: 1, transform: 'scale(1.3)', offset: at }, { transform: 'scale(.96)', offset: 0.78 }, { transform: 'none', opacity: 1 }],
     glacier: [hidden(0), { opacity: 0, transform: 'scale(.94)', offset: at * 0.5 }, { opacity: 0.55, transform: 'scale(.97)', offset: at * 0.95 }, { opacity: 1, transform: 'scale(1.09)', offset: at }, { transform: 'none', opacity: 1 }],

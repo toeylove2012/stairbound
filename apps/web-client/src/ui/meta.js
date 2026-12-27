@@ -2,7 +2,7 @@
 import cards from '@shared/cards.json';
 import heroesData from '@shared/heroes.json';
 import manifest from '@shared/assets-manifest.json';
-import { PACK_COST_GOLD, PITY_TIMERS, THREE_WIN_GOLD, DAILY_WIN_GOLD_CAP, ARCANE_DUST, getCardRarity, rollCardPack, rollMvpCardDrop, rollMvpGolden, grantMvpCard } from '@shared/economy.js';
+import { PACK_COST_GOLD, PITY_TIMERS, THREE_WIN_GOLD, DAILY_WIN_GOLD_CAP, ARCANE_DUST, getCardRarity, rollCardPack, rollOverlordCardDrop, rollOverlordGolden, grantOverlordCard } from '@shared/economy.js';
 import { DECK_SIZE, maxCopies, cardAllowedIn as cardAllowed } from '@shared/deckRules.js';
 import { loadUnifiedStore, saveUnifiedStore, exportSaveCode, importSaveCode } from '../store/useGameStore.js';
 import { audioCtx, isMuted, out, primeAudio, SFX } from '../match/sound.js';
@@ -10,7 +10,7 @@ import { isTH, onLang } from '../classic/i18n.js';
 import { packBurst, packShake, calmFx, CHARGE } from './packFx.js';
 import packCss from './packs.css?raw';
 import { preloadImages } from '../match/images.js';
-import { playMvpDrop } from '../match/mvpDrop.js';
+import { playOverlordDrop } from '../match/overlordDrop.js';
 import { ic } from './icons.js';
 import { ensureMetaTheme, entering, exportModal, importModal, isTouch, journalSeen, topbar, wireTopbar } from './metaKit.js';
 import { elementOf } from '@engine/index.js';
@@ -31,7 +31,7 @@ const PACK_FULLBLEED = `
 #packModal.pk-full .pk-stone-bg{display:none}
 #packModal.pk-full .pk-bottom-bar{background:rgba(0,0,0,.38);border:none;color:#f5ebd6}
 #packModal.pk-full .pk-gold{font:900 15px system-ui,'Noto Sans Thai',sans-serif;color:#ffe699}
-#packModal.pk-full .pk-act{cursor:pointer;padding:10px 26px;border-radius:10px;border:2px solid #c99d56;background:linear-gradient(#3a2e17,#241b0c);color:#fde68a;font:800 15px 'RO Card',Georgia,'Noto Sans Thai',serif}
+#packModal.pk-full .pk-act{cursor:pointer;padding:10px 26px;border-radius:10px;border:2px solid #c99d56;background:linear-gradient(#3a2e17,#241b0c);color:#fde68a;font:800 15px 'SB Title',Georgia,'Noto Sans Thai',serif}
 #packModal.pk-full .hidden{display:none!important}
 #packModal.pk-full .pk-drag-ghost{display:none;z-index:950}
 /* --- the pack itself (no square frame): cut-out art with its own shadow + glow --- */
@@ -127,7 +127,7 @@ let metaRerender = null;
 export const setMetaRerender = (fn) => { metaRerender = fn; };
 onLang(() => { if (metaRerender) metaRerender(); });
 
-export const BOSS_TO_MVP_CARD = Object.fromEntries(Object.entries(cards).filter(([, c]) => c.mvpBossKey).map(([id, c]) => [c.mvpBossKey, id]));
+export const BOSS_TO_OVERLORD_CARD = Object.fromEntries(Object.entries(cards).filter(([, c]) => c.overlordBossKey).map(([id, c]) => [c.overlordBossKey, id]));
 
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const defaultDailyQuests = () => [
@@ -164,8 +164,8 @@ export function repairStarterDecks(s) {
   }
   s.starterRepairV = STARTER_REPAIR_VERSION;
 }
-// one free golden Starter card (Peco Peco) for every save, new or old — once (flag starterGoldenClaimed)
-export const GOLDEN_STARTER_ID = 'sw_peco';
+// one free golden Starter card (Ridgebird) for every save, new or old — once (flag starterGoldenClaimed)
+export const GOLDEN_STARTER_ID = 'sw_young_ridgebird';
 function grantGoldenStarter(s) {
   if (s.starterGoldenClaimed || !cards[GOLDEN_STARTER_ID]) return;
   const e = s.collection[GOLDEN_STARTER_ID] = s.collection[GOLDEN_STARTER_ID] || { normal: 0, golden: 0 };
@@ -178,7 +178,7 @@ function grantGoldenStarter(s) {
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), num = (x) => (Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0);
 export function healSave(s) {
   for (const k of ['gold', 'dust', 'packs', 'winsTowardBonus', 'dailyWinGold', 'pityEpic', 'pityLeg', 'packsOpened']) s[k] = num(s[k]);
-  for (const k of ['collection', 'mvpKills', 'decks', 'etCleared', 'stats', 'classWins', 'newCards']) if (s[k] !== undefined && !isObj(s[k])) s[k] = {};
+  for (const k of ['collection', 'overlordKills', 'decks', 'etCleared', 'stats', 'classWins', 'newCards']) if (s[k] !== undefined && !isObj(s[k])) s[k] = {};
   for (const [id, e] of Object.entries(s.collection || {})) if (isObj(e)) { e.normal = num(e.normal); e.golden = num(e.golden); } else delete s.collection[id];
   if (s.quests !== undefined && !(Array.isArray(s.quests) && s.quests.every((q) => isObj(q) && q.id && q.goal > 0))) s.quests = [];
   if (s.etRun && !(isObj(s.etRun) && HEROES[s.etRun.classId] && HEROES[s.etRun.boss])) delete s.etRun;
@@ -190,7 +190,7 @@ export function healSave(s) {
 }
 export function loadEcon() {
   const s = healSave(loadUnifiedStore());
-  s.collection = s.collection || {}; s.mvpKills = s.mvpKills || {}; s.decks = s.decks || {};
+  s.collection = s.collection || {}; s.overlordKills = s.overlordKills || {}; s.decks = s.decks || {};
   s.dust = s.dust || 0; s.winsTowardBonus = s.winsTowardBonus || 0; s.dailyWinGold = s.dailyWinGold || 0;
   pruneRemovedCards(s);
   if (grantStarterCollection(s, ALL_RECIPES)) saveUnifiedStore(s); // every card of the three recommended decks is owned (new + old saves), so they can be mixed freely
@@ -220,7 +220,7 @@ export function addCardToCollection(s, id, golden) {
 
 // Called after a match. Returns a structured reward record (format it with formatReward at render time).
 export function recordMatchEconomy(won, oppKey, isBoss, ctx = {}) {
-  const r = { won, gold: 0, total: 0, items: [], winsTowardBonus: 0, mvpCard: null, practice: !!(isBoss && ctx.practice) };
+  const r = { won, gold: 0, total: 0, items: [], winsTowardBonus: 0, overlordCard: null, practice: !!(isBoss && ctx.practice) };
   if (!won) return r;
   const s = loadEcon();
   const quests = (match) => { for (const q of s.quests) if (!q.done && match(q)) { q.prog++; if (q.prog >= q.goal) { q.done = true; r.gold += q.reward; r.items.push({ k: 'quest', id: q.id, name: q.name, g: q.reward }); } } };
@@ -232,12 +232,12 @@ export function recordMatchEconomy(won, oppKey, isBoss, ctx = {}) {
     else r.threeWinCapped = true; // the 3rd win still resets the counter; today's bonus gold is already at its cap
   }
   if (isBoss) {
-    const prev = s.mvpKills[oppKey] || 0; s.mvpKills[oppKey] = prev + 1;
+    const prev = s.overlordKills[oppKey] || 0; s.overlordKills[oppKey] = prev + 1;
     const h = HEROES[oppKey] || {}; const milestone = [25, 50, 75, 100, 101].includes(h.etFloor);
     const g = prev === 0 ? (milestone ? 50 : 25) : 5; r.gold += g; r.items.push({ k: 'tower', g });
     s.etCleared = s.etCleared || {}; s.etCleared[oppKey] = (s.etCleared[oppKey] || 0) + 1;
-    const cid = BOSS_TO_MVP_CARD[oppKey];
-    if (cid && rollMvpCardDrop()) { const golden = rollMvpGolden(), a = grantMvpCard(s, cid, golden); Object.assign(r, { mvpCard: cid, mvpGolden: golden, mvpDust: a.dust, mvpUpgraded: a.upgraded }); } // saved to the collection right here
+    const cid = BOSS_TO_OVERLORD_CARD[oppKey];
+    if (cid && rollOverlordCardDrop()) { const golden = rollOverlordGolden(), a = grantOverlordCard(s, cid, golden); Object.assign(r, { overlordCard: cid, overlordGolden: golden, overlordDust: a.dust, overlordUpgraded: a.upgraded }); } // saved to the collection right here
   }
   quests((q) => q.kind === 'win' || (q.kind === 'et_win' && isBoss));
   s.gold += r.gold; saveEcon(s);
@@ -254,10 +254,10 @@ export function formatReward(r) {
     lines.push(`🪙 +${r.gold} G (${notes.join(' · ')}) · ${L('Total', 'รวม')} ${r.total} G`);
   } else if (!r.threeWinCapped) lines.push(L(`3-win bonus: ${r.winsTowardBonus}/3 (+${THREE_WIN_GOLD} G)`, `ชนะครบ 3 ครั้ง: ${r.winsTowardBonus}/3 (+${THREE_WIN_GOLD} G)`));
   if (r.threeWinCapped) lines.push(L(`3-win bonus: today's cap of ${DAILY_WIN_GOLD_CAP} G is reached (resets tomorrow)`, `โบนัสชนะ 3 ครั้ง: วันนี้ครบเพดาน ${DAILY_WIN_GOLD_CAP} G แล้ว (รีเซ็ตพรุ่งนี้)`));
-  const gold = r.mvpGolden ? L('Golden ', 'สีทอง ') : '';
-  if (r.mvpCard && cards[r.mvpCard] && r.mvpUpgraded) lines.push(L(`🌟 Overlord CARD DROP (0.01%)! Golden ${cards[r.mvpCard].name} replaces your normal copy: +${r.mvpDust} Arcane Dust`, `🌟 ดรอปการ์ด Overlord (0.01%)! ${cards[r.mvpCard].name} สีทอง แทนใบธรรมดาที่มีอยู่: ได้ +${r.mvpDust} Arcane Dust`));
-  else if (r.mvpCard && cards[r.mvpCard] && r.mvpDust > 0) lines.push(L(`🌟 Overlord CARD DROP (0.01%)! ${gold}${cards[r.mvpCard].name} — already owned (max 1): +${r.mvpDust} Arcane Dust`, `🌟 ดรอปการ์ด Overlord (0.01%)! ${cards[r.mvpCard].name} ${gold}— มีครบแล้ว (สูงสุด 1 ใบ): ได้ +${r.mvpDust} Arcane Dust`));
-  else if (r.mvpCard && cards[r.mvpCard]) lines.push(L(`🌟 Overlord CARD DROP (0.01%)! ${gold}${cards[r.mvpCard].name} added to your collection 🌟`, `🌟 ดรอปการ์ด Overlord (0.01%)! ${cards[r.mvpCard].name} ${gold}เข้าคอลเลกชันแล้ว 🌟`));
+  const gold = r.overlordGolden ? L('Golden ', 'สีทอง ') : '';
+  if (r.overlordCard && cards[r.overlordCard] && r.overlordUpgraded) lines.push(L(`🌟 Overlord CARD DROP (0.01%)! Golden ${cards[r.overlordCard].name} replaces your normal copy: +${r.overlordDust} Arcane Dust`, `🌟 ดรอปการ์ด Overlord (0.01%)! ${cards[r.overlordCard].name} สีทอง แทนใบธรรมดาที่มีอยู่: ได้ +${r.overlordDust} Arcane Dust`));
+  else if (r.overlordCard && cards[r.overlordCard] && r.overlordDust > 0) lines.push(L(`🌟 Overlord CARD DROP (0.01%)! ${gold}${cards[r.overlordCard].name} — already owned (max 1): +${r.overlordDust} Arcane Dust`, `🌟 ดรอปการ์ด Overlord (0.01%)! ${cards[r.overlordCard].name} ${gold}— มีครบแล้ว (สูงสุด 1 ใบ): ได้ +${r.overlordDust} Arcane Dust`));
+  else if (r.overlordCard && cards[r.overlordCard]) lines.push(L(`🌟 Overlord CARD DROP (0.01%)! ${gold}${cards[r.overlordCard].name} added to your collection 🌟`, `🌟 ดรอปการ์ด Overlord (0.01%)! ${cards[r.overlordCard].name} ${gold}เข้าคอลเลกชันแล้ว 🌟`));
   return lines.join('\n');
 }
 
@@ -289,7 +289,7 @@ export const deckStyle = (d) => styleOf(d, RECOMMENDED);
 export const styleName = (s) => ({ balanced: L('Balanced', 'สมดุล'), aggro: L('Aggro', 'บุก'), control: L('Control', 'คุมบอร์ด') })[s];
 export const STARTER_COPIES = starterCopies(ALL_RECIPES); // owned copies that can never be disenchanted
 export const isStarterDeck = (d) => isStarterOriginal(d, STARTER_RECIPES);
-const DEFAULT_STARTERS = ['swordsman', 'returner']; // ready on every save
+const DEFAULT_STARTERS = ['swordsman', 'clockwright']; // ready on every save
 const STARTER_DECKS_VERSION = 1;
 const starterDeckOf = (k) => ({ id: newDeckId(), name: `Starter ${HEROES[k].className || HEROES[k].name}`, classId: k, cards: { ...STARTER_RECIPES[k] }, starter: true });
 // old saves get the default Starter Originals they lack (once; a deleted one is not forced back)
@@ -313,14 +313,14 @@ export function createDeck(classId, name) { const s = loadDecks(); if (s.deckLis
 // Adds one copy if the deck rules allow it; returns a message key when it does not.
 export function tryAddCard(deck, id) {
   const c = cards[id]; if (!cardAllowedIn(deck.classId, id)) return 'class';
-  if (c.mvpDrop) { const o = loadEcon().collection[id]; if (!o || o.normal + o.golden === 0) return 'mvpLocked'; }
+  if (c.overlordDrop) { const o = loadEcon().collection[id]; if (!o || o.normal + o.golden === 0) return 'overlordLocked'; }
   if (deckCount(deck) >= DECK_SIZE) return 'full';
   const cur = deck.cards[id] || 0; if (cur >= maxCopies(c)) return maxCopies(c) === 1 ? 'legendMax' : 'copyMax';
   deck.cards[id] = cur + 1; return '';
 }
 export function autoFillDeck(deck) {
   const h = HEROES[deck.classId];
-  const pool = Object.keys(cards).filter((id) => cardAllowedIn(deck.classId, id) && !cards[id].mvpDrop).sort((a, b) => cards[a].cost - cards[b].cost);
+  const pool = Object.keys(cards).filter((id) => cardAllowedIn(deck.classId, id) && !cards[id].overlordDrop).sort((a, b) => cards[a].cost - cards[b].cost);
   for (const id of [...Object.keys(h.deck || {}), ...pool]) { while (deckCount(deck) < DECK_SIZE && (deck.cards[id] || 0) < maxCopies(cards[id] || {}) && cardAllowedIn(deck.classId, id)) deck.cards[id] = (deck.cards[id] || 0) + 1; }
 }
 // Deck used when a class is played without picking a deck (Auto-Farm etc.): selected deck of that class, else its first complete deck.
@@ -334,8 +334,8 @@ export function markSeen(ids) { const s = loadEcon(); if (!s.newCards) return; l
 
 const CMK = makeCardMarkup({ elementOf, manifest, asset });
 export function goldenCard(id) { ensureMetaCardCss(); return CMK.cardHTML(cards[id], {}, 'golden'); }
-// the Overlord drop scene for one card (match/mvpDrop.js); resolves when the player collects it
-export function mvpDropScene(host, id, o) { ensureMetaCardCss(); const c = cards[id]; return playMvpDrop(host, { ...o, name: c.name, boss: String(o.boss || '').replace(/^Overlord\s+/i, ''), card: CMK.cardHTML(c), goldCard: CMK.cardHTML(c, {}, 'golden') }); }
+// the Overlord drop scene for one card (match/overlordDrop.js); resolves when the player collects it
+export function overlordDropScene(host, id, o) { ensureMetaCardCss(); const c = cards[id]; return playOverlordDrop(host, { ...o, name: c.name, boss: String(o.boss || '').replace(/^Overlord\s+/i, ''), card: CMK.cardHTML(c), goldCard: CMK.cardHTML(c, {}, 'golden') }); }
 
 export function mountMeta(box, screen, back) {
   ensureMetaTheme();
@@ -345,7 +345,7 @@ export function mountMeta(box, screen, back) {
   if (screen === 'packs') { setMetaRerender(null); packs(); }
 
   function shop() {
-    const s = loadEcon(), PACK = asset(manifest.CARD_ARTS.ro_booster_pack_cut || manifest.CARD_ARTS.ro_booster_pack), legCap = s.firstLegDone ? PITY_TIMERS.LEGEND_REGULAR_PACKS : PITY_TIMERS.LEGEND_FIRST_PACKS;
+    const s = loadEcon(), PACK = asset(manifest.CARD_ARTS.art_card_pack_cut || manifest.CARD_ARTS.art_card_pack), legCap = s.firstLegDone ? PITY_TIMERS.LEGEND_REGULAR_PACKS : PITY_TIMERS.LEGEND_FIRST_PACKS;
     const opt = (n) => { const k = n === 1 ? 1 : n === 5 ? 3 : 5, cost = n * PACK_COST_GOLD, can = s.gold >= cost;
       return `<article class="sp-stand${n === 5 ? ' mid' : ''}"><div class="sp-light"></div><div class="sp-stack n${k}">${Array.from({ length: k }, (_, i) => `<img src="${PACK}" alt="" style="--i:${i - (k - 1) / 2}">`).join('')}</div><div class="sp-plinth"><b>${n} ${L(n > 1 ? 'packs' : 'pack', 'ซอง')}</b>
         <button class="mt-btn gold" data-buy="${n}" type="button" ${can ? '' : 'disabled'}>${ic('gold')}<span>${cost} G</span></button><small>${can ? L('5 cards per pack', 'ซองละ 5 ใบ') : L(`${cost - s.gold} G more needed`, `ขาดอีก ${cost - s.gold} G`)}</small></div></article>`; };
@@ -362,7 +362,7 @@ export function mountMeta(box, screen, back) {
     ensurePackCss(); ensureMetaCardCss();
     document.getElementById('packModal')?.remove();
     const T = (en, th) => (isTH() ? th : en);
-    const PACK = asset(manifest.CARD_ARTS.ro_booster_pack_cut || manifest.CARD_ARTS.ro_booster_pack), BACK = asset('/assets/cardback_stair.webp'); // the pack itself, cut out of its square art
+    const PACK = asset(manifest.CARD_ARTS.art_card_pack_cut || manifest.CARD_ARTS.art_card_pack), BACK = asset('/assets/cardback_stair.webp'); // the pack itself, cut out of its square art
     const wrap = document.createElement('div'); wrap.id = 'packModal'; wrap.className = 'pk-full';
     wrap.innerHTML = `<div class="pk-shell">
       <div class="pk-side">
@@ -568,7 +568,7 @@ export function mountMeta(box, screen, back) {
 
   function journal() {
     journalSeen(true);
-    const s = loadEcon(), all = Object.entries(BOSS_TO_MVP_CARD), has = (cid) => { const e = s.collection[cid]; return !!(e && e.normal + e.golden > 0); }, got = all.filter(([, cid]) => has(cid)).length;
+    const s = loadEcon(), all = Object.entries(BOSS_TO_OVERLORD_CARD), has = (cid) => { const e = s.collection[cid]; return !!(e && e.normal + e.golden > 0); }, got = all.filter(([, cid]) => has(cid)).length;
     const bar = (v, max) => `<i class="jr-bar"><em style="width:${Math.min(100, (100 * v) / Math.max(1, max))}%"></em></i>`;
     const quest = (q) => `<li class="jr-quest${q.done ? ' done' : ''}"><span class="jr-ic">${ic(q.done ? 'check' : q.kind === 'et_win' ? 'tower' : 'sword')}</span><div><b>${esc(questName(q))}</b>${bar(q.prog, q.goal)}</div><u>${q.prog}/${q.goal}</u><span class="jr-gain">${ic('gold')}+${q.reward} G</span></li>`;
     open('journal-screen', L('Daily Quest Journal', 'บันทึกเควสต์ประจำวัน'), 'quest', `<main class="jr-main">
@@ -577,7 +577,7 @@ export function mountMeta(box, screen, back) {
         <div class="jr-three"><b>${L('Win Gold today', 'Gold จากการชนะวันนี้')}</b>${bar(s.dailyWinGold, DAILY_WIN_GOLD_CAP)}<span class="jr-gain">${s.dailyWinGold}/${DAILY_WIN_GOLD_CAP} G</span></div>
         <div class="jr-save"><button id="exp" class="mt-btn" type="button">${ic('copy')}<span>${L('Back up save', 'สำรองข้อมูล')}</span></button><button id="imp" class="mt-btn" type="button">${ic('install')}<span>${L('Restore save', 'กู้คืนข้อมูล')}</span></button></div></section>
       <section class="jr-panel"><h3>${L('Overlord cards', 'การ์ด Overlord')} <u>${got}/${all.length}</u></h3><p>${L('0.01% drop from each boss of the Weekly Run', 'ดรอป 0.01% จากบอสแต่ละตัวในการไต่บันไดประจำสัปดาห์')}</p>
-        <div class="jr-mvp">${all.map(([, cid]) => `<span class="${has(cid) ? 'got' : ''}" title="${esc(cards[cid].name)}"><img src="${asset(manifest.CARD_ARTS[cards[cid].artKey])}" alt="" loading="lazy">${has(cid) ? '' : ic('lock')}<small>${esc(cards[cid].name)}</small></span>`).join('')}</div></section></main>`);
+        <div class="jr-overlord">${all.map(([, cid]) => `<span class="${has(cid) ? 'got' : ''}" title="${esc(cards[cid].name)}"><img src="${asset(manifest.CARD_ARTS[cards[cid].artKey])}" alt="" loading="lazy">${has(cid) ? '' : ic('lock')}<small>${esc(cards[cid].name)}</small></span>`).join('')}</div></section></main>`);
     box.querySelector('#exp').onclick = () => exportModal(L('Back up save', 'สำรองข้อมูล'), exportSaveCode(loadEcon()), L('Keep this code somewhere safe. It holds your cards, decks, Gold and progress.', 'เก็บโค้ดนี้ไว้ในที่ปลอดภัย มีการ์ด เด็ค Gold และความคืบหน้าทั้งหมด'));
     box.querySelector('#imp').onclick = () => importModal(L('Restore save', 'กู้คืนข้อมูล'), L('This replaces everything on this device.', 'ข้อมูลในเครื่องนี้จะถูกแทนที่ทั้งหมด'), (code) => { try { importSaveCode(code); } catch (e) { return /room/.test(e.message) ? L('This device is out of storage space.', 'พื้นที่ในเครื่องเต็ม') : L('This is not a valid save code.', 'Save Code ไม่ถูกต้อง'); } journal(); return ''; });
   }
@@ -588,7 +588,7 @@ export function mountMeta(box, screen, back) {
 // uncleared boss until you lose. Leaving a run match or closing the app mid-match counts as a loss.
 export const TOWER_RUN_MS = GAME_RULES.TOWER_RUN_COOLDOWN_DAYS * 86400000;
 export function towerOrder() {
-  return [...heroesData.MVP_BOSSES].sort((a, b) => (HEROES[a].etFloor || 0) - (HEROES[b].etFloor || 0) || String(HEROES[a].etFloorLabel).localeCompare(String(HEROES[b].etFloorLabel)));
+  return [...heroesData.OVERLORD_BOSSES].sort((a, b) => (HEROES[a].etFloor || 0) - (HEROES[b].etFloor || 0) || String(HEROES[a].etFloorLabel).localeCompare(String(HEROES[b].etFloorLabel)));
 }
 export function towerRunInfo(now = Date.now()) {
   const r = loadEcon().etRun || null;

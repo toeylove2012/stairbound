@@ -5,11 +5,11 @@
 import { fork } from 'node:child_process';
 import { CORES } from './cores.mjs';
 import { fileURLToPath } from 'node:url';
-import { CARDS, HEROES, DECKS, QUESTS, KAFRA_POOLS, MVP_BOSSES } from '../../../packages/shared-data/src/index.js';
+import { CARDS, HEROES, DECKS, QUESTS, LODESTAR_POOLS, OVERLORD_BOSSES } from '../../../packages/shared-data/src/index.js';
 import { STARTER_CLASSES, buildRecommended } from '../../../packages/shared-data/src/starterDecks.js';
 import * as E from '../../../packages/game-engine/src/index.js';
-import { rzCandidates, rzApply, rzEval, forgeIndex, titanStep, RZ_W } from '../../../packages/game-engine/src/ai.js';
-import { aiPendingChoice } from '../../../packages/game-engine/src/returner.js';
+import { clockCandidates, clockApply, clockEval, forgeIndex, titanStep, CLOCK_W } from '../../../packages/game-engine/src/ai.js';
+import { aiPendingChoice } from '../../../packages/game-engine/src/clockwright.js';
 import { resolvePending } from '../../../packages/game-engine/src/engine.js';
 import { previewCopy } from '../../../packages/game-engine/src/preview.js';
 import { canForge, forgeCard, doRefine } from '../../../packages/game-engine/src/forge.js';
@@ -30,13 +30,13 @@ function world(w) {
 export function quickTurn(g, side) {
   for (let guard = 60; guard > 0 && !g.over && g.active === side; guard--) {
     if (g.pending && g.pending.side === side) resolvePending(g, aiPendingChoice(g)); if (g.pending) break; if (titanStep(g, side)) continue;
-    let best = null, top = rzEval(g, side) + 0.25; for (const a of rzCandidates(g, side)) { const c = previewCopy(g, side, 101); c.ai0 = true; if (!rzApply(c, side, a)) continue; const v = rzEval(c, side) + (a.type === 'play' || a.type === 'power' ? RZ_W.tempo : 0); if (v > top) { top = v; best = a; } }
-    const i = forgeIndex(g, side, best); if (i >= 0 ? !(canForge(g, side, i) ? forgeCard(g, side, i) : doRefine(g, side, i, false)) : !best || !rzApply(g, side, best)) break;
+    let best = null, top = clockEval(g, side) + 0.25; for (const a of clockCandidates(g, side)) { const c = previewCopy(g, side, 101); c.ai0 = true; if (!clockApply(c, side, a)) continue; const v = clockEval(c, side) + (a.type === 'play' || a.type === 'power' ? CLOCK_W.tempo : 0); if (v > top) { top = v; best = a; } }
+    const i = forgeIndex(g, side, best); if (i >= 0 ? !(canForge(g, side, i) ? forgeCard(g, side, i) : doRefine(g, side, i, false)) : !best || !clockApply(g, side, best)) break;
   }
   if (!g.over && g.active === side && !g.pending) E.endTurn(g);
 }
 function match(W, h0, h1, d0, d1, seed, boss, quick) {
-  const g = E.createGame({ cards: W.cards, heroes: W.heroes, quests: W.quests, kafra: KAFRA_POOLS, hero0: h0, hero1: h1, deck0: d0, deck1: d1, seed, aiDiff: boss ? 'mvp' : 'normal' }); g.ai0 = true; const open = g.players.map((p) => p.hand.map((c) => c.id));
+  const g = E.createGame({ cards: W.cards, heroes: W.heroes, quests: W.quests, lodestar: LODESTAR_POOLS, hero0: h0, hero1: h1, deck0: d0, deck1: d1, seed, aiDiff: boss ? 'overlord' : 'normal' }); g.ai0 = true; const open = g.players.map((p) => p.hand.map((c) => c.id));
   for (let t = 0; t < 120 && !g.over; t++) { const s = g.active; if (quick) quickTurn(g, s); else if (boss) E.aiTurn(g, s); else E.smartTurn(g, s); g.events.length = 0; g.log.length = 0; if (!g.over && g.active === s) break; } return [g, open];
 }
 if (process.send && process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -64,8 +64,8 @@ export function lab(w = {}) {
     // one deck against one other: tests [{ name, k, deck, foe, style }], full bot, n matches each
     async pair(tests, n, from = 5000) { return Promise.all(tests.map(async (t) => { const o = { name: t.name, w: 0, l: 0, by: {} }, step = Math.max(2, Math.ceil(n / 16) * 2); const parts = []; for (let i = from; i < from + n; i += step) parts.push(job({ k: t.k, deck: t.deck, foe: t.foe, style: t.style || 'balanced', from: i, to: Math.min(from + n, i + step), salt: 7 })); for (const r of await Promise.all(parts)) add(o, r); return done(o); })); },
     // decks against all the bosses of the tower: n matches against each, w and help are the class's own
-    async climb(tests, n, from = 0) { return Promise.all(tests.map(async (t) => { const o = { name: t.name, w: 0, l: 0, by: {} }; for (const r of await Promise.all(MVP_BOSSES.map((foe, j) => job({ k: t.k, deck: t.deck, foe, from, to: n, salt: CLASSES.indexOf(t.k) * 31 + j * 977, boss: true })))) add(o, r); return done(o); })); },
-    async tower(n, only = MVP_BOSSES, who = CLASSES) { const W = world(w), rows = {}; await Promise.all(only.flatMap((b, j) => who.map(async (k) => { const i = CLASSES.indexOf(k); const r = await job({ k, deck: swap(REC[k].balanced, (w.balanced || {})[k]), foe: b, from: 0, to: n, salt: i * 31 + j * 977, boss: true }); (rows[b] ||= [0, 0])[0] += r.l; rows[b][1] += r.w; (rows[k] ||= [0, 0])[0] += r.w; rows[k][1] += r.l; }))); return Object.fromEntries(Object.entries(rows).map(([k, [a, b]]) => [k, a / Math.max(1, a + b)])); },
+    async climb(tests, n, from = 0) { return Promise.all(tests.map(async (t) => { const o = { name: t.name, w: 0, l: 0, by: {} }; for (const r of await Promise.all(OVERLORD_BOSSES.map((foe, j) => job({ k: t.k, deck: t.deck, foe, from, to: n, salt: CLASSES.indexOf(t.k) * 31 + j * 977, boss: true })))) add(o, r); return done(o); })); },
+    async tower(n, only = OVERLORD_BOSSES, who = CLASSES) { const W = world(w), rows = {}; await Promise.all(only.flatMap((b, j) => who.map(async (k) => { const i = CLASSES.indexOf(k); const r = await job({ k, deck: swap(REC[k].balanced, (w.balanced || {})[k]), foe: b, from: 0, to: n, salt: i * 31 + j * 977, boss: true }); (rows[b] ||= [0, 0])[0] += r.l; rows[b][1] += r.w; (rows[k] ||= [0, 0])[0] += r.w; rows[k][1] += r.l; }))); return Object.fromEntries(Object.entries(rows).map(([k, [a, b]]) => [k, a / Math.max(1, a + b)])); },
     close() { kids.forEach((c) => c.send({ end: true })); }
   };
 }

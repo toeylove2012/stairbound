@@ -21,5 +21,5 @@ test('AUTO switched off while the bot thinks: the move is not made', async () =>
 test('AUTO switched off just before the turn would end: the turn stays with the player', async () => { const { log, g } = await auto(200); assert.deepEqual(log, ['move', 'move', 'move']); assert.equal(g.active, 0); });
 test('the question about offline pictures stands at the top: the menu buttons along the bottom stay free', () => {
   const pwa = fs.readFileSync(new URL('../../../apps/web-client/src/pwa.js', import.meta.url), 'utf8'), ask = pwa.slice(pwa.indexOf('Download all art for offline play?'));
-  assert.match(ask.slice(0, ask.indexOf('\n')), /\], true\);$/); assert.match(pwa, /#roPwaToast\.top\{top:[^}]*bottom:auto/);
+  assert.match(ask.slice(0, ask.indexOf('\n')), /\], true\);$/); assert.match(pwa, /#sbPwaToast\.top\{top:[^}]*bottom:auto/);
 });

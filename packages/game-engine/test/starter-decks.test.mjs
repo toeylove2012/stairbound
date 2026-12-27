@@ -18,10 +18,10 @@ test('starter: every recipe is 30 legal cards (class or Neutral, 1 Legendary / 2
   }
 });
 
-test('starter: Returner is Balanced Draft 2.1, with two Neutral bodies for the late game instead of Ram and the second Otto', () => {
-  const two = ['rz_felt', 'rz_rom', 'rz_failed_loop', 'rz_patrasche', 'rz_shamac', 'rz_rem', 'rz_beatrice', 'rz_el_minya'];
-  const one = ['rz_otto', 'neu_loli_ruri', 'neu_ice_titan', 'rz_appa', 'rz_cor_leonis', 'rz_gospel', 'rz_roswaal', 'rz_echidna', 'rz_emilia', 'rz_satella', 'rz_reinhard', 'rz_wilhelm', 'rz_garfiel', 'rz_final_loop'];
-  assert.deepEqual({ ...R.returner }, Object.fromEntries([...two.map((id) => [id, 2]), ...one.map((id) => [id, 1])]));
+test('starter: Clockwright is Balanced Draft 2.1, with two Neutral bodies for the late game instead of Ram and the second Caravan Timekeeper', () => {
+  const two = ['clk_pocketwatch_thief', 'clk_vault_doorman', 'clk_rewound_mistake', 'clk_windup_courser', 'clk_stopped_smoke', 'clk_pendulum_wrecker', 'clk_keeper_of_lost_hours', 'clk_shattered_dial'];
+  const one = ['clk_caravan_timekeeper', 'neu_duchess_of_thorns', 'neu_ice_colossus', 'clk_sundial_vendor', 'clk_borrowed_heartbeat', 'clk_tomorrows_almanac', 'clk_bargain_at_dusk', 'clk_archivist_of_what_ifs', 'clk_queen_of_the_stopped_lake', 'clk_hour_that_ate_the_sun', 'clk_noon_blade_of_day', 'clk_veteran_of_yesterday', 'clk_belltower_bruiser', 'clk_thirteenth_strike'];
+  assert.deepEqual({ ...R.clockwright }, Object.fromEntries([...two.map((id) => [id, 2]), ...one.map((id) => [id, 1])]));
 });
 
 test('starter: a fresh save owns every Starter Original card, so all 14 decks are playable out of the box', () => {
@@ -37,11 +37,11 @@ test('starter: a fresh save owns every Starter Original card, so all 14 decks ar
 });
 
 test('starter: an old save keeps its golden copies and only gets the missing ones', () => {
-  const s = { collection: { rz_felt: { normal: 0, golden: 1 }, rz_emilia: { normal: 1, golden: 0 } } };
+  const s = { collection: { clk_pocketwatch_thief: { normal: 0, golden: 1 }, clk_queen_of_the_stopped_lake: { normal: 1, golden: 0 } } };
   grantStarterCollection(s, R);
-  assert.deepEqual(s.collection.rz_felt, { normal: 1, golden: 1 });
-  assert.deepEqual(s.collection.rz_emilia, { normal: 1, golden: 0 });
-  const edited = { classId: 'returner', cards: { ...R.returner, rz_felt: 1, rz_gospel: 2 } };
+  assert.deepEqual(s.collection.clk_pocketwatch_thief, { normal: 1, golden: 1 });
+  assert.deepEqual(s.collection.clk_queen_of_the_stopped_lake, { normal: 1, golden: 0 });
+  const edited = { classId: 'clockwright', cards: { ...R.clockwright, clk_pocketwatch_thief: 1, clk_tomorrows_almanac: 2 } };
   assert.equal(isStarterOriginal(edited, R), false);
 });
 
@@ -60,7 +60,7 @@ test('recommended: every card of the three decks is owned, so a player can mix t
 test('pictures: a card without one is on the waiting list, and nothing on the list has one', () => {
   const none = [...new Set(Object.values(CARDS).filter((c) => c.artKey && !ASSETS_MANIFEST.CARD_ARTS[c.artKey] && !ASSETS_MANIFEST.PORTRAITS[c.artKey]).map((c) => c.artKey))]; assert.deepEqual([...ASSETS_MANIFEST.ART_PENDING].sort(), none.sort());
 });
-test('every trade shows a face of its own: a Hero portrait is a hero_ picture, and no two trades share one', () => { // 28 Dec 2026: a card picture landed on the Striker's portrait because both use the key "taekwon"
+test('every trade shows a face of its own: a Hero portrait is a hero_ picture, and no two trades share one', () => { // 28 Dec 2026: a card picture landed on the Striker's portrait because both use the key "striker"
   const P = Object.entries(ASSETS_MANIFEST.PORTRAITS).filter(([k]) => !k.startsWith('boss_')); assert.ok(P.length >= 45);
   assert.deepEqual(P.filter(([, u]) => !/\/ow\/hero_\w+\.webp$/.test(u)).map(([k]) => k), []); assert.equal(new Set(P.map(([, u]) => u)).size, P.length);
 });
@@ -68,4 +68,8 @@ test('every Hero Power button has a picture of its own, made for it', () => { //
   const M = ASSETS_MANIFEST.CARD_ARTS, P = Object.entries(HEROES).filter(([, h]) => h && h.power).map(([k, h]) => [k, h.power.artKey]); assert.ok(P.length >= 60);
   assert.deepEqual(P.filter(([, a]) => !M[a]).map(([k]) => k), []); assert.equal(new Set(P.map(([, a]) => M[a])).size, P.length);
   assert.deepEqual(P.filter(([k, a]) => M[a] === ASSETS_MANIFEST.PORTRAITS[k]).map(([k]) => k), []);
+});
+test('every picture key in the data has a picture: cards, Hero Powers, the second phase of a boss, Spectacles', () => { // 28 Dec 2026: the bosses' second power still asked for the old pictures
+  const bad = [], walk = (o, where) => { if (!o || typeof o !== 'object') return; if (typeof o.artKey === 'string' && !ASSETS_MANIFEST.CARD_ARTS[o.artKey] && !ASSETS_MANIFEST.PORTRAITS[o.artKey]) bad.push(`${where}: ${o.artKey}`); for (const [k, v] of Object.entries(o)) walk(v, `${where}.${k}`); };
+  walk(CARDS, 'cards'); walk(HEROES, 'heroes'); assert.deepEqual(bad, []);
 });

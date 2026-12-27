@@ -14,7 +14,7 @@ export function deckProblem(classId, ids, cards, owns = () => false) {
   for (const id of ids) {
     if (typeof id !== 'string' || !cardAllowedIn(classId, id, cards)) return 'card';
     if ((n[id] = (n[id] || 0) + 1) > maxCopies(cards[id])) return 'copies';
-    if (cards[id].mvpDrop && !owns(id)) return 'mvp';
+    if (cards[id].overlordDrop && !owns(id)) return 'overlord';
   }
   return '';
 }

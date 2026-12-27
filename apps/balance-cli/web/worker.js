@@ -15,7 +15,7 @@ const flat = (r) => Object.entries(r).flatMap(([id, n]) => Array(n).fill(id)), W
 
 function play({ v, a, b, i, salt, watch }) {
   const w = W[v], f = !b.boss && i % 2, da = flat(a.deck), db = flat(b.deck), film = [];
-  const g = E.createGame({ cards: w.cards, heroes: w.heroes, quests: QUEST.QUESTS, kafra: QUEST.KAFRA_POOLS, hero0: f ? b.k : a.k, hero1: f ? a.k : b.k, deck0: f ? db : da, deck1: f ? da : db, seed: 1000 + i * 7919 + salt, aiDiff: b.boss ? 'mvp' : 'normal' });
+  const g = E.createGame({ cards: w.cards, heroes: w.heroes, quests: QUEST.QUESTS, lodestar: QUEST.LODESTAR_POOLS, hero0: f ? b.k : a.k, hero1: f ? a.k : b.k, deck0: f ? db : da, deck1: f ? da : db, seed: 1000 + i * 7919 + salt, aiDiff: b.boss ? 'overlord' : 'normal' });
   g.ai0 = true; let turns = 0; const me = f ? 1 : 0;
   const shot = (s) => { const row = (p) => ({ hp: p.hp, armor: p.armor, hand: p.hand.length, board: p.board.map((m) => `${m.name} ${m.atk}/${m.hp}`) }); film.push({ mine: s === me, a: row(g.players[me]), b: row(g.players[1 - me]), log: g.log.map((m) => trMsg(m)) }); };
   for (; turns < 120 && !g.over; turns++) { const s = g.active; g.log.length = 0; if (b.boss) E.aiTurn(g, s); else E.smartTurn(g, s); g.events.length = 0; if (watch) shot(s); if (!g.over && g.active === s) break; }
@@ -28,4 +28,4 @@ onmessage = ({ data }) => {
   postMessage({ id: data.job.id, ...r });
 };
 const slim = Object.fromEntries(Object.entries(CARDS).map(([id, { art, artKey, ...c }]) => [id, c]));
-if (self.name === 'first') postMessage({ init: { cards: slim, heroes: HERO.HEROES, bosses: HERO.MVP_BOSSES, classes: STARTER_CLASSES, rec: copy(buildRecommended(HERO.HEROES, DECKS)) } });
+if (self.name === 'first') postMessage({ init: { cards: slim, heroes: HERO.HEROES, bosses: HERO.OVERLORD_BOSSES, classes: STARTER_CLASSES, rec: copy(buildRecommended(HERO.HEROES, DECKS)) } });

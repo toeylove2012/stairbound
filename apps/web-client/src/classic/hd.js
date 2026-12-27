@@ -13,5 +13,5 @@ export function warm(url) { // fetch and decode ahead of time (a Legendary or a 
   return warmed.get(u);
 }
 // height of the face in the art (0 = top, 1 = bottom); almost every character has it near the top
-const FACE = { neu_ktullanux: 0.36, mvp_card_gtb: 0.46, mvp_card_snake_lord: 0.5, mvp_card_turtle_gen: 0.36, mvp_card_beelzebub: 0.4, mvp_card_ifrit: 0.34, mvp_card_mistress: 0.33, mvp_card_naght: 0.33, rz_final_loop: 0.46 };
+const FACE = { neu_glacier_wyrm: 0.36, lord_gilded_scarab: 0.46, lord_serpent_oracle: 0.5, lord_general_stoneback: 0.36, lord_beelzebub: 0.4, lord_ifrit: 0.34, lord_queen_of_wasps: 0.33, lord_blade_of_nightfall: 0.33, clk_thirteenth_strike: 0.46 };
 export const faceOf = (id) => FACE[id] || 0.29;

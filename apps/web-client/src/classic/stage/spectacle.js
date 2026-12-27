@@ -1,5 +1,5 @@
 // Three set pieces for single cards. The engine has decided everything already; whatever is interrupted here is put back by playEvents (finally).
-//   blackHole(els): Satella's Arrival draws every other minion in; they fall back out of the sky as what she made of them
+//   blackHole(els): The Hour That Ate the Sun's Arrival draws every other minion in; they fall back out of the sky as what she made of them
 //   skyCut(attacker, target): Kasumi Miwa's killing blow, fought in the air on copies (stage/duel.js actor)
 //   rushHit / rushEnd: Mutilate, one dash for every hit
 export function mountSpectacle(X) {
@@ -49,7 +49,7 @@ export function mountSpectacle(X) {
     const R = rush; if (!R) return; rush = null; if (cut) { R.marks.forEach((m) => { if (m.q) m.q.life = 0; }); R.an.cancel(); return; }
     await pace(190); const back = R.el.animate([{ opacity: 0, transform: 'scale(1.12)', filter: 'brightness(2.4)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: ms(180), easing: 'ease-out' }); R.an.cancel(); VFX.blink(centerOf(R.el)); VFX.rushFlash(R.marks); await back.finished.catch(() => {});
   }
-  // Sonic Blow: the target is thrown left and right under the eight cuts (times: fx/ro.js roSonicRush)
+  // Eightfold Slash: the target is thrown left and right under the eight cuts (times: fx/skills.js skSlashRush)
   function rattle(ref) { const el = X.elOfRef(ref); if (!el || calm()) return; const F = [{ transform: 'none' }]; for (let i = 0; i < 8; i++) F.push({ transform: `translate(${i % 2 ? 7 : -7}px,${i % 3 ? -2 : 3}px) rotate(${i % 2 ? 3 : -3}deg)`, filter: i % 2 ? 'brightness(1.5)' : 'none', offset: (0.06 + i * 0.062) / 0.63 }); F.push({ transform: 'none' }); el.animate(F, { duration: ms(630) }); }
   return { rattle, blackHole, skyCut, rushHit, rushEnd, canRush: () => ready() && !!VFX.dash };
 }

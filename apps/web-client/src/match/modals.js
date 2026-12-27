@@ -6,7 +6,7 @@ import { SFX } from './sound.js';
 import { hd } from '../classic/hd.js';
 import { isTH } from '../classic/i18n.js';
 import { keepWords } from '../classic/cardText.js';
-import { formatReward, formatCountdown, towerRunInfo, mvpDropScene } from '../ui/meta.js';
+import { formatReward, formatCountdown, towerRunInfo, overlordDropScene } from '../ui/meta.js';
 
 export function mountModals(M) {
   const { g, st, S, E, cards, opts, opp } = M;
@@ -43,7 +43,7 @@ export function mountModals(M) {
     if (g.over) {
       if (st.pendingFx) return ''; // the defeated hero's burst plays first
       const won = g.winner === 0;
-      if (st.mvpDrop) return ''; // the Overlord card drop scene plays first, then this screen
+      if (st.overlordDrop) return ''; // the Overlord card drop scene plays first, then this screen
       const stamps = opts.tutorial ? [] : stampsOf(st.deeds, { won, tier: (HEROES[g.players[0].heroId] || {}).tier || 1, cards });
       if (!st.endAt) stamps.forEach((_, i) => setTimeout(() => { if (!st.gone && SFX.stamp) SFX.stamp(i); }, 1250 + i * 200));
       st.endAt = st.endAt || Date.now(); // the entrance plays once; later re-renders (language, countdown) draw the finished screen
@@ -65,13 +65,13 @@ export function mountModals(M) {
     return '';
   }
   // ---------- Overlord legendary card drop (The Long Stair) ----------
-  function showMvpDrop(cid) {
-    if (!cards[cid]) { st.mvpDrop = null; return; } const r = st.reward || {};
+  function showOverlordDrop(cid) {
+    if (!cards[cid]) { st.overlordDrop = null; return; } const r = st.reward || {};
     // viewport-level (outside the scaled stage): edge to edge on 21:9
-    mvpDropScene(S.$('#stage').parentElement, cid, { boss: HEROES[opp].name, golden: !!r.mvpGolden, dust: r.mvpDust, upgraded: r.mvpUpgraded }).then(() => {
-      st.mvpDrop = null; M.render();
-      if (st.afterMvp) { const f = st.afterMvp; st.afterMvp = null; f(); }
+    overlordDropScene(S.$('#stage').parentElement, cid, { boss: HEROES[opp].name, golden: !!r.overlordGolden, dust: r.overlordDust, upgraded: r.overlordUpgraded }).then(() => {
+      st.overlordDrop = null; M.render();
+      if (st.afterOverlord) { const f = st.afterOverlord; st.afterOverlord = null; f(); }
     });
   }
-  return { modalHTML, showMvpDrop };
+  return { modalHTML, showOverlordDrop };
 }

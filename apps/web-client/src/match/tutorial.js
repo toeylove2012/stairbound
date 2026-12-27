@@ -5,7 +5,7 @@ import { L } from './shared.js';
 import { SFX } from './sound.js';
 
 export const TUTORIAL = { mine: 'swordsman', foe: 'archer' };
-const HERO = 'neu_phreeoni', PREY = 'ar_f_scout', LATER = 'ar_vulture'; // fire beats wind; Dune Gulper has Rush, so it can hit at once
+const HERO = 'neu_dune_gulper', PREY = 'ar_steel_falcon', LATER = 'ar_gargoyle'; // fire beats wind; Dune Gulper has Rush, so it can hit at once
 const mineOf = (g) => g.players[0].board.find((m) => m.id === HERO), preyOf = (g) => g.players[1].board.find((m) => m.id === PREY);
 
 const STEPS = [
@@ -18,7 +18,7 @@ const STEPS = [
 
 export function setupTutorial(E, g) {
   const [P, F] = g.players, mk = (id) => ({ uid: g.uid++, id });
-  P.hand = [mk(HERO), mk('sw_lord_kn'), mk('sw_peco')]; P.deck = ['sw_peco', 'sw_lord_kn', 'sw_peco', 'sw_lord_kn', 'sw_peco', 'sw_lord_kn'].map(mk); P.maxMana = 6; P.mana = 6;
+  P.hand = [mk(HERO), mk('sw_sir_aldous_lord_knight'), mk('sw_young_ridgebird')]; P.deck = ['sw_young_ridgebird', 'sw_sir_aldous_lord_knight', 'sw_young_ridgebird', 'sw_sir_aldous_lord_knight', 'sw_young_ridgebird', 'sw_sir_aldous_lord_knight'].map(mk); P.maxMana = 6; P.mana = 6;
   F.hand = [mk(LATER), mk(PREY)]; F.deck = [LATER, PREY, LATER, PREY, LATER, PREY].map(mk); F.maxMana = 5; F.hp = 5;
   E.summonN(g, 1, PREY, 1); g.events.length = 0;
 }

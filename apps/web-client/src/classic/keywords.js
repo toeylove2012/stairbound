@@ -28,7 +28,7 @@ const KW_EN = {
 Object.assign(KW_EN, { silence: ['Silence', 'Removes all card text, buffs and keywords from a minion.'], freeze: ['Freeze', 'Makes the target Frozen: it skips its next attack.'],
   hero: ['Job Card', 'Play it to change job: new hero portrait and Hero Power. Not a spell.'],
   titan: ['Colossus', 'Each turn, use one of its 3 skills (0 Mana, also on the turn it lands). It cannot attack until all 3 are used.'],
-  zeny: ['Crowns', 'Merchant money. It stays between turns (max 20) and pays for stronger effects.'],
+  crowns: ['Crowns', 'Merchant money. It stays between turns (max 20) and pays for stronger effects.'],
   coins: ['Coins', 'Gunslinger ammo. They stay between turns (max 10) and pay for stronger effects.'],
   immune: ['Immune', 'Takes no damage.'],
   reborn: ['Reborn', 'The first time it dies, it returns with 1 Health.'],
@@ -36,9 +36,9 @@ Object.assign(KW_EN, { silence: ['Silence', 'Removes all card text, buffs and ke
   overload: ['Strain', 'Strain (X): X of your Mana is locked next turn.'],
   outcast: ['Edge', 'Bonus if it is the left- or right-most card in your hand.'],
   overheal: ['Overheal', 'Triggers when it is healed past its full Health.'],
-  sixEyes: ['Lenses', 'The Glasswright\'s charges (0–3). Each Glasswright spell you cast spends 1 to cost (1) less, or to add the bonus written on it.'],
+  lenses: ['Lenses', 'The Glasswright\'s charges (0–3). Each Glasswright spell you cast spends 1 to cost (1) less, or to add the bonus written on it.'],
   domain: ['Spectacle', 'Lasts 2 turns behind a Barrier. Enemy damage to its caster\'s Hero breaks it: the breaker draws a card, the caster loses the next Hero Power. Two Spectacles clash: the higher Barrier stays.'],
-  infinity: ['Tempered Glass', 'The next damage hit to your Hero is negated completely.'],
+  tempered: ['Tempered Glass', 'The next damage hit to your Hero is negated completely.'],
   souls: ['Echoes', 'The Conductor\'s resource (0–10): one for every enemy minion that dies. Downbeat spends 1 to call a 2/2 Grave Cellist.'],
   finger: ['Spice', 'The Chef\'s resource (0–5). Every 2 make Grand Banquet deal 1 more damage.'],
   pierce: ['Piercing', 'Ignores Armor and Ward.'],
@@ -49,7 +49,7 @@ const KW_TH_EXTRA = { forgeUp: ['หลอม (Forge)', 'ลากการ์�
   silence: ['ใบ้ (Silence)', 'ล้างเอฟเฟกต์ บัฟ และคีย์เวิร์ดทั้งหมดบนเป้าหมาย'], freeze: ['แช่แข็ง (Freeze)', 'ทำให้เป้าหมายถูกแช่แข็ง: พลาดการโจมตีครั้งถัดไป'],
   hero: ['การ์ดอาชีพ (Job Card)', 'ร่ายเพื่อเปลี่ยนอาชีพ: เปลี่ยนรูปฮีโร่และสกิลฮีโร่ใหม่ ไม่นับเป็นการ์ดเวท'],
   titan: ['ยักษ์ใหญ่ (Colossus)', 'มี 3 สกิล ใช้ได้เทิร์นละ 1 (ไม่ซ้ำ) โจมตีไม่ได้จนกว่าจะใช้ครบ'],
-  zeny: ['Crowns', 'เงินของพ่อค้า เก็บข้ามเทิร์นได้ (สูงสุด 20) ใช้จ่ายเพื่อให้เอฟเฟกต์แรงขึ้น'],
+  crowns: ['Crowns', 'เงินของพ่อค้า เก็บข้ามเทิร์นได้ (สูงสุด 20) ใช้จ่ายเพื่อให้เอฟเฟกต์แรงขึ้น'],
   coins: ['Coins', 'กระสุนของกันสลิงเกอร์ เก็บข้ามเทิร์นได้ (สูงสุด 10) ใช้จ่ายเพื่อให้เอฟเฟกต์แรงขึ้น'],
   immune: ['อมตะ (Immune)', 'ไม่รับดาเมจ'],
   reborn: ['คืนชีพ (Reborn)', 'ตายครั้งแรกจะฟื้นกลับมาทันทีด้วย HP เหลือ 1'],
@@ -57,9 +57,9 @@ const KW_TH_EXTRA = { forgeUp: ['หลอม (Forge)', 'ลากการ์�
   overload: ['ล้า (Strain)', 'เทิร์นหน้าจะมีมานาถูกล็อกตามจำนวนในวงเล็บ'],
   outcast: ['ขอบมือ (Edge)', 'ได้โบนัสถ้าใบนี้ถืออยู่ซ้ายสุดหรือขวาสุดในมือ'],
   overheal: ['ฮีลเกิน (Overheal)', 'ทำงานเมื่อมินเนี่ยนนี้ได้รับฮีลเกิน Max HP'],
-  sixEyes: ['เลนส์ (Lenses)', 'ชาร์จของช่างเป่าแก้ว (0–3) เวทสายแก้ว แต่ละใบใช้ 1 ชาร์จเพื่อลดค่ามานา (1) หรือเพื่อรับโบนัสที่เขียนบนการ์ด'],
+  lenses: ['เลนส์ (Lenses)', 'ชาร์จของช่างเป่าแก้ว (0–3) เวทสายแก้ว แต่ละใบใช้ 1 ชาร์จเพื่อลดค่ามานา (1) หรือเพื่อรับโบนัสที่เขียนบนการ์ด'],
   domain: ['มหกรรม (Spectacle)', 'กางอยู่ 2 เทิร์นหลังม่านพลัง ศัตรูทำดาเมจใส่ฮีโร่ผู้กางเพื่อทลายม่าน ผู้ทลายจั่ว 1 ใบ ผู้กางเสีย Hero Power เทิร์นหน้า ถ้ากางชนกัน ม่านที่สูงกว่าอยู่ต่อ'],
-  infinity: ['กระจกนิรภัย (Tempered Glass)', 'ดาเมจครั้งถัดไปที่ฮีโร่โดนเป็น 0'],
+  tempered: ['กระจกนิรภัย (Tempered Glass)', 'ดาเมจครั้งถัดไปที่ฮีโร่โดนเป็น 0'],
   souls: ['เสียงสะท้อน (Echoes)', 'ทรัพยากรของวาทยกร (0–10) ได้ 1 ทุกครั้งที่มินเนี่ยนศัตรูตาย Downbeat จ่าย 1 เพื่อเรียกนักเชลโลสุสาน 2/2'],
   finger: ['เครื่องเทศ (Spice)', 'ทรัพยากรของเชฟปีศาจ (0–5) ทุก 2 หน่วย มหางานเลี้ยงแรงขึ้น 1'],
   pierce: ['ทะลวง (Piercing)', 'ไม่สนเกราะและโล่คุ้มภัย'],
@@ -72,10 +72,10 @@ export const kwTip = (k, struck) => { const p = kwOf(k); return p ? `<div${struc
 export const TEXT_KW = [['Taunt', 'taunt'], ['Ward', 'shield'], ['Charge', 'charge'], ['Rush', 'rush'], ['Stealth', 'stealth'], ['Poisonous', 'poison'], ['Bleed', 'bleed'], ['Lifesteal', 'lifesteal'],
   ['Freeze', 'freeze'], ['Frozen', 'frozen'], ['Flurry', 'windfury'], ['Last Breath', 'deathrattle'], ['Arrival', 'battlecry'], ['Find', 'discover'], ['Secret Trap', 'secret'],
   ['Silence', 'silence'], ['Combo', 'combo'], ['Cleave(?!\\.| this)', 'cleave'], ['Job Quest', 'quest'], ['Spell Damage', 'spellDmg'], ['Thorns', 'thorns'], ['Block', 'block'], ['Dodge', 'dodge'], ['Parry', 'parry'], ['Deflect', 'deflect'],
-  ['Colossus', 'titan'], ['Freezes', 'freeze'], ['Crowns', 'zeny'], ['Coins?', 'coins'], ['Immune', 'immune'],
+  ['Colossus', 'titan'], ['Freezes', 'freeze'], ['Crowns', 'crowns'], ['Coins?', 'coins'], ['Immune', 'immune'],
   ['Reborn', 'reborn'], ['Elusive', 'elusive'], ['Strain', 'overload'], ['Edge', 'outcast'], ['Overheal', 'overheal'],
   ['Memory', 'memory'], ['Predict', 'predict'], ['Contract', 'contract'],
-  ['Lens(?:es)?', 'sixEyes'], ['Tempered Glass', 'infinity'], ['Spectacle', 'domain'], ['Spice', 'finger'], ['Echo(?:es)?', 'souls'], ['Piercing', 'pierce'], ['Marks', 'mark']]; 
+  ['Lens(?:es)?', 'lenses'], ['Tempered Glass', 'tempered'], ['Spectacle', 'domain'], ['Spice', 'finger'], ['Echo(?:es)?', 'souls'], ['Piercing', 'pierce'], ['Marks', 'mark']]; 
 function effectKws(e, out) {
   if (!e || typeof e !== 'object') return;
   if (e.kind === 'silence' || e.silence || e.silenceAll) out.add('silence');
@@ -85,7 +85,7 @@ function effectKws(e, out) {
 export function cardKeywords(d) {
   const out = new Set(KW_KEYS.filter((k) => d[k]));
   if (d.freezeAttacker) out.add('freeze'); if (d.forge) out.add('forgeUp');
-  if (d.memory || d.rzSpentReq) out.add('memory'); if (d.predict) out.add('predict'); if (d.contract) out.add('contract');
+  if (d.memory || d.memorySpentReq) out.add('memory'); if (d.predict) out.add('predict'); if (d.contract) out.add('contract');
   if (d.isSecret) out.add('secret'); if (d.type === 'quest') out.add('quest'); if (d.type === 'hero') out.add('hero');
   [d.effect, d.battlecry, d.deathrattle, d.onEquip, d.secret && d.secret.effect].forEach((e) => effectKws(e, out));
   const raw = String(d.text || '').replace(/<[^>]+>/g, ' ');

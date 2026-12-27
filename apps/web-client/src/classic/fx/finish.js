@@ -1,7 +1,7 @@
 // How a Hero's portrait falls: thirteen ways (names and who uses which: classic/finishers.js). The portrait itself is drawn by gl.finishPortrait():
 // `cut` splits its square into convex pieces, `act(t, piece, i)` moves one piece (t 0..1), `tone(t)` colours it, `eat` lets it dissolve from one side.
 // Everything around it (flames, feathers, frost, dust) uses the ordinary particles. Each lasts under 1.5 s and leaves nothing on the screen.
-import { K, MV, RO, SPR } from './gl.js';
+import { K, MV, SKL, SPR } from './gl.js';
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => 1 - (1 - t) ** 3, seg = (t, a, b) => clamp((t - a) / (b - a));
 export const SQUARE = [[0, 0], [100, 0], [100, 100], [0, 100]];
 // ---------- cutting a square into pieces ----------
@@ -55,7 +55,7 @@ export function createFinish({ G, kit, add, run, after, times, sfx, base, shake,
       draw({ dur: 1.25, cut: () => strips(7, 0), tone: (t) => blend(NONE, SICK, seg(t, 0, 0.35)), eat: (t) => [seg(t, 0.25, 1) * 0.9, 0, 1], act: (t, q, i) => { const u = seg(t, 0.05 + ((i * 3) % 7) * 0.035, 0.98), sy = 1 - 0.86 * u ** 1.6; return { x: (q.x - 50) * 0.5 * u, y: h * 0.5 * (1 - sy) + 18 * u, r: 0, sx: 1 + 0.55 * u, sy, a: 1 - seg(t, 0.88, 1) }; } });
     },
     light({ p, w, h, draw }) { // it is lifted out of the frame and becomes light and feathers
-      cue('choir'); cue('bell'); base.stageDim(0.4, 1.1, 0.1, 0.4); add(K.pillar, p.x, p.y - 150, { w: w * 0.75, h: 340, pal: 'holy', life: 1.4, add: 0.5, alpha: 0.7, env: [0.15, 0.6], layer: 1 }); light(p.x, p.y, 620, 'holy', 1.3, 0.6); sprite(RO.grandCross, p.x, p.y + h * 0.4, w * 0.9, { life: 1, squash: 0.42, env: [0.1, 0.6], layer: 1, vrot: 0.6 });
+      cue('choir'); cue('bell'); base.stageDim(0.4, 1.1, 0.1, 0.4); add(K.pillar, p.x, p.y - 150, { w: w * 0.75, h: 340, pal: 'holy', life: 1.4, add: 0.5, alpha: 0.7, env: [0.15, 0.6], layer: 1 }); light(p.x, p.y, 620, 'holy', 1.3, 0.6); sprite(SKL.crossOfLight, p.x, p.y + h * 0.4, w * 0.9, { life: 1, squash: 0.42, env: [0.1, 0.6], layer: 1, vrot: 0.6 });
       run(1.2, (t) => { if (Math.random() < 0.55) { const q = sprite(MV.feather, p.x + rnd(-w * 0.5, w * 0.5), p.y + rnd(-h * 0.4, h * 0.4) - 60 * t, rnd(14, 26), { rot: rnd(0, TAU), vrot: rnd(-2, 2), vx: rnd(-60, 60), vy: rnd(-170, -60), life: rnd(0.7, 1.2), layer: 3 }); if (!q) add(K.leaf, p.x + rnd(-60, 60), p.y, { w: 12, h: 9, pal: 'holy', vy: -120, life: 0.9, layer: 3 }); } stars(p.x + rnd(-w * 0.5, w * 0.5), p.y + rnd(-h * 0.5, h * 0.5) - 60 * t, 2, 'holy', { angle: -Math.PI / 2, spread: 0.8, speed: 260 }); });
       draw({ dur: 1.3, cut: whole, tone: (t) => blend(NONE, GOLD, seg(t, 0, 0.4)), eat: (t) => [seg(t, 0.3, 1), 0, -0.35], act: (t) => ({ x: 0, y: -70 * ease(t), r: 0, s: 1 + 0.08 * t }) });
     },

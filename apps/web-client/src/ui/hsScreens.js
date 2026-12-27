@@ -1,5 +1,6 @@
 // classic-style meta screens: "Choose Your Deck" (play screen) and the Collection book + deck builder.
 import cards from '@shared/cards.json';
+import { newId } from '../store/oldSave.js';
 import heroesData from '@shared/heroes.json';
 import manifest from '@shared/assets-manifest.json';
 import { getCardRarity } from '@shared/economy.js';
@@ -27,7 +28,7 @@ const powerArt = (id) => asset(manifest.CARD_ARTS[HEROES[id]?.power?.artKey] || 
 const esc = (s) => String(s ?? '').replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const L = (en, th) => (isTH() ? th : en);
 const CLASSES = () => Object.keys(HEROES).filter((k) => HEROES[k].selectable);
-const CLASS_COLOR = { swordsman: '#a3312c', magician: '#3e46b8', thief: '#4f6b2a', archer: '#2f8045', acolyte: '#b89a3e', merchant: '#a8682a', novice: '#a2588a', taekwon: '#c25220', ninja: '#30365e', gunslinger: '#6e4222', returner: '#5a3fb0', limitless: '#1f7ea8', curseking: '#8a1230', shadowmonarch: '#4a1d8f' };
+const CLASS_COLOR = { swordsman: '#a3312c', magician: '#3e46b8', thief: '#4f6b2a', archer: '#2f8045', acolyte: '#b89a3e', merchant: '#a8682a', novice: '#a2588a', striker: '#c25220', ninja: '#30365e', gunslinger: '#6e4222', clockwright: '#5a3fb0', glasswright: '#1f7ea8', infernal_chef: '#8a1230', grave_conductor: '#4a1d8f' };
 const classColor = (k) => CLASS_COLOR[k] || `hsl(${[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % 360} 45% 38%)`;
 const mastery = (w) => heroMastery(w); // shared with duel.js (and the ?preview= owner preview)
 const CM = makeCardMarkup({ elementOf, manifest, asset });
@@ -44,12 +45,12 @@ function ensureCss() {
 }
 
 function towerSummary(s) {
-  const list = [...heroesData.MVP_BOSSES].sort((a, b) => (HEROES[a].etFloor || 0) - (HEROES[b].etFloor || 0));
+  const list = [...heroesData.OVERLORD_BOSSES].sort((a, b) => (HEROES[a].etFloor || 0) - (HEROES[b].etFloor || 0));
   const done = s.etCleared || {}, cleared = list.filter((k) => done[k]).length, next = list.find((k) => !done[k]);
   const nb = next && HEROES[next];
   return `<div class="hp-tower"><div class="hp-tw-row"><b>${ic('tower')} ${L('Cleared', 'ผ่านแล้ว')}</b><span>${cleared} / ${list.length}</span></div>
     <div class="hp-tw-bar"><i style="width:${(100 * cleared) / list.length}%"></i></div>
-    ${nb ? `<div class="hp-tw-next"><img src="${portrait(next)}" alt=""><div><small>${L('Next boss', 'บอสชั้นถัดไป')}</small><b>${esc(nb.etFloorLabel || nb.etFloor + 'F')} · ${esc(nb.name)}</b></div></div>` : `<div class="hp-tw-next done">★ ${L('All 23 MVPs cleared!', 'ปราบ Overlord ครบทั้ง 23 ตัวแล้ว!')}</div>`}</div>`;
+    ${nb ? `<div class="hp-tw-next"><img src="${portrait(next)}" alt=""><div><small>${L('Next boss', 'บอสชั้นถัดไป')}</small><b>${esc(nb.etFloorLabel || nb.etFloor + 'F')} · ${esc(nb.name)}</b></div></div>` : `<div class="hp-tw-next done">★ ${L('All 23 Overlords cleared!', 'ปราบ Overlord ครบทั้ง 23 ตัวแล้ว!')}</div>`}</div>`;
 }
 
 // =====================================================================================
@@ -88,7 +89,7 @@ export function mountPlayScreen(box, ctx) {
           <div class="hp-deckname">${esc(sel.name)}</div><div class="hp-sub">${esc(h.className ? `${h.name} · ${L(h.className, h.classNameTH || h.className)}` : h.name)} · ${L('Wins', 'ชนะ')}: ${w}${m.golden ? ' · ★ ' + L('Golden', 'ทอง') : ''}</div>
           ${mode === 'tower' ? towerSummary(s) : ''}
           ${ready ? '' : `<div class="hp-note">${L(`This deck has ${deckCount(sel)}/${DECK_SIZE} cards. Finish it in My Collection.`, `เด็คนี้มี ${deckCount(sel)}/${DECK_SIZE} ใบ จัดให้ครบในคลังการ์ด`)}</div>`}` : ''}
-        ${mode === 'duel' && ctx.getDiff ? `<button id="hpDiff" class="hp-diff${ctx.getDiff() === 'mvp' ? ' hard' : ''}" type="button" title="${L('AI difficulty — click to switch', 'ความยาก AI — คลิกเพื่อสลับ')}">${ic('robot')} AI: <b>${ctx.getDiff() === 'mvp' ? L('Overlord (Hard)', 'Overlord (โหด)') : L('Normal', 'ปกติ')}</b> <u aria-hidden="true">&#8644;</u></button>` : ''}</div>
+        ${mode === 'duel' && ctx.getDiff ? `<button id="hpDiff" class="hp-diff${ctx.getDiff() === 'overlord' ? ' hard' : ''}" type="button" title="${L('AI difficulty — click to switch', 'ความยาก AI — คลิกเพื่อสลับ')}">${ic('robot')} AI: <b>${ctx.getDiff() === 'overlord' ? L('Overlord (Hard)', 'Overlord (โหด)') : L('Normal', 'ปกติ')}</b> <u aria-hidden="true">&#8644;</u></button>` : ''}</div>
         <button id="hpPlay" class="hp-play" ${ready ? '' : 'disabled'}>${L('Play', 'เล่น')}</button>
       </section></div>`;
     box.querySelectorAll('.hp-deck[data-deck]').forEach((el) => {
@@ -104,7 +105,7 @@ export function mountPlayScreen(box, ctx) {
     wireTopbar(box, { back: 'hpBack', lang: 'hpLang', onGear: () => ctx.openSettings(render), onBack: () => { setMetaRerender(null); ctx.onBack(); } });
     box.querySelector('#hpCollection').onclick = () => { setMetaRerender(null); ctx.openCollection(null); };
     box.querySelector('#hpQuests').onclick = () => { setMetaRerender(null); ctx.openJournal(); };
-    const df = box.querySelector('#hpDiff'); if (df) df.onclick = () => { ctx.setDiff(ctx.getDiff() === 'mvp' ? 'normal' : 'mvp'); render(); };
+    const df = box.querySelector('#hpDiff'); if (df) df.onclick = () => { ctx.setDiff(ctx.getDiff() === 'overlord' ? 'normal' : 'overlord'); render(); };
     box.querySelector('#hpPlay').onclick = () => { if (!sel || deckCount(sel) !== DECK_SIZE) return; setMetaRerender(null); ctx.onPlay(sel, mode); };
   }
 }
@@ -219,7 +220,7 @@ export function mountCollectionBook(box, ctx) {
       <div class="hb-sidefoot"><span>${list.length}/${MAX_DECKS} ${L('Decks', 'เด็ค')}</span></div>`;
   }
   const MSG = () => ({ full: L('Deck is full (30/30)', 'เด็คเต็ม 30/30 แล้ว'), legendMax: L('Only 1 copy of a Legendary', 'Legendary ใส่ได้ 1 ใบ'), copyMax: L('Max 2 copies per card', 'ใส่ได้ 2 ใบต่อการ์ด'),
-    class: L('That card is not for this class', 'การ์ดนี้ใช้กับคลาสนี้ไม่ได้'), mvpLocked: L('Overlord cards must drop from the Tower (0.01%) first', 'การ์ด Overlord ต้องดรอปจากบันได (0.01%) ก่อน'),
+    class: L('That card is not for this class', 'การ์ดนี้ใช้กับคลาสนี้ไม่ได้'), overlordLocked: L('Overlord cards must drop from the Tower (0.01%) first', 'การ์ด Overlord ต้องดรอปจากบันได (0.01%) ก่อน'),
     importFail: L('Import failed: invalid code, wrong class or not 30 cards', 'Import ไม่สำเร็จ: โค้ดผิด คนละคลาส หรือไม่ครบ 30 ใบ'),
     filled: L('Auto-filled', 'เติมการ์ดให้ครบแล้ว'), starter: L('Starter Original loaded (30/30)', 'โหลดเด็คต้นฉบับแล้ว (30/30)') });
   // cards per Mana cost, 0 to 7+
@@ -237,10 +238,11 @@ export function mountCollectionBook(box, ctx) {
       <div class="hb-editbtns"><button id="hbMore" class="hs-btn sm" aria-label="${L('More options', 'ตัวเลือกเพิ่ม')}" onclick="this.closest('.hb-side').classList.toggle('more')">&#8943;</button><button id="hbStarter" class="hs-btn sm starter"${isStarterDeck(d) ? ' disabled' : ''}>${st.ld ? L('Replace all cards?', 'แทนที่การ์ดทั้งหมด?') : L('Load Starter Original', 'โหลดเด็คต้นฉบับ')}</button><button id="hbAuto" class="hs-btn sm">${L('Auto-fill', 'เติมให้ครบ')}</button><button id="hbImport" class="hs-btn sm">${L('Import', 'นำเข้า')}</button><button id="hbExport" class="hs-btn sm">${L('Export', 'ส่งออก')}</button>
         <button id="hbDelete" class="hs-btn sm danger">${st.del ? L('Confirm delete?', 'ยืนยันลบ?') : L('Delete', 'ลบ')}</button><button id="hbDone" class="hs-btn done">${L('Done', 'เสร็จสิ้น')}</button></div>`;
   }
-  const exportCode = (d) => 'RO1-' + btoa(unescape(encodeURIComponent(`${d.classId}|${Object.entries(d.cards).filter(([, q]) => q > 0).map(([id, q]) => `${id}:${q}`).join(',')}`))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); // safe inside a link or a chat
+  const exportCode = (d) => 'SB1-' + btoa(unescape(encodeURIComponent(`${d.classId}|${Object.entries(d.cards).filter(([, q]) => q > 0).map(([id, q]) => `${id}:${q}`).join(',')}`))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); // safe inside a link or a chat
   function importCode(d, code) {
     try {
-      const raw = decodeURIComponent(escape(atob(code.replace(/\s+/g, '').replace(/^RO1-/, '').replace(/-/g, '+').replace(/_/g, '/')))); const [k, rest] = raw.split('|'); if (k !== d.classId) return false;
+      const raw = decodeURIComponent(escape(atob(code.replace(/\s+/g, '').replace(/^[A-Z]{2}1-/, '').replace(/-/g, '+').replace(/_/g, '/')))); const [k, rest] = raw.split('|').map((x) => x.replace(/\w+/g, newId)); // a code of the earlier version works too
+      if (k !== d.classId) return false;
       const test = { ...d, cards: {} };
       for (const part of rest.split(',')) { const [id, q] = part.split(':'); for (let i = 0; i < parseInt(q, 10); i++) if (tryAddCard(test, id)) return false; }
       if (deckCount(test) !== DECK_SIZE) return false; d.cards = test.cards; return true;

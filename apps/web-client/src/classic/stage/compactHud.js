@@ -112,12 +112,12 @@ export function mountCompactHud(X) {
       park($('#grave-1'), H$('#hudGrave1')); park($('#grave-0'), H$('#hudGrave0'));
     } else {
       unpark();
-      try { if (localStorage.getItem('ro_duel_log_open_v2') === '1') { $('#logPanel').classList.remove('collapsed'); setLogToggleLabel(); syncLogState(); if (V.lastG) X.renderLog(V.lastG); } } catch {}
+      try { if (localStorage.getItem('sb_log_open') === '1') { $('#logPanel').classList.remove('collapsed'); setLogToggleLabel(); syncLogState(); if (V.lastG) X.renderLog(V.lastG); } } catch {}
     }
     syncReveal(); layoutCompactHand(); if (V.lastG) renderHand(V.lastG, V.lastSt || {}, V.lastActive);
   }
   // hide the HUD while a modal (mulligan, discover, game over, graveyard, Forge, Overlord drop) covers the board
-  const syncModalOpen = () => { const on = !!($('#clsModal').firstChild || !$('#refineModal').classList.contains('hidden') || rootEl.querySelector('#mvpDrop')); rootEl.classList.toggle('modal-open', on); if (on) { hidePreview(); peekOff(); setElemPop(false); } };
+  const syncModalOpen = () => { const on = !!($('#clsModal').firstChild || !$('#refineModal').classList.contains('hidden') || rootEl.querySelector('#overlordDrop')); rootEl.classList.toggle('modal-open', on); if (on) { hidePreview(); peekOff(); setElemPop(false); } };
   const modalObs = new MutationObserver(syncModalOpen);
   modalObs.observe($('#clsModal'), { childList: true }); modalObs.observe($('#refineModal'), { attributes: true, attributeFilter: ['class'] }); modalObs.observe(stage, { childList: true }); modalObs.observe(rootEl, { childList: true });
   // Phone hand, three states (stage.js + duel.js):

@@ -5,14 +5,14 @@
 import { fork } from 'node:child_process';
 import { CORES } from './cores.mjs';
 import { fileURLToPath } from 'node:url';
-import { CARDS, HEROES, MVP_BOSSES } from '../../../packages/shared-data/src/index.js';
+import { CARDS, HEROES, OVERLORD_BOSSES } from '../../../packages/shared-data/src/index.js';
 import { STARTER_CLASSES } from '../../../packages/shared-data/src/starterDecks.js';
 import { createRequire } from 'node:module';
 import * as E from '../../../packages/game-engine/src/index.js';
 
 const Q = createRequire(import.meta.url)('../../../packages/shared-data/src/quests.json');
 export function playMatch(h0, h1, seed, bothSmart) {
-  const g = E.createGame({ cards: CARDS, heroes: HEROES, quests: Q.QUESTS, kafra: Q.KAFRA_POOLS, hero0: h0, hero1: h1, seed, aiDiff: HEROES[h1].boss ? 'mvp' : 'normal' });
+  const g = E.createGame({ cards: CARDS, heroes: HEROES, quests: Q.QUESTS, lodestar: Q.LODESTAR_POOLS, hero0: h0, hero1: h1, seed, aiDiff: HEROES[h1].boss ? 'overlord' : 'normal' });
   g.ai0 = true; let stall = false;
   for (let t = 0; t < 120 && !g.over; t++) {
     const s = g.active; if (bothSmart) E.smartTurn(g, s); else E.aiTurn(g, s); g.events.length = 0; g.log && (g.log.length = 0); if (!g.over && g.active === s) { stall = true; break; }
@@ -22,7 +22,7 @@ export function playMatch(h0, h1, seed, bothSmart) {
 const [, , mode = 'starters', nArg = '20', ...opts] = process.argv, only = (opts.find((o) => o.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const PAIRS = [];
 if (mode === 'starters') STARTER_CLASSES.forEach((a, i) => STARTER_CLASSES.slice(i + 1).forEach((b) => PAIRS.push([a, b])));
-else for (const b of MVP_BOSSES) if (!only.length || only.includes(b)) for (const a of STARTER_CLASSES) PAIRS.push([a, b]);
+else for (const b of OVERLORD_BOSSES) if (!only.length || only.includes(b)) for (const a of STARTER_CLASSES) PAIRS.push([a, b]);
 const N = +nArg;
 if (process.send) {
   process.on('message', (k) => {

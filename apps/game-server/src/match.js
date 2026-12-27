@@ -5,7 +5,7 @@ import * as E from '../../../packages/game-engine/src/index.js';
 import { deckProblem } from '../../../packages/shared-data/src/deckRules.js';
 
 const flip = (side) => 1 - side;
-// players: [{ heroId, deck: [30 ids], owns? }, ...]; data: { cards, heroes, quests, kafra }. Throws on an illegal hero or deck.
+// players: [{ heroId, deck: [30 ids], owns? }, ...]; data: { cards, heroes, quests, lodestar }. Throws on an illegal hero or deck.
 export function createMatch(data, players, seed) {
   players.forEach((p, i) => {
     const h = p && typeof p.heroId === 'string' && Object.hasOwn(data.heroes, p.heroId) ? data.heroes[p.heroId] : null;
@@ -101,7 +101,7 @@ export function viewFor(m, you, events = [], log = []) {
   const side = (s) => {
     const p = g.players[s], mine = s === you, own = s === you ? 0 : 1;
     const pub = { side: own, heroId: p.heroId, baseHeroId: p.baseHeroId, name: p.name, hp: p.hp, maxHp: p.maxHp, armor: p.armor, frozen: p.frozen, mana: p.mana, maxMana: p.maxMana, weapon: p.weapon, quest: p.quest,
-      powerUsed: p.powerUsed, heroAttacks: p.heroAttacks, zeny: p.zeny, coins: p.coins, memory: p.memory, totalMemorySpent: p.totalMemorySpent, sixEyes: p.sixEyes, infinityShield: p.infinityShield, castBlue: p.castBlue, castRed: p.castRed, shadowSouls: p.shadowSouls, dailyQuests: p.dailyQuests, enemyDiedTurn: p.enemyDiedTurn, fingers: p.fingers, castDismantle: p.castDismantle, castCleave: p.castCleave, bindingVowDiscount: p.bindingVowDiscount, domain: p.domain, domainUsed: p.domainUsed, domainCharge: p.domainCharge, burnout: p.burnout, overload: p.overload, graveyard: p.graveyard, deckCount: p.deck.length, fatigue: p.fatigue,
+      powerUsed: p.powerUsed, heroAttacks: p.heroAttacks, crowns: p.crowns, coins: p.coins, memory: p.memory, totalMemorySpent: p.totalMemorySpent, lenses: p.lenses, temperedGlass: p.temperedGlass, castCobalt: p.castCobalt, castRuby: p.castRuby, echoes: p.echoes, rehearsals: p.rehearsals, enemyDiedTurn: p.enemyDiedTurn, spice: p.spice, castDice: p.castDice, castSlice: p.castSlice, burntDiscount: p.burntDiscount, domain: p.domain, domainUsed: p.domainUsed, domainCharge: p.domainCharge, burnout: p.burnout, overload: p.overload, graveyard: p.graveyard, deckCount: p.deck.length, fatigue: p.fatigue,
       board: p.board.map((x) => ({ ...x, side: own })) };
     if (mine) return { ...pub, hand: p.hand, secrets: p.secrets, spellDiscount: p.spellDiscount, played: p.played };
     // no uid either: uids follow the deck list, so they could give a card away

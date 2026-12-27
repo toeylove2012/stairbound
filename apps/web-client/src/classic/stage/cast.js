@@ -5,8 +5,8 @@ import * as H from '../helpers.js';
 // The cast bar: black, it fills up with green above the caster's head, and the spell goes when it is full. Only for skills that have a cast
 // time (in seconds); the instant ones and the four guest trades have none.
 export const CAST = {
-  mg_cold_bolt: 7, mg_light_b: 7, mg_fire_ball: 1.5, mg_jupitel: 7, mg_storm_g: 15, mg_energy_c: 5, sig_diamond_dust: 7, sig_tetra_vortex: 9, ac_magnus: 15, ac_adoramus: 2, ac_resurrect: 6, sig_assumptio: 3, sig_grand_cross: 3, sig_asura_strike: 4,
-  sig_tiger_cannon: 2, ar_arr_strm: 3.8, sig_severe_rainstorm: 3.5, sig_metallic_sound: 5.5, sig_acid_demo: 1, sig_divest_weapon: 1, gs_heat_b: 2, gs_madness: 3, nj_mirror: 4, ar_windwalk: 5.6, nj_watery: 3, sig_devotion: 3, sig_land_protector: 5, sig_esma_barrage: 2
+  mg_icy_grasp: 7, mg_lightning_bolt: 7, mg_fire_ball: 1.5, mg_thunder_sphere: 7, mg_howling_blizzard: 15, mg_mantle_of_sparks: 5, sig_glittering_frost: 7, sig_four_element_vortex: 9, ac_great_exorcism: 15, ac_falling_radiance: 2, ac_resurrection: 6, sig_shelter_of_prayer: 3, sig_cross_of_light: 3, sig_all_in_punch: 4,
+  sig_tigers_roar: 2, ar_sky_full_of_arrows: 3.8, sig_storm_of_arrows: 3.5, sig_piercing_high_note: 5.5, sig_acid_flask_volley: 1, sig_disarming_trick: 1, gs_red_hot_barrel: 2, gs_cold_focus: 3, nj_two_of_me: 4, ar_borrowed_breeze: 5.6, nj_puddle_step: 3, sig_sworn_protection: 3, sig_reclaim_the_ground: 5, sig_spirit_barrage: 2
 };
 const barTime = (id) => (!CAST[id] ? 0 : CAST[id] <= 2 ? 0.55 : CAST[id] <= 5 ? 0.75 : 0.95); // on this table: short, medium, long
 

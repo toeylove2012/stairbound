@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pickBoard, BOARD_KEYS } from '../../../apps/web-client/src/classic/boardPick.js';
 
-test('board: The Long Stair beats Returner, Returner beats the default Prontera board', () => {
+test('board: The Long Stair beats Clockwright, Clockwright beats Aldermere', () => {
   assert.equal(pickBoard({}), 'aldermere');
-  assert.equal(pickBoard({ returner: true }), 'candlewick_court');
+  assert.equal(pickBoard({ clockwright: true }), 'candlewick_court');
   assert.equal(pickBoard({ tower: true }), 'the_long_stair');
-  assert.equal(pickBoard({ tower: true, returner: true }), 'the_long_stair');
+  assert.equal(pickBoard({ tower: true, clockwright: true }), 'the_long_stair');
   assert.equal(pickBoard({ override: 'candlewick_court' }), 'candlewick_court');
   assert.equal(pickBoard({ override: 'nope' }), 'aldermere');
 });

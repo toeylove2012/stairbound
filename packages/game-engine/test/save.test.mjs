@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/index.js';
-import { CARDS, HEROES, QUESTS, KAFRA_POOLS } from '../../shared-data/src/index.js';
+import { CARDS, HEROES, QUESTS, LODESTAR_POOLS } from '../../shared-data/src/index.js';
 import { fuzz, newGame } from './fuzz-lib.mjs';
 
-const DATA = { cards: CARDS, heroes: HEROES, quests: QUESTS, kafra: KAFRA_POOLS };
+const DATA = { cards: CARDS, heroes: HEROES, quests: QUESTS, lodestar: LODESTAR_POOLS };
 const again = (g) => E.loadGame(JSON.parse(JSON.stringify(E.saveGame(g))), DATA);
 
 test('save: 300 random matches, saved and loaded before every action, play out event for event the same', () => {
@@ -14,7 +14,7 @@ test('save: 300 random matches, saved and loaded before every action, play out e
   assert.deepEqual(saved.bad, []); assert.equal(saved.trace, plain.trace);
 });
 test('save: AI matches play out the same', () => {
-  for (const [a, b] of [['swordsman', 'returner'], ['limitless', 'curseking'], ['merchant', 'boss_eddga']]) {
+  for (const [a, b] of [['swordsman', 'clockwright'], ['glasswright', 'infernal_chef'], ['merchant', 'boss_rakta_ember_tiger']]) {
     const run = (swap) => { let g = newGame(a, b, 5); g.ai0 = true; for (let t = 0; t < 200 && !g.over; t++) { for (let n = 0; n < 80 && !g.over && E.aiStep(g, g.active); n++) if (swap && !g.over) g = again(g); if (!g.over) E.endTurn(g); g.events.length = 0; } return g.log.join('|') + g.winner; };
     assert.equal(run(true), run(false), `${a} vs ${b}`);
   }

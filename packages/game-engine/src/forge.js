@@ -12,7 +12,7 @@ export function forgeCard(g, side, i) {
 }
 
 // ---------- Forge (weapon refine) ----------
-export const RO_REFINE_RATES = {
+export const REFINE_RATES = {
   1: { safe: 7, ore: 'Phracon', normal: [0, 100, 100, 100, 100, 100, 100, 100, 60, 40, 19], enriched: [0, 100, 100, 100, 100, 100, 100, 100, 90, 70, 30] },
   2: { safe: 6, ore: 'Emveretarcon', normal: [0, 100, 100, 100, 100, 100, 100, 60, 40, 20, 19], enriched: [0, 100, 100, 100, 100, 100, 100, 90, 70, 40, 30] },
   3: { safe: 5, ore: 'Oridecon', normal: [0, 100, 100, 100, 100, 100, 60, 50, 20, 20, 19], enriched: [0, 100, 100, 100, 100, 100, 90, 80, 40, 40, 30] },
@@ -20,7 +20,7 @@ export const RO_REFINE_RATES = {
 };
 export function refineProfile(g, side, inst, enriched) {
   const p = g.players[side], e = g.players[foe(side)], d = g.cards[inst.id];
-  const lv = d.weaponLv || 3, tbl = RO_REFINE_RATES[lv] || RO_REFINE_RATES[3];
+  const lv = d.weaponLv || 3, tbl = REFINE_RATES[lv] || REFINE_RATES[3];
   const cur = inst.refine || 0, next = Math.min(10, cur + 1), safe = tbl.safe, isRisky = next > safe;
   const base = (enriched ? tbl.enriched[next] : tbl.normal[next]) || 0;
   const mods = [`Lv.${lv} ${enriched ? 'Enriched' : 'Normal'}: ${base}%`];

@@ -11,7 +11,7 @@ import { GAME_RULES } from '../../../packages/game-engine/src/rules.js';
 import { createMatch, submit, timeUp, concede, flush, isOver } from './match.js';
 import { newVault, buyPack, openPack } from './vault.js';
 
-const DATA = { cards, heroes: heroesData.HEROES, quests: questsData.QUESTS, kafra: questsData.KAFRA_POOLS };
+const DATA = { cards, heroes: heroesData.HEROES, quests: questsData.QUESTS, lodestar: questsData.LODESTAR_POOLS };
 const MAX_MESSAGE = 4096;                                   // characters; a join message with 30 card ids is ~600
 const TURN_MS = GAME_RULES.TURN_SECONDS * 1000, GRACE_MS = 2000;
 const token = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');

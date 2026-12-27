@@ -1,7 +1,7 @@
 {
   "HEROES": {
     "swordsman": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Swordsman",
@@ -12,27 +12,27 @@
         "Cleave",
         "Thorns"
       ],
-      "startQuest": "q_knight",
+      "startQuest": "q_trial_of_the_knight",
       "deck": {
-        "sw_peco": 1,
-        "sw_sword_m": 2,
+        "sw_young_ridgebird": 1,
+        "sw_sword_drill": 2,
         "neu_kobold_archer": 2,
-        "ro_kafra_storage": 1,
-        "sw_endure": 2,
-        "sw_provoke": 2,
-        "sw_spear_m": 2,
-        "sw_peco_egg": 2,
+        "neu_lodestar_storage": 1,
+        "sw_orc_warrior": 2,
+        "sw_loud_insult": 2,
+        "sw_haunted_armor": 2,
+        "sw_ridgebird_egg": 2,
         "sw_iron_guard": 1,
         "wpn_claymore": 2,
-        "sw_steel_kn": 1,
-        "sw_charge_atk": 2,
-        "sw_twohand": 2,
-        "sw_magnum": 2,
-        "sw_bowling": 1,
-        "neu_phreeoni": 1,
+        "sw_crimson_knight": 1,
+        "sw_crested_ridgebird": 2,
+        "sw_quick_greatsword": 2,
+        "sw_blazing_sweep": 2,
+        "sw_rider_of_the_deep": 1,
+        "neu_dune_gulper": 1,
         "neu_ghoul": 1,
-        "neu_ice_titan": 1,
-        "sw_lord_kn": 2
+        "neu_ice_colossus": 1,
+        "sw_sir_aldous_lord_knight": 2
       },
       "power": {
         "name": "Iron Bash",
@@ -53,11 +53,11 @@
       }
     },
     "knight": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Knight",
-      "nextQuest": "q_rune_knight",
+      "nextQuest": "q_dragons_lesson",
       "power": {
         "name": "Sweeping Blow",
         "cost": 2,
@@ -75,8 +75,8 @@
         }
       }
     },
-    "rune_knight": {
-      "faction": "ro",
+    "dragonblade": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Dragonblade",
@@ -86,7 +86,7 @@
         "text": "Deal 2 dmg &amp; gain 2 Armor.",
         "target": "any",
         "elem": "fire",
-        "artKey": "pow_rune_knight",
+        "artKey": "pow_dragonblade",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -100,7 +100,7 @@
       }
     },
     "magician": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Magician",
@@ -110,28 +110,28 @@
         "Freeze",
         "Spell-Growth"
       ],
-      "startQuest": "q_wizard",
+      "startQuest": "q_trial_of_the_wizard",
       "deck": {
-        "mg_cold_bolt": 2,
-        "mg_energy_c": 2,
-        "mg_sight": 1,
+        "mg_icy_grasp": 2,
+        "mg_mantle_of_sparks": 2,
+        "mg_snapping_tome": 1,
         "neu_kobold_archer": 1,
-        "mg_light_b": 2,
-        "ro_kafra_storage": 1,
-        "mg_sp_rec": 2,
+        "mg_lightning_bolt": 2,
+        "neu_lodestar_storage": 1,
+        "mg_clocktower_witch": 2,
         "mg_ice_wall": 2,
-        "mg_fire_pil": 2,
-        "mg_soul_str": 1,
+        "mg_lantern_flame": 2,
+        "mg_grumbling_willow": 1,
         "neu_ghoul": 1,
-        "wpn_wizardry": 1,
-        "mg_myst_amp": 2,
-        "neu_explosion": 1,
-        "mg_safety_w": 2,
-        "mg_lov": 2,
-        "mg_jupitel": 1,
-        "mg_stone_g": 2,
-        "mg_storm_g": 1,
-        "neu_executioner": 1
+        "wpn_archmages_staff": 1,
+        "mg_ysolde_high_wizard": 2,
+        "neu_cinder_bat": 1,
+        "mg_pillar_of_safety": 2,
+        "mg_storm_wraith": 2,
+        "mg_thunder_sphere": 1,
+        "mg_tempest_rider": 2,
+        "mg_howling_blizzard": 1,
+        "neu_headsmans_blade": 1
       },
       "power": {
         "name": "Fire Bolt",
@@ -153,11 +153,11 @@
       }
     },
     "wizard": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Wizard",
-      "nextQuest": "q_warlock",
+      "nextQuest": "q_beyond_the_tower",
       "power": {
         "name": "Creeping Frost",
         "cost": 2,
@@ -179,7 +179,7 @@
       }
     },
     "warlock": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Warlock",
@@ -203,7 +203,7 @@
       }
     },
     "thief": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Thief",
@@ -214,27 +214,27 @@
         "Combo",
         "Steal"
       ],
-      "startQuest": "q_assassin",
+      "startQuest": "q_trial_of_the_assassin",
       "deck": {
-        "loc_morroc": 1,
-        "wpn_katar": 1,
-        "ro_kafra_storage": 1,
-        "th_dbl_atk": 2,
-        "th_flee": 1,
-        "th_steal": 2,
-        "th_v_dust": 1,
-        "th_sonic_a": 2,
-        "th_grimtooth": 2,
-        "th_backslide": 1,
-        "th_clone": 2,
-        "th_v_splash": 2,
-        "th_sonic_b": 2,
-        "th_cloaking": 2,
-        "th_sinx": 2,
-        "neu_ice_titan": 2,
-        "neu_loli_ruri": 1,
+        "loc_sunsear_pyramid": 1,
+        "wpn_punch_dagger": 1,
+        "neu_lodestar_storage": 1,
+        "th_desert_viper": 2,
+        "th_pitchfork_imp": 1,
+        "th_mimic": 2,
+        "th_thornback_centipede": 1,
+        "th_temple_serpent": 2,
+        "th_rising_spikes": 2,
+        "th_grab_and_run": 1,
+        "th_horned_stalker": 2,
+        "th_toxic_bloom": 2,
+        "th_eightfold_slash": 2,
+        "th_bell_wraith": 2,
+        "th_corvin_master_assassin": 2,
+        "neu_ice_colossus": 2,
+        "neu_duchess_of_thorns": 1,
         "neu_kobold_archer": 1,
-        "neu_phreeoni": 1,
+        "neu_dune_gulper": 1,
         "neu_medusa": 1
       },
       "power": {
@@ -256,11 +256,11 @@
       }
     },
     "assassin": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Assassin",
-      "nextQuest": "q_guillotine",
+      "nextQuest": "q_behind_the_veil",
       "power": {
         "name": "Twin Daggers",
         "cost": 2,
@@ -279,8 +279,8 @@
         }
       }
     },
-    "guillotine_cross": {
-      "faction": "ro",
+    "veilblade": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Veilblade",
@@ -289,7 +289,7 @@
         "cost": 2,
         "text": "Deal 1 damage to ALL enemies.",
         "target": null,
-        "artKey": "pow_guillotine_cross",
+        "artKey": "pow_veilblade",
         "effect": {
           "kind": "aoeAll",
           "amount": 1
@@ -302,7 +302,7 @@
       }
     },
     "archer": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Archer",
@@ -312,27 +312,27 @@
         "Falcon",
         "Multi-Shot"
       ],
-      "startQuest": "q_hunter",
+      "startQuest": "q_trial_of_the_hunter",
       "deck": {
-        "ro_kafra_storage": 1,
+        "neu_lodestar_storage": 1,
         "wpn_hunter_bow": 2,
-        "ar_vulture": 2,
-        "ar_concent": 2,
-        "ar_ankle": 1,
-        "ar_landmine": 2,
-        "ar_charge_a": 2,
-        "ar_f_scout": 2,
-        "ar_sandman": 2,
-        "ar_claymore": 1,
-        "ar_blitz_f": 2,
-        "ar_arr_show": 1,
-        "ar_windwalk": 2,
-        "ar_fas": 2,
-        "ar_blast_m": 2,
-        "ar_warg": 1,
-        "ar_arr_strm": 1,
-        "neu_ice_titan": 1,
-        "neu_violy": 1
+        "ar_gargoyle": 2,
+        "ar_falcon_whistle": 2,
+        "ar_snare_wire": 1,
+        "ar_land_mine": 2,
+        "ar_haunted_archer": 2,
+        "ar_steel_falcon": 2,
+        "ar_sleep_dust_trap": 2,
+        "ar_powder_keg_trap": 1,
+        "ar_condor_blitz": 2,
+        "ar_falling_arrows": 1,
+        "ar_borrowed_breeze": 2,
+        "ar_focused_volley": 2,
+        "ar_buried_charge": 2,
+        "ar_wolf_rider": 1,
+        "ar_sky_full_of_arrows": 1,
+        "neu_ice_colossus": 1,
+        "neu_porcelain_violinist": 1
       },
       "power": {
         "name": "Double Shot",
@@ -355,11 +355,11 @@
       }
     },
     "hunter": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Hunter",
-      "nextQuest": "q_ranger",
+      "nextQuest": "q_way_of_the_wilds",
       "power": {
         "name": "Falcon Dive",
         "cost": 2,
@@ -369,7 +369,7 @@
         "artKey": "pow_hunter",
         "effect": {
           "kind": "summon",
-          "token": "tok_falcon_charge",
+          "token": "tok_steel_falcon",
           "n": 1
         },
         "art": {
@@ -380,7 +380,7 @@
       }
     },
     "ranger": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Ranger",
@@ -405,7 +405,7 @@
       }
     },
     "acolyte": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Acolyte",
@@ -416,28 +416,28 @@
         "Silence",
         "Resurrect"
       ],
-      "startQuest": "q_priest",
+      "startQuest": "q_trial_of_the_priest",
       "deck": {
-        "wpn_grand_cross": 1,
-        "ac_lex_div": 1,
+        "wpn_cathedral_mace": 1,
+        "ac_vow_of_silence": 1,
         "ac_blessing": 2,
-        "ac_magnif": 2,
-        "ac_pneuma": 2,
-        "ac_aqua": 1,
-        "ac_heal_s": 1,
-        "ac_impos": 2,
-        "ac_magnus": 2,
-        "ac_suffrag": 2,
-        "ac_kyrie": 2,
-        "ac_adoramus": 2,
-        "ac_hpriest": 1,
-        "ac_judex_s": 2,
-        "neu_golem": 2,
-        "neu_injustice": 1,
+        "ac_chapel_caretaker": 2,
+        "ac_wind_ward": 2,
+        "ac_lantern_moth": 1,
+        "ac_heal": 1,
+        "ac_sister_clemence": 2,
+        "ac_great_exorcism": 2,
+        "ac_shared_chant": 2,
+        "ac_little_shield_angel": 2,
+        "ac_falling_radiance": 2,
+        "ac_clemence_high_priestess": 1,
+        "ac_seraph_of_dawn": 2,
+        "neu_stalactite_golem": 2,
+        "neu_vengeful_prisoner": 1,
         "neu_ghoul": 1,
         "neu_desert_wolf": 1,
-        "neu_high_orc": 1,
-        "neu_ktullanux": 1
+        "neu_orc_veteran": 1,
+        "neu_glacier_wyrm": 1
       },
       "power": {
         "name": "Heal",
@@ -457,11 +457,11 @@
       }
     },
     "priest": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Priest",
-      "nextQuest": "q_archbishop",
+      "nextQuest": "q_grace_of_the_high_altar",
       "power": {
         "name": "Holy Ground",
         "cost": 2,
@@ -479,8 +479,8 @@
         }
       }
     },
-    "arch_bishop": {
-      "faction": "ro",
+    "high_priest": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "High Priest",
@@ -489,7 +489,7 @@
         "cost": 2,
         "text": "Deal 2 dmg to enemy &amp; heal Hero 2.",
         "target": "enemy",
-        "artKey": "pow_arch_bishop",
+        "artKey": "pow_high_priest",
         "effect": {
           "kind": "damageAndHeal",
           "amount": 2,
@@ -503,7 +503,7 @@
       }
     },
     "merchant": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Merchant",
@@ -513,26 +513,26 @@
         "Spend Crowns",
         "War Gear"
       ],
-      "startQuest": "q_blacksmith",
+      "startQuest": "q_forge_of_blacksmith",
       "deck": {
-        "loc_juperos": 1,
-        "wpn_doom_slayer": 2,
-        "mc_pushcart": 2,
-        "mc_mammon": 2,
-        "mc_adren": 2,
-        "mc_vending": 1,
-        "mc_skin_t": 1,
-        "mc_homun": 2,
-        "mc_cart_rev": 2,
-        "mc_overth": 2,
-        "mc_hammer_f": 1,
-        "mc_greed": 1,
-        "mc_pwr_max": 2,
-        "mc_cart_ter": 2,
-        "mc_mado_g": 2,
-        "mc_arm_can": 2,
-        "neu_explosion": 2,
-        "neu_high_orc": 1
+        "loc_gearfall_ruins": 1,
+        "wpn_foundry_axe": 2,
+        "mc_trusty_cart": 2,
+        "mc_money_talks": 2,
+        "mc_hammer_rhythm": 2,
+        "mc_vending_stall": 1,
+        "mc_clockwork_guard": 1,
+        "mc_bubbling_flask": 2,
+        "mc_cart_spin": 2,
+        "mc_scrap_spider": 2,
+        "mc_bram_master_smith": 1,
+        "mc_everything_must_go": 1,
+        "mc_iron_apostle": 2,
+        "mc_runaway_cart": 2,
+        "mc_iron_war_gear": 2,
+        "mc_cannon_unit_six": 2,
+        "neu_cinder_bat": 2,
+        "neu_orc_veteran": 1
       },
       "power": {
         "name": "Overcharge",
@@ -543,7 +543,7 @@
         "effect": {
           "kind": "damage",
           "amount": 1,
-          "zeny": 2
+          "crowns": 2
         },
         "art": {
           "icon": "coin",
@@ -553,11 +553,11 @@
       }
     },
     "blacksmith": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Blacksmith",
-      "nextQuest": "q_mechanic",
+      "nextQuest": "q_war_gear_license",
       "power": {
         "name": "Perfect Edge",
         "cost": 2,
@@ -568,7 +568,7 @@
           "kind": "buff",
           "atk": 1,
           "hp": 1,
-          "zeny": 2
+          "crowns": 2
         },
         "art": {
           "icon": "hammer",
@@ -577,8 +577,8 @@
         }
       }
     },
-    "mechanic": {
-      "faction": "ro",
+    "engineer": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Engineer",
@@ -587,11 +587,11 @@
         "cost": 2,
         "text": "Deal 3 dmg &amp; gain +2 Crowns.",
         "target": "any",
-        "artKey": "pow_mechanic",
+        "artKey": "pow_engineer",
         "effect": {
           "kind": "damage",
           "amount": 3,
-          "zeny": 2
+          "crowns": 2
         },
         "art": {
           "icon": "gun",
@@ -601,7 +601,7 @@
       }
     },
     "novice": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Novice",
@@ -610,26 +610,26 @@
         "Random Class Spells",
         "Mossling Swarm"
       ],
-      "startQuest": "q_supernovice",
+      "startQuest": "q_break_the_limit",
       "deck": {
-        "loc_geffen": 1,
+        "loc_starglass_tower": 1,
         "wpn_novice_cutter": 2,
-        "ro_kafra_storage": 1,
-        "neu_phreeoni": 1,
-        "nv_firstaid": 2,
-        "nv_nov_trick": 2,
-        "nv_steal_c": 2,
-        "nv_por_bud": 1,
-        "nv_son_nov": 2,
-        "nv_copycat": 2,
-        "nv_mini_ice": 2,
-        "nv_por_egg": 2,
-        "nv_mag_nov": 2,
-        "nv_soul_nov": 2,
-        "nv_g_angel": 2,
-        "nv_bowl_nov": 2,
-        "nv_snov_ex": 1,
-        "nv_ang_fury": 1
+        "neu_lodestar_storage": 1,
+        "neu_dune_gulper": 1,
+        "nv_first_aid": 2,
+        "nv_beginners_trick": 2,
+        "nv_meadow_hare": 2,
+        "nv_amber_mossling": 1,
+        "nv_cricket_fiddler": 2,
+        "nv_copycat_scroll": 2,
+        "nv_tide_mossling": 2,
+        "nv_big_mossling": 2,
+        "nv_chaos_tome": 2,
+        "nv_fern_mossling": 2,
+        "nv_moth_guardian": 2,
+        "nv_jack_of_all_trades": 2,
+        "nv_prodigy": 1,
+        "nv_grand_halo_moth": 1
       },
       "power": {
         "name": "Beginner's Luck",
@@ -639,18 +639,18 @@
         "artKey": "pow_novice",
         "effect": {
           "kind": "summon",
-          "token": "tok_poring",
+          "token": "tok_mossling",
           "n": 1
         },
         "art": {
-          "icon": "poring",
+          "icon": "art_mossling",
           "c1": "#ffc2e2",
           "c2": "#6a204a"
         }
       }
     },
-    "super_novice": {
-      "faction": "ro",
+    "prodigy": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Prodigy",
@@ -659,7 +659,7 @@
         "cost": 2,
         "text": "Summon a 1/1 Mossling or add a random Spell.",
         "target": null,
-        "artKey": "pow_super_novice",
+        "artKey": "pow_prodigy",
         "effect": {
           "kind": "noviceLuck"
         },
@@ -670,8 +670,8 @@
         }
       }
     },
-    "taekwon": {
-      "faction": "ro",
+    "striker": {
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Striker",
@@ -680,25 +680,25 @@
         "Flurry Combo",
         "Kick Combo"
       ],
-      "startQuest": "q_starglad",
+      "startQuest": "q_book_of_sun_and_moon",
       "deck": {
-        "loc_payon": 1,
-        "wpn_sun_moon": 1,
-        "tk_fly_kick": 2,
-        "ro_kafra_storage": 1,
-        "tk_sprint": 2,
-        "tk_peaceful": 1,
-        "tk_torn_st": 1,
-        "tk_warm_w": 2,
-        "tk_mild_w": 2,
-        "tk_sol_bar": 2,
-        "tk_tumbling": 2,
-        "tk_heel_dr": 2,
-        "tk_roundh": 2,
-        "tk_kihop": 2,
-        "tk_lunar_p": 2,
-        "tk_sol_exp": 2,
-        "tk_st_glad": 2,
+        "loc_lantern_woods": 1,
+        "wpn_sun_and_moon_book": 1,
+        "tk_ember_fox": 2,
+        "neu_lodestar_storage": 1,
+        "tk_paper_charm_girl": 2,
+        "tk_tea_break": 1,
+        "tk_whirlwind_kick": 1,
+        "tk_southern_breeze": 2,
+        "tk_moon_gate_spirit": 2,
+        "tk_old_bear": 2,
+        "tk_paper_charm_boy": 2,
+        "tk_club_goblin": 2,
+        "tk_roundhouse_kick": 2,
+        "tk_battle_cry": 2,
+        "tk_nine_tailed_prowler": 2,
+        "tk_high_noon_burst": 2,
+        "tk_sunfist_champion": 2,
         "neu_chimera": 1
       },
       "power": {
@@ -706,7 +706,7 @@
         "cost": 2,
         "text": "Deal 1 dmg. <b>Combo:</b> Deal 2.",
         "target": "any",
-        "artKey": "pow_taekwon",
+        "artKey": "pow_striker",
         "effect": {
           "kind": "damage",
           "amount": 1,
@@ -719,18 +719,18 @@
         }
       }
     },
-    "star_gladiator": {
-      "faction": "ro",
+    "sunfist": {
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Sunfist",
-      "nextQuest": "q_staremp",
+      "nextQuest": "q_when_comets_align",
       "power": {
         "name": "Sun's Warmth",
         "cost": 2,
         "text": "Deal 2 dmg. <b>Combo:</b> Deal 3.",
         "target": "any",
-        "artKey": "pow_star_gladiator",
+        "artKey": "pow_sunfist",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -743,8 +743,8 @@
         }
       }
     },
-    "star_emperor": {
-      "faction": "ro",
+    "comet_lord": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Comet Lord",
@@ -753,7 +753,7 @@
         "cost": 2,
         "text": "Deal 3 dmg. <b>Combo:</b> Deal 4.",
         "target": "any",
-        "artKey": "pow_star_emperor",
+        "artKey": "pow_comet_lord",
         "effect": {
           "kind": "damage",
           "amount": 3,
@@ -767,7 +767,7 @@
       }
     },
     "ninja": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Ninja",
@@ -777,26 +777,26 @@
         "Ninjutsu",
         "Shuriken"
       ],
-      "startQuest": "q_kagerou",
+      "startQuest": "q_path_of_shadow",
       "deck": {
-        "loc_morroc": 1,
-        "wpn_huuma_blade": 2,
-        "ro_kafra_storage": 1,
-        "nj_kunai": 2,
-        "nj_watery": 2,
-        "nj_shurik": 1,
-        "nj_cicada": 1,
-        "nj_nj_aura": 1,
-        "nj_kagerou": 2,
-        "nj_sh_scr": 2,
-        "nj_mirror": 2,
-        "nj_nj_cln": 2,
-        "nj_sh_slsh": 2,
-        "nj_crimson": 2,
-        "nj_huuma": 2,
-        "nj_tatami": 2,
-        "nj_exp_drg": 2,
-        "nj_sw_pet": 1
+        "loc_sunsear_pyramid": 1,
+        "wpn_folding_shuriken": 2,
+        "neu_lodestar_storage": 1,
+        "nj_shinobi": 2,
+        "nj_puddle_step": 2,
+        "nj_star_flurry": 1,
+        "nj_kimono_doll": 1,
+        "nj_quiet_focus": 1,
+        "nj_shadowmaster": 2,
+        "nj_karakasa": 2,
+        "nj_two_of_me": 2,
+        "nj_smoke_double": 2,
+        "nj_tengu": 2,
+        "nj_petals_of_flame": 2,
+        "nj_great_wind_shuriken": 2,
+        "nj_lift_the_mat": 2,
+        "nj_seal_of_the_ember_dragon": 2,
+        "nj_cursed_ronin": 1
       },
       "power": {
         "name": "Shuriken Toss",
@@ -807,7 +807,7 @@
         "effect": {
           "kind": "damage",
           "amount": 1,
-          "addCard": "kunai_0"
+          "addCard": "tok_red_throwing_knife"
         },
         "art": {
           "icon": "shuriken",
@@ -816,8 +816,8 @@
         }
       }
     },
-    "kagerou": {
-      "faction": "ro",
+    "shadowmaster": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Shadowmaster",
@@ -826,11 +826,11 @@
         "cost": 2,
         "text": "Deal 2 dmg &amp; summon 1/1 Stealth Clone.",
         "target": "any",
-        "artKey": "pow_kagerou",
+        "artKey": "pow_shadowmaster",
         "effect": {
           "kind": "damageAndSummon",
           "amount": 2,
-          "token": "tok_shadow_clone"
+          "token": "tok_smoke_double"
         },
         "art": {
           "icon": "dagger",
@@ -840,7 +840,7 @@
       }
     },
     "gunslinger": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": true,
       "tier": 1,
       "name": "Gunslinger",
@@ -849,25 +849,25 @@
         "Collect Coins",
         "Rapid-Fire Barrage"
       ],
-      "startQuest": "q_rebellion",
+      "startQuest": "q_price_on_your_head",
       "deck": {
-        "gs_heat_b": 2,
-        "wpn_garrison": 2,
-        "ro_kafra_storage": 1,
-        "gs_flip_c": 2,
-        "gs_quick_d": 2,
-        "gs_rapid_s": 1,
-        "gs_madness": 1,
-        "gs_ammo": 2,
-        "gs_mine_tr": 2,
-        "gs_trigger": 2,
-        "gs_spread": 2,
-        "gs_desper": 2,
-        "gs_plat_a": 2,
-        "gs_track": 2,
-        "gs_firednc": 2,
-        "gs_crim_m": 1,
-        "gs_round_t": 2
+        "gs_red_hot_barrel": 2,
+        "wpn_lawmans_revolver": 2,
+        "neu_lodestar_storage": 1,
+        "gs_heads_or_tails": 2,
+        "gs_mine_ghoul": 2,
+        "gs_rapid_fire": 1,
+        "gs_cold_focus": 1,
+        "gs_obsidian_shard": 2,
+        "gs_mine_trap": 2,
+        "gs_dust_road_outlaw": 2,
+        "gs_scrap_gunner": 2,
+        "gs_bullet_storm": 2,
+        "gs_ruin_sentinel": 2,
+        "gs_marked_shot": 2,
+        "gs_puppet_heir": 2,
+        "gs_ace_of_the_outlaws": 1,
+        "gs_winged_cannon": 2
       },
       "power": {
         "name": "Steady Shot",
@@ -887,8 +887,8 @@
         }
       }
     },
-    "rebellion": {
-      "faction": "ro",
+    "outlaw": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Outlaw",
@@ -897,7 +897,7 @@
         "cost": 2,
         "text": "Fire 2 random bullets &amp; gain +2 Coins.",
         "target": null,
-        "artKey": "pow_rebellion",
+        "artKey": "pow_outlaw",
         "effect": {
           "kind": "randomMulti",
           "hits": 2,
@@ -913,11 +913,11 @@
       }
     },
     "crusader": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Crusader",
-      "nextQuest": "q_royal_guard",
+      "nextQuest": "q_oath_of_the_lion",
       "power": {
         "name": "Faith Shield",
         "cost": 2,
@@ -937,8 +937,8 @@
         }
       }
     },
-    "royal_guard": {
-      "faction": "ro",
+    "lion_guard": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Lion Guard",
@@ -947,7 +947,7 @@
         "cost": 2,
         "text": "Deal 1 Holy AoE dmg &amp; restore 2 HP to your Hero.",
         "target": null,
-        "artKey": "pow_royal_guard",
+        "artKey": "pow_lion_guard",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -962,11 +962,11 @@
       }
     },
     "sage": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Sage",
-      "nextQuest": "q_sorcerer",
+      "nextQuest": "q_elemental_convergence",
       "power": {
         "name": "Unravel",
         "cost": 2,
@@ -987,7 +987,7 @@
       }
     },
     "sorcerer": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Sorcerer",
@@ -1011,11 +1011,11 @@
       }
     },
     "rogue": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Rogue",
-      "nextQuest": "q_shadow_chaser",
+      "nextQuest": "q_borrowed_faces",
       "power": {
         "name": "Light Fingers",
         "cost": 2,
@@ -1034,8 +1034,8 @@
         }
       }
     },
-    "shadow_chaser": {
-      "faction": "ro",
+    "phantom": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Phantom",
@@ -1044,7 +1044,7 @@
         "cost": 2,
         "text": "Deal 2 dmg &amp; add a random Spell from another class.",
         "target": "any",
-        "artKey": "pow_shadow_chaser",
+        "artKey": "pow_phantom",
         "effect": {
           "kind": "damage",
           "amount": 2,
@@ -1058,11 +1058,11 @@
       }
     },
     "bard": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Bard",
-      "nextQuest": "q_minstrel",
+      "nextQuest": "q_ballad_of_the_realm",
       "power": {
         "name": "Battle Theme",
         "cost": 2,
@@ -1083,7 +1083,7 @@
       }
     },
     "minstrel": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Minstrel",
@@ -1108,11 +1108,11 @@
       }
     },
     "monk": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Monk",
-      "nextQuest": "q_sura",
+      "nextQuest": "q_last_lesson",
       "power": {
         "name": "Fists of Breath",
         "cost": 2,
@@ -1130,8 +1130,8 @@
         }
       }
     },
-    "sura": {
-      "faction": "ro",
+    "grandmaster": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Grandmaster",
@@ -1140,7 +1140,7 @@
         "cost": 2,
         "text": "Deal 3 dmg to an enemy &amp; gain 1 Armor.",
         "target": "enemy",
-        "artKey": "pow_sura",
+        "artKey": "pow_grandmaster",
         "effect": {
           "kind": "damage",
           "amount": 3,
@@ -1154,11 +1154,11 @@
       }
     },
     "alchemist": {
-      "faction": "ro",
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Alchemist",
-      "nextQuest": "q_genetic",
+      "nextQuest": "q_seeds_of_tomorrow",
       "power": {
         "name": "Acid Splash",
         "cost": 2,
@@ -1168,7 +1168,7 @@
         "effect": {
           "kind": "damage",
           "amount": 2,
-          "zeny": 2,
+          "crowns": 2,
           "elem": "poison"
         },
         "art": {
@@ -1178,8 +1178,8 @@
         }
       }
     },
-    "genetic": {
-      "faction": "ro",
+    "botanist": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Botanist",
@@ -1188,11 +1188,11 @@
         "cost": 2,
         "text": "Deal 2 AoE dmg to enemy minions &amp; gain +2 Crowns.",
         "target": null,
-        "artKey": "pow_genetic",
+        "artKey": "pow_botanist",
         "effect": {
           "kind": "aoe",
           "amount": 2,
-          "zeny": 2
+          "crowns": 2
         },
         "art": {
           "icon": "gun",
@@ -1201,18 +1201,18 @@
         }
       }
     },
-    "soul_linker": {
-      "faction": "ro",
+    "spiritcaller": {
+      "faction": "stair",
       "selectable": false,
       "tier": 2,
       "name": "Spiritcaller",
-      "nextQuest": "q_soul_reaper",
+      "nextQuest": "q_pact_with_the_quiet",
       "power": {
         "name": "Spirit Spark",
         "cost": 2,
         "text": "Deal 2 dmg to enemy (scales with Spell Dmg) &amp; heal Hero 1.",
         "target": "enemy",
-        "artKey": "pow_soul_linker",
+        "artKey": "pow_spiritcaller",
         "effect": {
           "kind": "damageAndHeal",
           "amount": 2,
@@ -1226,8 +1226,8 @@
         }
       }
     },
-    "soul_reaper": {
-      "faction": "ro",
+    "soul_warden": {
+      "faction": "stair",
       "selectable": false,
       "tier": 3,
       "name": "Soul Warden",
@@ -1236,7 +1236,7 @@
         "cost": 2,
         "text": "Deal 3 dmg to enemy (scales with Spell Dmg) &amp; heal Hero 2.",
         "target": "enemy",
-        "artKey": "pow_soul_reaper",
+        "artKey": "pow_soul_warden",
         "effect": {
           "kind": "damageAndHeal",
           "amount": 3,
@@ -1250,7 +1250,7 @@
         }
       }
     },
-    "boss_eddga": {
+    "boss_rakta_ember_tiger": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1279,20 +1279,20 @@
         "elem": "fire"
       },
       "deck": {
-        "tk_sprint": 2,
-        "neu_explosion": 2,
-        "tk_sol_bar": 2,
-        "mg_soul_str": 2,
-        "tk_warm_w": 2,
+        "tk_paper_charm_girl": 2,
+        "neu_cinder_bat": 2,
+        "tk_old_bear": 2,
+        "mg_grumbling_willow": 2,
+        "tk_southern_breeze": 2,
         "mg_fire_ball": 2,
-        "tk_fly_kick": 2,
-        "tk_roundh": 2,
-        "tk_lunar_p": 2,
-        "tk_sol_exp": 2,
-        "tk_tumbling": 2,
+        "tk_ember_fox": 2,
+        "tk_roundhouse_kick": 2,
+        "tk_nine_tailed_prowler": 2,
+        "tk_high_noon_burst": 2,
+        "tk_paper_charm_boy": 2,
         "neu_desert_wolf": 2,
-        "sw_peco": 2,
-        "neu_injustice": 2,
+        "sw_young_ridgebird": 2,
+        "neu_vengeful_prisoner": 2,
         "neu_kobold_archer": 2
       },
       "power": {
@@ -1300,10 +1300,10 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE Fire dmg.",
         "target": null,
-        "artKey": "pow_boss_eddga",
+        "artKey": "pow_boss_rakta_ember_tiger",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "aoe": 1,
           "elem": "fire"
@@ -1319,10 +1319,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE Fire dmg.",
         "target": null,
-        "artKey": "sig_eddga_wolf",
+        "artKey": "pow_boss_rakta_ember_tiger",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "aoe": 1,
           "elem": "fire"
@@ -1334,7 +1334,7 @@
         }
       }
     },
-    "boss_gtb": {
+    "boss_gilded_scarab": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1364,30 +1364,30 @@
       },
       "deck": {
         "neu_ghoul": 2,
-        "sw_endure": 2,
-        "neu_golem": 2,
+        "sw_orc_warrior": 2,
+        "neu_stalactite_golem": 2,
         "neu_hornet": 2,
-        "mc_pwr_max": 2,
-        "sw_magnum": 2,
-        "sw_peco": 2,
-        "neu_high_orc": 2,
-        "sw_bowling": 2,
-        "mc_cart_ter": 2,
-        "sw_lord_kn": 2,
-        "sw_dragon_br": 2,
-        "mc_greed": 2,
-        "sw_steel_kn": 2,
-        "mc_homun": 2
+        "mc_iron_apostle": 2,
+        "sw_blazing_sweep": 2,
+        "sw_young_ridgebird": 2,
+        "neu_orc_veteran": 2,
+        "sw_rider_of_the_deep": 2,
+        "mc_runaway_cart": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "sw_ashmaw_dragon": 2,
+        "mc_everything_must_go": 2,
+        "sw_crimson_knight": 2,
+        "mc_bubbling_flask": 2
       },
       "power": {
         "name": "Golden Carapace",
         "cost": 2,
         "text": "Gain <b>3 Armor</b> &amp; summon a 2/2 <b>Taunt Old Bear</b>.",
         "target": null,
-        "artKey": "pow_boss_gtb",
+        "artKey": "pow_boss_gilded_scarab",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "armor": 3
         },
@@ -1402,10 +1402,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Gain <b>3 Armor</b> &amp; summon a 2/2 <b>Taunt Old Bear</b>.",
         "target": null,
-        "artKey": "art_gtb",
+        "artKey": "pow_boss_gilded_scarab",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "armor": 3
         },
@@ -1416,7 +1416,7 @@
         }
       }
     },
-    "boss_mistress": {
+    "boss_queen_of_wasps": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1441,28 +1441,28 @@
         "elem": "wind"
       },
       "deck": {
-        "mg_sight": 2,
-        "mg_light_b": 2,
+        "mg_snapping_tome": 2,
+        "mg_lightning_bolt": 2,
         "mg_fire_ball": 2,
-        "mg_jupitel": 2,
-        "neu_golem": 2,
+        "mg_thunder_sphere": 2,
+        "neu_stalactite_golem": 2,
         "neu_hornet": 2,
         "neu_ghoul": 2,
-        "mg_lov": 2,
-        "mg_storm_g": 2,
-        "ac_kyrie": 2,
-        "mg_myst_amp": 2,
-        "ac_sanct": 2,
-        "mg_stone_g": 2,
-        "ac_hpriest": 2,
-        "ar_warg": 2
+        "mg_storm_wraith": 2,
+        "mg_howling_blizzard": 2,
+        "ac_little_shield_angel": 2,
+        "mg_ysolde_high_wizard": 2,
+        "ac_cathedral_fiend": 2,
+        "mg_tempest_rider": 2,
+        "ac_clemence_high_priestess": 2,
+        "ar_wolf_rider": 2
       },
       "power": {
         "name": "Lightning Swarm",
         "cost": 2,
         "text": "Deal 1 AoE Wind dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "pow_boss_mistress",
+        "artKey": "pow_boss_queen_of_wasps",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1480,7 +1480,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Wind dmg &amp; restore 1 HP.",
         "target": null,
-        "artKey": "art_boss_mistress",
+        "artKey": "pow_boss_queen_of_wasps",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -1494,7 +1494,7 @@
         }
       }
     },
-    "boss_maya": {
+    "boss_antlion_empress": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1523,31 +1523,31 @@
         "elem": "earth"
       },
       "deck": {
-        "th_v_dust": 2,
-        "mc_homun": 2,
+        "th_thornback_centipede": 2,
+        "mc_bubbling_flask": 2,
         "neu_hornet": 2,
-        "neu_explosion": 2,
-        "sw_spear_m": 2,
-        "sw_bowling": 2,
-        "th_grimtooth": 2,
-        "sw_steel_kn": 2,
-        "neu_injustice": 2,
-        "sw_lord_kn": 2,
-        "sw_dragon_br": 2,
-        "th_sonic_a": 2,
-        "sw_charge_atk": 2,
-        "wpn_katar": 2,
-        "th_ench_p": 2
+        "neu_cinder_bat": 2,
+        "sw_haunted_armor": 2,
+        "sw_rider_of_the_deep": 2,
+        "th_rising_spikes": 2,
+        "sw_crimson_knight": 2,
+        "neu_vengeful_prisoner": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "sw_ashmaw_dragon": 2,
+        "th_temple_serpent": 2,
+        "sw_crested_ridgebird": 2,
+        "wpn_punch_dagger": 2,
+        "th_poisoned_edge": 2
       },
       "power": {
         "name": "Sand Trap Ambush",
         "cost": 2,
         "text": "Summon a 2/2 <b>Taunt Old Bear</b>.",
         "target": null,
-        "artKey": "pow_boss_maya",
+        "artKey": "pow_boss_antlion_empress",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1
         },
         "art": {
@@ -1561,10 +1561,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE dmg.",
         "target": null,
-        "artKey": "art_maya",
+        "artKey": "pow_boss_antlion_empress",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "aoe": 1,
           "elem": "earth"
@@ -1576,7 +1576,7 @@
         }
       }
     },
-    "boss_drake": {
+    "boss_captain_drownbeard": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1602,32 +1602,32 @@
         "elem": "water"
       },
       "deck": {
-        "mg_cold_bolt": 2,
-        "neu_high_orc": 2,
-        "th_flee": 2,
-        "th_hiding": 2,
-        "sw_magnum": 2,
-        "sw_bowling": 2,
-        "sw_lord_kn": 2,
-        "mg_lov": 2,
-        "th_sonic_a": 2,
-        "th_ench_p": 2,
-        "neu_golem": 2,
+        "mg_icy_grasp": 2,
+        "neu_orc_veteran": 2,
+        "th_pitchfork_imp": 2,
+        "th_whisper": 2,
+        "sw_blazing_sweep": 2,
+        "sw_rider_of_the_deep": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "mg_storm_wraith": 2,
+        "th_temple_serpent": 2,
+        "th_poisoned_edge": 2,
+        "neu_stalactite_golem": 2,
         "neu_ghoul": 2,
-        "sw_twohand": 2,
-        "sw_spear_boom": 2,
-        "sw_peco": 2
+        "sw_quick_greatsword": 2,
+        "sw_frostbound_guard": 2,
+        "sw_young_ridgebird": 2
       },
       "power": {
         "name": "Ghost Ship Volley",
         "cost": 2,
         "text": "Deal 1 AoE Water dmg, summon a 2/1 <b>Goat Imp</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "pow_boss_drake",
+        "artKey": "pow_boss_captain_drownbeard",
         "effect": {
           "kind": "aoe",
           "amount": 1,
-          "summonToken": "tok_bapho_jr",
+          "summonToken": "tok_goat_imp",
           "elem": "water",
           "armor": 1
         },
@@ -1642,11 +1642,11 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Water dmg &amp; summon a 2/1 <b>Goat Imp</b>",
         "target": null,
-        "artKey": "art_boss_drake",
+        "artKey": "pow_boss_captain_drownbeard",
         "effect": {
           "kind": "aoe",
           "amount": 2,
-          "summonToken": "tok_bapho_jr",
+          "summonToken": "tok_goat_imp",
           "elem": "water"
         },
         "art": {
@@ -1656,7 +1656,7 @@
         }
       }
     },
-    "boss_moonlight": {
+    "boss_lady_of_foxfires": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1682,35 +1682,35 @@
           1,
           1
         ],
-        "summonToken": "tok_nine_tail",
+        "summonToken": "tok_ember_fox",
         "elem": "fire"
       },
       "deck": {
-        "neu_injustice": 2,
+        "neu_vengeful_prisoner": 2,
         "neu_desert_wolf": 2,
-        "tk_warm_w": 2,
-        "tk_heel_dr": 2,
-        "tk_lunar_p": 2,
-        "tk_sol_exp": 2,
-        "tk_st_glad": 2,
-        "tk_sol_bar": 2,
-        "tk_tumbling": 2,
-        "nj_nj_cln": 2,
-        "nj_watery": 2,
+        "tk_southern_breeze": 2,
+        "tk_club_goblin": 2,
+        "tk_nine_tailed_prowler": 2,
+        "tk_high_noon_burst": 2,
+        "tk_sunfist_champion": 2,
+        "tk_old_bear": 2,
+        "tk_paper_charm_boy": 2,
+        "nj_smoke_double": 2,
+        "nj_puddle_step": 2,
         "neu_ghoul": 2,
-        "tk_fly_kick": 2,
-        "mg_light_b": 2,
-        "wpn_sun_moon": 2
+        "tk_ember_fox": 2,
+        "mg_lightning_bolt": 2,
+        "wpn_sun_and_moon_book": 2
       },
       "power": {
         "name": "Foxfire Dance",
         "cost": 2,
         "text": "Summon a 2/2 <b>Charge Ember Fox</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "pow_boss_moonlight",
+        "artKey": "pow_boss_lady_of_foxfires",
         "effect": {
           "kind": "summon",
-          "token": "tok_nine_tail",
+          "token": "tok_ember_fox",
           "n": 1,
           "armor": 1
         },
@@ -1725,10 +1725,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Charge Ember Fox</b> &amp; deal 1 AoE Fire dmg.",
         "target": null,
-        "artKey": "art_moonlight_flower",
+        "artKey": "pow_boss_lady_of_foxfires",
         "effect": {
           "kind": "summon",
-          "token": "tok_nine_tail",
+          "token": "tok_ember_fox",
           "n": 1,
           "aoe": 1,
           "elem": "fire"
@@ -1740,7 +1740,7 @@
         }
       }
     },
-    "boss_white_lady": {
+    "boss_pale_widow": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1769,31 +1769,31 @@
         "elem": "wind"
       },
       "deck": {
-        "ac_heal_s": 2,
+        "ac_heal": 2,
         "ac_blessing": 2,
-        "mg_safety_w": 2,
-        "ac_magnif": 2,
-        "ac_hpriest": 2,
-        "mg_jupitel": 2,
-        "mg_lov": 2,
-        "ac_judex_s": 2,
-        "ac_kyrie": 2,
-        "ac_sanct": 2,
-        "ar_arr_show": 2,
-        "mg_sp_rec": 2,
-        "mg_fire_pil": 2,
-        "neu_loli_ruri": 2,
-        "ac_resurrect": 2
+        "mg_pillar_of_safety": 2,
+        "ac_chapel_caretaker": 2,
+        "ac_clemence_high_priestess": 2,
+        "mg_thunder_sphere": 2,
+        "mg_storm_wraith": 2,
+        "ac_seraph_of_dawn": 2,
+        "ac_little_shield_angel": 2,
+        "ac_cathedral_fiend": 2,
+        "ar_falling_arrows": 2,
+        "mg_clocktower_witch": 2,
+        "mg_lantern_flame": 2,
+        "neu_duchess_of_thorns": 2,
+        "ac_resurrection": 2
       },
       "power": {
         "name": "Widow's Blessing",
         "cost": 2,
         "text": "Restore 3 HP, gain 3 Armor &amp; summon a 1/1 <b>Ward Dawn Maiden</b>.",
         "target": null,
-        "artKey": "pow_boss_white_lady",
+        "artKey": "pow_boss_pale_widow",
         "effect": {
           "kind": "summon",
-          "token": "tok_valk_slave",
+          "token": "tok_dawn_maiden",
           "n": 1,
           "healHero": 3,
           "armor": 3
@@ -1809,10 +1809,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Restore 3 HP, gain 3 Armor &amp; summon a 1/1 <b>Ward Dawn Maiden</b>.",
         "target": null,
-        "artKey": "art_miyabi_ningyo",
+        "artKey": "pow_boss_pale_widow",
         "effect": {
           "kind": "summon",
-          "token": "tok_valk_slave",
+          "token": "tok_dawn_maiden",
           "n": 1,
           "healHero": 3,
           "armor": 3
@@ -1824,7 +1824,7 @@
         }
       }
     },
-    "boss_turtle_gen": {
+    "boss_general_stoneback": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1853,28 +1853,28 @@
         "elem": "water"
       },
       "deck": {
-        "sw_endure": 2,
-        "sw_provoke": 2,
-        "sw_spear_m": 2,
-        "sw_magnum": 2,
-        "sw_bowling": 2,
-        "sw_lord_kn": 2,
-        "mg_stone_g": 2,
+        "sw_orc_warrior": 2,
+        "sw_loud_insult": 2,
+        "sw_haunted_armor": 2,
+        "sw_blazing_sweep": 2,
+        "sw_rider_of_the_deep": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "mg_tempest_rider": 2,
         "mg_ice_wall": 2,
-        "tk_fly_kick": 2,
-        "tk_roundh": 2,
-        "tk_st_glad": 2,
-        "sw_dragon_br": 2,
-        "tk_lunar_p": 2,
-        "neu_golem": 2,
-        "tk_sprint": 2
+        "tk_ember_fox": 2,
+        "tk_roundhouse_kick": 2,
+        "tk_sunfist_champion": 2,
+        "sw_ashmaw_dragon": 2,
+        "tk_nine_tailed_prowler": 2,
+        "neu_stalactite_golem": 2,
+        "tk_paper_charm_girl": 2
       },
       "power": {
         "name": "Shell Fortress",
         "cost": 2,
         "text": "Deal 1 AoE Water dmg &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "pow_boss_turtle_gen",
+        "artKey": "pow_boss_general_stoneback",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1892,7 +1892,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Gain <b>2 Armor</b> &amp; deal 1 AoE Water dmg.",
         "target": null,
-        "artKey": "art_boss_turtle_gen",
+        "artKey": "pow_boss_general_stoneback",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1906,7 +1906,7 @@
         }
       }
     },
-    "boss_samurai": {
+    "boss_nameless_ronin": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -1931,28 +1931,28 @@
         "elem": "shadow"
       },
       "deck": {
-        "nj_shurik": 2,
-        "nj_kunai": 2,
-        "nj_cicada": 2,
-        "nj_sh_slsh": 2,
-        "th_hiding": 2,
-        "th_grimtooth": 2,
-        "th_cloaking": 2,
-        "th_sinx": 2,
-        "nj_crimson": 2,
-        "nj_kagerou": 2,
-        "nj_final_s": 2,
-        "th_sonic_a": 2,
-        "nj_tatami": 2,
-        "nj_exp_drg": 2,
-        "th_clone": 2
+        "nj_star_flurry": 2,
+        "nj_shinobi": 2,
+        "nj_kimono_doll": 2,
+        "nj_tengu": 2,
+        "th_whisper": 2,
+        "th_rising_spikes": 2,
+        "th_bell_wraith": 2,
+        "th_corvin_master_assassin": 2,
+        "nj_petals_of_flame": 2,
+        "nj_shadowmaster": 2,
+        "nj_all_or_nothing": 2,
+        "th_temple_serpent": 2,
+        "nj_lift_the_mat": 2,
+        "nj_seal_of_the_ember_dragon": 2,
+        "th_horned_stalker": 2
       },
       "power": {
         "name": "Cursed Draw",
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "pow_boss_samurai",
+        "artKey": "pow_boss_nameless_ronin",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -1969,7 +1969,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_boss_samurai",
+        "artKey": "pow_boss_nameless_ronin",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2008,21 +2008,21 @@
         "elem": "shadow"
       },
       "deck": {
-        "neu_loli_ruri": 2,
-        "th_flee": 2,
-        "th_hiding": 2,
+        "neu_duchess_of_thorns": 2,
+        "th_pitchfork_imp": 2,
+        "th_whisper": 2,
         "neu_medusa": 2,
-        "th_grimtooth": 2,
-        "th_clone": 2,
-        "mg_storm_g": 2,
-        "th_cloaking": 2,
+        "th_rising_spikes": 2,
+        "th_horned_stalker": 2,
+        "mg_howling_blizzard": 2,
+        "th_bell_wraith": 2,
         "mg_fire_ball": 2,
         "neu_ghoul": 2,
-        "th_sinx": 2,
-        "sw_lord_kn": 2,
-        "th_sonic_a": 2,
-        "mg_stone_g": 2,
-        "th_dbl_atk": 2
+        "th_corvin_master_assassin": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "th_temple_serpent": 2,
+        "mg_tempest_rider": 2,
+        "th_desert_viper": 2
       },
       "power": {
         "name": "Pyramid Curse",
@@ -2032,7 +2032,7 @@
         "artKey": "pow_boss_osiris",
         "effect": {
           "kind": "summon",
-          "token": "tok_bapho_jr",
+          "token": "tok_goat_imp",
           "n": 1,
           "armor": 3
         },
@@ -2047,11 +2047,11 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg, summon a 2/1 <b>Goat Imp</b> &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_osiris",
+        "artKey": "pow_boss_osiris",
         "effect": {
           "kind": "aoe",
           "amount": 1,
-          "summonToken": "tok_bapho_jr",
+          "summonToken": "tok_goat_imp",
           "elem": "shadow",
           "armor": 2
         },
@@ -2062,7 +2062,7 @@
         }
       }
     },
-    "boss_pharaoh": {
+    "boss_pharaoh_of_ash": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2088,27 +2088,27 @@
       },
       "deck": {
         "mg_fire_ball": 2,
-        "mg_sight": 2,
-        "mg_jupitel": 2,
-        "neu_golem": 2,
-        "mg_safety_w": 2,
-        "ac_kyrie": 2,
-        "ac_sanct": 2,
-        "sw_steel_kn": 2,
-        "sw_dragon_br": 2,
-        "mg_stone_g": 2,
-        "mg_light_b": 2,
-        "mg_myst_amp": 2,
-        "mg_sp_rec": 2,
-        "ac_pneuma": 2,
-        "ac_adoramus": 2
+        "mg_snapping_tome": 2,
+        "mg_thunder_sphere": 2,
+        "neu_stalactite_golem": 2,
+        "mg_pillar_of_safety": 2,
+        "ac_little_shield_angel": 2,
+        "ac_cathedral_fiend": 2,
+        "sw_crimson_knight": 2,
+        "sw_ashmaw_dragon": 2,
+        "mg_tempest_rider": 2,
+        "mg_lightning_bolt": 2,
+        "mg_ysolde_high_wizard": 2,
+        "mg_clocktower_witch": 2,
+        "ac_wind_ward": 2,
+        "ac_falling_radiance": 2
       },
       "power": {
         "name": "Judgement of Sand",
         "cost": 2,
         "text": "Deal 1 AoE Fire dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "pow_boss_pharaoh",
+        "artKey": "pow_boss_pharaoh_of_ash",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2126,7 +2126,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Fire dmg &amp; gain <b>2 Armor</b>.",
         "target": null,
-        "artKey": "art_boss_pharaoh",
+        "artKey": "pow_boss_pharaoh_of_ash",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2140,7 +2140,7 @@
         }
       }
     },
-    "boss_snake_lord": {
+    "boss_serpent_oracle": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2167,27 +2167,27 @@
       },
       "deck": {
         "mg_ice_wall": 2,
-        "th_venom_k": 2,
-        "mg_stone_g": 2,
-        "mg_jupitel": 2,
+        "th_poisoned_toss": 2,
+        "mg_tempest_rider": 2,
+        "mg_thunder_sphere": 2,
         "neu_medusa": 2,
-        "mg_safety_w": 2,
-        "th_grimtooth": 2,
-        "mg_storm_g": 2,
-        "mg_lov": 2,
-        "th_cloaking": 2,
-        "th_sinx": 2,
-        "ac_lex_div": 2,
-        "th_sonic_a": 2,
-        "mg_myst_amp": 2,
-        "mg_soul_str": 2
+        "mg_pillar_of_safety": 2,
+        "th_rising_spikes": 2,
+        "mg_howling_blizzard": 2,
+        "mg_storm_wraith": 2,
+        "th_bell_wraith": 2,
+        "th_corvin_master_assassin": 2,
+        "ac_vow_of_silence": 2,
+        "th_temple_serpent": 2,
+        "mg_ysolde_high_wizard": 2,
+        "mg_grumbling_willow": 2
       },
       "power": {
         "name": "Mountain Blizzard",
         "cost": 2,
         "text": "Deal 1 AoE Water dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "pow_boss_snake_lord",
+        "artKey": "pow_boss_serpent_oracle",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2205,7 +2205,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Water dmg &amp; gain <b>1 Armor</b>.",
         "target": null,
-        "artKey": "art_boss_snake_lord",
+        "artKey": "pow_boss_serpent_oracle",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2219,7 +2219,7 @@
         }
       }
     },
-    "boss_doppel": {
+    "boss_doppelganger": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2248,31 +2248,31 @@
         "elem": "shadow"
       },
       "deck": {
-        "sw_sword_m": 2,
-        "sw_endure": 2,
-        "sw_spear_m": 2,
-        "sw_magnum": 2,
-        "sw_peco": 2,
-        "sw_bowling": 2,
-        "sw_dragon_br": 2,
-        "th_flee": 2,
-        "th_clone": 2,
-        "th_grimtooth": 2,
-        "th_sinx": 2,
-        "th_cloaking": 2,
-        "sw_charge_atk": 2,
-        "sw_provoke": 2,
-        "th_v_dust": 2
+        "sw_sword_drill": 2,
+        "sw_orc_warrior": 2,
+        "sw_haunted_armor": 2,
+        "sw_blazing_sweep": 2,
+        "sw_young_ridgebird": 2,
+        "sw_rider_of_the_deep": 2,
+        "sw_ashmaw_dragon": 2,
+        "th_pitchfork_imp": 2,
+        "th_horned_stalker": 2,
+        "th_rising_spikes": 2,
+        "th_corvin_master_assassin": 2,
+        "th_bell_wraith": 2,
+        "sw_crested_ridgebird": 2,
+        "sw_loud_insult": 2,
+        "th_thornback_centipede": 2
       },
       "power": {
         "name": "Shadow Tempo",
         "cost": 2,
         "text": "Summon a 2/2 <b>Charge Ember Fox</b>.",
         "target": null,
-        "artKey": "pow_boss_doppel",
+        "artKey": "pow_boss_doppelganger",
         "effect": {
           "kind": "summon",
-          "token": "tok_nine_tail",
+          "token": "tok_ember_fox",
           "n": 1
         },
         "art": {
@@ -2286,10 +2286,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Charge Ember Fox</b>.",
         "target": null,
-        "artKey": "art_doppelganger",
+        "artKey": "pow_boss_doppelganger",
         "effect": {
           "kind": "summon",
-          "token": "tok_nine_tail",
+          "token": "tok_ember_fox",
           "n": 1
         },
         "art": {
@@ -2299,7 +2299,7 @@
         }
       }
     },
-    "boss_atroce": {
+    "boss_red_moon_wolf": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2328,21 +2328,21 @@
         "elem": "shadow"
       },
       "deck": {
-        "sw_lord_kn": 2,
-        "tk_mild_w": 2,
-        "tk_sol_bar": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "tk_moon_gate_spirit": 2,
+        "tk_old_bear": 2,
         "neu_ghoul": 2,
-        "sw_steel_kn": 2,
-        "tk_fly_kick": 2,
-        "tk_heel_dr": 2,
-        "tk_roundh": 2,
-        "tk_lunar_p": 2,
-        "tk_sol_exp": 2,
-        "tk_st_glad": 2,
-        "tk_tumbling": 2,
-        "neu_injustice": 2,
+        "sw_crimson_knight": 2,
+        "tk_ember_fox": 2,
+        "tk_club_goblin": 2,
+        "tk_roundhouse_kick": 2,
+        "tk_nine_tailed_prowler": 2,
+        "tk_high_noon_burst": 2,
+        "tk_sunfist_champion": 2,
+        "tk_paper_charm_boy": 2,
+        "neu_vengeful_prisoner": 2,
         "neu_desert_wolf": 2,
-        "sw_charge_atk": 2
+        "sw_crested_ridgebird": 2
       },
       "power": {
         "name": "Dark Fang",
@@ -2350,10 +2350,10 @@
         "text": "Summon a 2/2 <b>Taunt Old Bear</b> &amp; gain 2 Armor.",
         "target": null,
         "elem": "fire",
-        "artKey": "pow_boss_atroce",
+        "artKey": "pow_boss_red_moon_wolf",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "armor": 2
         },
@@ -2369,10 +2369,10 @@
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE Shadow dmg.",
         "target": null,
         "elem": "fire",
-        "artKey": "pow_boss_atroce",
+        "artKey": "pow_boss_red_moon_wolf",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "aoe": 1,
           "elem": "shadow"
@@ -2384,7 +2384,7 @@
         }
       }
     },
-    "boss_orc_hero": {
+    "boss_warchief_ugarth": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2413,31 +2413,31 @@
         "elem": "earth"
       },
       "deck": {
-        "neu_injustice": 2,
-        "sw_endure": 2,
-        "neu_high_orc": 2,
-        "sw_spear_m": 2,
-        "sw_magnum": 2,
-        "sw_peco": 2,
-        "sw_bowling": 2,
-        "sw_steel_kn": 2,
-        "sw_lord_kn": 2,
-        "sw_dragon_br": 2,
-        "mc_cart_rev": 2,
-        "mc_cart_ter": 2,
-        "sw_charge_atk": 2,
+        "neu_vengeful_prisoner": 2,
+        "sw_orc_warrior": 2,
+        "neu_orc_veteran": 2,
+        "sw_haunted_armor": 2,
+        "sw_blazing_sweep": 2,
+        "sw_young_ridgebird": 2,
+        "sw_rider_of_the_deep": 2,
+        "sw_crimson_knight": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "sw_ashmaw_dragon": 2,
+        "mc_cart_spin": 2,
+        "mc_runaway_cart": 2,
+        "sw_crested_ridgebird": 2,
         "neu_kobold_archer": 2,
-        "mc_pwr_max": 2
+        "mc_iron_apostle": 2
       },
       "power": {
         "name": "Orcish Warcry",
         "cost": 2,
         "text": "Summon a 2/2 <b>Taunt Old Bear</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "pow_boss_orc_hero",
+        "artKey": "pow_boss_warchief_ugarth",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "armor": 1
         },
@@ -2452,10 +2452,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Taunt Old Bear</b> &amp; gain <b>1 Armor</b>.",
         "target": null,
-        "artKey": "art_orc_hero",
+        "artKey": "pow_boss_warchief_ugarth",
         "effect": {
           "kind": "summon",
-          "token": "tok_bigfoot",
+          "token": "tok_old_bear",
           "n": 1,
           "armor": 1
         },
@@ -2466,7 +2466,7 @@
         }
       }
     },
-    "boss_dark_lord": {
+    "boss_lord_of_the_last_candle": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2493,28 +2493,28 @@
         "elem": "fire"
       },
       "deck": {
-        "th_flee": 2,
-        "mg_sight": 2,
-        "th_hiding": 2,
+        "th_pitchfork_imp": 2,
+        "mg_snapping_tome": 2,
+        "th_whisper": 2,
         "mg_fire_ball": 2,
-        "th_grimtooth": 2,
-        "mg_jupitel": 2,
-        "sw_steel_kn": 2,
-        "sw_spear_boom": 2,
-        "sw_bowling": 2,
-        "sw_endure": 2,
-        "mg_light_b": 2,
-        "mg_cold_bolt": 2,
-        "neu_loli_ruri": 2,
-        "sw_peco_egg": 2,
-        "th_venom_k": 2
+        "th_rising_spikes": 2,
+        "mg_thunder_sphere": 2,
+        "sw_crimson_knight": 2,
+        "sw_frostbound_guard": 2,
+        "sw_rider_of_the_deep": 2,
+        "sw_orc_warrior": 2,
+        "mg_lightning_bolt": 2,
+        "mg_icy_grasp": 2,
+        "neu_duchess_of_thorns": 2,
+        "sw_ridgebird_egg": 2,
+        "th_poisoned_toss": 2
       },
       "power": {
         "name": "Falling Stars of Night",
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b> &amp; deal 1 AoE dmg.",
         "target": null,
-        "artKey": "pow_boss_dark_lord",
+        "artKey": "pow_boss_lord_of_the_last_candle",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -2532,7 +2532,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_dark_lord",
+        "artKey": "pow_boss_lord_of_the_last_candle",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -2571,20 +2571,20 @@
         "elem": "shadow"
       },
       "deck": {
-        "th_flee": 2,
-        "th_clone": 2,
-        "sw_endure": 2,
-        "sw_spear_m": 2,
-        "th_hiding": 2,
-        "sw_magnum": 2,
-        "mg_light_b": 2,
-        "sw_bowling": 2,
-        "mg_jupitel": 2,
-        "sw_lord_kn": 2,
-        "sw_dragon_br": 2,
-        "sw_charge_atk": 2,
-        "neu_violy": 2,
-        "mg_fire_pil": 2,
+        "th_pitchfork_imp": 2,
+        "th_horned_stalker": 2,
+        "sw_orc_warrior": 2,
+        "sw_haunted_armor": 2,
+        "th_whisper": 2,
+        "sw_blazing_sweep": 2,
+        "mg_lightning_bolt": 2,
+        "sw_rider_of_the_deep": 2,
+        "mg_thunder_sphere": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "sw_ashmaw_dragon": 2,
+        "sw_crested_ridgebird": 2,
+        "neu_porcelain_violinist": 2,
+        "mg_lantern_flame": 2,
         "mg_fire_ball": 2
       },
       "power": {
@@ -2595,7 +2595,7 @@
         "artKey": "pow_boss_baphomet",
         "effect": {
           "kind": "summon",
-          "token": "tok_bapho_jr",
+          "token": "tok_goat_imp",
           "n": 1,
           "aoe": 1
         },
@@ -2610,11 +2610,11 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg &amp; summon a 2/1 <b>Goat Imp</b>",
         "target": null,
-        "artKey": "art_baphomet_true",
+        "artKey": "pow_boss_baphomet",
         "effect": {
           "kind": "aoe",
           "amount": 1,
-          "summonToken": "tok_bapho_jr",
+          "summonToken": "tok_goat_imp",
           "elem": "shadow"
         },
         "art": {
@@ -2624,7 +2624,7 @@
         }
       }
     },
-    "boss_hibram": {
+    "boss_fallen_bishop": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2651,28 +2651,28 @@
         "elem": "shadow"
       },
       "deck": {
-        "ac_lex_div": 2,
-        "ac_heal_s": 2,
-        "ac_magnif": 2,
-        "ac_hpriest": 2,
-        "ac_judex_s": 2,
-        "mg_sight": 2,
-        "mg_jupitel": 2,
-        "ac_sanct": 2,
-        "th_sonic_a": 2,
-        "th_venom_k": 2,
-        "mg_energy_c": 2,
-        "mg_soul_str": 2,
-        "mg_light_b": 2,
-        "th_dbl_atk": 2,
-        "ac_angelus": 2
+        "ac_vow_of_silence": 2,
+        "ac_heal": 2,
+        "ac_chapel_caretaker": 2,
+        "ac_clemence_high_priestess": 2,
+        "ac_seraph_of_dawn": 2,
+        "mg_snapping_tome": 2,
+        "mg_thunder_sphere": 2,
+        "ac_cathedral_fiend": 2,
+        "th_temple_serpent": 2,
+        "th_poisoned_toss": 2,
+        "mg_mantle_of_sparks": 2,
+        "mg_grumbling_willow": 2,
+        "mg_lightning_bolt": 2,
+        "th_desert_viper": 2,
+        "ac_halo_moth": 2
       },
       "power": {
         "name": "Black Mass",
         "cost": 3,
         "text": "Deal 1 AoE Shadow dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "pow_boss_hibram",
+        "artKey": "pow_boss_fallen_bishop",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2690,7 +2690,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg &amp; restore 2 HP.",
         "target": null,
-        "artKey": "art_boss_hibram",
+        "artKey": "pow_boss_fallen_bishop",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2732,20 +2732,20 @@
       },
       "deck": {
         "mg_fire_ball": 2,
-        "sw_magnum": 2,
-        "tk_warm_w": 2,
-        "tk_sol_exp": 2,
-        "nj_crimson": 2,
-        "nj_exp_drg": 2,
-        "sw_steel_kn": 2,
-        "mg_lov": 2,
-        "tk_lunar_p": 2,
-        "mg_light_b": 2,
-        "mc_cart_rev": 2,
-        "tk_torn_st": 2,
-        "mc_skin_t": 2,
-        "sw_charge_atk": 2,
-        "mc_pushcart": 2
+        "sw_blazing_sweep": 2,
+        "tk_southern_breeze": 2,
+        "tk_high_noon_burst": 2,
+        "nj_petals_of_flame": 2,
+        "nj_seal_of_the_ember_dragon": 2,
+        "sw_crimson_knight": 2,
+        "mg_storm_wraith": 2,
+        "tk_nine_tailed_prowler": 2,
+        "mg_lightning_bolt": 2,
+        "mc_cart_spin": 2,
+        "tk_whirlwind_kick": 2,
+        "mc_clockwork_guard": 2,
+        "sw_crested_ridgebird": 2,
+        "mc_trusty_cart": 2
       },
       "power": {
         "name": "Volcano Pulse",
@@ -2770,7 +2770,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Fire dmg &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_boss_ifrit",
+        "artKey": "pow_boss_ifrit",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -2784,7 +2784,7 @@
         }
       }
     },
-    "boss_valkyrie": {
+    "boss_valkyrie_of_dawn": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2811,31 +2811,31 @@
         "elem": "holy"
       },
       "deck": {
-        "ac_lex_div": 2,
-        "ac_heal_s": 2,
+        "ac_vow_of_silence": 2,
+        "ac_heal": 2,
         "ac_blessing": 2,
-        "ac_magnif": 2,
-        "ac_aqua": 2,
-        "ac_resurrect": 2,
-        "ac_magnus": 2,
-        "mg_light_b": 2,
-        "ac_kyrie": 2,
-        "ac_adoramus": 2,
-        "mg_sight": 2,
-        "ac_angelus": 2,
-        "mg_myst_amp": 2,
-        "ac_impos": 2,
-        "ac_judex_s": 2
+        "ac_chapel_caretaker": 2,
+        "ac_lantern_moth": 2,
+        "ac_resurrection": 2,
+        "ac_great_exorcism": 2,
+        "mg_lightning_bolt": 2,
+        "ac_little_shield_angel": 2,
+        "ac_falling_radiance": 2,
+        "mg_snapping_tome": 2,
+        "ac_halo_moth": 2,
+        "mg_ysolde_high_wizard": 2,
+        "ac_sister_clemence": 2,
+        "ac_seraph_of_dawn": 2
       },
       "power": {
         "name": "Spear of Judgement",
         "cost": 3,
         "text": "Summon a 1/1 <b>Ward Dawn Maiden</b> &amp; deal 1 AoE dmg.",
         "target": null,
-        "artKey": "pow_boss_valkyrie",
+        "artKey": "pow_boss_valkyrie_of_dawn",
         "effect": {
           "kind": "summon",
-          "token": "tok_valk_slave",
+          "token": "tok_dawn_maiden",
           "n": 1,
           "aoe": 1
         },
@@ -2850,10 +2850,10 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Summon a 1/1 <b>Ward Dawn Maiden</b>.",
         "target": null,
-        "artKey": "sig_valkyrie",
+        "artKey": "pow_boss_valkyrie_of_dawn",
         "effect": {
           "kind": "summon",
-          "token": "tok_valk_slave",
+          "token": "tok_dawn_maiden",
           "n": 1
         },
         "art": {
@@ -2890,21 +2890,21 @@
         "elem": "shadow"
       },
       "deck": {
-        "th_flee": 2,
-        "th_hiding": 2,
-        "th_clone": 2,
-        "th_cloaking": 2,
-        "th_grimtooth": 2,
-        "neu_gazeti": 2,
-        "th_sonic_a": 2,
-        "mg_stone_g": 2,
+        "th_pitchfork_imp": 2,
+        "th_whisper": 2,
+        "th_horned_stalker": 2,
+        "th_bell_wraith": 2,
+        "th_rising_spikes": 2,
+        "neu_hailstone_archer": 2,
+        "th_temple_serpent": 2,
+        "mg_tempest_rider": 2,
         "neu_medusa": 2,
-        "sw_sword_m": 2,
-        "ac_aqua": 2,
-        "neu_loli_ruri": 2,
-        "mg_fire_pil": 2,
-        "mg_cold_bolt": 2,
-        "ac_impos": 2
+        "sw_sword_drill": 2,
+        "ac_lantern_moth": 2,
+        "neu_duchess_of_thorns": 2,
+        "mg_lantern_flame": 2,
+        "mg_icy_grasp": 2,
+        "ac_sister_clemence": 2
       },
       "power": {
         "name": "Fly Swarm",
@@ -2943,7 +2943,7 @@
         }
       }
     },
-    "boss_entweihen": {
+    "boss_thorn_lich": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -2970,28 +2970,28 @@
         "elem": "shadow"
       },
       "deck": {
-        "mg_sight": 2,
+        "mg_snapping_tome": 2,
         "mg_fire_ball": 2,
-        "mg_jupitel": 2,
-        "mg_energy_c": 2,
-        "mg_safety_w": 2,
-        "mg_lov": 2,
-        "mg_storm_g": 2,
+        "mg_thunder_sphere": 2,
+        "mg_mantle_of_sparks": 2,
+        "mg_pillar_of_safety": 2,
+        "mg_storm_wraith": 2,
+        "mg_howling_blizzard": 2,
         "neu_ghoul": 2,
-        "mg_myst_amp": 2,
-        "ac_adoramus": 2,
-        "mg_stone_g": 2,
-        "ac_pneuma": 2,
-        "mg_cold_bolt": 2,
-        "th_sonic_a": 2,
-        "ac_aqua": 2
+        "mg_ysolde_high_wizard": 2,
+        "ac_falling_radiance": 2,
+        "mg_tempest_rider": 2,
+        "ac_wind_ward": 2,
+        "mg_icy_grasp": 2,
+        "th_temple_serpent": 2,
+        "ac_lantern_moth": 2
       },
       "power": {
         "name": "Creeping Thorns",
         "cost": 2,
         "text": "Deal 1 AoE Shadow dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "pow_boss_entweihen",
+        "artKey": "pow_boss_thorn_lich",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -3009,7 +3009,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 2 AoE Shadow dmg &amp; gain <b>1 Armor</b>.",
         "target": null,
-        "artKey": "pow_boss_entweihen",
+        "artKey": "pow_boss_thorn_lich",
         "effect": {
           "kind": "aoe",
           "amount": 2,
@@ -3023,7 +3023,7 @@
         }
       }
     },
-    "boss_naght": {
+    "boss_blade_of_nightfall": {
       "faction": "boss",
       "selectable": false,
       "boss": true,
@@ -3051,28 +3051,28 @@
         "elem": "fire"
       },
       "deck": {
-        "sw_endure": 2,
-        "sw_bowling": 2,
-        "sw_lord_kn": 2,
-        "mg_lov": 2,
-        "ac_resurrect": 2,
-        "th_sonic_a": 2,
-        "sw_charge_atk": 2,
-        "sw_peco": 2,
-        "sw_magnum": 2,
-        "sw_twohand": 2,
-        "ac_aqua": 2,
-        "sw_peco_egg": 2,
-        "ac_adoramus": 2,
-        "wpn_wizardry": 2,
-        "th_v_dust": 2
+        "sw_orc_warrior": 2,
+        "sw_rider_of_the_deep": 2,
+        "sw_sir_aldous_lord_knight": 2,
+        "mg_storm_wraith": 2,
+        "ac_resurrection": 2,
+        "th_temple_serpent": 2,
+        "sw_crested_ridgebird": 2,
+        "sw_young_ridgebird": 2,
+        "sw_blazing_sweep": 2,
+        "sw_quick_greatsword": 2,
+        "ac_lantern_moth": 2,
+        "sw_ridgebird_egg": 2,
+        "ac_falling_radiance": 2,
+        "wpn_archmages_staff": 2,
+        "th_thornback_centipede": 2
       },
       "power": {
         "name": "Twin Edges",
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "pow_boss_naght",
+        "artKey": "pow_boss_blade_of_nightfall",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -3090,7 +3090,7 @@
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Fire dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "pow_boss_naght",
+        "artKey": "pow_boss_blade_of_nightfall",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -3104,8 +3104,8 @@
         }
       }
     },
-    "returner": {
-      "faction": "rezero",
+    "clockwright": {
+      "faction": "clock",
       "selectable": true,
       "tier": 1,
       "name": "Maud Merriwick",
@@ -3118,28 +3118,28 @@
         "Contract"
       ],
       "deck": {
-        "rz_appa": 1,
-        "rz_felt": 2,
-        "rz_otto": 1,
-        "rz_rom": 2,
-        "rz_failed_loop": 2,
-        "rz_patrasche": 2,
-        "rz_shamac": 2,
-        "rz_rem": 2,
-        "rz_beatrice": 2,
-        "rz_cor_leonis": 1,
-        "rz_el_minya": 2,
-        "rz_gospel": 1,
-        "rz_roswaal": 1,
-        "rz_echidna": 1,
-        "rz_emilia": 1,
-        "rz_satella": 1,
-        "rz_reinhard": 1,
-        "rz_garfiel": 1,
-        "rz_final_loop": 1,
-        "neu_loli_ruri": 1,
-        "neu_ice_titan": 1,
-        "rz_wilhelm": 1
+        "clk_sundial_vendor": 1,
+        "clk_pocketwatch_thief": 2,
+        "clk_caravan_timekeeper": 1,
+        "clk_vault_doorman": 2,
+        "clk_rewound_mistake": 2,
+        "clk_windup_courser": 2,
+        "clk_stopped_smoke": 2,
+        "clk_pendulum_wrecker": 2,
+        "clk_keeper_of_lost_hours": 2,
+        "clk_borrowed_heartbeat": 1,
+        "clk_shattered_dial": 2,
+        "clk_tomorrows_almanac": 1,
+        "clk_bargain_at_dusk": 1,
+        "clk_archivist_of_what_ifs": 1,
+        "clk_queen_of_the_stopped_lake": 1,
+        "clk_hour_that_ate_the_sun": 1,
+        "clk_noon_blade_of_day": 1,
+        "clk_belltower_bruiser": 1,
+        "clk_thirteenth_strike": 1,
+        "neu_duchess_of_thorns": 1,
+        "neu_ice_colossus": 1,
+        "clk_veteran_of_yesterday": 1
       },
       "power": {
         "name": "Rewind",
@@ -3147,9 +3147,9 @@
         "text": "Look at the top 2 cards of your deck. Put one on top and the other on the bottom. If a friendly minion died since your last turn, draw the chosen card instead and take 1 damage.",
         "textTH": "ดูการ์ด 2 ใบบนสุดของเด็ค วางใบหนึ่งไว้บนสุดและอีกใบไว้ล่างสุด ถ้ามีมินเนี่ยนฝั่งเราตายตั้งแต่เทิร์นที่แล้วของคุณ ให้จั่วใบที่เลือกแทนและรับดาเมจ 1",
         "target": null,
-        "artKey": "art_rz_remember",
+        "artKey": "pow_clockwright",
         "effect": {
-          "kind": "rzRemember"
+          "kind": "rewindPower"
         },
         "art": {
           "icon": "clock",
@@ -3158,11 +3158,11 @@
         },
         "nameTH": "หมุนเวลากลับ"
       },
-      "returner": true,
+      "clockwright": true,
       "nameTH": "มอด เมอร์ริวิก"
     },
-    "limitless": {
-      "faction": "jjk",
+    "glasswright": {
+      "faction": "kiln",
       "selectable": true,
       "tier": 1,
       "name": "Lio Vetrano",
@@ -3175,28 +3175,28 @@
         "Tempered Glass",
         "Cobalt + Ruby → Prism"
       ],
-      "limitless": true,
+      "glasswright": true,
       "deck": {
-        "jjk_yuji": 1,
-        "jjk_megumi": 2,
-        "jjk_nobara": 2,
-        "jjk_infinity": 2,
-        "jjk_simple_domain": 2,
-        "jjk_blue": 2,
-        "jjk_maki": 2,
-        "jjk_inumaki": 1,
-        "jjk_choso": 2,
-        "jjk_rct": 1,
-        "jjk_shoko": 1,
-        "jjk_nanami": 1,
-        "jjk_yuta": 1,
-        "jjk_todo": 2,
-        "jjk_02s_domain": 2,
-        "jjk_gojo_awakened": 1,
-        "jjk_hollow_purple": 1,
-        "jjk_unlimited_void": 1,
-        "neu_phreeoni": 2,
-        "neu_explosion": 1
+        "gls_bellows_boy": 1,
+        "gls_keeper_of_glass_hounds": 2,
+        "gls_needle_etcher": 2,
+        "gls_tempered_glass": 2,
+        "gls_one_way_mirror": 2,
+        "gls_cobalt_pour": 2,
+        "gls_diamond_cutter": 2,
+        "gls_hushing_chime": 1,
+        "gls_molten_thread": 2,
+        "gls_kiln_rest": 1,
+        "gls_workshop_medic": 1,
+        "gls_master_of_measures": 1,
+        "gls_copyist_and_reflection": 1,
+        "gls_mirror_juggler": 2,
+        "gls_blink_of_the_furnace": 2,
+        "gls_stained_glass_giant": 1,
+        "gls_white_light_prism": 1,
+        "gls_grand_kaleidoscope": 1,
+        "neu_dune_gulper": 2,
+        "neu_cinder_bat": 1
       },
       "power": {
         "name": "Set the Lens",
@@ -3205,9 +3205,9 @@
         "text": "Deal 1 damage to an enemy. Gain 1 <b>Lens</b>.",
         "textTH": "ดาเมจ 1 ใส่ศัตรู รับ <b>เลนส์</b> 1",
         "target": "enemy",
-        "artKey": "art_jjk_six_eyes",
+        "artKey": "pow_glasswright",
         "effect": {
-          "kind": "gojoSixEyes"
+          "kind": "lensPower"
         },
         "art": {
           "icon": "eye",
@@ -3224,9 +3224,9 @@
         "target": null,
         "needs": "domainCharge",
         "at": 5,
-        "artKey": "jjk_unlimited_void",
+        "artKey": "gls_grand_kaleidoscope",
         "effect": {
-          "kind": "openVoid"
+          "kind": "openKaleido"
         },
         "art": {
           "icon": "sprite",
@@ -3235,8 +3235,8 @@
         }
       }
     },
-    "curseking": {
-      "faction": "jjk",
+    "infernal_chef": {
+      "faction": "kiln",
       "selectable": true,
       "tier": 1,
       "name": "Barbazza",
@@ -3249,26 +3249,26 @@
         "Dice + Slice → Flambe",
         "Burnt Tongue"
       ],
-      "curseking": true,
+      "infernal_chef": true,
       "deck": {
-        "sk_finger": 2,
-        "sk_finger_bearer": 2,
-        "sk_binding_vow": 2,
-        "sk_dismantle": 2,
-        "sk_nue": 2,
-        "sk_rabbit_escape": 2,
-        "sk_cleave": 2,
-        "sk_domain_amp": 2,
-        "sk_uraume": 2,
-        "sk_kamutoke": 2,
-        "sk_mahito": 2,
-        "sk_hanami": 2,
-        "sk_jogo": 1,
-        "sk_agito": 1,
-        "sk_mahoraga": 1,
-        "sk_fuga": 1,
-        "sk_world_slash": 1,
-        "sk_malevolent_shrine": 1
+        "chf_pinch_of_hellspice": 2,
+        "chf_spice_smuggler": 2,
+        "chf_burnt_tongue": 2,
+        "chf_dice": 2,
+        "chf_pantry_raven": 2,
+        "chf_runaway_dumplings": 2,
+        "chf_slice": 2,
+        "chf_palate_cleanser": 2,
+        "chf_ice_box_attendant": 2,
+        "chf_sparking_ladle": 2,
+        "chf_pastry_moulder": 2,
+        "chf_herb_garden_golem": 2,
+        "chf_grease_fire": 1,
+        "chf_bottomless_stockpot": 1,
+        "chf_elder_sourdough": 1,
+        "chf_flambe_for_everyone": 1,
+        "chf_last_cut": 1,
+        "chf_grand_banquet": 1
       },
       "power": {
         "name": "Quick Chop",
@@ -3277,9 +3277,9 @@
         "text": "Deal 1 damage to an enemy, or 2 if it is damaged.",
         "textTH": "ดาเมจ 1 ใส่ศัตรู ถ้าบาดเจ็บอยู่ ดาเมจ 2 แทน",
         "target": "enemy",
-        "artKey": "art_suk_dismantle",
+        "artKey": "pow_infernal_chef",
         "effect": {
-          "kind": "sukunaDismantle"
+          "kind": "chopPower"
         },
         "art": {
           "icon": "slash",
@@ -3296,9 +3296,9 @@
         "target": null,
         "needs": "domainCharge",
         "at": 5,
-        "artKey": "sk_malevolent_shrine",
+        "artKey": "chf_grand_banquet",
         "effect": {
-          "kind": "openShrine"
+          "kind": "openBanquet"
         },
         "art": {
           "icon": "skull",
@@ -3307,8 +3307,8 @@
         }
       }
     },
-    "shadowmonarch": {
-      "faction": "sl",
+    "grave_conductor": {
+      "faction": "hollow",
       "selectable": true,
       "tier": 1,
       "name": "Severin Dirge",
@@ -3321,29 +3321,29 @@
         "Downbeat",
         "Ghost Orchestra"
       ],
-      "shadowmonarch": true,
+      "grave_conductor": true,
       "deck": {
-        "sl_daily_quest": 2,
-        "sl_kasaka_fang": 1,
-        "sl_shadow_infantry": 1,
-        "sl_shadow_exchange": 2,
-        "sl_vital_strike": 2,
-        "sl_knight_killer": 1,
-        "sl_tank": 1,
-        "sl_iron": 2,
-        "sl_mutilate": 2,
-        "sl_rulers_authority": 1,
-        "sl_tusk": 2,
-        "sl_igris": 1,
-        "sl_kaisel": 1,
-        "sl_beru": 1,
-        "sl_monarchs_domain": 1,
-        "sl_shadow_ant": 2,
-        "sl_greed": 1,
-        "neu_explosion": 2,
+        "cnd_daily_rehearsal": 2,
+        "cnd_rusty_fiddle_bow": 1,
+        "cnd_call_the_strings": 1,
+        "cnd_changing_seats": 2,
+        "cnd_sharp_note": 2,
+        "cnd_twin_drumsticks": 1,
+        "cnd_timpani_ghoul": 1,
+        "cnd_brass_sentinel": 2,
+        "cnd_staccato": 2,
+        "cnd_grand_pause": 1,
+        "cnd_organist_of_ash": 2,
+        "cnd_first_violin": 1,
+        "cnd_bellows_drake": 1,
+        "cnd_locust_tenor": 1,
+        "cnd_midnight_symphony": 1,
+        "cnd_page_turner": 2,
+        "cnd_bass_of_the_crypt": 1,
+        "neu_cinder_bat": 2,
         "neu_kobold_archer": 2,
-        "sl_stealth": 1,
-        "neu_injustice": 1
+        "cnd_muted_passage": 1,
+        "neu_vengeful_prisoner": 1
       },
       "power": {
         "name": "Downbeat",
@@ -3352,9 +3352,9 @@
         "text": "Summon a 1/1 Bone Fiddler with Rush. If an enemy minion died this turn, or for 1 Echo: a 2/2 Grave Cellist.",
         "textTH": "อัญเชิญโครงกระดูกสีไวโอลิน 1/1 จู่โจม ถ้ามินเนี่ยนศัตรูตายเทิร์นนี้ หรือจ่ายเสียงสะท้อน 1 ได้นักเชลโลสุสาน 2/2 แทน",
         "target": null,
-        "artKey": "art_sl_arise",
+        "artKey": "pow_grave_conductor",
         "effect": {
-          "kind": "jinwooArise"
+          "kind": "downbeatPower"
         },
         "art": {
           "icon": "skull",
@@ -3364,29 +3364,29 @@
       }
     }
   },
-  "MVP_BOSSES": [
-    "boss_eddga",
-    "boss_gtb",
-    "boss_mistress",
-    "boss_maya",
-    "boss_drake",
-    "boss_moonlight",
-    "boss_white_lady",
-    "boss_turtle_gen",
-    "boss_samurai",
+  "OVERLORD_BOSSES": [
+    "boss_rakta_ember_tiger",
+    "boss_gilded_scarab",
+    "boss_queen_of_wasps",
+    "boss_antlion_empress",
+    "boss_captain_drownbeard",
+    "boss_lady_of_foxfires",
+    "boss_pale_widow",
+    "boss_general_stoneback",
+    "boss_nameless_ronin",
     "boss_osiris",
-    "boss_pharaoh",
-    "boss_snake_lord",
-    "boss_doppel",
-    "boss_atroce",
-    "boss_orc_hero",
-    "boss_dark_lord",
+    "boss_pharaoh_of_ash",
+    "boss_serpent_oracle",
+    "boss_doppelganger",
+    "boss_red_moon_wolf",
+    "boss_warchief_ugarth",
+    "boss_lord_of_the_last_candle",
     "boss_baphomet",
-    "boss_hibram",
+    "boss_fallen_bishop",
     "boss_ifrit",
-    "boss_valkyrie",
+    "boss_valkyrie_of_dawn",
     "boss_beelzebub",
-    "boss_entweihen",
-    "boss_naght"
+    "boss_thorn_lich",
+    "boss_blade_of_nightfall"
   ]
 }

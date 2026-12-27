@@ -1,36 +1,36 @@
 // The Overlord card drop: two joys, one after the other. 1) the boss falls, a pillar of lava light, the black stone Overlord card turns over: "Overlord CARD DROP!".
 // 2) only when the second roll says golden: everything has gone quiet and the button is already there, then the card trembles, gold light cracks
 // the stone frame, one beat of silence, and the frame bursts to show the golden card. A normal drop never teases: it simply ends at (1).
-// Self-contained (no match needed), so the ?demo=mvp page plays the very same scene.
+// Self-contained (no match needed), so the ?demo=overlord page plays the very same scene.
 import { L, esc, asset } from './shared.js';
-import { SFX, mvpDropSfx } from './sound.js';
-import { RO_MVP_CARD_DROP_RATE, MVP_GOLDEN_RATE } from '@shared/economy.js';
+import { SFX, overlordDropSfx } from './sound.js';
+import { OVERLORD_DROP_RATE, OVERLORD_GOLDEN_RATE } from '@shared/economy.js';
 
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v) => Math.max(0, Math.min(1, v)), ease = (u) => 1 - (1 - clamp(u)) ** 3;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const T = { beam: 260, drop: 420, land: 1500, button: 2350, hush: 3500, charge: 1750, still: 210 }; // ms
 const LAVA = { core: '#ffe2b0', mid: '#ff7a2a', deep: '#c4260a' }, GOLD = { core: '#fffbe6', mid: '#ffd25a', deep: '#c98412' };
-const pct = () => `${+(RO_MVP_CARD_DROP_RATE * 100).toFixed(4)}%`, oneIn = () => Math.round(1 / (RO_MVP_CARD_DROP_RATE * MVP_GOLDEN_RATE)).toLocaleString('en-US');
+const pct = () => `${+(OVERLORD_DROP_RATE * 100).toFixed(4)}%`, oneIn = () => Math.round(1 / (OVERLORD_DROP_RATE * OVERLORD_GOLDEN_RATE)).toLocaleString('en-US');
 const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 
 const CSS = `
-#mvpDrop{--h:min(59vh,112vw);--h:min(59dvh,112vw);--fs:clamp(11px,2.5vh,22px);position:fixed;inset:0;z-index:620;overflow:hidden;background:#050308;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:mdIn .3s ease-out both}
-#mvpDrop.out{animation:mdOut .36s ease-in forwards}@keyframes mdIn{from{opacity:0}}@keyframes mdOut{to{opacity:0}}
-#mvpDrop .md-scene{position:absolute;inset:0;will-change:transform}#mvpDrop canvas.md-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#mvpDrop .md-bg{position:absolute;inset:-4%;background:radial-gradient(ellipse 60% 70% at 50% 54%,#3a1408 0%,#16080a 48%,#050308 100%);transition:opacity .5s}
-#mvpDrop .md-bg.g{background:radial-gradient(ellipse 70% 80% at 50% 54%,#7a4a0c 0%,#2c1705 50%,#0a0503 100%);opacity:0;transition:opacity .25s}#mvpDrop.gold .md-bg.g{opacity:1}
-#mvpDrop .md-slot{position:absolute;left:50%;top:50.5%;height:var(--h);width:calc(var(--h)*138/194);margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-69/194);perspective:1100px}
-#mvpDrop .md-tilt,#mvpDrop .md-flip,#mvpDrop .md-face{position:absolute;inset:0}#mvpDrop .md-flip{transform-style:preserve-3d;opacity:0}
-#mvpDrop .md-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}#mvpDrop .md-face.back{transform:rotateY(180deg);border-radius:6%;background:center/cover;box-shadow:0 0 0 2px #6b2a12,0 0 40px #ff5a1f}
-#mvpDrop .md-goldcard{position:absolute;inset:0;opacity:0}
-#mvpDrop .md-title{position:absolute;left:0;right:0;top:max(2.2vh,env(safe-area-inset-top));text-align:center;font:900 calc(var(--fs)*2.3)/1.12 var(--ui-title,'RO Card',Georgia,'Noto Sans Thai',serif);opacity:0;pointer-events:none}
-#mvpDrop .md-title b{display:inline-block;padding:.08em .3em 0;font-weight:900;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-image:linear-gradient(180deg,#fff4dc 12%,#ffb35c 46%,#e2451a 80%,#8c1c08);filter:drop-shadow(0 2px 0 #2a0803) drop-shadow(0 0 14px #ff5a1fb0)}
-#mvpDrop .md-title.g{font-size:calc(var(--fs)*3)}#mvpDrop .md-title.g b{background-image:linear-gradient(180deg,#fffef2 10%,#ffe68a 42%,#e9a321 74%,#8a560c);filter:drop-shadow(0 3px 0 #3a1f02) drop-shadow(0 0 20px #ffc23cc0)}
-#mvpDrop .md-title small{display:block;font:700 max(12.5px,calc(var(--fs)*.78))/1.3 var(--ui-font,system-ui,'Noto Sans Thai',sans-serif);color:#e9c9a4;text-shadow:0 0 5px #000,0 1px 3px #000}#mvpDrop .md-title.g small{color:#fff3d0;text-shadow:0 0 6px #2a1500,0 0 3px #2a1500,0 1px 3px #2a1500}
-#mvpDrop .md-foot{position:absolute;left:0;right:0;bottom:max(2vh,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 14px;opacity:0}
-#mvpDrop .md-note{text-align:right;font:700 max(12.5px,calc(var(--fs)*.76))/1.25 var(--ui-font,system-ui,'Noto Sans Thai',sans-serif);color:#cdeed2;text-shadow:0 1px 3px #000}
-#mvpDrop .md-collect{cursor:pointer;min-height:44px;padding:0 34px;border-radius:12px;border:1.5px solid #ffe9b0;background:linear-gradient(180deg,#ffe08a,#d9912a);color:#3a1a00;font:900 max(15px,var(--fs))/1 var(--ui-title,'RO Card',Georgia,'Noto Sans Thai',serif);box-shadow:0 6px 16px #000a}
-#mvpDrop .md-collect:active{transform:translateY(1px)}`;
+#overlordDrop{--h:min(59vh,112vw);--h:min(59dvh,112vw);--fs:clamp(11px,2.5vh,22px);position:fixed;inset:0;z-index:620;overflow:hidden;background:#050308;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:mdIn .3s ease-out both}
+#overlordDrop.out{animation:mdOut .36s ease-in forwards}@keyframes mdIn{from{opacity:0}}@keyframes mdOut{to{opacity:0}}
+#overlordDrop .md-scene{position:absolute;inset:0;will-change:transform}#overlordDrop canvas.md-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#overlordDrop .md-bg{position:absolute;inset:-4%;background:radial-gradient(ellipse 60% 70% at 50% 54%,#3a1408 0%,#16080a 48%,#050308 100%);transition:opacity .5s}
+#overlordDrop .md-bg.g{background:radial-gradient(ellipse 70% 80% at 50% 54%,#7a4a0c 0%,#2c1705 50%,#0a0503 100%);opacity:0;transition:opacity .25s}#overlordDrop.gold .md-bg.g{opacity:1}
+#overlordDrop .md-slot{position:absolute;left:50%;top:50.5%;height:var(--h);width:calc(var(--h)*138/194);margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-69/194);perspective:1100px}
+#overlordDrop .md-tilt,#overlordDrop .md-flip,#overlordDrop .md-face{position:absolute;inset:0}#overlordDrop .md-flip{transform-style:preserve-3d;opacity:0}
+#overlordDrop .md-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}#overlordDrop .md-face.back{transform:rotateY(180deg);border-radius:6%;background:center/cover;box-shadow:0 0 0 2px #6b2a12,0 0 40px #ff5a1f}
+#overlordDrop .md-goldcard{position:absolute;inset:0;opacity:0}
+#overlordDrop .md-title{position:absolute;left:0;right:0;top:max(2.2vh,env(safe-area-inset-top));text-align:center;font:900 calc(var(--fs)*2.3)/1.12 var(--ui-title,'SB Title',Georgia,'Noto Sans Thai',serif);opacity:0;pointer-events:none}
+#overlordDrop .md-title b{display:inline-block;padding:.08em .3em 0;font-weight:900;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-image:linear-gradient(180deg,#fff4dc 12%,#ffb35c 46%,#e2451a 80%,#8c1c08);filter:drop-shadow(0 2px 0 #2a0803) drop-shadow(0 0 14px #ff5a1fb0)}
+#overlordDrop .md-title.g{font-size:calc(var(--fs)*3)}#overlordDrop .md-title.g b{background-image:linear-gradient(180deg,#fffef2 10%,#ffe68a 42%,#e9a321 74%,#8a560c);filter:drop-shadow(0 3px 0 #3a1f02) drop-shadow(0 0 20px #ffc23cc0)}
+#overlordDrop .md-title small{display:block;font:700 max(12.5px,calc(var(--fs)*.78))/1.3 var(--ui-font,system-ui,'Noto Sans Thai',sans-serif);color:#e9c9a4;text-shadow:0 0 5px #000,0 1px 3px #000}#overlordDrop .md-title.g small{color:#fff3d0;text-shadow:0 0 6px #2a1500,0 0 3px #2a1500,0 1px 3px #2a1500}
+#overlordDrop .md-foot{position:absolute;left:0;right:0;bottom:max(2vh,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 14px;opacity:0}
+#overlordDrop .md-note{text-align:right;font:700 max(12.5px,calc(var(--fs)*.76))/1.25 var(--ui-font,system-ui,'Noto Sans Thai',sans-serif);color:#cdeed2;text-shadow:0 1px 3px #000}
+#overlordDrop .md-collect{cursor:pointer;min-height:44px;padding:0 34px;border-radius:12px;border:1.5px solid #ffe9b0;background:linear-gradient(180deg,#ffe08a,#d9912a);color:#3a1a00;font:900 max(15px,var(--fs))/1 var(--ui-title,'SB Title',Georgia,'Noto Sans Thai',serif);box-shadow:0 6px 16px #000a}
+#overlordDrop .md-collect:active{transform:translateY(1px)}`;
 
 // how the stone breaks: spokes run outwards from a blow that comes from inside, crooked rings join them. The spokes and rings are the cracks,
 // the pieces between them are what flies. Units: 0..1 of the card, both ways.
@@ -50,9 +50,9 @@ function shatterMesh(spokes, small) {
 const loadImg = (src) => new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 
 // host: where the layer goes · card / goldCard: markup of the two versions · resolves when the player collects the card
-export function playMvpDrop(host, { card, goldCard, name, boss, golden = false, dust = 0, upgraded = false, button, demo = false }) {
-  if (!document.getElementById('mvpDropCss')) { const st = document.createElement('style'); st.id = 'mvpDropCss'; st.textContent = CSS; document.head.appendChild(st); }
-  const ov = document.createElement('div'); ov.id = 'mvpDrop'; const face = (html) => `<span class="rfx" style="--z:var(--mz)">${html}</span>`, $ = (s) => ov.querySelector(s);
+export function playOverlordDrop(host, { card, goldCard, name, boss, golden = false, dust = 0, upgraded = false, button, demo = false }) {
+  if (!document.getElementById('overlordDropCss')) { const st = document.createElement('style'); st.id = 'overlordDropCss'; st.textContent = CSS; document.head.appendChild(st); }
+  const ov = document.createElement('div'); ov.id = 'overlordDrop'; const face = (html) => `<span class="rfx" style="--z:var(--mz)">${html}</span>`, $ = (s) => ov.querySelector(s);
   const note = demo ? '' : upgraded ? L(`Replaces your normal copy: +${dust} Arcane Dust`, `แทนใบธรรมดาที่มีอยู่: ได้ +${dust} Arcane Dust`) : dust ? L(`Already owned (max 1): +${dust} Arcane Dust`, `มีครบแล้ว (สูงสุด 1 ใบ): ได้ +${dust} Arcane Dust`) : L('Saved to your collection', 'บันทึกเข้าคอลเลกชันแล้ว');
   ov.innerHTML = `<div class="md-scene"><div class="md-bg"></div><div class="md-bg g"></div><canvas class="md-fx b"></canvas>
     <div class="md-slot"><div class="md-tilt"><div class="md-goldcard"></div><div class="md-flip"><div class="md-face back" style="background-image:url('${asset('/assets/cardback_stair.webp')}')"></div><div class="md-face front">${face(card)}</div></div></div></div><canvas class="md-fx f"></canvas>
@@ -70,7 +70,7 @@ export function playMvpDrop(host, { card, goldCard, name, boss, golden = false, 
   // ---------- light, embers, cracks, pieces ----------
   const glow = (hex) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(0.22, hex); g.addColorStop(1, `${hex}00`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; };
   const SPR = { lava: glow('#ff6a22'), gold: glow('#ffc640') }, parts = [], rings = [], mesh = shatterMesh(small ? 13 : 16, small); let frame = null, pieces = null;
-  loadImg(asset('/assets/frames/frame_mvp.webp')).then((im) => { frame = im; });
+  loadImg(asset('/assets/frames/frame_overlord.webp')).then((im) => { frame = im; });
   const t0 = performance.now(); let last = t0, raf = 0, dead = false, gold = false, charge = 0, burst = 0, land = 0, tremble = [0, 0, 0];
   const ember = (n, spr, o = {}) => { for (let i = 0; i < n; i++) parts.push({ x: rnd(0.12, 0.88) * W, y: H + rnd(0, 30), vx: rnd(-14, 14), vy: -rnd(0.12, 0.4) * H, z: rnd(3, 9), life: rnd(1.6, 3.4), t: 0, spr, w: rnd(0, TAU), g: 0, drag: 0, ...(o.at ? o.at(i) : {}) }); };
   const spray = (n, spr, v, up = 0.2) => ember(Math.round(n * (small ? 0.6 : 1)), spr, { at: () => { const a = rnd(0, TAU), s = rnd(0.15, 1) * v * R.h; return { x: R.cx, y: R.cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - up * R.h, z: rnd(3, 11), life: rnd(0.5, 1.5), g: 0.55 * R.h, drag: 1.9 }; } });
@@ -109,7 +109,7 @@ export function playMvpDrop(host, { card, goldCard, name, boss, golden = false, 
   raf = requestAnimationFrame(draw);
   // ---------- joy one ----------
   spin(flip, still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-95%) rotateY(900deg) scale(.5)' }, { opacity: 1, offset: 0.2 }, { opacity: 1, transform: 'translateY(0) rotateY(0deg) scale(1.16)', offset: 0.86, easing: 'cubic-bezier(.6,0,1,1)' }, { opacity: 1, transform: 'none' }], { duration: T.land - T.drop, delay: T.drop, easing: 'cubic-bezier(.2,.7,.3,1)' });
-  at(T.beam, () => mvpDropSfx());
+  at(T.beam, () => overlordDropSfx());
   at(T.land, () => { land = performance.now(); shake(R.h * 0.03, 420); buzz(45); ring('#ff9a4a', 1.2, 16); spray(70, SPR.lava, 2.4); if (SFX.cue) { SFX.cue('slam', { jitter: 0 }); SFX.cue('shock', { vol: 0.7 }); } pop($('.md-title.l'), 60); });
   at(T.button, () => spin(foot, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320 }));
   // ---------- joy two ----------

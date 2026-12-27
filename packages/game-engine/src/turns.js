@@ -1,26 +1,26 @@
 // Match setup and turn flow: create a game, mulligan, draw, start / end turn, Freeze thaw.
 import { dealDamage, resolveDeaths, tickBleed } from './combat.js';
-import { jjkTurnStart, jjkTurnEnd } from './jjk.js';
-import { slTurnEnd, weaponSwings } from './sl.js';
+import { kilnTurnStart, kilnTurnEnd } from './kiln.js';
+import { musicTurnEnd, weaponSwings } from './music.js';
 import { resolveQuests } from './quests.js';
-import { isReturner, returnerTurnStart } from './returner.js';
+import { isClockwright, clockwrightTurnStart } from './clockwright.js';
 import { createSeededRng } from './rng.js';
 import { GAME_RULES } from './rules.js';
 import { MAX_MANA, MAX_HAND, credit, emit, buildJobCards, note, withSource, shuffle, foe, mk, R, makePlayer } from './state.js';
 
 // spells a random "spell of another class" may be
-export const spellPool = (cards) => Object.keys(cards).filter((id) => { const c = cards[id]; return c.type === 'spell' && !c.token && !c.isSecret && c.effect && !/^(nv_|mc_|gs_|rz_|jjk_|sk_|sl_)/.test(id); });
+export const spellPool = (cards) => Object.keys(cards).filter((id) => { const c = cards[id]; return c.type === 'spell' && !c.token && !c.isSecret && c.effect && !/^(nv_|mc_|gs_|clk_|gls_|chf_|cnd_)/.test(id); });
 // first: the side that starts. The other one gets a third card and The Coin
-export function createGame({ cards, heroes, quests = {}, kafra = {}, hero0, hero1, seed = Date.now(), deck0, deck1, aiDiff, first = 0 }) {
+export function createGame({ cards, heroes, quests = {}, lodestar = {}, hero0, hero1, seed = Date.now(), deck0, deck1, aiDiff, first = 0 }) {
   const rng = createSeededRng(seed);
   const g = {
-    cards: { ...cards, ...buildJobCards(heroes, quests) }, heroes, quests, kafra, rng, uid: 1, turn: 0, active: 0, over: false, winner: null,
-    log: [], logSeq: 0, events: [], pending: null, pendingQ: [], players: [null, null], aiDiff: aiDiff || (heroes[hero1] && heroes[hero1].boss ? 'mvp' : 'normal'),
+    cards: { ...cards, ...buildJobCards(heroes, quests) }, heroes, quests, lodestar, rng, uid: 1, turn: 0, active: 0, over: false, winner: null,
+    log: [], logSeq: 0, events: [], pending: null, pendingQ: [], players: [null, null], aiDiff: aiDiff || (heroes[hero1] && heroes[hero1].boss ? 'overlord' : 'normal'),
     otherSpells: spellPool(cards)
   };
   g.players[0] = makePlayer(g, 0, hero0, deck0);
   g.players[1] = makePlayer(g, 1, hero1, deck1);
-  g.players.forEach((p) => { const h = heroes[p.heroId]; if (h.faction === 'ro' && h.startQuest) p.hand.push(mk(g, h.startQuest)); });
+  g.players.forEach((p) => { const h = heroes[p.heroId]; if (h.faction === 'stair' && h.startQuest) p.hand.push(mk(g, h.startQuest)); });
   for (let i = 0; i < 2; i++) { draw(g, 0, true); draw(g, 1, true); }
   draw(g, foe(first), true);
   g.players[foe(first)].hand.push(mk(g, 'ember_coin'));
@@ -34,7 +34,7 @@ export function createGame({ cards, heroes, quests = {}, kafra = {}, hero0, hero
 export function nextFatigue(g, side) { const n = g.players[side].fatigue + 1; return (g.heroes[g.players[foe(side)].baseHeroId] || {}).boss ? Math.min(n, GAME_RULES.TOWER_FATIGUE_CAP) : n; }
 export function draw(g, side, silent) {
   const p = g.players[side];
-  if (!p.deck.length) { const n = nextFatigue(g, side); p.fatigue++; note(g, `${p.name} is out of cards! ${p.infinityShield ? 'Tempered Glass stops the Fatigue damage' : `Fatigue deals ${n} damage`}.`); emit(g, 'fatigue', { side, dmg: n }); withSource(g, null, () => dealDamage(g, R(side), n, null, {})); return null; }
+  if (!p.deck.length) { const n = nextFatigue(g, side); p.fatigue++; note(g, `${p.name} is out of cards! ${p.temperedGlass ? 'Tempered Glass stops the Fatigue damage' : `Fatigue deals ${n} damage`}.`); emit(g, 'fatigue', { side, dmg: n }); withSource(g, null, () => dealDamage(g, R(side), n, null, {})); return null; }
   const card = { ...p.deck.pop() }; // a card of its own from here on: the AI's copies of the game share the cards still in the deck (preview.js)
   if (p.hand.length >= MAX_HAND) { note(g, `${p.name}'s hand is full — ${g.cards[card.id].name} burned.`); emit(g, 'burn', { side, id: card.id }); return null; } // burned cards are shown to both players
   p.hand.push(card);
@@ -47,7 +47,7 @@ export function startTurn(g, side) {
   const p = g.players[side];
   p.maxMana = Math.min(MAX_MANA, p.maxMana + 1); p.overloaded = Math.min(p.maxMana, p.overload || 0); p.overload = 0; p.mana = p.maxMana - p.overloaded; p.powerUsed = false; p.played = 0; p.spellDiscount = 0; p.heroAttacked = false; p.riskyRefines = 0;
   p.heroAttacks = weaponSwings(p.weapon); // a Frozen hero / minion still cannot attack: canHeroAttack / minionCanAttack check it
-  returnerTurnStart(g, side); jjkTurnStart(g, side);
+  clockwrightTurnStart(g, side); kilnTurnStart(g, side);
   p.board.forEach((m) => {
     if (m.isLocation) { if (m.cooldown > 0) m.cooldown--; return; }
     m.sick = false;
@@ -69,11 +69,11 @@ function thawSide(g, side) {
 }
 export function endTurn(g) {
   if (g.over || g.pending) return;
-  if (jjkTurnEnd(g, g.active)) return; // "at the end of your turn"
-  slTurnEnd(g); tickBleed(g); if (g.over) return;
+  if (kilnTurnEnd(g, g.active)) return; // "at the end of your turn"
+  musicTurnEnd(g); tickBleed(g); if (g.over) return;
   thawSide(g, g.active);
   g.players[g.active].spellDiscount = 0;
-  if (isReturner(g, g.active)) g.players[g.active].minionDiedSinceLastTurn = false; // window: opponent's turn + this turn
+  if (isClockwright(g, g.active)) g.players[g.active].minionDiedSinceLastTurn = false; // window: opponent's turn + this turn
   startTurn(g, foe(g.active));
 }
 // ---------- Mulligan ----------

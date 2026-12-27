@@ -7,7 +7,7 @@ import { MAX_HAND, emit, jobCardId, note, withSource, isHuman, askPlayer, foe, m
 export function trackQuest(g, side, ev, amount = 1) {
   if (g.over) return;
   const p = g.players[side];
-  if (g.heroes[p.heroId].faction !== 'ro' || !p.quest) return;
+  if (g.heroes[p.heroId].faction !== 'stair' || !p.quest) return;
   const q = g.quests[p.quest.id];
   if (q && q.track.includes(ev)) p.quest.progress = Math.min(q.goal, p.quest.progress + amount);
 }

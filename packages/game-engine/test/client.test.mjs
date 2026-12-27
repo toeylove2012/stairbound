@@ -16,31 +16,31 @@ globalThis.window = globalThis; globalThis.addEventListener = (t, fn) => { if (t
 const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : el()), set: () => true, apply: () => el(), construct: () => el() });
 globalThis.document = el(); globalThis.matchMedia = () => ({ matches: false, addEventListener() {} }); globalThis.Image = class {};
 const meta = await import(new URL('src/ui/meta.js', client)), SM = await import(new URL('src/match/savedMatch.js', client)), store = await import(new URL('src/store/useGameStore.js', client));
-const KEY = 'ro_duel_store_v2', put = (o) => box.set(KEY, JSON.stringify({ schemaVersion: 2, ...o })), quest = (id) => meta.loadEcon().quests.find((q) => q.id === id);
+const KEY = 'sb_save', put = (o) => box.set(KEY, JSON.stringify({ schemaVersion: 3, ...o })), quest = (id) => meta.loadEcon().quests.find((q) => q.id === id);
 beforeEach(() => { box.clear(); listeners.length = 0; });
 
 test('a damaged save never locks the game: bad parts go, good parts stay', () => {
-  const good = { id: 'd1', name: 'Mine', classId: 'thief', cards: { th_v_dust: 2 } };
-  for (const bad of [{ deckList: [null, good, { id: 'x', classId: 'nope', cards: {} }, { id: 'y', classId: 'thief' }], selectedDeckId: 'x' }, { deckList: 'x' }, { collection: { sw_peco: null, th_v_dust: { normal: 2, golden: 0 } } }, { collection: 'x', gold: 'abc', packs: -3 }, { quests: [null] }, { etRun: { active: true, boss: 'gone' } }, { mvpKills: [], stats: 5 }]) {
+  const good = { id: 'd1', name: 'Mine', classId: 'thief', cards: { th_thornback_centipede: 2 } };
+  for (const bad of [{ deckList: [null, good, { id: 'x', classId: 'nope', cards: {} }, { id: 'y', classId: 'thief' }], selectedDeckId: 'x' }, { deckList: 'x' }, { collection: { sw_young_ridgebird: null, th_thornback_centipede: { normal: 2, golden: 0 } } }, { collection: 'x', gold: 'abc', packs: -3 }, { quests: [null] }, { etRun: { active: true, boss: 'gone' } }, { overlordKills: [], stats: 5 }]) {
     put(bad); const s = meta.loadEcon(); assert.ok(meta.loadDecks().deckList.length >= 1, JSON.stringify(bad));
     for (const k of ['gold', 'packs', 'dust']) assert.ok(Number.isInteger(s[k]) && s[k] >= 0, k);
     assert.ok(s.quests.every((q) => q && q.goal > 0));
   }
   put({ gold: 777, deckList: [null, good], selectedDeckId: 'd1' }); assert.equal(meta.loadEcon().gold, 777); assert.equal(meta.loadDecks().deckList[0].id, 'd1'); assert.equal(meta.loadDecks().selectedDeckId, 'd1');
-  put({ collection: { sw_peco: null, th_v_dust: { normal: 2, golden: 0 } } }); assert.equal(meta.loadEcon().collection.th_v_dust.normal, 2);
+  put({ collection: { sw_young_ridgebird: null, th_thornback_centipede: { normal: 2, golden: 0 } } }); assert.equal(meta.loadEcon().collection.th_thornback_centipede.normal, 2);
 });
 test('every save is numbered and dated', () => { put({}); const save = () => { store.saveUnifiedStore(store.loadUnifiedStore()); return JSON.parse(box.get(KEY)); }, a = save(), b = save(); assert.equal(b.rev, a.rev + 1); assert.ok(b.savedAt > 0); });
 test('a save that cannot be read is never written over: yesterday comes back, the broken text is kept, and the player is told once', () => {
-  const day = 86400000, good = JSON.stringify({ schemaVersion: 2, gold: 4321, savedAt: Date.now() - day }); box.set(KEY, good); const s = store.loadUnifiedStore(); s.gold = 5000; assert.equal(store.saveUnifiedStore(s), true);
-  const cut = box.get(KEY).slice(0, -4); box.set(KEY, cut); assert.equal(store.loadUnifiedStore().gold, 4321); assert.equal(JSON.parse(box.get(KEY)).gold, 4321); assert.equal(box.get('ro_duel_store_bad'), cut);
+  const day = 86400000, good = JSON.stringify({ schemaVersion: 3, gold: 4321, savedAt: Date.now() - day }); box.set(KEY, good); const s = store.loadUnifiedStore(); s.gold = 5000; assert.equal(store.saveUnifiedStore(s), true);
+  const cut = box.get(KEY).slice(0, -4); box.set(KEY, cut); assert.equal(store.loadUnifiedStore().gold, 4321); assert.equal(JSON.parse(box.get(KEY)).gold, 4321); assert.equal(box.get('sb_save_bad'), cut);
   const n = store.takeSaveNote(); assert.equal(n.how, 'restored'); assert.equal(n.code, cut); assert.equal(store.takeSaveNote(), null);
-  for (const bad of ['{"schemaVersion":3,"gold":9000}', 'x', '[]', 'null']) { box.clear(); box.set(KEY, bad); assert.equal(store.loadUnifiedStore().gold, 300); assert.equal(box.get('ro_duel_store_bad'), bad); assert.equal(store.takeSaveNote().how, 'new'); }
+  for (const bad of ['{"schemaVersion":4,"gold":9000}', 'x', '[]', 'null']) { box.clear(); box.set(KEY, bad); assert.equal(store.loadUnifiedStore().gold, 300); assert.equal(box.get('sb_save_bad'), bad); assert.equal(store.takeSaveNote().how, 'new'); }
   box.clear(); store.loadUnifiedStore(); assert.equal(store.takeSaveNote(), null, 'a new player is told nothing');
 });
 test('a full device: the save goes before its copy, and a save that fails says so', () => {
   const set = localStorage.setItem; let room = 700, told = 0; store.onSaveFailed(() => { told++; }); localStorage.setItem = (k, v) => { let n = v.length; for (const [q, x] of box) if (q !== k) n += x.length; if (n > room) throw new Error('QuotaExceededError'); set(k, v); };
   try {
-    const save = { schemaVersion: 2, gold: 1, pad: 'x'.repeat(250) }; assert.equal(store.saveUnifiedStore(save), true); assert.equal(store.saveUnifiedStore(save), true); assert.ok(box.has('ro_duel_store_prev')); save.pad = 'x'.repeat(500); assert.equal(store.saveUnifiedStore(save), true); assert.ok(!box.has('ro_duel_store_prev')); assert.equal(told, 0);
+    const save = { schemaVersion: 3, gold: 1, pad: 'x'.repeat(250) }; assert.equal(store.saveUnifiedStore(save), true); assert.equal(store.saveUnifiedStore(save), true); assert.ok(box.has('sb_save_prev')); save.pad = 'x'.repeat(500); assert.equal(store.saveUnifiedStore(save), true); assert.ok(!box.has('sb_save_prev')); assert.equal(told, 0);
     save.pad = 'x'.repeat(900); assert.equal(store.saveUnifiedStore(save), false); assert.equal(told, 1); assert.equal(JSON.parse(box.get(KEY)).pad.length, 500, 'the last good save stays');
     const cut = box.get(KEY).slice(0, -3); box.set(KEY, cut); store.loadUnifiedStore(); assert.ok([...box.values()].includes(cut), 'no room for two: the unreadable text is still there');
   } finally { localStorage.setItem = set; store.onSaveFailed(null); }
@@ -49,12 +49,12 @@ test('errors are kept on the device: the last 20, repeats counted, no noise, als
   const X = await import(new URL('src/errorLog.js', client)), on = {}, con = { error() {} }; X.watchErrors({ addEventListener: (k, f) => { on[k] = f; } }, con);
   on.error({ error: new Error('boom') }); on.error({ error: new Error('boom') }); on.unhandledrejection({ reason: new TypeError('late') }); con.error('turn', new Error('bot')); con.error('only words'); on.error({ message: 'ResizeObserver loop completed with undelivered notifications.' }); assert.equal(X.errorCount(), 3);
   const r = X.errorReport(); for (const w of ['boom', ' x2 page', 'late', 'promise', 'bot', 'x1 turn']) assert.ok(r.includes(w), w); for (let i = 0; i < 30; i++) X.logError(new Error('e' + i)); assert.equal(X.errorCount(), 20); assert.ok(X.errorReport().includes('e29'));
-  localStorage.setItem('ro_errors_v1', '{broken'); assert.equal(X.errorCount(), 0);
+  localStorage.setItem('sb_errors', '{broken'); assert.equal(X.errorCount(), 0);
 });
 test('a practice boss counts for the daily boss quest, once a day, and gives nothing else', () => {
-  const g0 = meta.loadEcon().gold, r = meta.recordMatchEconomy(true, 'boss_eddga', true, { practice: true });
-  assert.equal(r.gold, 100); assert.equal(meta.loadEcon().gold, g0 + 100); assert.ok(quest('dq_et1').done); assert.equal(quest('dq_win2').prog, 0); assert.equal(r.mvpCard, null); assert.deepEqual(meta.loadEcon().etCleared || {}, {});
-  assert.equal(meta.recordMatchEconomy(true, 'boss_eddga', true, { practice: true }).gold, 0); assert.equal(meta.recordMatchEconomy(false, 'boss_eddga', true, { practice: true }).gold, 0);
+  const g0 = meta.loadEcon().gold, r = meta.recordMatchEconomy(true, 'boss_rakta_ember_tiger', true, { practice: true });
+  assert.equal(r.gold, 100); assert.equal(meta.loadEcon().gold, g0 + 100); assert.ok(quest('dq_et1').done); assert.equal(quest('dq_win2').prog, 0); assert.equal(r.overlordCard, null); assert.deepEqual(meta.loadEcon().etCleared || {}, {});
+  assert.equal(meta.recordMatchEconomy(true, 'boss_rakta_ember_tiger', true, { practice: true }).gold, 0); assert.equal(meta.recordMatchEconomy(false, 'boss_rakta_ember_tiger', true, { practice: true }).gold, 0);
 });
 test('Weekly Run: a closed fight waits; without a saved match the floor is fought again; only giving up or losing ends it', () => {
   const run = meta.startTowerRun('thief', null); meta.setTowerRunInMatch(true); const m = { mine: 'thief', opp: run.boss, opts: { towerRun: true } };
@@ -64,9 +64,9 @@ test('Weekly Run: a closed fight waits; without a saved match the floor is fough
 });
 test('the running match: written, read, taken away; another tab can take it over', () => {
   assert.equal(SM.readMatch(), null); SM.claimMatch(); SM.writeMatch({ mine: 'thief', opp: 'archer', g: { players: [{}, {}] } }); assert.equal(SM.readMatch().mine, 'thief'); assert.ok(SM.ownsMatch());
-  let gone = 0; SM.onTakenOver(() => gone++); box.set('ro_match_owner', 'other'); listeners[0]({ key: 'ro_match_owner' }); assert.equal(gone, 1); assert.ok(!SM.ownsMatch());
+  let gone = 0; SM.onTakenOver(() => gone++); box.set('sb_match_owner', 'other'); listeners[0]({ key: 'sb_match_owner' }); assert.equal(gone, 1); assert.ok(!SM.ownsMatch());
   SM.clearMatch(); assert.equal(SM.readMatch(), null); assert.ok(SM.ownsMatch());
-  for (const bad of ['{', 'null', '{"v":1}', '{"v":9,"mine":"a","opp":"b","g":{"players":[]}}']) { box.set('ro_match_v1', bad); assert.equal(SM.readMatch(), null); }
+  for (const bad of ['{', 'null', '{"v":1}', '{"v":9,"mine":"a","opp":"b","g":{"players":[]}}']) { box.set('sb_match', bad); assert.equal(SM.readMatch(), null); }
 });
 // the service worker with a fake cache and network
 function worker(build, fetchOk, shared) {
@@ -90,11 +90,11 @@ test('the 50 MB art set is only ever downloaded after a yes', () => {
 });
 
 // ---------- how every card strikes (classic/fx/moves.js, classic/melee.js) ----------
-const H = await import(new URL('src/classic/helpers.js', client)), ME = await import(new URL('src/classic/melee.js', client)), MO = await import(new URL('src/classic/fx/moves.js', client)), GL = await import(new URL('src/classic/fx/gl.js', client)), SH = await import(new URL('src/classic/fx/sl.js', client));
+const H = await import(new URL('src/classic/helpers.js', client)), ME = await import(new URL('src/classic/melee.js', client)), MO = await import(new URL('src/classic/fx/moves.js', client)), GL = await import(new URL('src/classic/fx/gl.js', client)), SH = await import(new URL('src/classic/fx/music.js', client));
 const E = await import(new URL('packages/game-engine/src/index.js', root)), D = await import(new URL('packages/shared-data/src/index.js', root));
 const arena = (cls, seed, id) => {
-  const g = E.createGame({ cards: D.CARDS, heroes: D.HEROES, quests: D.QUESTS, kafra: D.KAFRA_POOLS, hero0: cls, hero1: 'archer', seed }), p = g.players[0], m = (side) => g.players[side].board.push({ uid: g.uid++, id: 'rz_tok_wisp', side, name: 'w', atk: 1, hp: 40, maxHp: 40, attacks: 1, sick: false, spellDmg: 0, thorns: 0 });
-  g.ai0 = true; p.hand = [{ uid: g.uid++, id }]; Object.assign(p, { mana: 10, maxMana: 10, memory: 5, played: 2, zeny: 20, coins: 10, armor: 5 }); for (const k of ['sixEyes', 'fingers']) if (k in p) p[k] = 9; [0, 1, 1, 1].forEach(m); g.events.length = 0; return g;
+  const g = E.createGame({ cards: D.CARDS, heroes: D.HEROES, quests: D.QUESTS, lodestar: D.LODESTAR_POOLS, hero0: cls, hero1: 'archer', seed }), p = g.players[0], m = (side) => g.players[side].board.push({ uid: g.uid++, id: 'tok_candle_wisp', side, name: 'w', atk: 1, hp: 40, maxHp: 40, attacks: 1, sick: false, spellDmg: 0, thorns: 0 });
+  g.ai0 = true; p.hand = [{ uid: g.uid++, id }]; Object.assign(p, { mana: 10, maxMana: 10, memory: 5, played: 2, crowns: 20, coins: 10, armor: 5 }); for (const k of ['lenses', 'spice']) if (k in p) p[k] = 9; [0, 1, 1, 1].forEach(m); g.events.length = 0; return g;
 };
 test('every card that deals damage when it is played has a motion of its own, never the plain bolt of its element', () => {
   const bare = [];
@@ -107,7 +107,7 @@ test('every card that deals damage when it is played has a motion of its own, ne
   assert.deepEqual(bare, []);
 });
 test('a card that casts a random spell says which one, so it is shown and strikes like itself', () => {
-  for (const id of ['nv_copycat', 'nv_bowl_nov', 'nv_soul_nov', 'nv_snov_ex', 'nv_ang_fury']) { const n = { nv_bowl_nov: 2, nv_snov_ex: 2, nv_ang_fury: 3 }[id] || 1; let most = 0;
+  for (const id of ['nv_copycat_scroll', 'nv_jack_of_all_trades', 'nv_fern_mossling', 'nv_prodigy', 'nv_grand_halo_moth']) { const n = { nv_jack_of_all_trades: 2, nv_prodigy: 2, nv_grand_halo_moth: 3 }[id] || 1; let most = 0;
     for (let seed = 1; seed < 9; seed++) { const g = arena('novice', seed, id); E.playCard(g, 0, 0, null); const c = g.events.filter((e) => e.type === 'cast'); most = Math.max(most, c.length); for (const e of c) assert.ok(D.CARDS[e.id].type === 'spell' && !D.CARDS[e.id].isSecret && e.side === 0 && e.from.kind === (D.CARDS[id].type === 'minion' ? 'minion' : 'hero'), JSON.stringify(e)); }
     assert.equal(most, n, id); }
 });
@@ -122,13 +122,13 @@ test('every motion plays to its end, with and without its picture sheet, on one 
     const parts = [], part = (o) => { parts.push(o); return { x: 0, y: 0, w: 1, h: 1, rot: 0, ...o }; }, noop = () => {}, run = (dur, fn) => { for (const u of [0.02, 0.4, 0.8, 1]) fn(u, 0.016); return Promise.resolve(); }, after = (s, fn) => Promise.resolve().then(fn), times = (n, fn) => { for (let i = 0; i < Math.max(1, Math.round(n)); i++) fn(i, n); };
     const env = { kit: { rays: noop, boltRing: noop }, add: (k, x, y, o) => { assert.ok(Number.isInteger(k) && [x, y, ...Object.values(o || {}).filter((v) => typeof v === 'number')].every(Number.isFinite), JSON.stringify([k, x, y, o])); return part({ k, x, y, ...o }); }, sprite: (c, x, y, w, o) => { assert.ok(c >= 0 && Number.isFinite(x + y + w), String(c)); return sheet ? part({ x, y, w, h: w, ...o }) : null; }, run, after, times, safe: (p) => p, fly: (a, b, dur, bend, fn) => run(dur, (u, dt) => fn(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, 0, u, dt, a.x, a.y)), between: (a, b, x, y, s, fn) => fn(x, y), base: { stageDim: noop, addDecal: noop } };
     for (const k of ['sfx', 'shake', 'camera', 'glow', 'light', 'smoke', 'sparks', 'stars', 'dust', 'chunks', 'crystals', 'fissure', 'blade', 'flame', 'arc', 'impact', 'iceBurst', 'blunt']) env[k] = noop;
-    const m = MO.createMoves(env), sl = SH.createShadow({ ...env, iceBurst: noop }), used = new Set(); for (const [id, d] of Object.entries(D.CARDS)) for (const s of [H.strikeOf({ ...d, id }), H.aimOf(id)]) if (s && /^(mv|sl)[A-Z]/.test(s[1] || '')) used.add(s[1]);
+    const m = MO.createMoves(env), sl = SH.createShadow({ ...env, iceBurst: noop }), used = new Set(); for (const [id, d] of Object.entries(D.CARDS)) for (const s of [H.strikeOf({ ...d, id }), H.aimOf(id)]) if (s && /^(mv|mus)[A-Z]/.test(s[1] || '')) used.add(s[1]);
     assert.deepEqual([...used].filter((k) => !m.kinds.includes(k) && !sl.kinds.includes(k)), []); assert.deepEqual([...m.kinds, ...sl.kinds].filter((k) => !used.has(k)), []); assert.deepEqual([...new Set(Object.values(ME.MELEE))].filter((k) => !m.meleeKinds.includes(k)), []);
     const row = [{ x: 500, y: 270 }, { x: 640, y: 270 }, { x: 780, y: 270 }]; for (const k of m.kinds) for (const pts of [row.slice(0, 1), row]) for (const size of [0.62, 1]) { parts.length = 0; await m.play(k, { x: 800, y: 700 }, pts, { k: size, power: 0.5, pal: 'fire' }); assert.ok(parts.length > 0, k); }
     for (const k of sl.kinds) for (const pts of [row.slice(0, 1), row]) { parts.length = 0; await sl.play(k, { x: 800, y: 700 }, pts, { k: 1, power: 0.5 }); assert.ok(parts.length > 0 || !sheet, k); } for (const id of sl.blows) { assert.ok(D.CARDS[id], id); assert.equal(sl.blow(id, row[0], { x: 800, y: 700 }, 1), true); } for (const id of sl.auras) { assert.ok(D.CARDS[id], id); assert.equal(sl.aura(id, row), true); } sl.rise(row[0], true); sl.burst(row);
     for (const k of m.meleeKinds) if (k !== 'cut') for (const st of ['arcane', 'ice', 'fire']) assert.equal(m.melee(k, row[0], { x: 800, y: 700 }, 1, st), true, k);
   }
-  assert.ok(fs.existsSync(new URL('public/assets/vfx/vfx_moves_atlas.webp', client))); assert.deepEqual(Object.values(GL.MV), Array.from({ length: 16 }, (_, i) => 64 + i)); assert.ok(fs.existsSync(new URL('public/assets/vfx/vfx_sl_atlas.webp', client)) && Math.max(...Object.values(GL.SL)) < 116);
+  assert.ok(fs.existsSync(new URL('public/assets/vfx/vfx_moves_atlas.webp', client))); assert.deepEqual(Object.values(GL.MV), Array.from({ length: 16 }, (_, i) => 64 + i)); assert.ok(fs.existsSync(new URL('public/assets/vfx/vfx_music_atlas.webp', client)) && Math.max(...Object.values(GL.MUS)) < 116);
 });
 test('every sign a minion wears has a drawing and a definition in both languages, and nothing standing goes unmarked', async () => {
   const S = await import(new URL('src/classic/symbols.js', client)), KW = await import(new URL('src/classic/keywords.js', client)), worn = new Set();
@@ -144,7 +144,7 @@ test('every card can end a match in its own manner: each way, motion and element
   for (const way of new Set(Object.values(ME.MELEE))) assert.ok(way in F.BY_WAY, way);
   for (const [id, d] of Object.entries(D.CARDS)) for (const s of [H.strikeOf({ ...d, id }), H.aimOf(id)]) if (s && s[1]) assert.ok(s[1] in F.BY_STRIKE, `${id}: ${s[1]}`);
   for (const k of [...Object.values(F.BY_WAY), ...Object.values(F.BY_STRIKE), ...Object.values(F.BY_STYLE)]) if (k) assert.ok(known.includes(k), k); for (const [k, n] of Object.entries(F.FINISH)) assert.ok(n.length === 2 && new RegExp(`^ {4}${k}\\(\\{`, 'm').test(src), k);
-  assert.equal(F.finishOf({ way: 'cut' }), 'split'); assert.equal(F.finishOf({ way: 'elem', style: 'ice' }), 'frozen'); assert.equal(F.finishOf({ strike: ['fire', 'fuga'], style: 'fire' }), 'burn'); assert.equal(F.finishOf(), 'shatter');
+  assert.equal(F.finishOf({ way: 'cut' }), 'split'); assert.equal(F.finishOf({ way: 'elem', style: 'ice' }), 'frozen'); assert.equal(F.finishOf({ strike: ['fire', 'flambe'], style: 'fire' }), 'burn'); assert.equal(F.finishOf(), 'shatter');
   const area = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2, list = FX.sliced([[[50, 50], [1, 0.3]], [[40, 60], [-0.2, 1]], [[70, 20], [1, 1]]]); assert.ok(list.length > 4 && Math.abs(list.reduce((s, q) => s + area(q.pts), 0) - 10000) < 1e-6); // the pieces are the whole portrait, no more and no less
 });
 test('the last blow is the hit that takes the loser to 0, whatever comes after it', async () => {
@@ -156,7 +156,7 @@ test('the last blow is the hit that takes the loser to 0, whatever comes after i
 test('a match asks for its own cards and what they can make, each once, and nothing else', async () => {
   const L = await import(new URL('src/match/loadout.js', client)), starters = Object.keys(D.HEROES).filter((h) => D.HEROES[h].deck);
   let most = 0; for (const a of starters) for (const b of starters) {
-    const g = E.createGame({ cards: D.CARDS, heroes: D.HEROES, quests: D.QUESTS, kafra: D.KAFRA_POOLS, hero0: a, hero1: b, seed: 5 }), ids = (l) => l.map((c) => c.id), hands = g.players.map((p) => ids(p.hand)), p = L.matchLoadout({ decks: g.players.map((q) => ids(q.deck)), hands, cards: g.cards, quests: g.quests, jobCardId: E.jobCardId }), all = [...p.first, ...p.deck, ...p.made];
+    const g = E.createGame({ cards: D.CARDS, heroes: D.HEROES, quests: D.QUESTS, lodestar: D.LODESTAR_POOLS, hero0: a, hero1: b, seed: 5 }), ids = (l) => l.map((c) => c.id), hands = g.players.map((p) => ids(p.hand)), p = L.matchLoadout({ decks: g.players.map((q) => ids(q.deck)), hands, cards: g.cards, quests: g.quests, jobCardId: E.jobCardId }), all = [...p.first, ...p.deck, ...p.made];
     assert.equal(new Set(all).size, all.length); for (const q of g.players) for (const id of [...ids(q.hand), ...ids(q.deck)]) assert.ok(p.first.includes(id) || p.deck.includes(id), id); for (const id of hands.flat()) assert.ok(p.first.includes(id)); most = Math.max(most, all.length);
   }
   assert.ok(most < 110, `at most ${most} of ${Object.keys(D.CARDS).length} cards`);
@@ -193,7 +193,7 @@ test('breakable scenery: what breaks, when the crew comes, and that a new blow d
   const SPOTS = { aldermere: ['water', 'rose', 'rune_lantern', 'brazier'], candlewick_court: ['book', 'gate', 'gems', 'rubble'], the_long_stair: ['bell', 'gems', 'brazier', 'gate'] };
   for (const [b, ks] of Object.entries(SPOTS)) { for (const k of ks) { const p = W.propAt(b, k); assert.ok(p, `${b} ${k}`); assert.ok(fs.existsSync(new URL(`public/assets/toys/wreck_${p}.webp`, client)), p); assert.match(toys, new RegExp(`k: '${k}', x:`)); assert.match(rec, new RegExp(`kind === '${k}_b'`)); } assert.equal(Object.values(W.PROPS[b]).filter((p) => p.spotKey).length, 4, b); }
   for (const [b, ps] of Object.entries(W.PROPS)) for (const [k, p] of Object.entries(ps)) { const [x, y, w] = p.box || [p.x, p.y, 0]; assert.ok(p.x >= x && p.x <= x + (w || 1) && p.y >= y && p.y <= y + (w || 1), `${b} ${k}: it breaks where its picture is`); if (p.mendSfx) assert.match(snd, new RegExp(`\\b${p.mendSfx}: \\(a, t`), p.mendSfx); }
-  assert.doesNotMatch(toys + JSON.stringify(W.PROPS), /toy_lantern|toy_poring|"lantern":/, 'the lantern and the pink Mossling were taken off the boards');
+  assert.doesNotMatch(toys + JSON.stringify(W.PROPS), /toy_lantern|"lantern":/, 'the lantern and the pink Mossling were taken off the boards');
   assert.equal(W.propAt('aldermere', 'book'), null); for (const f of ['src/match/match.js', 'src/classic/stage/wreck.js']) for (const m of fs.readFileSync(new URL(f, client), 'utf8').matchAll(/'(crew_\w+)'/g)) assert.ok(fs.existsSync(new URL(`public/assets/toys/${m[1]}.webp`, client)), `${f}: ${m[1]}`); assert.match(fs.readFileSync(new URL('src/classic/stage/wreck.js', client), 'utf8'), /X\.toys\.settle\(spec\[k\]\.spotKey\)/, 'a blown-out candle does not hang over the ruins');
 });
 
@@ -203,8 +203,8 @@ test('a keyword sign carries its own size: pages without classic.css (My Collect
 test('every Secret Trap goes off in its own manner, and the event says who set it off and what it was going for', async () => {
   const { createTraps } = await import(new URL('src/classic/fx/traps.js', client)), { MARK } = await import(new URL('src/classic/stage/trap.js', client)), t = createTraps({});
   for (const [id, d] of Object.entries(D.CARDS)) if (d.isSecret) assert.ok(t.trapKnown(id) && MARK[id], id);
-  const g = E.createGame({ cards: D.CARDS, heroes: D.HEROES, quests: D.QUESTS, kafra: D.KAFRA_POOLS, hero0: 'archer', hero1: 'archer', seed: 3 }), m = { uid: g.uid++, id: 'neu_ghoul', side: 0, name: 'Ghoul', atk: 2, hp: 9, maxHp: 9, attacks: 1, sick: false };
-  g.active = 0; g.players[0].board = [m]; g.players[1].secrets = [{ uid: g.uid++, id: 'ar_landmine' }]; g.events.length = 0; E.attack(g, 0, { side: 0, kind: 'minion', uid: m.uid }, { side: 1, kind: 'hero' });
+  const g = E.createGame({ cards: D.CARDS, heroes: D.HEROES, quests: D.QUESTS, lodestar: D.LODESTAR_POOLS, hero0: 'archer', hero1: 'archer', seed: 3 }), m = { uid: g.uid++, id: 'neu_ghoul', side: 0, name: 'Ghoul', atk: 2, hp: 9, maxHp: 9, attacks: 1, sick: false };
+  g.active = 0; g.players[0].board = [m]; g.players[1].secrets = [{ uid: g.uid++, id: 'ar_land_mine' }]; g.events.length = 0; E.attack(g, 0, { side: 0, kind: 'minion', uid: m.uid }, { side: 1, kind: 'hero' });
   const e = g.events.find((x) => x.type === 'secret'); assert.deepEqual([e.on, e.target.uid, e.to], ['hero_attacked', m.uid, { side: 1, kind: 'hero' }]);
 });
 
@@ -226,8 +226,8 @@ test('a spell that takes shape first: every form belongs to a spell, can be let 
 
 test('the cast bar belongs to spells of the old trades that are not instant', async () => {
   const { CAST } = await import(new URL('src/classic/stage/cast.js', client));
-  for (const [id, s] of Object.entries(CAST)) assert.ok(D.CARDS[id] && D.CARDS[id].type === 'spell' && s > 0 && !/^(jjk|sk|sl|rz)_/.test(id), id);
-  for (const id of ['th_sonic_b', 'ar_arr_show', 'sw_magnum', 'mc_mammon', 'sig_lex_aeterna']) assert.ok(!CAST[id], id);
+  for (const [id, s] of Object.entries(CAST)) assert.ok(D.CARDS[id] && D.CARDS[id].type === 'spell' && s > 0 && !/^(gls|chf|cnd|clk)_/.test(id), id);
+  for (const id of ['th_eightfold_slash', 'ar_falling_arrows', 'sw_blazing_sweep', 'mc_money_talks', 'sig_mark_of_judgment']) assert.ok(!CAST[id], id);
 });
 
 test('Sound off silences the music too, at once, and it goes on from the same place; the built-in tune is written ahead into the audio clock', async () => {
@@ -265,15 +265,15 @@ test('presence: a light blow does not move a healthy Hero, and what a won match 
 
 test('the enemy answers low Health when it can be heard, and only Brutes and Insects growl', async () => {
   const A = await import(new URL('src/classic/stage/aura.js', client)), tribe = (re) => { const c = Object.values(D.CARDS).find((x) => x.type === 'minion' && re.test(x.name)); return c && (c.tribe || c.race); };
-  const NAMES = { boss_pharaoh: 'Pharaoh', boss_baphomet: 'Baphomet', boss_doppel: 'Doppelganger' };
+  const NAMES = { boss_pharaoh_of_ash: 'Pharaoh', boss_baphomet: 'Baphomet', boss_doppelganger: 'Doppelganger' };
   const bosses = Object.entries(D.HEROES).filter(([id]) => /^boss_/.test(id)); assert.equal(bosses.length, 23);
   for (const [id, h] of bosses) { const n = NAMES[id] || h.name.replace(/^Overlord /, ''), r = tribe(new RegExp('^' + n)); assert.ok(r, `${id} ${n}`); assert.equal(A.BEASTS.has(id), ['Brute', 'Insect'].includes(r), `${id} is ${r}`); }
-  const was = globalThis.document, V = { SPEED: 1, closeUp: false, lastG: { players: [{ heroId: 'magician', maxHp: 30 }, { heroId: 'boss_eddga', maxHp: 30 }] } }, made = [];
+  const was = globalThis.document, V = { SPEED: 1, closeUp: false, lastG: { players: [{ heroId: 'magician', maxHp: 30 }, { heroId: 'boss_rakta_ember_tiger', maxHp: 30 }] } }, made = [];
   const node = () => ({ style: {}, classList: { toggle() {} }, appendChild() {}, remove() {}, animate: () => ({ finished: new Promise(() => {}) }) }); globalThis.document = { querySelector: () => null, createElement: () => { const n = node(); made.push(n); return n; } };
   try {
     const a = A.mountAura({ $: () => node(), V, sfx: {}, VFX: {}, centerOf: () => ({ x: 0, y: 0 }), rootEl: node() }), hit = (hp0, amt) => a.hit({ ref: { kind: 'hero', side: 1 }, amt, hp0, hp: hp0 - amt }, false), said = () => a.state().said;
     hit(30, 7); assert.equal(said(), 1); hit(12, 6); assert.equal(said(), 1, 'one word a turn'); a.turn(); hit(6, 1); assert.equal(said(), 2, 'the word that was not heard comes next time'); a.turn(); hit(5, 1); assert.equal(said(), 2, 'once');
-    a.turn(); hit(14, 7); assert.equal(said(), 3, 'healed and brought low again'); assert.equal(made.at(-1).textContent, '!!!'); V.lastG.players[1].heroId = 'boss_dark_lord'; a.turn(); hit(30, 7); assert.notEqual(made.at(-1).textContent, 'Grrr!');
+    a.turn(); hit(14, 7); assert.equal(said(), 3, 'healed and brought low again'); assert.equal(made.at(-1).textContent, '!!!'); V.lastG.players[1].heroId = 'boss_lord_of_the_last_candle'; a.turn(); hit(30, 7); assert.notEqual(made.at(-1).textContent, 'Grrr!');
   } finally { globalThis.document = was; }
 });
 test('the repair crew never waits for an aim that belongs to another board or to a crew that ran', () => {
@@ -281,7 +281,7 @@ test('the repair crew never waits for an aim that belongs to another board or to
 });
 test('a Hero Power is a card like the others: the painted frame of its class, the Overlord frame for a boss', async () => {
   const K = await import(new URL('src/classic/cardSkin.js', client)), g = { heroes: D.HEROES, quests: D.QUESTS }, skin = (id) => K.skinOf(K.powerCard(D.HEROES[id].power, id, g));
-  for (const [id, want] of [['shadowmonarch', 'shadowmonarch'], ['novice', 'novice'], ['knight', 'swordsman'], ['rune_knight', 'swordsman'], ['royal_guard', 'swordsman'], ['shadow_chaser', 'thief'], ['genetic', 'merchant'], ['boss_eddga', 'mvp']]) assert.equal(skin(id), want, id);
+  for (const [id, want] of [['grave_conductor', 'grave_conductor'], ['novice', 'novice'], ['knight', 'swordsman'], ['dragonblade', 'swordsman'], ['lion_guard', 'swordsman'], ['phantom', 'thief'], ['botanist', 'merchant'], ['boss_rakta_ember_tiger', 'overlord']]) assert.equal(skin(id), want, id);
   for (const id of Object.keys(D.HEROES)) assert.notEqual(skin(id), 'neutral', id);
 });
 test('FORGED FINISHER goes by the weapon in the hand and by the minion whose Deathrattle struck', async () => {
@@ -306,9 +306,19 @@ test('a phone keeps its frames and its sharpness: sheets go up in strips, a film
   const gl = read('src/classic/fx/gl.js'); assert.doesNotMatch(gl, /texImage2D\([^;]*UNSIGNED_BYTE, (atlas|s\.im)\)/, 'never a whole sheet in one frame'); assert.match(gl, /texSubImage2D\(gl\.TEXTURE_2D, 0, 0, y, w, n,/); assert.match(gl, /BITMAP = [^;]*!IS_WEBKIT/);
   // every picture a film blows up to the whole screen has a large version
   const film = read('src/classic/stage/film.js'), ids = [...film.match(/FILM_OF = \{([^}]*)\}/)[1].matchAll(/(\w+): '/g)].map((m) => m[1]), man = JSON.parse(fs.readFileSync(new URL('../../../packages/shared-data/src/assets-manifest.json', import.meta.url), 'utf8')), HD = new Set(man.HD), miss = [];
-  for (const id of ids) { const c = D.CARDS[id]; if (!c) continue; const u = man.CARD_ARTS[c.artKey]; if (u && !/\/soon_/.test(u) && !HD.has(u.split('/').pop())) miss.push(`${id} ${u}`); } for (const c of Object.values(D.CARDS)) { const u = man.CARD_ARTS[c.artKey]; if (c.rarity === 'legend' && ['minion', 'spell'].includes(c.type) && u && !/\/soon_/.test(u) /* a stand-in, tools/make_soon_art.py */ && !HD.has(u.split('/').pop())) miss.push(`cut-in ${c.id} ${u}`); } assert.deepEqual(miss, []); for (const f of ['card_fire.webp', 'card_sig_asura_strike.webp']) assert.ok(fs.existsSync(new URL(`public/assets/hd/${f}`, client)), f);
+  for (const id of ids) { const c = D.CARDS[id]; if (!c) continue; const u = man.CARD_ARTS[c.artKey]; if (u && !/\/soon_/.test(u) && !HD.has(u.split('/').pop())) miss.push(`${id} ${u}`); } for (const c of Object.values(D.CARDS)) { const u = man.CARD_ARTS[c.artKey]; if (c.rarity === 'legend' && ['minion', 'spell'].includes(c.type) && u && !/\/soon_/.test(u) /* a stand-in, tools/make_soon_art.py */ && !HD.has(u.split('/').pop())) miss.push(`cut-in ${c.id} ${u}`); } assert.deepEqual(miss, []); for (const f of ['art_fire_ball.webp', 'art_chimera.webp']) assert.ok(fs.existsSync(new URL(`public/assets/hd/${f}`, client)), f);
 });
 test('pack opening: the five cards on the stair keep off both edges and off each other', () => { // 28 Dec 2026: the fifth card's badge was cut by the right edge of the screen
   const src = fs.readFileSync(new URL('src/ui/meta.js', client), 'utf8'), x = [...src.matchAll(/row5 \.pk-slot\.dealt\[data-idx="\d"\]\{left:([\d.]+)%/g)].map((m) => +m[1]), w = 100 * +src.match(/\(r\.width \* ([\d.]+)\) \/ 188/)[1];
   assert.equal(x.length, 5); assert.ok(x[0] - w / 2 >= 2 && x[4] + w / 2 <= 98); for (let i = 1; i < 5; i++) assert.ok(x[i] - x[i - 1] >= w + 1);
+});
+test('a save of the earlier version comes along once: cards, decks, bosses and wins under their new names, and the old one is left as it was', async () => {
+  const O = await import(new URL('src/store/oldSave.js', client)), ids = JSON.parse(fs.readFileSync(new URL('src/store/oldIds.json', client), 'utf8')), OLD = 'ro_duel_store_v2';
+  const known = new Set([...Object.keys(D.CARDS), ...Object.keys(D.HEROES), 'overlordKills']); assert.deepEqual(Object.values(ids).filter((v) => !known.has(v)), []); assert.ok(Object.keys(ids).length > 380);
+  for (const k of [...Object.keys(D.CARDS), ...Object.keys(D.HEROES), 'gold', 'dust', 'packs', 'collection', 'deckList', 'cards', 'classId', 'normal', 'golden', 'quests', 'stats', 'name']) assert.equal(O.newId(k), k, `${k} is not an old name`);
+  const old = JSON.stringify({ schemaVersion: 2, gold: 777, collection: { sw_magnum: { normal: 1, golden: 1 }, mg_fire_ball: { normal: 2, golden: 0 } }, mvpKills: { boss_ifrit: 3 }, classWins: { mechanic: 4 }, deckList: [{ id: 'd1', name: 'sw_magnum', classId: 'swordsman', cards: { sw_magnum: 2 } }] });
+  box.clear(); box.set(OLD, old); box.set('ro_duel_lang', 'th'); const s = store.loadUnifiedStore();
+  assert.deepEqual([s.schemaVersion, s.gold, s.collection.sw_blazing_sweep, s.collection.mg_fire_ball.normal, s.overlordKills, s.classWins, s.deckList[0].name, s.deckList[0].cards], [3, 777, { normal: 1, golden: 1 }, 2, { boss_ifrit: 3 }, { engineer: 4 }, 'sw_magnum', { sw_blazing_sweep: 2 }]);
+  assert.equal(box.get(OLD), old); s.gold = 5; store.saveUnifiedStore(s); assert.equal(store.loadUnifiedStore().gold, 5, 'read only once');
+  assert.equal(store.importSaveCode(btoa(unescape(encodeURIComponent(old)))).collection.sw_blazing_sweep.golden, 1); box.clear();
 });

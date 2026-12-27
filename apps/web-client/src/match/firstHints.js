@@ -1,7 +1,7 @@
 // Three short hints for a first real match (for players who skipped the lesson): play a card, attack, use the Hero Power.
 // Each one goes away by itself when it has been done. It lies at the bottom left, clear of the rows, and never takes a click, except its x.
 import { L } from './shared.js';
-const KEY = 'ro_first_hints_v1';
+const KEY = 'sb_first_hints';
 export const hintsSeen = () => { try { return !!localStorage.getItem(KEY); } catch { return true; } };
 export function mountFirstHints(g, E) {
   let step = 0, base = { played: g.players[0].played || 0 }, el = document.createElement('div'); el.id = 'firstHints'; el.setAttribute('role', 'status'); (document.getElementById('clsRoot') || document.body).appendChild(el);

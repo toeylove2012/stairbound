@@ -1,0 +1,20 @@
+{
+ "SKILL_SPR": {
+  "firstAid": 0,
+  "blazingSweep": 1,
+  "crossOfLight": 2,
+  "meteor": 3,
+  "glitterFrost": 4,
+  "stormCall": 5,
+  "sanctuary": 6,
+  "allIn": 7,
+  "eightfoldSlash": 8,
+  "robBlind": 9,
+  "moneyTalks": 10,
+  "acidFlask": 11,
+  "fallingArrows": 12,
+  "bulletStorm": 13,
+  "windShuriken": 14,
+  "spiritBarrage": 15
+ }
+}

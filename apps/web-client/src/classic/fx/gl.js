@@ -173,17 +173,17 @@ void main(){
 const TONES = {
   fire: { mul: [0.30, 0.24, 0.21], gray: 1, glow: [1, 0.42, 0.06] }, bullet: { mul: [0.36, 0.3, 0.26], gray: 1, glow: [0.95, 0.5, 0.12] }, ice: { mul: [0.95, 1.4, 1.75], gray: 1, glow: [0.75, 0.95, 1] },
   lightning: { mul: [0.4, 0.42, 0.55], gray: 1, glow: [0.5, 0.7, 1] }, poison: { mul: [0.55, 0.75, 0.2], gray: 0.9, glow: [0.4, 0.75, 0.08] }, shadow: { mul: [0.42, 0.2, 0.62], gray: 0.9, glow: [0.6, 0.2, 0.95] },
-  asura: { mul: [1.5, 1.05, 0.5], gray: 0.8, glow: [1, 0.78, 0.25] }, holy: { mul: [1.9, 1.7, 1.15], gray: 0.5, glow: [1, 0.85, 0.4] }, stone: { mul: [0.74, 0.7, 0.66], gray: 0.85, glow: [0.34, 0.31, 0.27] }
+  allIn: { mul: [1.5, 1.05, 0.5], gray: 0.8, glow: [1, 0.78, 0.25] }, holy: { mul: [1.9, 1.7, 1.15], gray: 0.5, glow: [1, 0.85, 0.4] }, stone: { mul: [0.74, 0.7, 0.66], gray: 0.85, glow: [0.34, 0.31, 0.27] }
 };
 const RIMS = { gold: [0.97, 0.84, 0.42], taunt: [1, 0.88, 0.35], loc: [0.37, 0.86, 0.83], plain: [0.71, 0.55, 0.32] };
 
 export const K = { flame: 0, smoke: 1, glow: 2, streak: 3, ring: 4, ball: 5, shard: 6, slash: 7, rune: 8, pillar: 9, bolt: 10, star: 11, rock: 12, bubble: 13, leaf: 14, sigil: 15, chevron: 16, ice: 17, mace: 18, chain: 19, shuriken: 20, hammer: 21, moon: 22, sprite: 23, hole: 24 };
 export const SPR = { storm: 0, blast: 1, bolt: 2, flail: 3, wind: 4, cross: 5, dark: 6, venom: 7, // cells of vfx_atlas.webp (4 x 2)
-  blue: 8, red: 9, purple: 10, blackFlash: 11, dismantle: 12, cleave: 13, fuga: 14, worldSlash: 15 }; // two more rows, only loaded when a the Glasswright / the Infernal Chef card is around
-export const EXTRA = ['vfx_jjk_blue', 'vfx_jjk_red', 'vfx_jjk_purple', 'vfx_jjk_black_flash', 'vfx_sk_dismantle', 'vfx_sk_cleave', 'vfx_sk_fuga', 'vfx_sk_world_slash']; // in cell order
-export const SL = Object.fromEntries(['arise', 'daily_quest', 'kasaka_fang', 'shadow_infantry', 'stealth', 'shadow_exchange', 'vital_strike', 'knight_killer', 'tank', 'iron', 'mutilate', 'rulers_authority', 'tusk', 'igris', 'kaisel', 'beru', 'kamish_wrath', 'bellion', 'monarchs_domain'].map((k, i) => [k, 96 + i])); // cells of vfx_sl_atlas.webp (4 x 5, tools/make_sl_sheet.py)
+  blue: 8, red: 9, purple: 10, suddenFlare: 11, diceCut: 12, cleave: 13, flambe: 14, lastCut: 15 }; // two more rows, only loaded when a Glasswright / the Infernal Chef card is around
+export const EXTRA = ['vfx_cobalt_pour', 'vfx_ruby_pour', 'vfx_prism_ray', 'vfx_sudden_flare', 'vfx_dice_cut', 'vfx_slice_web', 'vfx_flambe', 'vfx_last_cut']; // in cell order
+export const MUS = Object.fromEntries(['downbeat', 'rehearsal', 'rusty_bow', 'bone_fiddlers', 'stealth', 'changing_seats_art', 'sharp_note_art', 'drumsticks', 'tank', 'iron', 'mutilate', 'grand_pause_art', 'organist', 'first_violin', 'bellows', 'locust_tenor', 'last_baton', 'choirmaster', 'symphony_art'].map((k, i) => [k, 96 + i])); // cells of vfx_music_atlas.webp (4 x 5, tools/make_music_sheet.py)
 export const MV = Object.fromEntries(['condor', 'nue', 'snake', 'cart', 'tatami', 'vknife', 'kunai', 'arrow', 'spear', 'holysword', 'jaw', 'vine', 'fangs', 'note', 'feather', 'scope'].map((k, i) => [k, 64 + i])); // cells of vfx_moves_atlas.webp (tools/make_move_sheet.py)
-export const RO = Object.fromEntries(['firstAid', 'magnumBreak', 'grandCross', 'meteor', 'diamondDust', 'vermilion', 'sanctuary', 'asura', 'sonicBlow', 'stripShadow', 'mammonite', 'acidBomb', 'arrowShower', 'desperado', 'huumaShuriken', 'soulEsma'].map((k, i) => [k, 32 + i])); // cells of vfx_ro_atlas.webp
+export const SKL = Object.fromEntries(['firstAid', 'blazingSweep', 'crossOfLight', 'meteor', 'glitterFrost', 'stormCall', 'sanctuary', 'allIn', 'eightfoldSlash', 'robBlind', 'moneyTalks', 'acidFlask', 'fallingArrows', 'bulletStorm', 'windShuriken', 'spiritBarrage'].map((k, i) => [k, 32 + i])); // cells of vfx_skills_atlas.webp
 export const WIPE = 16; // SPR.x + WIPE: the picture is drawn stroke by stroke
 // name -> [core, mid, edge]
 const PALETTES = {

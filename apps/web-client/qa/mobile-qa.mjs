@@ -1,4 +1,4 @@
-// Mobile UI & touch QA for RO Card Duel (Playwright, Chromium).
+// Mobile UI & touch QA for SB Title Duel (Playwright, Chromium).
 // Usage: serve a build (vite preview / any static server) and run
 //   QA_URL=http://localhost:4173/ node apps/web-client/qa/mobile-qa.mjs
 // PLAYWRIGHT=/path/to/playwright/index.mjs overrides where Playwright is loaded from.
@@ -11,7 +11,7 @@
 //   4. phone battlefield: no black side bars; docked and expanded hand in the classic proportions (0.135 / 0.237 of the screen height) + X/Y crystal; + vertical
 //      mana tray; touch-hold peek (~74% of the screen) lighting the crystals it costs; slide = other card; drag up = play;
 //      enemy plays revealed big on the left; History tiles open the full card
-//   6. 21:9 boards (all 3, QA hook localStorage ro_qa_board): edge to edge, no vertical crop on >= 16:9, Heroes in their
+//   6. 21:9 boards (all 3, QA hook localStorage sb_qa_board): edge to edge, no vertical crop on >= 16:9, Heroes in their
 //      alcoves, END TURN on the oval (QA_BOARDS=0 skips)
 //   5. desktop: hand at the bottom centre under your Hero (covers nothing, names and numbers in sight), the hovered card at least 180px wide and wholly on screen + horizontal 10-crystal mana bar; Choose Your Deck = 3x3 horizontal banner book
 const pw = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -58,7 +58,7 @@ const boxOf = (page, s) => page.evaluate((s) => { const e = document.querySelect
 const intersects = (a, b) => a && b && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
 
 // ---- death in place, History pairs, hidden enemy Secret, spell wind-up, board keywords (needs window.__T) ----
-const returning = (p) => p.addInitScript(() => { try { localStorage.setItem('ro_qa_first', '0'); localStorage.setItem('ro_qa_no_tutorial', '1'); localStorage.removeItem('ro_match_v1'); } catch {} }); // no welcome window on the fresh saves used here
+const returning = (p) => p.addInitScript(() => { try { localStorage.setItem('sb_qa_first', '0'); localStorage.setItem('sb_qa_no_tutorial', '1'); localStorage.removeItem('sb_match'); } catch {} }); // no welcome window on the fresh saves used here
 let expectMissing = false; // the broken-art test requests a missing file on purpose
 // the VS + coin opening runs first (about 3 s), then the Mulligan cards fly in: wait until they rest
 async function mullReady(page) { await page.waitForSelector('#mullOk', { timeout: 12000 }).catch(() => fail(page.viewportSize(), 'mulligan', 'the Mulligan never opened after the VS opening')); await page.waitForTimeout(900); }
@@ -67,7 +67,7 @@ async function uxChecks(page, vp) {
   const errBefore = failures.length;
   const mk = (side, id) => `(() => { const T = window.__T, g = T.g, d = g.cards['${id}']; const m = { uid: g.uid++, id: '${id}', side: ${side}, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, taunt: !!d.taunt, shield: false, charge: false, rush: !!d.rush, lifesteal: false, cleave: false, thorns: 0, poison: false, stealth: false, windfury: false, spellDmg: 0, spellGrow: false, frozen: false, silenced: false, dr: d.deathrattle || null, sick: false, attacks: 1, refine: 0, durability: 0, cooldown: 0 }; g.players[${side}].board.push(m); return m.uid; })()`;
   await page.evaluate(() => { const T = window.__T; for (const p of T.g.players) p.board.length = 0; T.g.players[0].secrets.length = 0; T.render(); });
-  const a = await page.evaluate(mk(0, 'rz_felt')), v = await page.evaluate(mk(1, 'rz_tok_wisp')), w = await page.evaluate(mk(1, 'rz_tok_wisp'));
+  const a = await page.evaluate(mk(0, 'clk_pocketwatch_thief')), v = await page.evaluate(mk(1, 'tok_candle_wisp')), w = await page.evaluate(mk(1, 'tok_candle_wisp'));
   await page.evaluate(() => window.__T.render()); await page.waitForTimeout(900);
   const relBox = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel), h = document.querySelector('#hero-1 .hero-frame'); if (!e || !h) return null; const r = e.getBoundingClientRect(), q = h.getBoundingClientRect(); return { x: r.left - q.left, y: r.top - q.top, w: r.width, h: r.height }; }, sel);
   // 1) board keywords: a Last Breath + Rush minion lists both (same extractor as the hand)
@@ -75,7 +75,7 @@ async function uxChecks(page, vp) {
     const r = await boxOf(page, `.minion[data-uid="${a}"]`);
     await page.mouse.move(5, 5); await page.mouse.move(r.x + r.w / 2, r.y + r.h / 2, { steps: 6 }); await page.waitForTimeout(500);
     const t = await page.evaluate(() => (document.querySelector('#preview.on') || {}).textContent || '');
-    if (!/Last Breath|เสียงสุดท้าย/.test(t) || !/Rush|จู่โจม/.test(t)) fail(vp, 'keywords', 'board hover on Felt does not list Last Breath + Rush: ' + t.slice(0, 120));
+    if (!/Last Breath|เสียงสุดท้าย/.test(t) || !/Rush|จู่โจม/.test(t)) fail(vp, 'keywords', 'board hover on Pocketwatch Thief does not list Last Breath + Rush: ' + t.slice(0, 120));
     await page.mouse.move(5, 5); await page.waitForTimeout(200);
   }
   // 2+3) attack -> damage -> death: the corpse appears exactly where the minion was and dissolves in place
@@ -131,18 +131,18 @@ async function uxChecks(page, vp) {
   if (!/\(\?\)/.test(sec)) fail(vp, 'secret', 'hidden enemy Secret tile reads: ' + sec);
   // 5) spell: wind-up before it resolves (a no-damage spell still takes a readable beat: about 700 ms by design, 600 leaves room for timer jitter and still catches a lost wind-up)
   const t0 = Date.now();
-  await page.evaluate(() => { const T = window.__T; T.g.events.push({ type: 'play', side: 0, id: 'rz_true_plan', target: null }); T.afterAction(); });
+  await page.evaluate(() => { const T = window.__T; T.g.events.push({ type: 'play', side: 0, id: 'clk_long_plan', target: null }); T.afterAction(); });
   await page.waitForFunction(() => window.__T.st.pendingFx === 0, null, { timeout: 8000 }).catch(() => fail(vp, 'spell', 'spell play never finished'));
-  const ms = Date.now() - t0, spd = await page.evaluate(() => localStorage.getItem('ro_duel_speed_v2') === '2' ? 2 : 1);
+  const ms = Date.now() - t0, spd = await page.evaluate(() => localStorage.getItem('sb_speed') === '2' ? 2 : 1);
   if (ms * spd < 600) fail(vp, 'spell', `spell resolved in ${ms}ms (no wind-up beat)`);
   // ---- game feel: AoE sweep, barrage cadence, stacked float text, stat bump, trap reveal class ----
-  const e1 = await page.evaluate(mk(1, 'rz_tok_wisp')), e2 = await page.evaluate(mk(1, 'rz_tok_wisp')), e3 = await page.evaluate(mk(1, 'rz_tok_wisp'));
+  const e1 = await page.evaluate(mk(1, 'tok_candle_wisp')), e2 = await page.evaluate(mk(1, 'tok_candle_wisp')), e3 = await page.evaluate(mk(1, 'tok_candle_wisp'));
   await page.evaluate(() => window.__T.render()); await page.waitForTimeout(500);
-  const spdF = await page.evaluate(() => (localStorage.getItem('ro_duel_speed_v2') === '2' ? 2 : 1));
+  const spdF = await page.evaluate(() => (localStorage.getItem('sb_speed') === '2' ? 2 : 1));
   const timed = async (fn, arg) => { const t0 = Date.now(); await page.evaluate(fn, arg); await page.waitForFunction(() => window.__T.st.pendingFx === 0, null, { timeout: 12000 }).catch(() => fail(vp, 'feel', 'chain never finished')); return (Date.now() - t0) * spdF; };
-  const aoe = await timed((u) => { const T = window.__T; T.g.events.push({ type: 'play', side: 0, id: 'rz_el_minya', target: null }, ...u.map((uid) => ({ type: 'dmg', ref: { side: 1, kind: 'minion', uid }, amt: 1 }))); T.afterAction(); }, [e1, e2, e3]);
+  const aoe = await timed((u) => { const T = window.__T; T.g.events.push({ type: 'play', side: 0, id: 'clk_shattered_dial', target: null }, ...u.map((uid) => ({ type: 'dmg', ref: { side: 1, kind: 'minion', uid }, amt: 1 }))); T.afterAction(); }, [e1, e2, e3]);
   if (aoe > 2300 * SLOW) fail(vp, 'feel', `AoE spell on 3 minions took ${aoe}ms (sequential projectiles?)`);
-  const bar = await timed((u) => { const T = window.__T; const hits = [u[0], u[1], u[0], u[2], u[1], u[0]]; T.g.events.push({ type: 'play', side: 0, id: 'rz_final_loop', target: null }, ...hits.map((uid) => ({ type: 'dmg', ref: { side: 1, kind: 'minion', uid }, amt: 1 }))); T.afterAction(); }, [e1, e2, e3]);
+  const bar = await timed((u) => { const T = window.__T; const hits = [u[0], u[1], u[0], u[2], u[1], u[0]]; T.g.events.push({ type: 'play', side: 0, id: 'clk_thirteenth_strike', target: null }, ...hits.map((uid) => ({ type: 'dmg', ref: { side: 1, kind: 'minion', uid }, amt: 1 }))); T.afterAction(); }, [e1, e2, e3]);
   if (bar - 980 > 2900 * SLOW) fail(vp, 'feel', `6-hit barrage took ${bar}ms (should be ~140ms per missile after the 980ms Legendary cut-in)`);
   const fl = await page.evaluate((u) => { const T = window.__T; T.g.events.push({ type: 'dmg', ref: { side: 1, kind: 'minion', uid: u }, amt: 2, weak: true }); T.afterAction();
     return new Promise((res) => setTimeout(() => { const f = [...document.querySelectorAll('#fx .float')].map((x) => parseFloat(x.style.top)); res(f); }, 120)); }, e1);
@@ -156,7 +156,7 @@ async function uxChecks(page, vp) {
   if (weakN !== 1) fail(vp, 'feel', `a 4-damage WEAK hit shows ${weakN} WEAK! labels`);
   const bump = await page.evaluate((u) => { const T = window.__T, f = T.E.findMinion(T.g, u); f.m.atk += 2; T.render(); const b = document.querySelector(`.minion[data-uid="${u}"] .badge.atk`); return !!(b && b.getAnimations().length); }, e2);
   if (!bump) fail(vp, 'feel', 'Attack badge did not pop after a buff');
-  const trap = await timed(() => { const T = window.__T; T.g.events.push({ type: 'secret', side: 0, id: 'ar_landmine' }); T.afterAction();
+  const trap = await timed(() => { const T = window.__T; T.g.events.push({ type: 'secret', side: 0, id: 'ar_land_mine' }); T.afterAction();
     window.__trapCls = null; const iv = setInterval(() => { const c = document.querySelector('#trCardWrap .card'); if (c) { window.__trapCls = c.className; clearInterval(iv); } }, 30); });
   const trapCls = await page.evaluate(() => window.__trapCls);
   // Lifesteal attack -> heal: the pink bolt path runs without errors (page errors fail the run)
@@ -164,7 +164,7 @@ async function uxChecks(page, vp) {
     g.events.push({ type: 'attack', from: { side: 0, kind: 'minion', uid: a.uid }, to: { side: 1, kind: 'minion', uid: u.t } }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u.t }, amt: 1 }, { type: 'heal', ref: { side: 0, kind: 'hero' }, amt: 1 }); T.afterAction(); }, { a: -1, t: e2 });
   // ---- a drawn card never shows in hand before its draw animation lands it ----
   const pd = await page.evaluate(async () => {
-    const T = window.__T, P = T.g.players[0]; const c1 = { uid: T.g.uid++, id: 'rz_tok_wisp' }, c2 = { uid: T.g.uid++, id: 'rz_tok_wisp' }; P.hand.push(c1, c2);
+    const T = window.__T, P = T.g.players[0]; const c1 = { uid: T.g.uid++, id: 'tok_candle_wisp' }, c2 = { uid: T.g.uid++, id: 'tok_candle_wisp' }; P.hand.push(c1, c2);
     T.g.events.push({ type: 'draw', side: 0, id: c1.id, uid: c1.uid }, { type: 'draw', side: 0, id: c2.id, uid: c2.uid }); T.afterAction(); T.render(); // an extra render right away must not reveal them
     const vis = (u) => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? getComputedStyle(e).visibility : 'none'; };
     const early = [vis(c1.uid), vis(c2.uid)]; await new Promise((r) => setTimeout(r, 300)); const mid = vis(c2.uid);
@@ -174,7 +174,7 @@ async function uxChecks(page, vp) {
   if (pd.late.some((v) => v !== 'visible')) fail(vp, 'draw', `drawn card never revealed in hand: ${JSON.stringify(pd.late)}`);
   // ---- VFX: decals appear on impact, the stage dims for an AoE, and the loop sleeps when everything has faded ----
   const vx = await page.evaluate(async (u) => { const T = window.__T, V = T.S.VFX; if (!V || !V.stats) return null;
-    T.g.events.push({ type: 'play', side: 0, id: 'sig_meltdown', target: null }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u[0] }, amt: 1 }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u[1] }, amt: 1 }); T.afterAction();
+    T.g.events.push({ type: 'play', side: 0, id: 'sig_melt_the_blade', target: null }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u[0] }, amt: 1 }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u[1] }, amt: 1 }); T.afterAction();
     let decals = 0, dim = 0; for (let k = 0; k < 80 && (T.st.pendingFx || k < 10); k++) { const s = V.stats(); decals = Math.max(decals, s.decals); dim = Math.max(dim, s.dim); await new Promise((r) => setTimeout(r, 40)); }
     let idle = false; for (let k = 0; k < 80 && !idle; k++) { idle = V.stats().idle; if (!idle) await new Promise((r) => setTimeout(r, 50)); }
     return { decals, dim, idle }; }, [e1, e3]);
@@ -197,26 +197,26 @@ async function uxChecks(page, vp) {
   // ---- minion / secret / deathrattle damage has VFX too; snappy draw; fanned shuffle; sync-decoded reveals ----
   const fx0 = await page.evaluate(() => Object.assign({ aoe: 0, proj: 0 }, window.__T.S.fxStats));
   // Rem-style Arrival hitting all enemy minions -> one AoE sweep
-  await timed((u) => { const T = window.__T, g = T.g, d = g.cards.rz_rem; const m = { uid: g.uid++, id: 'rz_rem', side: 0, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, attacks: 0, sick: true }; g.players[0].board.push(m);
-    T.g.events.push({ type: 'play', side: 0, id: 'rz_rem', target: null }, { type: 'summon', uid: m.uid }, ...u.map((uid) => ({ type: 'dmg', ref: { side: 1, kind: 'minion', uid }, amt: 1 }))); T.afterAction(); }, [e1, e2, e3]);
+  await timed((u) => { const T = window.__T, g = T.g, d = g.cards.clk_pendulum_wrecker; const m = { uid: g.uid++, id: 'clk_pendulum_wrecker', side: 0, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, attacks: 0, sick: true }; g.players[0].board.push(m);
+    T.g.events.push({ type: 'play', side: 0, id: 'clk_pendulum_wrecker', target: null }, { type: 'summon', uid: m.uid }, ...u.map((uid) => ({ type: 'dmg', ref: { side: 1, kind: 'minion', uid }, amt: 1 }))); T.afterAction(); }, [e1, e2, e3]);
   // single-target Battlecry -> a projectile from the minion
-  await timed((u) => { const T = window.__T, g = T.g, d = g.cards.mc_hammer_f; const m = { uid: g.uid++, id: 'mc_hammer_f', side: 0, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, attacks: 0, sick: true }; g.players[0].board.push(m);
-    T.g.events.push({ type: 'play', side: 0, id: 'mc_hammer_f', target: { side: 1, kind: 'minion', uid: u } }, { type: 'summon', uid: m.uid }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u }, amt: 1 }); T.afterAction(); }, e1);
-  // Crusch lifts the minion she hits off the board (stage/film.js, lift): afterwards it stands there again
-  await timed((u) => { const T = window.__T, g = T.g, d = g.cards.rz_crusch; const m = { uid: g.uid++, id: 'rz_crusch', side: 0, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, attacks: 0, sick: true }; g.players[0].board.push(m);
-    T.g.events.push({ type: 'play', side: 0, id: 'rz_crusch', target: { side: 1, kind: 'minion', uid: u } }, { type: 'summon', uid: m.uid }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u }, amt: 3 }); T.afterAction(); }, e1);
-  await page.waitForFunction(() => !document.querySelector('#ultFilm'), null, { timeout: 20000 }).catch(() => fail(vp, 'film', 'the film of Crusch never ended'));
-  if (await page.evaluate(() => [...document.querySelectorAll('.minion')].some((e) => e.style.opacity === '0'))) fail(vp, 'film', 'the minion Crusch lifted did not come back');
+  await timed((u) => { const T = window.__T, g = T.g, d = g.cards.mc_bram_master_smith; const m = { uid: g.uid++, id: 'mc_bram_master_smith', side: 0, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, attacks: 0, sick: true }; g.players[0].board.push(m);
+    T.g.events.push({ type: 'play', side: 0, id: 'mc_bram_master_smith', target: { side: 1, kind: 'minion', uid: u } }, { type: 'summon', uid: m.uid }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u }, amt: 1 }); T.afterAction(); }, e1);
+  // Minute-Hand Duelist lifts the minion she hits off the board (stage/film.js, lift): afterwards it stands there again
+  await timed((u) => { const T = window.__T, g = T.g, d = g.cards.clk_minute_hand_duelist; const m = { uid: g.uid++, id: 'clk_minute_hand_duelist', side: 0, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, attacks: 0, sick: true }; g.players[0].board.push(m);
+    T.g.events.push({ type: 'play', side: 0, id: 'clk_minute_hand_duelist', target: { side: 1, kind: 'minion', uid: u } }, { type: 'summon', uid: m.uid }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u }, amt: 3 }); T.afterAction(); }, e1);
+  await page.waitForFunction(() => !document.querySelector('#ultFilm'), null, { timeout: 20000 }).catch(() => fail(vp, 'film', 'the film of Minute-Hand Duelist never ended'));
+  if (await page.evaluate(() => [...document.querySelectorAll('.minion')].some((e) => e.style.opacity === '0'))) fail(vp, 'film', 'the minion Minute-Hand Duelist lifted did not come back');
   // a trap goes off where it was sprung (stage/trap.js); an Arrival's damage still flies
-  await timed((u) => { const T = window.__T; T.g.events.push({ type: 'secret', side: 0, id: 'gs_mine_tr' }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u }, amt: 1 }); T.afterAction(); }, e2);
+  await timed((u) => { const T = window.__T; T.g.events.push({ type: 'secret', side: 0, id: 'gs_mine_trap' }, { type: 'dmg', ref: { side: 1, kind: 'minion', uid: u }, amt: 1 }); T.afterAction(); }, e2);
   const fx1 = await page.evaluate(() => Object.assign({ aoe: 0, proj: 0 }, window.__T.S.fxStats));
   if (fx1.aoe - fx0.aoe < 1) fail(vp, 'minion fx', 'Rem hitting all enemy minions showed no AoE sweep');
   if (fx1.proj - fx0.proj < 1) fail(vp, 'minion fx', 'Battlecry damage fired no projectile'); if ((fx1.trap || 0) - (fx0.trap || 0) < 1) fail(vp, 'minion fx', 'the trap did not go off');
   // draw: ~940ms per card at 1x
-  const drawMs = await timed(() => { const T = window.__T, P = T.g.players[0]; const c = { uid: T.g.uid++, id: 'rz_tok_wisp' }; P.hand.push(c); T.g.events.push({ type: 'draw', side: 0, id: c.id, uid: c.uid }); T.afterAction(); });
+  const drawMs = await timed(() => { const T = window.__T, P = T.g.players[0]; const c = { uid: T.g.uid++, id: 'tok_candle_wisp' }; P.hand.push(c); T.g.events.push({ type: 'draw', side: 0, id: c.id, uid: c.uid }); T.afterAction(); });
   if (drawMs > 1350 * SLOW) fail(vp, 'draw', `one draw took ${drawMs}ms (target ~940ms)`);
   // shuffle 3: a clear fan, and the cards enter the deck one by one
-  const shuf = await page.evaluate(async () => { const T = window.__T; T.g.events.push({ type: 'shuffle', side: 0, id: 'rz_tok_wisp', count: 3 }); T.afterAction();
+  const shuf = await page.evaluate(async () => { const T = window.__T; T.g.events.push({ type: 'shuffle', side: 0, id: 'tok_candle_wisp', count: 3 }); T.afterAction();
     let xs = null; const counts = [];
     for (let k = 0; k < 120; k++) { const els = [...document.querySelectorAll('#drawLayer .dl-card')]; if (els.length === 3) { const at = els.map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }), gap = (l) => Math.min(...l.slice(1).map((x, i) => Math.abs(x - l[i]))); if (!xs || gap(at) > gap(xs)) xs = at; } /* the fan at its widest */ const live = els.filter((e) => e.getAnimations().length && +getComputedStyle(e).opacity > 0.05).length; counts.push(live); if (k > 15 && !els.length) break; await new Promise((r) => setTimeout(r, 25)); }
     return { xs, distinct: [...new Set(counts)].length }; });
@@ -224,7 +224,7 @@ async function uxChecks(page, vp) {
   const gapPx = shuf.xs ? Math.min(...shuf.xs.slice(1).map((x, i) => Math.abs(x - shuf.xs[i]))) : 0;
   if (!shuf.xs || gapPx < 55) fail(vp, 'shuffle', `3 shuffled cards are not fanned (min gap ${gapPx.toFixed(0)}px on screen)`);
   // reveal cards decode synchronously
-  const dec = await page.evaluate(() => { const T = window.__T; T.g.events.push({ type: 'play', side: 1, id: 'rz_tok_wisp', target: null }); T.afterAction(); return new Promise((r) => setTimeout(() => r((document.querySelector('#reveal img') || {}).decoding || 'none'), 200)); });
+  const dec = await page.evaluate(() => { const T = window.__T; T.g.events.push({ type: 'play', side: 1, id: 'tok_candle_wisp', target: null }); T.afterAction(); return new Promise((r) => setTimeout(() => r((document.querySelector('#reveal img') || {}).decoding || 'none'), 200)); });
   await page.waitForFunction(() => window.__T.st.pendingFx === 0, null, { timeout: 8000 }).catch(() => {});
   if (dec !== 'sync') fail(vp, 'art', `reveal image decoding = ${dec}`);
   await page.evaluate(() => { const T = window.__T; for (const p of T.g.players) p.board.length = 0; T.render(); });
@@ -237,7 +237,7 @@ const b = await chromium.launch();
 for (const vp of VIEWPORTS) {
   const ctx = await b.newContext({ viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   // phones run in Thai by default (longest labels); QA_LANG=en for English
-  await ctx.addInitScript((lang) => { try { localStorage.setItem('ro_duel_lang', lang); } catch {} }, process.env.QA_LANG || 'th');
+  await ctx.addInitScript((lang) => { try { localStorage.setItem('sb_lang', lang); } catch {} }, process.env.QA_LANG || 'th');
   const page = await ctx.newPage(); await returning(page);
   page.on('pageerror', (e) => fail(vp, 'page', 'JS error: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !expectMissing && !/fonts\.g|ERR_FAILED/.test(m.text())) fail(vp, 'console', m.text()); });
@@ -388,22 +388,22 @@ for (const vp of VIEWPORTS) {
     if (await page.evaluate(() => document.getElementById('hand').classList.contains('expanded'))) { await page.touchscreen.tap(Math.round(vp.width / 2), Math.round(vp.height * 0.45)); await page.waitForTimeout(400); }
     await handCheck('docked', 0.135);
     // land on one card, slide to its neighbour (Peek shows that one), pull up: the card on show is the card that is played
-    { const at = await page.evaluate(() => { const T = window.__T; if (!T) return null; const g = T.g; g.active = 0; T.st.busy = false; T.st.mode = null; Object.assign(g.players[0], { mana: 10, maxMana: 10, board: [] }); g.players[0].hand = ['neu_hornet', 'neu_desert_wolf', 'neu_ghoul', 'neu_injustice', 'neu_loli_ruri', 'neu_chimera'].map((id) => ({ uid: g.uid++, id })); T.render(); T.S.setHandOpen(true); return true; });
+    { const at = await page.evaluate(() => { const T = window.__T; if (!T) return null; const g = T.g; g.active = 0; T.st.busy = false; T.st.mode = null; Object.assign(g.players[0], { mana: 10, maxMana: 10, board: [] }); g.players[0].hand = ['neu_hornet', 'neu_desert_wolf', 'neu_ghoul', 'neu_vengeful_prisoner', 'neu_duchess_of_thorns', 'neu_chimera'].map((id) => ({ uid: g.uid++, id })); T.render(); T.S.setHandOpen(true); return true; });
       if (at) { await page.waitForTimeout(700); const pos = await page.evaluate(() => [...document.querySelectorAll('#hand .card[data-hand]')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + 14, Math.min(r.top + r.height * 0.4, innerHeight - 10)]; })), [a, b] = [pos[1], pos[3]];
         await touch('touchStart', [a]); await page.waitForTimeout(260); for (let k = 1; k <= 6; k++) { await touch('touchMove', [[a[0] + ((b[0] - a[0]) * k) / 6, a[1]]]); await page.waitForTimeout(30); } await page.waitForTimeout(200); const shown = await page.evaluate(() => __T.S.peeked());
         for (let k = 1; k <= 8; k++) { await touch('touchMove', [[b[0] + ((vp.width / 2 - b[0]) * k) / 8, a[1] - ((a[1] - vp.height * 0.5) * k) / 8]]); await page.waitForTimeout(30); } await touch('touchEnd', []); await page.waitForTimeout(1500);
-        const got = await page.evaluate(() => __T.g.players[0].board.map((m) => m.id)[0]); if (shown !== 3 || got !== 'neu_injustice') fail(vp, 'touch', `slid from card 1 to card 3 and pulled up: Peek showed ${shown}, played ${got}`); else console.log(`  ${vp.width}x${vp.height} touch: the card on show is the card that is played`);
+        const got = await page.evaluate(() => __T.g.players[0].board.map((m) => m.id)[0]); if (shown !== 3 || got !== 'neu_vengeful_prisoner') fail(vp, 'touch', `slid from card 1 to card 3 and pulled up: Peek showed ${shown}, played ${got}`); else console.log(`  ${vp.width}x${vp.height} touch: the card on show is the card that is played`);
         await page.waitForFunction(() => !__T.st.pendingFx, null, { timeout: 15000 }).catch(() => {}); await page.evaluate(() => __T.S.setHandOpen(false)); await page.waitForTimeout(400); } }
     // the Forge of other worlds with a finger: drag the card onto the deck, the hammer falls, the card in hand is its stronger self
-    { await page.evaluate(() => { const T = window.__T, g = T.g; Object.assign(g.players[0], { mana: 7, maxMana: 7, hand: ['neu_ghoul', 'sl_kamish_wrath'].map((id) => ({ uid: g.uid++, id })) }); g.active = 0; T.st.busy = false; T.render(); T.S.setHandOpen(true); T.render(); }); await page.waitForTimeout(800);
+    { await page.evaluate(() => { const T = window.__T, g = T.g; Object.assign(g.players[0], { mana: 7, maxMana: 7, hand: ['neu_ghoul', 'cnd_baton_of_last_nights'].map((id) => ({ uid: g.uid++, id })) }); g.active = 0; T.st.busy = false; T.render(); T.S.setHandOpen(true); T.render(); }); await page.waitForTimeout(800);
       const [a, d] = await page.evaluate(() => { const r = document.querySelector('#hand .card[data-hand="1"]').getBoundingClientRect(), q = document.querySelector('#deck-0').getBoundingClientRect(); return [[r.left + r.width * 0.4, Math.min(r.top + r.height * 0.4, innerHeight - 10)], [q.left + q.width / 2, q.top + q.height / 2]]; });
       await touch('touchStart', [a]); for (let k = 1; k <= 14; k++) { await touch('touchMove', [[a[0] + ((d[0] - a[0]) * k) / 14, a[1] + ((d[1] - a[1]) * k) / 14 - Math.sin((k / 14) * Math.PI) * 70]]); await page.waitForTimeout(30); }
       const lit = await page.evaluate(() => { const r = document.querySelector('#deckForge i').getBoundingClientRect(); return document.querySelector('#deckForge').classList.contains('hot') && r.width > 20 && r.right <= innerWidth + 4; }); await touch('touchEnd', []);
       await page.waitForFunction(() => document.querySelector('.fg-hammer'), null, { timeout: 4000 }).catch(() => {}); const ham = await page.evaluate(() => !!document.querySelector('.fg-hammer img')); await page.waitForFunction(() => !__T.st.pendingFx && !document.querySelector('.fg-card'), null, { timeout: 15000 }).catch(() => {});
-      const r = await page.evaluate(() => ({ hand: __T.g.players[0].hand.map((c) => c.id), mana: __T.g.players[0].mana })); if (!lit || !ham || r.mana !== 5 || r.hand[1] !== 'sl_kamish_wrath_forged') fail(vp, 'forge', `dragged a card onto the deck: ${JSON.stringify({ lit, ham, ...r })}`); else console.log(`  ${vp.width}x${vp.height} touch: a card dragged onto the deck is forged`);
+      const r = await page.evaluate(() => ({ hand: __T.g.players[0].hand.map((c) => c.id), mana: __T.g.players[0].mana })); if (!lit || !ham || r.mana !== 5 || r.hand[1] !== 'cnd_baton_of_last_nights_forged') fail(vp, 'forge', `dragged a card onto the deck: ${JSON.stringify({ lit, ham, ...r })}`); else console.log(`  ${vp.width}x${vp.height} touch: a card dragged onto the deck is forged`);
       await page.evaluate(() => __T.S.setHandOpen(false)); await page.waitForTimeout(400); }
     // the two rows leave each other in peace: a Taunt shield in the lower row never hides the charm at the foot of the upper one
-    { const r = await page.evaluate(async () => { const { g, render, st } = __T, still = () => new Promise((f) => setTimeout(f, 900)); if (st.pendingFx) return null; const keep = g.players.map((p) => p.board), mk = (s, x) => ({ uid: g.uid++, id: 'neu_golem', side: s, name: 'x', atk: 2, hp: 2, maxHp: 2, attacks: 0, sick: true, ...x }); g.players[1].board = [mk(1, { dodge: true })]; g.players[0].board = [mk(0, { taunt: true })]; render(); await still();
+    { const r = await page.evaluate(async () => { const { g, render, st } = __T, still = () => new Promise((f) => setTimeout(f, 900)); if (st.pendingFx) return null; const keep = g.players.map((p) => p.board), mk = (s, x) => ({ uid: g.uid++, id: 'neu_stalactite_golem', side: s, name: 'x', atk: 2, hp: 2, maxHp: 2, attacks: 0, sick: true, ...x }); g.players[1].board = [mk(1, { dodge: true })]; g.players[0].board = [mk(0, { taunt: true })]; render(); await still();
         const q = (s) => document.querySelector(s).getBoundingClientRect(), z = (o) => +getComputedStyle(document.getElementById('board-' + o)).zIndex, ch = q('#board-1 .m-icons'), body = q('#board-0 .m-body'), top = q('#board-1 .m-body'), plate = q('#hero-1 .hero-frame'), out = { above: z(1) > z(0), clear: ch.bottom <= body.top, under: top.top >= plate.bottom - 4, px: [plate.bottom, top.top, ch.bottom, body.top].map(Math.round) }; g.players.forEach((p, i) => { p.board = keep[i]; }); render(); await still(); return out; });
       if (r && !(r.above && r.clear && r.under)) fail(vp, 'board', `the rows cover each other: ${JSON.stringify(r)}`); else if (r) console.log(`  ${vp.width}x${vp.height} board: charms of the upper row stay clear of the shields below`); }
     // long-press a minion on the board: the inspect card is big (>= 40% of the screen even above its longest list) and fully on screen
@@ -430,26 +430,26 @@ for (const vp of VIEWPORTS) {
     { const both = await page.evaluate(() => document.querySelectorAll('#hand .mem-badge').length); if (both) fail(vp, 'hand', 'Memory pill still floats over hand cards'); }
     // Rush by touch: a diagonal drag from the hand to the board plays it; once its animation is over it can hit a minion
     if (await page.evaluate(() => !!window.__T)) {
-      await page.evaluate(() => { const T = window.__T, g = T.g, E = T.E; if (T.st.mull) return; const en = g.players[1], P = g.players[0]; const was = g.active; en.board = []; en.secrets = []; /* the bot may have put down a Taunt with Block 2 or a trap: the hit would land and take nothing */ g.active = 1; en.mana = 10; en.hand.unshift({ uid: 99902, id: 'sw_peco' }); E.playCard(g, 1, 0, null); g.events.length = 0; g.active = was; P.hand.unshift({ uid: 99901, id: 'rz_felt' }); P.mana = Math.max(P.mana, 2); P.maxMana = Math.max(P.maxMana, 2); T.render(); });
+      await page.evaluate(() => { const T = window.__T, g = T.g, E = T.E; if (T.st.mull) return; const en = g.players[1], P = g.players[0]; const was = g.active; en.board = []; en.secrets = []; /* the bot may have put down a Taunt with Block 2 or a trap: the hit would land and take nothing */ g.active = 1; en.mana = 10; en.hand.unshift({ uid: 99902, id: 'sw_young_ridgebird' }); E.playCard(g, 1, 0, null); g.events.length = 0; g.active = was; P.hand.unshift({ uid: 99901, id: 'clk_pocketwatch_thief' }); P.mana = Math.max(P.mana, 2); P.maxMana = Math.max(P.maxMana, 2); T.render(); });
       await page.waitForTimeout(400);
       if (!(await page.evaluate(() => document.getElementById('hand').classList.contains('expanded')))) { const h = await boxOf(page, '#hand .card[data-hand]'); await tap(h.x + h.w / 2, Math.min(h.y + h.h / 2, vp.height - 10)); await page.waitForTimeout(450); }
-      const felt = await page.evaluate(() => { const e = [...document.querySelectorAll('#hand .card[data-hand]')].find((x) => /Pocketwatch/.test(x.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, Math.min(r.top + r.height * 0.55, innerHeight - 14)]; });
+      const pickpocket = await page.evaluate(() => { const e = [...document.querySelectorAll('#hand .card[data-hand]')].find((x) => /Pocketwatch/.test(x.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, Math.min(r.top + r.height * 0.55, innerHeight - 14)]; });
       const bd = await boxOf(page, '#board-0');
       const dragTo = async (a, b) => { await touch('touchStart', [a]); for (let i = 1; i <= 14; i++) { await touch('touchMove', [[a[0] + (b[0] - a[0]) * i / 14, a[1] + (b[1] - a[1]) * i / 14]]); await page.waitForTimeout(16); } await touch('touchEnd', []); };
-      if (felt) await dragTo(felt, [bd.x + bd.w * 0.6, bd.y + bd.h / 2]);
+      if (pickpocket) await dragTo(pickpocket, [bd.x + bd.w * 0.6, bd.y + bd.h / 2]);
       await page.waitForFunction(() => window.__T.st.pendingFx === 0, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300);
-      const rush = await page.evaluate(() => { const e = document.querySelector('#board-0 .minion.rush-ready'); if (!e) return null; const T = window.__T, m = T.E.findMinion(T.g, +e.dataset.uid).m, ts = T.E.minionTargets(T.g, m).filter((x) => x.kind === 'minion'), tg = ts.find((x) => T.E.findMinion(T.g, x.uid).m.id === 'sw_peco') || ts[0]; /* the 2/1 put there above, whatever else is on the board */ const te = tg && document.querySelector(`#board-1 .minion[data-uid="${tg.uid}"]`); if (!te) return null; const r = e.getBoundingClientRect(), t = te.getBoundingClientRect(); return { a: [r.left + r.width / 2, r.top + r.height / 2], t: [t.left + t.width / 2, t.top + t.height / 2], uid: tg.uid, hp: T.E.findMinion(T.g, tg.uid).m.hp }; });
-      if (!rush) fail(vp, 'rush', 'Felt (Rush) dragged diagonally to the board was not played / not ready to attack: ' + JSON.stringify({ felt, st: await page.evaluate(() => ({ act: window.__T.g.active, fx: window.__T.st.pendingFx, busy: window.__T.st.busy, mana: window.__T.g.players[0].mana, hand: window.__T.g.players[0].hand.map((c) => c.id), b0: window.__T.g.players[0].board.map((m) => m.id + (m.sick ? 's' : '')), b1: window.__T.g.players[1].board.length, cls: [...document.querySelectorAll('#board-0 .minion')].map((e) => e.className) })) }));
+      const rush = await page.evaluate(() => { const e = document.querySelector('#board-0 .minion.rush-ready'); if (!e) return null; const T = window.__T, m = T.E.findMinion(T.g, +e.dataset.uid).m, ts = T.E.minionTargets(T.g, m).filter((x) => x.kind === 'minion'), tg = ts.find((x) => T.E.findMinion(T.g, x.uid).m.id === 'sw_young_ridgebird') || ts[0]; /* the 2/1 put there above, whatever else is on the board */ const te = tg && document.querySelector(`#board-1 .minion[data-uid="${tg.uid}"]`); if (!te) return null; const r = e.getBoundingClientRect(), t = te.getBoundingClientRect(); return { a: [r.left + r.width / 2, r.top + r.height / 2], t: [t.left + t.width / 2, t.top + t.height / 2], uid: tg.uid, hp: T.E.findMinion(T.g, tg.uid).m.hp }; });
+      if (!rush) fail(vp, 'rush', 'Pocketwatch Thief (Rush) dragged diagonally to the board was not played / not ready to attack: ' + JSON.stringify({ pickpocket, st: await page.evaluate(() => ({ act: window.__T.g.active, fx: window.__T.st.pendingFx, busy: window.__T.st.busy, mana: window.__T.g.players[0].mana, hand: window.__T.g.players[0].hand.map((c) => c.id), b0: window.__T.g.players[0].board.map((m) => m.id + (m.sick ? 's' : '')), b1: window.__T.g.players[1].board.length, cls: [...document.querySelectorAll('#board-0 .minion')].map((e) => e.className) })) }));
       else {
         await dragTo(rush.a, rush.t); await page.waitForFunction(() => window.__T.st.pendingFx === 0, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300);
         const hp = await page.evaluate((u) => { const f = window.__T.E.findMinion(window.__T.g, u); return f ? f.m.hp : 0; }, rush.uid);
         if (hp >= rush.hp) fail(vp, 'rush', `Rush attack by touch did not hit the 2/1 minion (Health ${rush.hp} -> ${hp})`);
-        else console.log(`  ${vp.width}x${vp.height} rush: diagonal drag plays Felt, Rush attack by touch works`);
+        else console.log(`  ${vp.width}x${vp.height} rush: diagonal drag plays Pocketwatch Thief, Rush attack by touch works`);
       }
     }
-    // Peek on a Returner card: Thai keyword notes (Memory / Contract) beside the giant card, inside the screen
+    // Peek on a Clockwright card: Thai keyword notes (Memory / Contract) beside the giant card, inside the screen
     if (await page.evaluate(() => !!window.__T)) {
-      await page.evaluate(() => { const T = window.__T; T.g.players[0].hand.unshift({ uid: 99903, id: 'rz_echidna' }); T.render(); });
+      await page.evaluate(() => { const T = window.__T; T.g.players[0].hand.unshift({ uid: 99903, id: 'clk_archivist_of_what_ifs' }); T.render(); });
       await page.waitForTimeout(300);
       if (!(await page.evaluate(() => document.getElementById('hand').classList.contains('expanded')))) { const h = await boxOf(page, '#hand .card[data-hand]'); await tap(h.x + h.w / 2, Math.min(h.y + h.h / 2, vp.height - 10)); await page.waitForTimeout(450); }
       const ec = await page.evaluate(() => { const e = [...document.querySelectorAll('#hand .card[data-hand]')].find((x) => /Archivist/.test(x.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, Math.min(r.top + r.height * 0.6, innerHeight - 14)]; });
@@ -490,9 +490,9 @@ for (const vp of VIEWPORTS) {
     await page.mouse.up(); await page.waitForTimeout(250);
     const after = await page.evaluate(() => ({ on: document.getElementById('handPeek').classList.contains('on'), open: document.getElementById('hand').classList.contains('expanded') }));
     if (!after.on || !after.open) fail(vp, 'match', `after the peek: peek ${after.on ? 'shown' : 'hidden'}, hand ${after.open ? 'open' : 'folded'} (want: peek stays, hand open)`); }
-  // a peek with a token card and notes beside it: nothing of it is cut off, by the window or by its own box (Bellion's Grave Cellist was, on the left and below)
+  // a peek with a token card and notes beside it: nothing of it is cut off, by the window or by its own box (Choirmaster's Grave Cellist was, on the left and below)
   { const cut = await page.evaluate(async () => { const T = window.__T, P = T.g.players[0], was = P.hand, out = [], wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-      P.hand = ['neu_golem', 'sl_bellion', 'mg_jupitel', 'sl_bellion'].map((id, i) => ({ uid: 9900 + i, id })); T.render(); await wait(500);
+      P.hand = ['neu_stalactite_golem', 'cnd_choirmaster_of_bones', 'mg_thunder_sphere', 'cnd_choirmaster_of_bones'].map((id, i) => ({ uid: 9900 + i, id })); T.render(); await wait(500);
       for (const i of [1, 3]) { const r = document.querySelector(`#hand .card[data-hand="${i}"]`).getBoundingClientRect(); T.S.peekOff(); for (const f of [0.5, 0.3, 0.15, 0.75]) if (T.S.peeked() !== i) { T.S.peekOff(); T.S.peekAt(r.left + r.width * f, Math.min(innerHeight - 8, r.top + 30)); } await wait(220);
         const e = document.getElementById('handPeek'), aside = e.querySelector('.pk-aside'); if (T.S.peeked() !== i || !aside || !aside.querySelector('.pb-side')) { out.push(`card ${i}: no token card beside the peek`); continue; }
         if (getComputedStyle(aside).overflow !== 'visible') out.push('the box beside the card cuts what stands out of it');
@@ -551,9 +551,9 @@ for (const vp of VIEWPORTS) {
     const errBefore = failures.length;
     await page.evaluate(() => { const T = window.__T, g = T.g, E = T.E, P = g.players[0]; if (g.over) return;
       const m = g.players[1].board[0] || P.board[0];
-      g.events.push({ type: 'shuffle', side: 0, id: 'rz_tok_insignia', count: 1 }, { type: 'shuffle', side: 1, count: 2 }, { type: 'coin', side: 0, kind: 'zeny', n: 1 }, { type: 'weaponbreak', side: 0 }, { type: 'predict', side: 0, n: 2 }, { type: 'memory', side: 0, delta: 1, value: 1 });
+      g.events.push({ type: 'shuffle', side: 0, id: 'tok_stolen_cog', count: 1 }, { type: 'shuffle', side: 1, count: 2 }, { type: 'coin', side: 0, kind: 'crowns', n: 1 }, { type: 'weaponbreak', side: 0 }, { type: 'predict', side: 0, n: 2 }, { type: 'memory', side: 0, delta: 1, value: 1 });
       if (m) g.events.push({ type: 'pop', uid: m.uid }, { type: 'freeze', ref: { kind: 'minion', uid: m.uid, side: m.side } }, { type: 'silence', ref: { kind: 'minion', uid: m.uid, side: m.side } });
-      while (P.hand.length < 10) P.hand.push({ uid: 70000 + P.hand.length, id: 'sw_peco' });
+      while (P.hand.length < 10) P.hand.push({ uid: 70000 + P.hand.length, id: 'sw_young_ridgebird' });
       E.draw(g, 0); E.draw(g, 1); T.afterAction(); });
     await page.waitForFunction(() => window.__T.st.pendingFx === 0, null, { timeout: 15000 }).catch(() => fail(vp, 'fx', 'shuffle / burn / shield-break chain never finished'));
     await page.evaluate(() => { const T = window.__T, P = T.g.players[0]; P.hand.length = Math.min(P.hand.length, 6); T.render(); });
@@ -564,7 +564,7 @@ for (const vp of VIEWPORTS) {
   for (const [name, sel, open, close] of [
     ['Weapon Forge', '#rfBox', () => { const T = window.__T, g = T.g; const id = Object.keys(g.cards).find((i) => g.cards[i].weaponLv), inst = { uid: g.uid++, id, refine: 6, bonusAtk: 6, bonusDur: 0 }; g.players[0].hand.push(inst); T.st.forge = { inst, enriched: false, busy: false, fx: '' }; T.render(); }, () => { const T = window.__T; T.g.players[0].hand.pop(); T.st.forge = null; T.render(); }],
     ['job choice', '.branch-panel', () => { const T = window.__T, g = T.g, q = Object.values(g.quests).find((x) => (x.branches || []).length > 1); g.pending = { type: 'branch', side: 0, quest: q.id, choices: q.branches }; T.render(); }, () => { const T = window.__T; T.g.pending = null; T.render(); }],
-    ['graveyard', '.grave-panel', () => { const T = window.__T; window.__gy = T.g.players[0].graveyard; T.g.players[0].graveyard = ['neu_medusa', 'neu_hornet', 'neu_chimera', 'neu_ghoul', 'neu_violy']; T.st.grave = 'you'; T.render(); }, () => { const T = window.__T; T.g.players[0].graveyard = window.__gy; T.st.grave = null; T.render(); }]
+    ['graveyard', '.grave-panel', () => { const T = window.__T; window.__gy = T.g.players[0].graveyard; T.g.players[0].graveyard = ['neu_medusa', 'neu_hornet', 'neu_chimera', 'neu_ghoul', 'neu_porcelain_violinist']; T.st.grave = 'you'; T.render(); }, () => { const T = window.__T; T.g.players[0].graveyard = window.__gy; T.st.grave = null; T.render(); }]
   ]) {
     await page.evaluate(open); await page.waitForTimeout(350);
     const bad = await page.evaluate((s) => { const e = document.querySelector(s); if (!e) return ['not open']; const out = [], R = e.getBoundingClientRect(); if (R.left < -1 || R.top < -1 || R.right > innerWidth + 1 || R.bottom > innerHeight + 1) out.push(`off screen ${Math.round(R.width)}x${Math.round(R.height)}`);
@@ -598,7 +598,7 @@ if (process.env.QA_DESKTOP !== '0') {
   if (book.ds.some((d) => d.w / d.h < 1.7)) fail(vp, 'choose-deck', 'deck slots are not horizontal banners');
   for (let i = 0; i < book.ds.length; i++) for (let j = i + 1; j < book.ds.length; j++) if (intersects(book.ds[i], book.ds[j])) fail(vp, 'choose-deck', `deck slots ${i} and ${j} overlap`);
   for (const k of ['play', 'back', 'coll', 'modes', 'hero']) if (!book[k]) fail(vp, 'choose-deck', `${k} is not fully on screen`);
-  // Starter Originals: Swordsman + Returner ready on a fresh save; 1 click from an empty slot; Load Starter Original in My Collection
+  // Starter Originals: Swordsman + Clockwright ready on a fresh save; 1 click from an empty slot; Load Starter Original in My Collection
   { const st = await page.evaluate(() => [...document.querySelectorAll('.hp-deck[data-deck]')].map((d) => ({ t: d.querySelector('.hp-dname').textContent, n: d.querySelector('.hp-count').textContent, s: !!d.querySelector('.hp-starter') })));
     for (const nm of ['Starter Swordsman', 'Starter Clockwright']) { const x = st.find((d) => d.t === nm); if (!x || x.n !== '30/30' || !x.s) fail(vp, 'starter', `${nm} is not a ready 30/30 Starter deck (${JSON.stringify(x)})`); }
     await page.click('[data-newslot]'); await page.click('.cs-arch[data-id="ninja"]'); await page.click('#csStarter'); await page.waitForTimeout(600);
@@ -645,9 +645,9 @@ if (process.env.QA_DESKTOP !== '0') {
     const errBefore = failures.length;
     await page.evaluate(() => { const T = window.__T, g = T.g, E = T.E, P = g.players[0]; if (g.over) return;
       const m = g.players[1].board[0] || P.board[0];
-      g.events.push({ type: 'shuffle', side: 0, id: 'rz_tok_insignia', count: 1 }, { type: 'shuffle', side: 1, count: 2 }, { type: 'coin', side: 0, kind: 'zeny', n: 1 }, { type: 'weaponbreak', side: 0 }, { type: 'predict', side: 0, n: 2 }, { type: 'memory', side: 0, delta: 1, value: 1 });
+      g.events.push({ type: 'shuffle', side: 0, id: 'tok_stolen_cog', count: 1 }, { type: 'shuffle', side: 1, count: 2 }, { type: 'coin', side: 0, kind: 'crowns', n: 1 }, { type: 'weaponbreak', side: 0 }, { type: 'predict', side: 0, n: 2 }, { type: 'memory', side: 0, delta: 1, value: 1 });
       if (m) g.events.push({ type: 'pop', uid: m.uid }, { type: 'freeze', ref: { kind: 'minion', uid: m.uid, side: m.side } }, { type: 'silence', ref: { kind: 'minion', uid: m.uid, side: m.side } });
-      while (P.hand.length < 10) P.hand.push({ uid: 70000 + P.hand.length, id: 'sw_peco' });
+      while (P.hand.length < 10) P.hand.push({ uid: 70000 + P.hand.length, id: 'sw_young_ridgebird' });
       E.draw(g, 0); E.draw(g, 1); T.afterAction(); });
     await page.waitForFunction(() => window.__T.st.pendingFx === 0, null, { timeout: 15000 }).catch(() => fail(vp, 'fx', 'shuffle / burn / shield-break chain never finished'));
     await page.evaluate(() => { const T = window.__T, P = T.g.players[0]; P.hand.length = Math.min(P.hand.length, 6); T.render(); });
@@ -658,7 +658,7 @@ if (process.env.QA_DESKTOP !== '0') {
   if (await page.evaluate(() => !!window.__T)) {
     await page.evaluate(() => { const T = window.__T, g = T.g, E = T.E, P = g.players[0]; P.mana = 10; P.maxMana = 10;
       for (let k = 0; k < 3; k++) { const i = P.hand.findIndex((c, j) => g.cards[c.id].type === 'minion' && E.canPlay(g, 0, j) && !E.needsTarget(g, 0, j)); if (i < 0) break; E.playCard(g, 0, i, null); while (g.pending) E.resolvePending(g, E.aiPendingChoice(g)); }
-      g.events.length = 0; P.hand.length = Math.min(P.hand.length, 8); P.hand.push({ uid: 99904, id: 'rz_felt' }); T.render(); });
+      g.events.length = 0; P.hand.length = Math.min(P.hand.length, 8); P.hand.push({ uid: 99904, id: 'clk_pocketwatch_thief' }); T.render(); });
     await page.waitForTimeout(600);
     const fc = await page.evaluate(() => { const e = [...document.querySelectorAll('#hand .card[data-hand]')].find((x) => /Pocketwatch/.test(x.textContent)); const r = e.getBoundingClientRect(); for (let fx = 0.85; fx > 0.1; fx -= 0.1) { const x = r.left + r.width * fx, y = r.top + r.height * 0.4, t = document.elementFromPoint(x, y); if (t && t.closest('.card') === e) return [x, y]; } return [r.left + r.width / 2, r.top + r.height * 0.4]; });
     await page.mouse.move(5, 5); await page.waitForTimeout(100); await page.mouse.move(fc[0], fc[1], { steps: 8 }); await page.waitForTimeout(600);
@@ -680,7 +680,7 @@ if (process.env.QA_TEXT !== '0') {
   for (const lang of ['en', 'th']) {
     const page = await b.newPage({ viewport: vp }); await returning(page);
     await page.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
-    await page.goto(URL); await page.evaluate((l) => localStorage.setItem('ro_duel_lang', l), lang); await page.reload(); await page.waitForTimeout(600);
+    await page.goto(URL); await page.evaluate((l) => localStorage.setItem('sb_lang', l), lang); await page.reload(); await page.waitForTimeout(600);
     await page.click('#bDuel'); await page.waitForTimeout(500);
     await page.evaluate(() => [...document.querySelectorAll('.hp-deck[data-deck]')].find((d) => /30\/30/.test(d.textContent))?.click()); await page.waitForTimeout(200);
     await page.evaluate(() => document.getElementById('hpPlay').click()); await mullReady(page);
@@ -709,7 +709,7 @@ if (process.env.QA_BOARDS !== '0') {
       const page = await ctx.newPage(); await returning(page);
       page.on('pageerror', (e) => fail(vp, 'board ' + key, 'JS error: ' + e.message));
       await page.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
-      await page.goto(URL); await page.evaluate((k) => localStorage.setItem('ro_qa_board', k), key); await page.waitForTimeout(500);
+      await page.goto(URL); await page.evaluate((k) => localStorage.setItem('sb_qa_board', k), key); await page.waitForTimeout(500);
       await page.click('#bDuel'); await page.waitForTimeout(500);
       await page.evaluate(() => [...document.querySelectorAll('.hp-deck[data-deck]')].find((d) => /30\/30/.test(d.textContent))?.click()); await page.waitForTimeout(200);
       await page.evaluate(() => document.getElementById('hpPlay').click()); await mullReady(page);

@@ -1,8 +1,8 @@
 // "What if?" in seconds: write the change into a small JSON file, see the win rates, nothing in the game changes.
 //   node apps/balance-cli/src/try.mjs change.json [n=20]
-//   { "cards": { "sw_bowling": { "hp": 4 } }, "quests": { "q_hunter": { "goal": 5 } }, "balanced": { "archer": { "ar_warg": -1, "ar_fas": 1 } },
-//     "show": ["archer", "swordsman control"], "tests": { "archer aggro a": { "ar_fas": -1, "neu_hornet": 1 } }, "bosses": { "boss_gtb": { "mc_greed": "sw_steel_kn" } }, "tower": true, "help": true, "climb": true }     climb: the shown decks against the bosses
-//   a boss: { "heroes": { "boss_maya": { "power": { "effect": { "armor": null } } } }, "tower": ["boss_maya"] }
+//   { "cards": { "sw_rider_of_the_deep": { "hp": 4 } }, "quests": { "q_trial_of_the_hunter": { "goal": 5 } }, "balanced": { "archer": { "ar_wolf_rider": -1, "ar_focused_volley": 1 } },
+//     "show": ["archer", "swordsman control"], "tests": { "archer aggro a": { "ar_focused_volley": -1, "neu_hornet": 1 } }, "bosses": { "boss_gilded_scarab": { "mc_everything_must_go": "sw_crimson_knight" } }, "tower": true, "help": true, "climb": true }     climb: the shown decks against the bosses
+//   a boss: { "heroes": { "boss_antlion_empress": { "power": { "effect": { "armor": null } } } }, "tower": ["boss_antlion_empress"] }
 import { readFileSync } from 'node:fs';
 import { lab, REC, swap } from './lab.mjs';
 const F = JSON.parse(readFileSync(process.argv[2], 'utf8')), N = +(process.argv[3] || 20), L = lab(F), t0 = Date.now(), base = (k, s) => (s === 'balanced' ? swap(REC[k].balanced, (F.balanced || {})[k]) : REC[k][s]);

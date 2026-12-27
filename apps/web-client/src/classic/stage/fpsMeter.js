@@ -1,6 +1,6 @@
 // A frame meter the player can leave on while playing (⚙ menu / top bar, or ?fps=1): frames per second, the longest frame of
 // the last second, how hard the effects work, and the worst hitches with what was happening on the board at that moment.
-const KEY = 'ro_duel_fps_v1';
+const KEY = 'sb_fps';
 // what the board was doing: [event type or state, card name]
 const DOING = { open: ['opening', 'ช่วงเข้าเกม'], idle: ['idle', 'อยู่เฉยๆ'], hand: ['hand open', 'เปิดมือ'], result: ['result screen', 'หน้าผลแพ้ชนะ'], play: ['card played', 'ใช้การ์ด'], attack: ['attack', 'โจมตี'], dmg: ['damage', 'โดนดาเมจ'], die: ['death', 'ตาย'], summon: ['summon', 'ลงสนาม'], draw: ['draw', 'จั่ว'], heal: ['heal', 'ฟื้นเลือด'], power: ['Hero Power', 'พลังฮีโร่'], turn: ['turn start', 'เริ่มเทิร์น'], secret: ['trap', 'กับดัก'], deathrattle: ['Last Breath', 'ลมหายใจสุดท้าย'] };
 const HITCH_MS = 50; // a frame this long is seen as a stutter

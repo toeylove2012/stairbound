@@ -1,18 +1,18 @@
 // Read-only questions about the state: cost, targets, what can be played.
 import { domainTax } from './domain.js';
-import { jjkCost } from './jjk.js';
-import { memoryActive } from './returner.js';
+import { kilnCost } from './kiln.js';
+import { memoryActive } from './clockwright.js';
 import { MAX_BOARD, foe, R, MR, liveMinions } from './state.js';
 
 // ---------- queries ----------
-// before Binding Vow and Lenses, which are used up by the spell they make cheaper
+// before Burnt Tongue and Lenses, which are used up by the spell they make cheaper
 export function plainCost(g, side, card) {
   const c = g.cards[card.id]; const p = g.players[side];
   const mod = (card.costMod || 0) + (card.tmpCostMod && card.tmpCostTurn === g.turn ? card.tmpCostMod : 0);
   const base = Math.max(0, c.cost - (c.type === 'spell' ? p.spellDiscount : 0) + mod), tax = domainTax(g, side);
-  return tax && base < 10 ? base + tax : base; // inside the enemy's Unlimited Void
+  return tax && base < 10 ? base + tax : base; // inside the enemy's Grand Kaleidoscope
 }
-export const effectiveCost = (g, side, card) => jjkCost(g, side, g.cards[card.id], plainCost(g, side, card));
+export const effectiveCost = (g, side, card) => kilnCost(g, side, g.cards[card.id], plainCost(g, side, card));
 const tauntOf = (g, side) => g.players[side].board.filter((m) => !m.isLocation && m.hp > 0 && m.taunt && !m.stealth);
 export function targetSpec(c, g, side) {
   // Memory (X) cards may change (or drop) their target once the upgrade is active: `memTarget` (null = no target)
@@ -46,7 +46,7 @@ export function canPlay(g, side, idx) {
   if (!inst || g.over || g.active !== side || g.pending) return false;
   const c = g.cards[inst.id];
   if (p.mana < effectiveCost(g, side, inst)) return false;
-  if (c.type === 'quest' && (p.quest || g.heroes[p.heroId].faction !== 'ro')) return false;
+  if (c.type === 'quest' && (p.quest || g.heroes[p.heroId].faction !== 'stair')) return false;
   if ((c.type === 'minion' || c.type === 'location') && p.board.length >= MAX_BOARD) return false;
   if (c.isSecret && (p.secrets.length >= 5 || p.secrets.some((s) => s.id === inst.id))) return false;
   const spec = targetSpec(c, g, side);

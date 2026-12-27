@@ -2,8 +2,8 @@
 export const PACK_COST_GOLD = 100;
 export const THREE_WIN_GOLD = 10;
 export const DAILY_WIN_GOLD_CAP = 100;
-export const RO_MVP_CARD_DROP_RATE = 0.0001; // Authentic classic 0.01% Overlord drop rate
-export const MVP_GOLDEN_RATE = 0.5; // a second roll, only when an Overlord card has dropped: is it golden? (0.005% of kills in all)
+export const OVERLORD_DROP_RATE = 0.0001; // Authentic classic 0.01% Overlord drop rate
+export const OVERLORD_GOLDEN_RATE = 0.5; // a second roll, only when an Overlord card has dropped: is it golden? (0.005% of kills in all)
 
 export const PITY_TIMERS = {
   EPIC_MAX_PACKS: 10,
@@ -36,7 +36,7 @@ export const ARCANE_DUST = {
 export function getCardRarity(card) {
   if (!card) return 'common';
   if (card.type === 'quest') return 'legend'; // classic quests are Legendary (quests are never in packs)
-  if (card.rarity === 'legend' || card.rarity === 'legendary' || card.mvpDrop) return 'legend';
+  if (card.rarity === 'legend' || card.rarity === 'legendary' || card.overlordDrop) return 'legend';
   if (card.rarity === 'epic') return 'epic';
   if (card.rarity === 'rare') return 'rare';
   if (card.rarity === 'common') return 'common';
@@ -50,7 +50,7 @@ export function getCardRarity(card) {
 export function buildPackPools(cardsMap) {
   const pools = { common: [], rare: [], epic: [], legend: [] };
   for (const [id, c] of Object.entries(cardsMap)) {
-    if (!c || c.type === 'quest' || c.token || c.mvpDrop || id.startsWith('tok_') || id.startsWith('sig_')) continue;
+    if (!c || c.type === 'quest' || c.token || c.overlordDrop || id.startsWith('tok_') || id.startsWith('sig_')) continue;
     pools[getCardRarity(c)].push(id);
   }
   return pools;
@@ -103,14 +103,14 @@ export function rollCardPack(state, cardsMap, rand = Math.random) {
   return picked;
 }
 
-export function rollMvpCardDrop(rand = Math.random) {
-  return rand() < RO_MVP_CARD_DROP_RATE;
+export function rollOverlordCardDrop(rand = Math.random) {
+  return rand() < OVERLORD_DROP_RATE;
 }
-export const rollMvpGolden = (rand = Math.random) => rand() < MVP_GOLDEN_RATE;
+export const rollOverlordGolden = (rand = Math.random) => rand() < OVERLORD_GOLDEN_RATE;
 
 // Puts a dropped Overlord card into the collection (max 1 copy). A golden one takes the place of a normal copy, which becomes dust;
 // anything else over the cap becomes dust itself. Overlord cards cannot be crafted, so a golden drop is never turned into dust while the player only has the normal one.
-export function grantMvpCard(s, id, golden) {
+export function grantOverlordCard(s, id, golden) {
   const e = (s.collection[id] = s.collection[id] || { normal: 0, golden: 0 }), D = ARCANE_DUST.disenchant.legend, add = (n) => { s.dust = (s.dust || 0) + n; return n; };
   if (!e.normal && !e.golden) { e[golden ? 'golden' : 'normal']++; (s.newCards = s.newCards || {})[id] = 1; return { dust: 0, upgraded: false }; }
   if (golden && !e.golden) { e.normal--; e.golden++; return { dust: add(D.normal), upgraded: true }; }

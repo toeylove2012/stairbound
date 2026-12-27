@@ -182,7 +182,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   const WIND = (cls = '') => `<canvas class="m-wind${cls}"></canvas>`;
   // one clock for all wind, smoke and ribbons: a re-rendered minion goes on from the same angle instead of starting over
   const windPhase = (el) => { windUp(); for (const w of el.querySelectorAll('.m-stealth,.m-elusive,.m-silence,.zzz')) if (!w.style.getPropertyValue('--wt')) w.style.setProperty('--wt', `-${(performance.now() / 1000 + ((+el.dataset.uid || 0) % 7) * 2.9).toFixed(2)}s`); }; // each minion at a time of its own
-  const oldFace = new Map(); // uid -> the numbers it still shows although the engine has changed them (Satella)
+  const oldFace = new Map(); // uid -> the numbers it still shows although the engine has changed them (The Hour That Ate the Sun)
   function minionInner(g, m) {
     if (oldFace.has(m.uid)) m = { ...m, ...oldFace.get(m.uid) };
     const d = cards[m.id];
@@ -195,7 +195,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     const pips = m.titan ? `<div class="titan-pips">${d.titan.map((s, k) => `<i class="${m.titanUsed & (1 << k) ? 'used' : ''}${s.last ? ' last' : ''}"></i>`).join('')}</div>` : '';
     return (m.taunt ? '<div class="taunt-plate"></div>' : '') + refBadge + pips +
       `<div class="m-body"><img src="${cardArtImg(d)}" alt="" decoding="sync"></div>` + H.elemPipHTML(E.elementOf(d)) +
-      (m.elusive && !m.silenced ? `<div class="m-elusive${calm('elusive')}"></div>` : '') + (m.reborn && !m.silenced ? `<div class="m-reborn${calm('reborn')}"></div>` : '') + (m.shield ? '<div class="m-shield"></div>' : '') + (m.aeterna ? '<div class="m-aeterna" aria-hidden="true"></div>' : '') + (m.windfury && !m.silenced ? WIND((m.shield ? ' over-shield' : '') + calm('windfury')) : '') + (m.frozen && !pendingFreeze.has(m.uid) ? `<div class="m-frozen"></div>` : '') + (m.stealth ? `<div class="m-stealth${calm('stealth')}"></div>` : '') +
+      (m.elusive && !m.silenced ? `<div class="m-elusive${calm('elusive')}"></div>` : '') + (m.reborn && !m.silenced ? `<div class="m-reborn${calm('reborn')}"></div>` : '') + (m.shield ? '<div class="m-shield"></div>' : '') + (m.judged ? '<div class="m-judged" aria-hidden="true"></div>' : '') + (m.windfury && !m.silenced ? WIND((m.shield ? ' over-shield' : '') + calm('windfury')) : '') + (m.frozen && !pendingFreeze.has(m.uid) ? `<div class="m-frozen"></div>` : '') + (m.stealth ? `<div class="m-stealth${calm('stealth')}"></div>` : '') +
       (m.silenced ? '<div class="m-silence"></div>' : '') +
       (show.length ? `<div class="m-icons n${show.length}">${show.map((k) => `<i class="mi mi-${k}${k === 'block' && m.blockTurn === g.turn ? ' spent' : ''}">${signImg(k)}${k === 'block' || k === 'thorns' ? `<b class="mi-n">${m[k]}</b>` : ''}</i>`).join('')}${more ? `<b class="mi-more">+${more}</b>` : ''}</div>` : '') +
       (m.bleed > 0 && !pendingBleed.has(m.uid) ? `<div class="m-bleed${m.bleedIn === 1 ? ' soon' : ''}">${BLOOD_DRIP}</div>` : '') +
@@ -251,7 +251,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
       sec = `<div class="secret-arc">${act.map((s, i) => { const cd = cards[s.id]; const col = (cd && cd.secret && cd.secret.color) || 'emerald'; const tip = o === 0 && cd ? `${U('Trap', 'กับดัก')}: ${cd.name}` : U('Enemy Secret Trap (?)', 'กับดักลับของศัตรู (?)'); return `<div class="secret-orb c-${col}${o === 1 ? ' enemy-orb' : ''}" data-kind="secret" data-owner="${o}" title="${tip}" style="left:${pts[i][0]}px;top:${pts[i][1]}px">?</div>`; }).join('')}</div>`;
     }
     const heroWind = P.windfury || (P.weapon && (cards[P.weapon.id] || {}).windfury); // a hero (or its weapon) with Flurry
-    setHTML(el, `${sec}<div class="hero-frame"><img src="${portraitOf(P.heroId)}" alt="${P.name}" style="${faceStyle(P.heroId, SLOTS[o].w / SLOTS[o].h)}"></div><svg class="hero-rim" viewBox="0 0 ${SLOTS[o].w} ${SLOTS[o].h}" aria-hidden="true"><defs><linearGradient id="rimMetal${o}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".2" stop-color="#e2b45a"/><stop offset=".55" stop-color="#9a6a22"/><stop offset=".8" stop-color="#6b4414"/><stop offset="1" stop-color="#d9a94f"/></linearGradient></defs><path class="out" d="${SLOTS[o].d}"/><path class="metal" d="${SLOTS[o].d}" stroke="url(#rimMetal${o})"/><path class="in" d="${SLOTS[o].d}"/><path class="glow" d="${SLOTS[o].d}"/><path class="line" d="${SLOTS[o].d}"/></svg>${P.infinityShield ? (X.glass.dress(), '<i class="inf-bubble" aria-hidden="true"></i>') : ''}${heroWind ? WIND(' hero-wind') : ''}${H.elemPipHTML(h.elem)}${H.badge('hp', Math.max(0, now.hp), now.hp < P.maxHp ? 'damaged' : '')}${now.armor > 0 ? H.badge('armor', now.armor) : ''}`);
+    setHTML(el, `${sec}<div class="hero-frame"><img src="${portraitOf(P.heroId)}" alt="${P.name}" style="${faceStyle(P.heroId, SLOTS[o].w / SLOTS[o].h)}"></div><svg class="hero-rim" viewBox="0 0 ${SLOTS[o].w} ${SLOTS[o].h}" aria-hidden="true"><defs><linearGradient id="rimMetal${o}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".2" stop-color="#e2b45a"/><stop offset=".55" stop-color="#9a6a22"/><stop offset=".8" stop-color="#6b4414"/><stop offset="1" stop-color="#d9a94f"/></linearGradient></defs><path class="out" d="${SLOTS[o].d}"/><path class="metal" d="${SLOTS[o].d}" stroke="url(#rimMetal${o})"/><path class="in" d="${SLOTS[o].d}"/><path class="glow" d="${SLOTS[o].d}"/><path class="line" d="${SLOTS[o].d}"/></svg>${P.temperedGlass ? (X.glass.dress(), '<i class="inf-bubble" aria-hidden="true"></i>') : ''}${heroWind ? WIND(' hero-wind') : ''}${H.elemPipHTML(h.elem)}${H.badge('hp', Math.max(0, now.hp), now.hp < P.maxHp ? 'damaged' : '')}${now.armor > 0 ? H.badge('armor', now.armor) : ''}`);
     windPhase(el);
   }
   function renderWeapon(g, st, o, active) {
@@ -266,42 +266,42 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   function renderRes(g, o) {
     const P = g.players[o], el = $('#res-' + o);
     const sd = P.board.reduce((s, m) => s + (m.hp > 0 ? m.spellDmg || 0 : 0), 0);
-    if (E.isJjk(g, o) || P.sixEyes || P.fingers || P.infinityShield || P.castBlue || P.castRed || P.castDismantle || P.castCleave) return renderJjk(g, o, el, sd);
-    if (E.isShadowMonarch(g, o) || P.shadowSouls) return renderSouls(g, o, el, sd);
-    const isM = P.baseHeroId === 'merchant' || P.zeny > 0, isG = P.baseHeroId === 'gunslinger' || P.coins > 0, parts = [];
-    if (isM) parts.push(`&#128176; Crowns: <b>${P.zeny}</b>`);
+    if (E.isKiln(g, o) || P.lenses || P.spice || P.temperedGlass || P.castCobalt || P.castRuby || P.castDice || P.castSlice) return renderKiln(g, o, el, sd);
+    if (E.isConductor(g, o) || P.echoes) return renderEchoes(g, o, el, sd);
+    const isM = P.baseHeroId === 'merchant' || P.crowns > 0, isG = P.baseHeroId === 'gunslinger' || P.coins > 0, parts = [];
+    if (isM) parts.push(`&#128176; Crowns: <b>${P.crowns}</b>`);
     if (isG) parts.push(`&#129689; Coins: <b>${P.coins}</b>`);
     if (sd > 0) parts.push(`&#10024; Spell Dmg: <b>+${sd}</b>`);
     if (!parts.length) { el.classList.remove('on'); return; }
     el.className = 'res-badge on' + (isG && !isM ? ' coins' : '') + (P.weapon ? ' armed' : ''); setHTML(el, parts.join(' &middot; '));
   }
-  // the Glasswright: Lenses, Blue / Red, Infinity. the Infernal Chef: Spice, Dismantle / Cleave, Binding Vow, the Shrine. Same pill as Crowns and Coins
-  const jjkLast = [null, null];
-  function renderJjk(g, o, el, sd) {
-    const P = g.players[o], eyes = E.isLimitless(g, o) || (!E.isCurseKing(g, o) && (P.sixEyes || P.castBlue || P.castRed)), pips = (n, max, c) => `<span class="jr-pips ${c}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'full' : ''}"></i>`).join('')}</span>`, dot = (c, on, t) => `<i class="jr-mark ${c}${on ? ' on' : ''}">${t}</i>`, parts = [], tips = [];
+  // the Glasswright: Lenses, Blue / Red, Infinity. the Infernal Chef: Spice, Dice / Cleave, Burnt Tongue, the Banquet. Same pill as Crowns and Coins
+  const kilnLast = [null, null];
+  function renderKiln(g, o, el, sd) {
+    const P = g.players[o], eyes = E.isGlasswright(g, o) || (!E.isInfernalChef(g, o) && (P.lenses || P.castCobalt || P.castRuby)), pips = (n, max, c) => `<span class="jr-pips ${c}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'full' : ''}"></i>`).join('')}</span>`, dot = (c, on, t) => `<i class="jr-mark ${c}${on ? ' on' : ''}">${t}</i>`, parts = [], tips = [];
     if (eyes) {
-      const max = E.SIX_EYES_MAX, up = E.purpleReady(P); parts.push(`<span class="jr-lbl">${U('Lenses', 'เลนส์')}</span><b>${P.sixEyes}/${max}</b>${pips(P.sixEyes, max, 'eye')}<span class="jr-duo${up ? ' up' : ''}">${dot('blue', P.castBlue, 'C')}${dot('red', P.castRed, 'R')}</span>`);
-      tips.push(U(`Lenses ${P.sixEyes}/${max}`, `เลนส์ ${P.sixEyes}/${max}`), U(`Cobalt ${P.castBlue ? 'cast' : 'not yet'}, Ruby ${P.castRed ? 'cast' : 'not yet'}${up ? ': White Light Prism deals 10' : ''}`, `Cobalt ${P.castBlue ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'} Ruby ${P.castRed ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'}${up ? ': ปริซึมดาเมจ 10' : ''}`));
+      const max = E.LENS_MAX, up = E.prismReady(P); parts.push(`<span class="jr-lbl">${U('Lenses', 'เลนส์')}</span><b>${P.lenses}/${max}</b>${pips(P.lenses, max, 'eye')}<span class="jr-duo${up ? ' up' : ''}">${dot('blue', P.castCobalt, 'C')}${dot('red', P.castRuby, 'R')}</span>`);
+      tips.push(U(`Lenses ${P.lenses}/${max}`, `เลนส์ ${P.lenses}/${max}`), U(`Cobalt ${P.castCobalt ? 'cast' : 'not yet'}, Ruby ${P.castRuby ? 'cast' : 'not yet'}${up ? ': White Light Prism deals 10' : ''}`, `Cobalt ${P.castCobalt ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'} Ruby ${P.castRuby ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'}${up ? ': ปริซึมดาเมจ 10' : ''}`));
     }
-    if (E.isCurseKing(g, o) || P.fingers || P.castDismantle || P.castCleave) {
-      const max = E.FINGERS_MAX, up = E.fugaReady(P); parts.push(`<span class="jr-lbl">${U('Spice', 'เครื่องเทศ')}</span><b>${P.fingers}/${max}</b>${pips(P.fingers, max, 'fin')}<span class="jr-duo cut${up ? ' up' : ''}">${dot('dis', P.castDismantle, 'D')}${dot('cle', P.castCleave, 'S')}</span>`);
-      tips.push(U(`Spice ${P.fingers}/${max}`, `เครื่องเทศ ${P.fingers}/${max}`), U(`Dice ${P.castDismantle ? 'cast' : 'not yet'}, Slice ${P.castCleave ? 'cast' : 'not yet'}${up ? ': Flambe deals 9' : ''}`, `Dice ${P.castDismantle ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'} Slice ${P.castCleave ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'}${up ? ': ฟลอมเบ้ดาเมจ 9' : ''}`));
+    if (E.isInfernalChef(g, o) || P.spice || P.castDice || P.castSlice) {
+      const max = E.SPICE_MAX, up = E.flambeReady(P); parts.push(`<span class="jr-lbl">${U('Spice', 'เครื่องเทศ')}</span><b>${P.spice}/${max}</b>${pips(P.spice, max, 'fin')}<span class="jr-duo cut${up ? ' up' : ''}">${dot('dis', P.castDice, 'D')}${dot('cle', P.castSlice, 'S')}</span>`);
+      tips.push(U(`Spice ${P.spice}/${max}`, `เครื่องเทศ ${P.spice}/${max}`), U(`Dice ${P.castDice ? 'cast' : 'not yet'}, Slice ${P.castSlice ? 'cast' : 'not yet'}${up ? ': Flambe deals 9' : ''}`, `Dice ${P.castDice ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'} Slice ${P.castSlice ? 'ร่ายแล้ว' : 'ยังไม่ร่าย'}${up ? ': ฟลอมเบ้ดาเมจ 9' : ''}`));
     }
-    if (E.isJjk(g, o) && !P.domainUsed) { const n = P.domainCharge || 0, m = g.heroes[P.heroId].domainPower.at; parts.push(`<i class="jr-tag dom${n >= m ? ' full' : ''}"><span class="jr-w">${U('Spectacle', 'มหกรรม')} </span>${n}/${m}</i>`); tips.push(U(`Every spell charges the Spectacle: ${n}/${m}. Full: your Hero Power opens it, once per match`, `ทุกเวทชาร์จมหกรรม: ${n}/${m} เต็มแล้วใช้ Hero Power กางได้ 1 ครั้งต่อแมตช์`)); }
-    if (P.infinityShield) { parts.push('<i class="jr-tag inf">&infin;</i>'); tips.push(U('Tempered Glass: the next damage hit is negated', 'กระจกนิรภัย: ดาเมจครั้งถัดไปเป็น 0')); }
-    if (P.bindingVowDiscount) { parts.push(`<i class="jr-tag vow">-${P.bindingVowDiscount}</i>`); tips.push(U('Burnt Tongue: the next spell costs less', 'ลิ้นพอง: เวทใบถัดไปลดค่ามานา')); }
+    if (E.isKiln(g, o) && !P.domainUsed) { const n = P.domainCharge || 0, m = g.heroes[P.heroId].domainPower.at; parts.push(`<i class="jr-tag dom${n >= m ? ' full' : ''}"><span class="jr-w">${U('Spectacle', 'มหกรรม')} </span>${n}/${m}</i>`); tips.push(U(`Every spell charges the Spectacle: ${n}/${m}. Full: your Hero Power opens it, once per match`, `ทุกเวทชาร์จมหกรรม: ${n}/${m} เต็มแล้วใช้ Hero Power กางได้ 1 ครั้งต่อแมตช์`)); }
+    if (P.temperedGlass) { parts.push('<i class="jr-tag inf">&infin;</i>'); tips.push(U('Tempered Glass: the next damage hit is negated', 'กระจกนิรภัย: ดาเมจครั้งถัดไปเป็น 0')); }
+    if (P.burntDiscount) { parts.push(`<i class="jr-tag burnt">-${P.burntDiscount}</i>`); tips.push(U('Burnt Tongue: the next spell costs less', 'ลิ้นพอง: เวทใบถัดไปลดค่ามานา')); }
     if (P.burnout) { parts.push(`<i class="jr-tag shr">${U('Exhausted', 'หมดแรง')}</i>`); tips.push(U('Exhausted: no Hero Power next turn', 'หมดแรง: เทิร์นหน้าใช้ Hero Power ไม่ได้')); }
     if (sd > 0) parts.push(`<span class="jr-sd">&#10024;<b>+${sd}</b></span>`);
-    el.className = `res-badge on jjk ${eyes ? 'lim' : 'cur'}${P.weapon ? ' armed' : ''}`; setHTML(el, parts.join('')); el.title = tips.join(' \u00b7 ');
-    const v = P.sixEyes + P.fingers; if (jjkLast[o] !== null && v > jjkLast[o]) el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)', offset: 0.3 }, { filter: 'brightness(1)' }], { duration: 620 }); jjkLast[o] = v;
+    el.className = `res-badge on kiln ${eyes ? 'lim' : 'cur'}${P.weapon ? ' armed' : ''}`; setHTML(el, parts.join('')); el.title = tips.join(' \u00b7 ');
+    const v = P.lenses + P.spice; if (kilnLast[o] !== null && v > kilnLast[o]) el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)', offset: 0.3 }, { filter: 'brightness(1)' }], { duration: 620 }); kilnLast[o] = v;
   }
   // the Grave Conductor: his Echoes (0-10), and a lit mark while an enemy that fell this turn makes the next soldiers Knights
-  const soulsLast = [null, null];
-  function renderSouls(g, o, el, sd) {
-    const P = g.players[o], max = E.SOULS_MAX, up = E.enemyDied(g, o) && g.active === o, parts = [`<span class="jr-lbl">${U('Echoes', 'เสียงสะท้อน')}</span><b>${P.shadowSouls}/${max}</b><span class="jr-souls"><i style="transform:scaleX(${P.shadowSouls / max})"></i></span>`];
+  const echoesLast = [null, null];
+  function renderEchoes(g, o, el, sd) {
+    const P = g.players[o], max = E.ECHO_MAX, up = E.enemyDied(g, o) && g.active === o, parts = [`<span class="jr-lbl">${U('Echoes', 'เสียงสะท้อน')}</span><b>${P.echoes}/${max}</b><span class="jr-souls"><i style="transform:scaleX(${P.echoes / max})"></i></span>`];
     if (up) parts.push(`<i class="jr-tag kni">${U('CELLISTS', 'นักเชลโล')}</i>`); if (sd > 0) parts.push(`<span class="jr-sd">&#10024;<b>+${sd}</b></span>`);
-    el.className = `res-badge on jjk mon${P.weapon ? ' armed' : ''}`; setHTML(el, parts.join('')); el.title = U(`Echoes ${P.shadowSouls}/${max}: one for every enemy minion that dies. Downbeat spends 1 for a 2/2 Grave Cellist.`, `เสียงสะท้อน ${P.shadowSouls}/${max}: ได้ 1 ทุกครั้งที่มินเนี่ยนศัตรูตาย ให้จังหวะ จ่าย 1 เพื่อได้นักเชลโลสุสาน 2/2`) + (up ? ` \u00b7 ${U('An enemy minion died this turn: Grave Cellists for free', 'มินเนี่ยนศัตรูตายเทิร์นนี้: ได้นักเชลโลฟรี')}` : '');
-    if (soulsLast[o] !== null && P.shadowSouls > soulsLast[o]) el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)', offset: 0.3 }, { filter: 'brightness(1)' }], { duration: 620 }); soulsLast[o] = P.shadowSouls;
+    el.className = `res-badge on kiln mon${P.weapon ? ' armed' : ''}`; setHTML(el, parts.join('')); el.title = U(`Echoes ${P.echoes}/${max}: one for every enemy minion that dies. Downbeat spends 1 for a 2/2 Grave Cellist.`, `เสียงสะท้อน ${P.echoes}/${max}: ได้ 1 ทุกครั้งที่มินเนี่ยนศัตรูตาย ให้จังหวะ จ่าย 1 เพื่อได้นักเชลโลสุสาน 2/2`) + (up ? ` \u00b7 ${U('An enemy minion died this turn: Grave Cellists for free', 'มินเนี่ยนศัตรูตายเทิร์นนี้: ได้นักเชลโลฟรี')}` : '');
+    if (echoesLast[o] !== null && P.echoes > echoesLast[o]) el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)', offset: 0.3 }, { filter: 'brightness(1)' }], { duration: 620 }); echoesLast[o] = P.echoes;
   }
   const QUEST_PIN = 'M32 4C16 4 5.5 15.5 5.5 30 5.5 46 20 60 32 76 44 60 58.5 46 58.5 30 58.5 15.5 48 4 32 4Z';
   function renderQuest(g, o) {
@@ -401,7 +401,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
       if (active && !st.mode && E.canPlay(g, 0, i)) cls.push('playable');
       if (st.mode && st.mode.type === 'play' && st.mode.hand === i) cls.push('selected');
       const ec = E.effectiveCost(g, 0, c), memOn = E.memoryUpgradeActive(g, 0, c);
-      if (d.vfx) needTechniques(); const ready = E.jjkReady(g, 0, c.id) || E.slReady(g, 0, c.id); if (ready) cls.push(E.isCurseKing(g, 0) ? 'jjk-on cur' : 'jjk-on');
+      if (d.vfx) needTechniques(); const ready = E.kilnReady(g, 0, c.id) || E.musicReady(g, 0, c.id); if (ready) cls.push(E.isInfernalChef(g, 0) ? 'kiln-on cur' : 'kiln-on');
       if (memOn) cls.push('mem-on'); if (d.outcast && cls.includes('playable') && E.isOutcast(g.players[0], i)) cls.push('out-on');
       setClass(el, cls.join(' ')); el.dataset.hand = i;
       const memTitle = memOn ? (d.memory ? U(`Memory ${d.memory} upgrade active`, `อัปเกรดความทรงจำ ${d.memory} พร้อมใช้`) : U('Memory upgrade active', 'อัปเกรดความทรงจำพร้อมใช้')) : '';
@@ -421,12 +421,12 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     }, (el) => el.animate([{ transform: 'translate3d(1100px,60px,0) scale(.55)', opacity: 0 }, { transform: el.style.transform, opacity: 1 }], { fill: 'backwards', duration: 360, easing: 'ease-out' }));
     $('#enemyHandCount').textContent = U(`${n} card${n === 1 ? '' : 's'} in hand`, `การ์ดบนมือ ${n} ใบ`);
   }
-  let techAsked = false; const needTechniques = () => { if (techAsked || !VFX.extraSprites) return; techAsked = true; VFX.extraSprites(asset); }; X.needTechniques = needTechniques; let shadowAsked = false; X.needShadow = () => { if (shadowAsked || !VFX.slSprites) return; shadowAsked = true; VFX.slSprites(asset); }; // the Grave Conductor's painted effects: only when he or one of his cards is there
-  setTimeout(() => VFX.roSprites && VFX.roSprites(asset), 3500); /* the skill pictures: after the opening, before the first spell */ // the eight painted techniques: only when such a card can be cast
+  let techAsked = false; const needTechniques = () => { if (techAsked || !VFX.extraSprites) return; techAsked = true; VFX.extraSprites(asset); }; X.needTechniques = needTechniques; let shadowAsked = false; X.needShadow = () => { if (shadowAsked || !VFX.musSprites) return; shadowAsked = true; VFX.musSprites(asset); }; // the Grave Conductor's painted effects: only when he or one of his cards is there
+  setTimeout(() => VFX.skillSprites && VFX.skillSprites(asset), 3500); /* the skill pictures: after the opening, before the first spell */ // the eight painted techniques: only when such a card can be cast
   const memLast = [null, null];
   function renderMemory(g, o) {
     const P = g.players[o], el = $('#mem-' + o); if (!el) return;
-    if (!E.isReturner(g, o)) { el.classList.remove('on'); memLast[o] = null; return; }
+    if (!E.isClockwright(g, o)) { el.classList.remove('on'); memLast[o] = null; return; }
     const max = E.MEMORY_MAX; let pips = '';
     for (let i = 0; i < max; i++) pips += `<i class="${i < P.memory ? 'full' : ''}"></i>`;
     setHTML(el, `<span class="mem-ico">&#10227;</span><span class="mem-lbl">${U('Memory', 'ความทรงจำ')}</span><b>${P.memory}/${max}</b><span class="mem-pips">${pips}</span>`);
@@ -510,7 +510,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     const active = g.active === 0 && !g.over && !st.busy && !g.pending && !st.mull && !st.pendingFx;
     if (!S.holdEnv) renderEnv(g);
     for (const o of [0, 1]) { renderHero(g, st, o, active); renderWeapon(g, st, o, active); renderQuest(g, o); renderRes(g, o); renderPower(g, st, o, active); renderBoard(g, st, o, active); renderMana(g, o); renderDeck(g, o); }
-    applyHold(); if (!S.animating) X.syncDomain(g); if (!techAsked && (E.isJjk(g, 0) || E.isJjk(g, 1))) needTechniques(); if (E.isShadowMonarch(g, 0) || E.isShadowMonarch(g, 1)) X.needShadow();
+    applyHold(); if (!S.animating) X.syncDomain(g); if (!techAsked && (E.isKiln(g, 0) || E.isKiln(g, 1))) needTechniques(); if (E.isConductor(g, 0) || E.isConductor(g, 1)) X.needShadow();
     if (queuedSel) { const e = $(queuedSel); if (e) e.classList.add('queued'); }
     V.lastActive = active; renderHand(g, st, active); renderEnemyHand(g); renderLog(g);
     for (const o of [0, 1]) $('#grave-' + o).innerHTML = `&#9760; ${g.players[o].graveyard.length}`;
@@ -572,7 +572,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     await an.finished.catch(() => {}); return { an, dx, dy };
   }
   // heft 0 .. 1: a light one springs back, a giant takes its time and lands so that the board feels it. thrown: it does not go, it is flung back
-  V.heftOf = (id, atk = 0) => { const d = cards[id] || {}; return Math.max(0, Math.min(1, (Math.max(d.cost || 0, atk, d.titan || d.mvpDrop ? 8 : 0) - 1) / 7)); };
+  V.heftOf = (id, atk = 0) => { const d = cards[id] || {}; return Math.max(0, Math.min(1, (Math.max(d.cost || 0, atk, d.titan || d.overlordDrop ? 8 : 0) - 1) / 7)); };
   async function lungeBack(aEl, lg, thrown = false, heft = 0.3) {
     if (!aEl) return;
     try {
@@ -592,7 +592,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   V.LAND_MS = 200; // from the start of a landing to the moment it hits the board
   V.entryFor = (id) => entryOf(cards[id], !!cards[id] && H.rarityOf(cards[id]) === 'legend', cards[id] && E.elementOf(cards[id]));
   V.landK = (m) => { const d = cards[m && m.id] || {}; return Math.min(2, 0.55 + (d.cost || 0) * 0.16); }; // how heavy a landing is
-  V.SPEED = 1; try { V.SPEED = localStorage.getItem('ro_duel_speed_v2') === '2' ? 2 : 1; } catch {}
+  V.SPEED = 1; try { V.SPEED = localStorage.getItem('sb_speed') === '2' ? 2 : 1; } catch {}
   const pace = (ms) => sleep(ms / V.SPEED);
   const spdBtn = $('#speedBtn');
   // frame meter: what the board was doing when a frame came late is the name of the event being played
@@ -600,9 +600,9 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   const fpsBtn = $('#fpsBtn'), syncFps = () => { fpsBtn.classList.toggle('fast', fps.isOn()); fpsBtn.title = U('Show FPS', 'แสดง FPS'); };
   syncFps(); fpsBtn.onclick = () => { fps.toggle(); syncFps(); };
   const syncSpeed = () => { spdBtn.textContent = V.SPEED + 'x'; spdBtn.title = U('Game speed (1x / 2x)', 'ความเร็วเกม (1x / 2x)'); spdBtn.classList.toggle('fast', V.SPEED === 2); };
-  { const tb = $('#timerBtn'), syncT = () => { tb.classList.toggle('fast', S.timerOn()); tb.title = S.timerOn() ? U('Turn timer: on', 'จับเวลาเทิร์น: เปิด') : U('Turn timer: off', 'จับเวลาเทิร์น: ปิด'); tb.setAttribute('aria-pressed', String(S.timerOn())); }; let on = false; try { on = localStorage.getItem('ro_turn_timer_v1') === '1'; } catch {} S.timerOn = () => on; S.syncTimer = syncT; syncT();
-    tb.onclick = () => { on = !on; try { localStorage.setItem('ro_turn_timer_v1', on ? '1' : '0'); } catch {} syncT(); S.onTimer && S.onTimer(on); }; }
-  syncSpeed(); spdBtn.onclick = () => { V.SPEED = V.SPEED === 2 ? 1 : 2; try { localStorage.setItem('ro_duel_speed_v2', String(V.SPEED)); } catch {} syncSpeed(); };
+  { const tb = $('#timerBtn'), syncT = () => { tb.classList.toggle('fast', S.timerOn()); tb.title = S.timerOn() ? U('Turn timer: on', 'จับเวลาเทิร์น: เปิด') : U('Turn timer: off', 'จับเวลาเทิร์น: ปิด'); tb.setAttribute('aria-pressed', String(S.timerOn())); }; let on = false; try { on = localStorage.getItem('sb_turn_timer') === '1'; } catch {} S.timerOn = () => on; S.syncTimer = syncT; syncT();
+    tb.onclick = () => { on = !on; try { localStorage.setItem('sb_turn_timer', on ? '1' : '0'); } catch {} syncT(); S.onTimer && S.onTimer(on); }; }
+  syncSpeed(); spdBtn.onclick = () => { V.SPEED = V.SPEED === 2 ? 1 : 2; try { localStorage.setItem('sb_speed', String(V.SPEED)); } catch {} syncSpeed(); };
 
   let fuse = () => {}; // the burning rope (stage/rope.js)
 
@@ -692,13 +692,13 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   const mb = $('#muteBtn'); const setMute = (m) => { mb.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#f0dcae"/>${m ? '<path d="M16 9l5 6M21 9l-5 6" stroke="#ff7a5a" stroke-width="2"/>' : '<path d="M16 8c2 2 2 6 0 8M18.5 5.5c4 4 4 9 0 13" stroke="#f0dcae" stroke-width="2" fill="none"/>'}</svg>`; };
   const fsb = $('#fsBtn'); if (fsb) fsb.onclick = () => { try { if (document.fullscreenElement) { document.exitFullscreen(); return; } const pr = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch {} }; pr && pr.then ? pr.then(lock, () => {}) : lock(); } catch {} };
   // full log is folded by default so the history tiles show; it opens over them (choice is remembered)
-  try { if (localStorage.getItem('ro_duel_log_open_v2') !== '1') $('#logPanel').classList.add('collapsed'); } catch { $('#logPanel').classList.add('collapsed'); }
+  try { if (localStorage.getItem('sb_log_open') !== '1') $('#logPanel').classList.add('collapsed'); } catch { $('#logPanel').classList.add('collapsed'); }
   const syncLogState = () => stage.classList.toggle('log-open', !$('#logPanel').classList.contains('collapsed'));
   setLogToggleLabel(); syncLogState();
   $('#logToggle').onclick = () => {
     if (V.COMPACT_ON) { setLogSheet(false); return; }
     const ol = $('#log'), collapsed = $('#logPanel').classList.toggle('collapsed');
-    try { localStorage.setItem('ro_duel_log_open_v2', collapsed ? '0' : '1'); } catch {}
+    try { localStorage.setItem('sb_log_open', collapsed ? '0' : '1'); } catch {}
     setLogToggleLabel(); syncLogState();
     if (!collapsed) { if (V.lastG) renderLog(V.lastG); ol.scrollTop = ol.scrollHeight; }
   };

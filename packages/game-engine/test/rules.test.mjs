@@ -6,7 +6,7 @@ import { CARDS, HEROES, QUESTS } from '../../shared-data/src/index.js';
 import { newGame } from './fuzz-lib.mjs';
 import { dealDamage, silenceMinion } from '../src/combat.js';
 
-const VANILLA = 'nv_por_bud'; // stats are overridden, only a body is needed
+const VANILLA = 'nv_amber_mossling'; // stats are overridden, only a body is needed
 function setup({ opp = 'swordsman', me = 'swordsman' } = {}) {
   const g = newGame(me, opp, 7);
   for (const p of g.players) { p.hand = []; p.board = []; p.secrets = []; p.quest = null; p.weapon = null; p.armor = 0; p.mana = p.maxMana = 10; }
@@ -26,7 +26,7 @@ const branchQuest = Object.keys(QUESTS).find((k) => (QUESTS[k].branches || []).l
 test('a trap that kills the attacker never leaves a job choice open on the opponent\'s turn', () => {
   const g = setup(), q = QUESTS[branchQuest];
   g.players[0].quest = { id: branchQuest, progress: q.goal }; // finished by this action
-  g.players[1].secrets = [{ uid: g.uid++, id: 'ar_landmine' }];
+  g.players[1].secrets = [{ uid: g.uid++, id: 'ar_land_mine' }];
   const a = put(g, 0, { atk: 2, hp: 1 });
   assert.ok(swing(g, a, hero(1)));
   assert.equal(g.players[0].board.length, 0, 'the trap killed it');
@@ -49,29 +49,29 @@ test('boss Phase 2 damage removes the minions it kills', () => {
 });
 test('both heroes at 0 in the same action is a draw', () => {
   const g = setup(); g.players[0].hp = 2; g.players[1].hp = 2;
-  const mine = put(g, 0, { atk: 5, hp: 1 }, 'mc_self_des'), theirs = put(g, 1, { atk: 5, hp: 1 }, 'mc_self_des');
-  mine.dr = CARDS.mc_self_des.deathrattle; theirs.dr = CARDS.mc_self_des.deathrattle;
+  const mine = put(g, 0, { atk: 5, hp: 1 }, 'mc_unstable_core'), theirs = put(g, 1, { atk: 5, hp: 1 }, 'mc_unstable_core');
+  mine.dr = CARDS.mc_unstable_core.deathrattle; theirs.dr = CARDS.mc_unstable_core.deathrattle;
   swing(g, mine, ref(theirs)); assert.ok(g.over); assert.equal(g.winner, -1);
 });
 test('simultaneous deaths: all bodies leave first, then Deathrattles use the free space', () => {
-  const g = setup(); const egg = { dr: { kind: 'summon', token: 'tok_poring', n: 2 }, hp: 1 };
+  const g = setup(); const egg = { dr: { kind: 'summon', token: 'tok_mossling', n: 2 }, hp: 1 };
   for (let i = 0; i < 7; i++) put(g, 1, i < 2 ? egg : { hp: 1 });
   play(g, 'mg_fire_ball');
-  assert.equal(g.players[1].board.length, 4); assert.ok(g.players[1].board.every((m) => m.id === 'tok_poring'));
+  assert.equal(g.players[1].board.length, 4); assert.ok(g.players[1].board.every((m) => m.id === 'tok_mossling'));
   const t = types(g); assert.ok(t.lastIndexOf('die') < t.indexOf('deathrattle'));
 });
 test('Silence removes Charge and the extra Flurry attack', () => {
   const g = setup(); const c = put(g, 1, { hp: 3, charge: true, sick: true, windfury: true, attacks: 2 });
-  play(g, 'ac_lex_div', ref(c)); assert.equal(c.charge, false); assert.equal(c.attacks, 1); assert.equal(c.windfury, false);
+  play(g, 'ac_vow_of_silence', ref(c)); assert.equal(c.charge, false); assert.equal(c.attacks, 1); assert.equal(c.windfury, false);
 });
 test('Flurry gives exactly one more attack', () => {
   const g = setup(); const m = put(g, 0, { atk: 1, hp: 9 }); put(g, 1, { hp: 40 });
   assert.ok(swing(g, m, hero(1))); assert.equal(E.minionCanAttack(g, m), false);
-  play(g, 'sw_twohand', ref(m)); assert.equal(m.attacks, 1); assert.ok(swing(g, m, hero(1))); assert.equal(E.minionCanAttack(g, m), false);
+  play(g, 'sw_quick_greatsword', ref(m)); assert.equal(m.attacks, 1); assert.ok(swing(g, m, hero(1))); assert.equal(E.minionCanAttack(g, m), false);
 });
 test('Freeze: misses one attack, then thaws at the end of the owner\'s turn', () => {
   const g = setup(); const foe = put(g, 1, { atk: 2, hp: 9 }); g.players[1].weapon = { id: 'x', name: 'x', atk: 2, durability: 5 };
-  play(g, 'sig_diamond_dust'); assert.ok(foe.frozen); // frozen on my turn
+  play(g, 'sig_glittering_frost'); assert.ok(foe.frozen); // frozen on my turn
   E.endTurn(g); assert.ok(foe.frozen, 'visibly frozen during its turn'); assert.equal(E.minionCanAttack(g, foe), false);
   E.endTurn(g); assert.equal(foe.frozen, false); E.endTurn(g); assert.ok(E.minionCanAttack(g, foe));
 });
@@ -83,12 +83,12 @@ test('Freeze after attacking lasts through the next own turn', () => {
 });
 test('Quagmire never raises a 0-Attack minion', () => {
   const g = setup(); const zero = put(g, 1, { atk: 0, hp: 5 }), three = put(g, 1, { atk: 3, hp: 5 }), one = put(g, 1, { atk: 1, hp: 5 });
-  play(g, 'sig_quagmire'); assert.deepEqual([zero.atk, three.atk, one.atk], [0, 2, 1]);
+  play(g, 'sig_sinking_mire'); assert.deepEqual([zero.atk, three.atk, one.atk], [0, 2, 1]);
 });
 test('two choices from one action are asked one after the other', () => {
-  const g = setup({ me: 'returner' }); g.players[0].hand = [];
+  const g = setup({ me: 'clockwright' }); g.players[0].hand = [];
   const q = QUESTS[branchQuest]; g.players[0].heroId = 'swordsman'; g.players[0].quest = { id: branchQuest, progress: q.goal };
-  play(g, 'ro_old_card_album'); assert.equal(g.pending.type, 'discover');
+  play(g, 'neu_dusty_card_album'); assert.equal(g.pending.type, 'discover');
   E.resolvePending(g, g.pending.choices[0]); assert.equal(g.pending.type, 'branch', 'the job path is still asked');
 });
 test('the look-ahead copy hides deck order, except a card the player put on top', () => {
@@ -110,21 +110,21 @@ test('every tribe is card data (the UI shows what the engine uses)', () => {
   const ok = ['Dragon', 'Undead', 'Demon', 'Insect', 'Angel', 'Formless', 'Brute', 'Plant', 'Demi-Human'];
   for (const [id, d] of Object.entries(CARDS)) if (d.tribe) assert.ok(ok.includes(d.tribe) && d.type === 'minion', id);
   // what each monster is
-  for (const [id, t] of Object.entries({ sw_spear_m: 'Demi-Human', ar_charge_a: 'Demon', gs_quick_d: 'Undead', nj_sh_scr: 'Formless', nj_cicada: 'Demon', tk_lunar_p: 'Demon', neu_ktullanux: 'Brute' })) assert.equal(CARDS[id].tribe, t, id);
+  for (const [id, t] of Object.entries({ sw_haunted_armor: 'Demi-Human', ar_haunted_archer: 'Demon', gs_mine_ghoul: 'Undead', nj_karakasa: 'Formless', nj_kimono_doll: 'Demon', tk_nine_tailed_prowler: 'Demon', neu_glacier_wyrm: 'Brute' })) assert.equal(CARDS[id].tribe, t, id);
 });
 test('the log counter keeps growing after the log is full', () => {
   const g = setup(); for (let i = 0; i < 300; i++) play(g, 'ember_coin'); assert.equal(g.log.length, 120); assert.ok(g.logSeq > 250);
 });
 test('cards and powers that say Freeze do Freeze; follow-up arrows deal the printed 1 damage', () => {
   let g = setup(); let m = put(g, 1, { hp: 9 }), other = put(g, 1, { hp: 9, shield: true });
-  play(g, 'mg_storm_g'); assert.ok(m.frozen && other.frozen); assert.equal(m.hp, 6); assert.equal(other.hp, 9);
-  for (const id of ['mg_cold_bolt', 'nj_watery', 'sig_ankle_snare']) { g = setup(); m = put(g, 1, { hp: 9 }); play(g, id, ref(m)); assert.ok(m.frozen, id); }
-  g = setup(); m = put(g, 1, { hp: 30 }); give(g, 0, 'nv_por_bud'); give(g, 0, 'ar_fas'); give(g, 0, 'nv_por_bud'); E.playCard(g, 0, 1, ref(m)); // in the middle of the hand: no Edge assert.equal((30 - m.hp) + (30 - g.players[1].hp), 6); // 4 + 1 + 1
-  g = setup(); play(g, 'sig_unlimit'); assert.equal(g.players[1].hp, 27);
+  play(g, 'mg_howling_blizzard'); assert.ok(m.frozen && other.frozen); assert.equal(m.hp, 6); assert.equal(other.hp, 9);
+  for (const id of ['mg_icy_grasp', 'nj_puddle_step', 'sig_snare_wire']) { g = setup(); m = put(g, 1, { hp: 9 }); play(g, id, ref(m)); assert.ok(m.frozen, id); }
+  g = setup(); m = put(g, 1, { hp: 30 }); give(g, 0, 'nv_amber_mossling'); give(g, 0, 'ar_focused_volley'); give(g, 0, 'nv_amber_mossling'); E.playCard(g, 0, 1, ref(m)); // in the middle of the hand: no Edge assert.equal((30 - m.hp) + (30 - g.players[1].hp), 6); // 4 + 1 + 1
+  g = setup(); play(g, 'sig_loosen_the_string'); assert.equal(g.players[1].hp, 27);
 });
 test('a Deathrattle summons where its minion stood, in order, also when neighbours die together', () => {
-  const g = setup(), ids = () => g.players[1].board.map((m) => m.id === 'tok_poring' ? 'P' : m.name);
-  const row = [['A', 5], ['x', 1, 2], ['B', 5], ['y', 1, 1], ['z', 1, 1]].map(([name, hp, n]) => put(g, 1, { name, hp, dr: n ? { kind: 'summon', token: 'tok_poring', n } : null }));
+  const g = setup(), ids = () => g.players[1].board.map((m) => m.id === 'tok_mossling' ? 'P' : m.name);
+  const row = [['A', 5], ['x', 1, 2], ['B', 5], ['y', 1, 1], ['z', 1, 1]].map(([name, hp, n]) => put(g, 1, { name, hp, dr: n ? { kind: 'summon', token: 'tok_mossling', n } : null }));
   play(g, 'mg_fire_ball'); assert.deepEqual(ids(), ['A', 'P', 'P', 'B', 'P', 'P']); assert.equal(row.length, 5);
   const uids = g.players[1].board.map((m) => m.uid); assert.ok(uids[1] < uids[2], 'left to right');
 });
@@ -154,40 +154,40 @@ test('every Legendary minion has its own entrance', async () => {
 
 // ---------- Reborn, Elusive, Strain, Edge, Overheal ----------
 test('Reborn: back once with 1 Health, in its own place, after its Last Breath; Silence removes it', () => {
-  const g = setup(); put(g, 1, { hp: 9 }); const m = put(g, 1, { hp: 2, reborn: true, id: 'tk_sol_bar', dr: { kind: 'summon', token: 'tok_poring', n: 1 } }, 'tk_sol_bar'); put(g, 1, { hp: 9 });
-  play(g, 'mg_fire_ball'); const b = g.players[1].board; assert.deepEqual(b.map((x) => x.id), [VANILLA, 'tok_poring', 'tk_sol_bar', VANILLA]);
+  const g = setup(); put(g, 1, { hp: 9 }); const m = put(g, 1, { hp: 2, reborn: true, id: 'tk_old_bear', dr: { kind: 'summon', token: 'tok_mossling', n: 1 } }, 'tk_old_bear'); put(g, 1, { hp: 9 });
+  play(g, 'mg_fire_ball'); const b = g.players[1].board; assert.deepEqual(b.map((x) => x.id), [VANILLA, 'tok_mossling', 'tk_old_bear', VANILLA]);
   assert.equal(b[2].hp, 1); assert.equal(b[2].reborn, false); assert.notEqual(b[2].uid, m.uid);
   play(g, 'mg_fire_ball'); assert.equal(g.players[1].board.length, 2, 'the second death is final');
   const h = setup(), s = put(h, 1, { hp: 2, reborn: true }); E.silenceMinion(h, ref(s)); play(h, 'mg_fire_ball'); assert.equal(h.players[1].board.length, 0);
 });
 test('Elusive: no Spell or Hero Power can aim at it, attacks and Arrivals can', () => {
   const g = setup({ me: 'magician' }), m = put(g, 1, { hp: 9, elusive: true }), a = put(g, 0, { atk: 2, hp: 5 });
-  assert.equal(play(g, 'mg_light_b', ref(m)), false); assert.equal(E.usePower(g, 0, ref(m)), false); assert.equal(m.hp, 9);
-  assert.ok(play(g, 'mc_hammer_f', ref(m))); assert.equal(m.hp, 7); assert.ok(swing(g, a, ref(m))); assert.equal(m.hp, 5);
+  assert.equal(play(g, 'mg_lightning_bolt', ref(m)), false); assert.equal(E.usePower(g, 0, ref(m)), false); assert.equal(m.hp, 9);
+  assert.ok(play(g, 'mc_bram_master_smith', ref(m))); assert.equal(m.hp, 7); assert.ok(swing(g, a, ref(m))); assert.equal(m.hp, 5);
   play(g, 'mg_fire_ball'); assert.equal(m.hp, 3, 'an area spell still hits it');
 });
 test('Strain: the Mana is locked for the next turn only', () => {
-  const g = setup(); play(g, 'mg_storm_g'); const p = g.players[0], n = CARDS.mg_storm_g.overload; assert.equal(p.overload, n);
+  const g = setup(); play(g, 'mg_howling_blizzard'); const p = g.players[0], n = CARDS.mg_howling_blizzard.overload; assert.equal(p.overload, n);
   E.endTurn(g); E.endTurn(g); assert.equal(p.overloaded, n); assert.equal(p.mana, p.maxMana - n); E.endTurn(g); E.endTurn(g); assert.equal(p.mana, p.maxMana);
 });
 test('Edge: only from either end of the hand', () => {
-  const at = (i) => { const g = setup(), p = g.players[0]; ['nv_por_bud', 'nv_por_bud', 'nv_por_bud'].forEach((id) => give(g, 0, id)); p.hand.splice(i, 0, { uid: g.uid++, id: 'ar_f_scout' }); E.playCard(g, 0, i, null); return p.hand.length; };
+  const at = (i) => { const g = setup(), p = g.players[0]; ['nv_amber_mossling', 'nv_amber_mossling', 'nv_amber_mossling'].forEach((id) => give(g, 0, id)); p.hand.splice(i, 0, { uid: g.uid++, id: 'ar_steel_falcon' }); E.playCard(g, 0, i, null); return p.hand.length; };
   assert.equal(at(0), 5); assert.equal(at(3), 5); assert.equal(at(1), 4);
 });
 test('Overheal: healing past full Health triggers it', () => {
-  const g = setup(), p = g.players[0], m = put(g, 0, { hp: 4, overheal: CARDS.ac_pneuma.overheal }); m.hp = 2; E.heal(g, ref(m), 2, 0); assert.equal(p.armor, 0); E.heal(g, ref(m), 1, 0); assert.equal(p.armor, 2);
+  const g = setup(), p = g.players[0], m = put(g, 0, { hp: 4, overheal: CARDS.ac_wind_ward.overheal }); m.hp = 2; E.heal(g, ref(m), 2, 0); assert.equal(p.armor, 0); E.heal(g, ref(m), 1, 0); assert.equal(p.armor, 2);
 });
 test('empty deck: fatigue grows by one each draw, but costs the climber at most 3 in the Long Stair', () => {
   const run = (opp) => { const g = newGame('archer', opp, 3); return [0, 1].map((s) => { const p = g.players[s]; p.deck = []; p.hp = p.maxHp = 99; p.armor = 0; const d = []; for (let i = 0; i < 4; i++) { const b = p.hp; E.draw(g, s); d.push(b - p.hp); } return d; }); };
-  assert.deepEqual(run('magician'), [[1, 2, 3, 4], [1, 2, 3, 4]]); assert.deepEqual(run('boss_eddga'), [[1, 2, 3, 3], [1, 2, 3, 4]]);
+  assert.deepEqual(run('magician'), [[1, 2, 3, 4], [1, 2, 3, 4]]); assert.deepEqual(run('boss_rakta_ember_tiger'), [[1, 2, 3, 3], [1, 2, 3, 4]]);
 });
 test('jobs: a 2nd job starts the quest of its 3rd job by itself, and every 2nd job has a 3rd one to reach', () => {
   const second = Object.keys(HEROES).filter((k) => HEROES[k].tier === 2); assert.ok(second.length >= 14);
   for (const k of second) { const q = QUESTS[HEROES[k].nextQuest]; assert.ok(q && HEROES[q.evolveTo] && HEROES[q.evolveTo].tier === 3, k); }
-  const g = newGame('swordsman', 'magician', 5), p = g.players[0]; g.ai0 = false; p.hand = [{ uid: g.uid++, id: 'job_knight', job: { q: 'q_knight', branch: 0 } }]; p.mana = p.maxMana = 10; g.active = 0; g.pending = null;
-  assert.ok(E.playCard(g, 0, 0, null)); assert.equal(p.heroId, 'knight'); assert.deepEqual(p.quest, { id: 'q_rune_knight', progress: 0 }); assert.ok(g.events.some((e) => e.type === 'queststart' && e.side === 0));
-  p.hand = []; E.trackQuest(g, 0, 'damage_dealt', 50); g.players[1].hp = 30; E.endTurn(g); assert.equal(p.quest, null); const i = p.hand.findIndex((c) => c.id === 'job_rune_knight'); assert.ok(i >= 0);
-  g.active = 0; g.pending = null; p.mana = 10; assert.ok(E.playCard(g, 0, i, null)); assert.equal(p.heroId, 'rune_knight'); assert.equal(p.quest, null, 'nothing after the 3rd job');
+  const g = newGame('swordsman', 'magician', 5), p = g.players[0]; g.ai0 = false; p.hand = [{ uid: g.uid++, id: 'job_knight', job: { q: 'q_trial_of_the_knight', branch: 0 } }]; p.mana = p.maxMana = 10; g.active = 0; g.pending = null;
+  assert.ok(E.playCard(g, 0, 0, null)); assert.equal(p.heroId, 'knight'); assert.deepEqual(p.quest, { id: 'q_dragons_lesson', progress: 0 }); assert.ok(g.events.some((e) => e.type === 'queststart' && e.side === 0));
+  p.hand = []; E.trackQuest(g, 0, 'damage_dealt', 50); g.players[1].hp = 30; E.endTurn(g); assert.equal(p.quest, null); const i = p.hand.findIndex((c) => c.id === 'job_dragonblade'); assert.ok(i >= 0);
+  g.active = 0; g.pending = null; p.mana = 10; assert.ok(E.playCard(g, 0, i, null)); assert.equal(p.heroId, 'dragonblade'); assert.equal(p.quest, null, 'nothing after the 3rd job');
 });
 
 // ---------- Block X and Thorns X ----------
@@ -219,11 +219,11 @@ test('Dodge and Parry: the first attack misses, once; Parry gives the attacker i
 test('Deflect: cancels the first enemy Spell or Hero Power aimed at it; not a friendly one, not one that hits everybody, not an Arrival', () => {
   const g = setup({ me: 'magician' }), m = put(g, 1, { atk: 1, hp: 20, deflect: true }), mine = put(g, 0, { atk: 1, hp: 20, deflect: true });
   play(g, 'mg_fire_ball'); assert.ok(m.deflect && m.hp < 20); const hp = m.hp, mana = g.players[0].mana; g.events.length = 0;
-  assert.ok(play(g, 'mg_cold_bolt', ref(m)) === true); assert.deepEqual([m.hp, m.deflect, m.frozen], [hp, false, false]); assert.ok(types(g).includes('deflect') && g.players[0].mana < mana);
-  g.players[0].mana = 10; play(g, 'mg_cold_bolt', ref(m)); assert.ok(m.hp < hp && m.frozen);
+  assert.ok(play(g, 'mg_icy_grasp', ref(m)) === true); assert.deepEqual([m.hp, m.deflect, m.frozen], [hp, false, false]); assert.ok(types(g).includes('deflect') && g.players[0].mana < mana);
+  g.players[0].mana = 10; play(g, 'mg_icy_grasp', ref(m)); assert.ok(m.hp < hp && m.frozen);
   m.deflect = true; const h2 = m.hp; g.players[0].mana = 10; assert.ok(E.usePower(g, 0, ref(m))); assert.deepEqual([m.hp, m.deflect, g.players[0].powerUsed], [h2, false, true]);
-  g.players[0].mana = 10; play(g, 'sw_provoke', ref(mine)); assert.ok(mine.deflect && mine.atk === 3);
-  m.deflect = true; g.players[0].mana = 10; play(g, 'rz_puck', ref(m)); assert.ok(m.deflect);
+  g.players[0].mana = 10; play(g, 'sw_loud_insult', ref(mine)); assert.ok(mine.deflect && mine.atk === 3);
+  m.deflect = true; g.players[0].mana = 10; play(g, 'clk_winter_cuckoo', ref(m)); assert.ok(m.deflect);
 });
 test('the cards with the guard keywords print what they do, and keyword names match in both languages', async () => {
   const { thCardText, setLangRaw } = await import(new URL('../../../apps/web-client/src/classic/i18n_data.js', import.meta.url)); setLangRaw('th');

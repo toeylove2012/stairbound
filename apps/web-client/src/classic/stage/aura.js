@@ -11,7 +11,7 @@ const LINES = {
 };
 const BEAST = { hard: 'Grrr!', low: '!!!', legend: '?!' }; // a beast has no words
 // the Tower bosses that are Brutes or Insects (their cards say so: client.test.mjs compares). The others are kings, bishops, ghosts and demons, and those speak
-export const BEASTS = new Set(['boss_eddga', 'boss_gtb', 'boss_mistress', 'boss_maya', 'boss_turtle_gen', 'boss_snake_lord', 'boss_atroce']);
+export const BEASTS = new Set(['boss_rakta_ember_tiger', 'boss_gilded_scarab', 'boss_queen_of_wasps', 'boss_antlion_empress', 'boss_general_stoneback', 'boss_serpent_oracle', 'boss_red_moon_wolf']);
 
 export function mountAura(X) {
   const { $, V, sfx, VFX, centerOf } = X, calm = matchMedia('(prefers-reduced-motion: reduce)'), T = (ms) => ms / V.SPEED;

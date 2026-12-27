@@ -2,14 +2,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { CARDS, HEROES, QUESTS, KAFRA_POOLS } from '../../../packages/shared-data/src/index.js';
+import { CARDS, HEROES, QUESTS, LODESTAR_POOLS } from '../../../packages/shared-data/src/index.js';
 import { deckProblem } from '../../../packages/shared-data/src/deckRules.js';
 import { createSeededRng, GAME_RULES } from '../../../packages/game-engine/src/index.js';
 import { legalActions } from '../../../packages/game-engine/test/fuzz-lib.mjs';
 import { createMatch, submit, timeUp, viewFor, flush, isOver } from '../src/match.js';
 import { newVault, buyPack, openPack, secureRandom } from '../src/vault.js';
 
-const DATA = { cards: CARDS, heroes: HEROES, quests: QUESTS, kafra: KAFRA_POOLS };
+const DATA = { cards: CARDS, heroes: HEROES, quests: QUESTS, lodestar: LODESTAR_POOLS };
 const CLASSES = Object.keys(HEROES).filter((k) => HEROES[k].selectable);
 const starter = (heroId) => ({ heroId, deck: Object.entries(HEROES[heroId].deck).flatMap(([id, n]) => Array(n).fill(id)) });
 const match = (a = 'archer', b = 'swordsman', seed = 5) => { const m = createMatch(DATA, [starter(a), starter(b)], seed); for (const s of [0, 1]) assert.equal(submit(m, s, { type: 'mulligan', cards: [] }), ''); flush(m); return m; };
@@ -18,8 +18,8 @@ const hand = (m, side, id) => { const c = { uid: m.g.uid++, id }; m.g.players[si
 test('every starter deck is legal; broken decks are refused', () => {
   for (const k of CLASSES) assert.equal(deckProblem(k, starter(k).deck, CARDS), '', k);
   const ok = starter('archer').deck, no = (deck) => assert.throws(() => createMatch(DATA, [{ heroId: 'archer', deck }, starter('swordsman')], 1));
-  no(ok.slice(1)); no([...ok.slice(1), 'tok_peco_charge']); no([...ok.slice(1), 'constructor']); no([...ok.slice(3), ...Array(3).fill('ar_arr_show')]); no([...ok.slice(1), 'sw_magnum']); no([...ok.slice(1), Object.keys(CARDS).find((k) => CARDS[k].mvpDrop)]); no('x'.repeat(30));
-  assert.throws(() => createMatch(DATA, [{ heroId: 'boss_eddga', deck: ok }, starter('swordsman')], 1)); assert.throws(() => createMatch(DATA, [{ heroId: '__proto__', deck: ok }, starter('swordsman')], 1));
+  no(ok.slice(1)); no([...ok.slice(1), 'tok_saddled_ridgebird']); no([...ok.slice(1), 'constructor']); no([...ok.slice(3), ...Array(3).fill('ar_falling_arrows')]); no([...ok.slice(1), 'sw_blazing_sweep']); no([...ok.slice(1), Object.keys(CARDS).find((k) => CARDS[k].overlordDrop)]); no('x'.repeat(30));
+  assert.throws(() => createMatch(DATA, [{ heroId: 'boss_rakta_ember_tiger', deck: ok }, starter('swordsman')], 1)); assert.throws(() => createMatch(DATA, [{ heroId: '__proto__', deck: ok }, starter('swordsman')], 1));
 });
 test('intents out of turn, unaffordable, malformed or on the wrong target are refused and change nothing', () => {
   const m = match(), before = JSON.stringify(m.g.players), bad = (side, a) => { assert.notEqual(submit(m, side, a), '', JSON.stringify(a)); assert.equal(JSON.stringify(m.g.players), before); };
@@ -27,16 +27,16 @@ test('intents out of turn, unaffordable, malformed or on the wrong target are re
   bad(0, { type: 'attack', from: { side: 1, kind: 'hero' }, target: { side: 0, kind: 'hero' } }); bad(0, { type: 'attack', from: { side: 0, kind: 'hero' }, target: { side: 1, kind: 'hero' } }); bad(0, { type: 'power', target: { side: 7, kind: 'hero' } }); bad(0, { type: 'mulligan', cards: [] });
 });
 test('a choice accepts only what was offered', () => {
-  const m = match(); assert.equal(submit(m, 0, { type: 'play', uid: hand(m, 0, 'ro_old_card_album') }), ''); const { choices } = m.g.pending;
-  const mvp = Object.keys(CARDS).find((k) => CARDS[k].mvpDrop && !choices.includes(k));
-  assert.notEqual(submit(m, 0, { type: 'choose', choice: mvp }), ''); assert.notEqual(submit(m, 1, { type: 'choose', choice: choices[0] }), ''); assert.notEqual(submit(m, 0, { type: 'endTurn' }), '');
+  const m = match(); assert.equal(submit(m, 0, { type: 'play', uid: hand(m, 0, 'neu_dusty_card_album') }), ''); const { choices } = m.g.pending;
+  const overlord = Object.keys(CARDS).find((k) => CARDS[k].overlordDrop && !choices.includes(k));
+  assert.notEqual(submit(m, 0, { type: 'choose', choice: overlord }), ''); assert.notEqual(submit(m, 1, { type: 'choose', choice: choices[0] }), ''); assert.notEqual(submit(m, 0, { type: 'endTurn' }), '');
   assert.equal(viewFor(m, 1).pending, null); assert.equal(viewFor(m, 1).waiting, true); assert.equal(viewFor(m, 0).pending.choices.length, 3);
   assert.equal(submit(m, 0, { type: 'choose', choice: choices[1] }), ''); assert.ok(m.g.players[0].hand.some((c) => c.id === choices[1]));
 });
 test('Secrets, hands, decks and draws are hidden from the opponent, for both seats', () => {
   const m = match('archer', 'archer'); flush(m);
   for (const side of [0, 1]) {
-    const id = ['ar_landmine', 'ar_claymore'][side];
+    const id = ['ar_land_mine', 'ar_powder_keg_trap'][side];
     if (m.g.active !== side) { submit(m, m.g.active, { type: 'endTurn' }); flush(m); }
     assert.equal(submit(m, side, { type: 'play', uid: hand(m, side, id) }), '');
     const views = flush(m), own = JSON.stringify(views[side]), other = JSON.stringify({ ...views[1 - side], you: null }); // their own hand may hold a copy of the same card
@@ -67,7 +67,7 @@ test('fuzz: 150 full matches through intents; no view ever names a hidden card',
   }
 });
 test('forge and refine by intent: Mana is needed, and the other player never learns which card it was', () => {
-  const FORGE = Object.keys(CARDS).filter((k) => CARDS[k].forge), RO = Object.keys(CARDS).filter((k) => CARDS[k].weaponLv && !CARDS[k].token); assert.ok(FORGE.length && RO.length);
+  const FORGE = Object.keys(CARDS).filter((k) => CARDS[k].forge), SKL = Object.keys(CARDS).filter((k) => CARDS[k].weaponLv && !CARDS[k].token); assert.ok(FORGE.length && SKL.length);
   for (const side of [0, 1]) {
     const turn = () => { const m = match(); if (m.g.active !== side) { submit(m, m.g.active, { type: 'endTurn' }); flush(m); } return m; };
     // nothing in the other view may name the card; its uid counts too, uids follow the deck list
@@ -78,12 +78,12 @@ test('forge and refine by intent: Mana is needed, and the other player never lea
       assert.equal(submit(m, side, { type: 'endTurn' }), ''); const views = flush(m); // both turns in one flush: the line still knows whose it was
       assert.ok(JSON.stringify(views[side].log).includes(CARDS[id].name)); assert.equal(views[side].events.find((e) => e.type === 'forged').id, CARDS[id].forge); hidden(views[1 - side], uid, [id, CARDS[id].forge]); assert.deepEqual(views[1 - side].events.find((e) => e.type === 'forged'), { type: 'forged', side: 1 });
     }
-    for (const [id, roll, done] of [[RO[0], 0, true], [RO[0], 0.9999, false]]) {
+    for (const [id, roll, done] of [[SKL[0], 0, true], [SKL[0], 0.9999, false]]) {
       const m = turn(), uid = hand(m, side, id), p = m.g.players[side]; p.hand[0].refine = done ? 0 : 9; m.g.rng = () => roll; assert.equal(submit(m, side, { type: 'refine', uid }), ''); assert.equal(p.hand.length, done ? 1 : 0);
       const views = flush(m); assert.ok(JSON.stringify(views[side].log).includes(CARDS[id].name)); assert.ok(!JSON.stringify(views[side].log).includes('\\u0001')); hidden(views[1 - side], uid, [id]); p.hand = []; assert.notEqual(submit(m, side, { type: 'refine', uid }), '');
     }
     // the bot's own refine event, should it ever play a seat on the server
-    const m = turn(); assert.deepEqual(viewFor(m, 1 - side, [{ type: 'refine', side, lv: 3, id: RO[0], uid: 7 }]).events, [{ type: 'refine', side: 1, lv: 3 }]);
+    const m = turn(); assert.deepEqual(viewFor(m, 1 - side, [{ type: 'refine', side, lv: 3, id: SKL[0], uid: 7 }]).events, [{ type: 'refine', side: 1, lv: 3 }]);
   }
 });
 test('a job change names both jobs in either view', () => {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>โต๊ะทดลองบาลานซ์</title>
-<meta name="claude:search" content="Balance table for the card game RO Card Duel v2, in Thai. Pick two sides, a class against another class or a tower boss, let two bots play real matches in the browser and read the win rate. Card numbers and the deck can be changed and compared with the real game, and one match can be read turn by turn. A blue side and a red side meet at a win-rate bar. Also: battle simulator, win rate calculator, deck tester.">
+<meta name="claude:search" content="Balance table for the card game SB Title Duel v2, in Thai. Pick two sides, a class against another class or a tower boss, let two bots play real matches in the browser and read the win rate. Card numbers and the deck can be changed and compared with the real game, and one match can be read turn by turn. A blue side and a red side meet at a win-rate bar. Also: battle simulator, win rate calculator, deck tester.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
 <style>
@@ -85,13 +85,13 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <script>{
 const $=(i)=>document.getElementById(i),esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>'&#'+c.charCodeAt(0)+';'),plain=(s)=>String(s||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
 const STYLE={balanced:'สมดุล',aggro:'บุกเร็ว',control:'คุมเกม'},NS=[100,300,1000,3000];
-const FIELD={cost:'มานา',atk:'โจมตี',hp:'เลือด',durability:'ความทน',amount:'แรง',n:'จำนวน',draw:'จั่ว',armor:'เกราะ',hits:'กี่ครั้ง',times:'กี่ครั้ง',dmg:'ดาเมจ',raise:'ชุบกี่ตัว',up:'บัฟ',spellDmg:'พลังเวท',healHero:'ฮีลฮีโร่',base:'ค่าเริ่ม',overload:'Overload',coins:'เหรียญ',zeny:'Zeny',feast:'กินแล้วโต',afterHeroWave:'คลื่นหลังตี',selfDmg:'เจ็บตัวเอง',block:'กัน'};
+const FIELD={cost:'มานา',atk:'โจมตี',hp:'เลือด',durability:'ความทน',amount:'แรง',n:'จำนวน',draw:'จั่ว',armor:'เกราะ',hits:'กี่ครั้ง',times:'กี่ครั้ง',dmg:'ดาเมจ',raise:'ชุบกี่ตัว',up:'บัฟ',spellDmg:'พลังเวท',healHero:'ฮีลฮีโร่',base:'ค่าเริ่ม',overload:'Overload',coins:'เหรียญ',crowns:'Crowns',feast:'กินแล้วโต',afterHeroWave:'คลื่นหลังตี',selfDmg:'เจ็บตัวเอง',block:'กัน'};
 const PART={battlecry:'ลงสนาม',deathrattle:'ตอนตาย',effect:'ผล',secret:'กับดัก',onEquip:'ตอนสวม',locEffect:'สถานที่',vs:'ใส่เผ่า',endTurn:'จบเทิร์น',outcast:'Outcast',overheal:'ฮีลล้น'};
 const TOG={taunt:'Taunt',shield:'Divine Shield',rush:'Rush',charge:'Charge',lifesteal:'Lifesteal',windfury:'Windfury',stealth:'Stealth',reborn:'Reborn',poison:'Poisonous'};
-const SKIP=/^(art|weaponLv|refine|memory|sealed|mvpDrop)$/;
-let D,S={ka:'shadowmonarch',sa:'balanced',kb:'boss:*',sb:'balanced',n:300,cards:{},heroes:{},deck:{}},hist=[],run=null,open=null,kids=[],free=[],q=[],wait=new Map(),uid=0;
-const fix=()=>{if(!NS.includes(S.n))S.n=300};try{const o=JSON.parse(localStorage.getItem('ro_lab')||'null');if(o){S={...S,...o.S};hist=o.hist||[]}}catch{}fix();
-const keep=()=>{try{localStorage.setItem('ro_lab',JSON.stringify({S,hist}))}catch{}};
+const SKIP=/^(art|weaponLv|refine|memory|sealed|overlordDrop)$/;
+let D,S={ka:'grave_conductor',sa:'balanced',kb:'boss:*',sb:'balanced',n:300,cards:{},heroes:{},deck:{}},hist=[],run=null,open=null,kids=[],free=[],q=[],wait=new Map(),uid=0;
+const fix=()=>{if(!NS.includes(S.n))S.n=300};try{const o=JSON.parse(localStorage.getItem('sb_lab')||'null');if(o){S={...S,...o.S};hist=o.hist||[]}}catch{}fix();
+const keep=()=>{try{localStorage.setItem('sb_lab',JSON.stringify({S,hist}))}catch{}};
 window.claude?.hot?.snapshot(()=>({S,hist}));
 
 // ---- workers ----
@@ -103,7 +103,7 @@ function start(){const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2
   w.onmessage=({data})=>{if(data.init){D=data.init;boot();return}free.push(w);const f=wait.get(data.id);wait.delete(data.id);pump();if(f)f(data)}}
 }
 // ---- the match-up ----
-const dk=()=>S.ka+':'+S.sa,delta=()=>S.deck[dk()]||{},hname=(k)=>(D.heroes[k]||{}).nameTH||((D.heroes[k]||{}).name||k).replace(/^MVP /,'');
+const dk=()=>S.ka+':'+S.sa,delta=()=>S.deck[dk()]||{},hname=(k)=>(D.heroes[k]||{}).nameTH||((D.heroes[k]||{}).name||k).replace(/^OVERLORD /,'');
 const deckOf=(d)=>{const o={...D.rec[S.ka][S.sa]};if(d)for(const[id,n]of Object.entries(delta())){o[id]=(o[id]||0)+n;if(o[id]<=0)delete o[id]}return o};
 const size=(d)=>Object.values(d).reduce((a,b)=>a+b,0),has=(o)=>Object.keys(o).length>0,edited=()=>has(S.cards)||has(S.heroes)||has(delta());
 function foes(){const boss=S.kb.startsWith('boss:'),k=S.kb.slice(boss?5:6);
@@ -149,13 +149,13 @@ const fields=(box,id,src,kind)=>`<div class="nums">${leaf(src).map(([p,v])=>{con
 function cardRow(id,n,inDeck){const c=D.cards[id],e=S.cards[id]||{},v=(p)=>e[p]??c[p],d=delta()[id],isOpen=open===id;
  return`<div class="card ${has(e)||d?'ch':''} ${inDeck&&!n?'out':''}"><div><span class="cost">${v('cost')??0}</span><button class="name" data-open="${id}" aria-expanded="${isOpen}">${esc(c.name)}${c.atk!==undefined?` <span class="dim">${v('atk')}/${v(c.type==='weapon'?'durability':'hp')??2}</span>`:''}</button><button class="step" data-dec="${id}" aria-label="ลดจำนวน" ${n?'':'disabled'}>−</button><span class="cnt">${n}</span><button class="step" data-inc="${id}" aria-label="เพิ่มจำนวน" ${n<(c.rarity==='legend'?1:2)?'':'disabled'}>+</button></div>${isOpen?`<div class="edit"><p class="small dim">${esc(plain(c.textTH||c.text)||'ไม่มีความสามารถ')}</p>${fields(S.cards,id,c,'cards')}${c.type==='minion'||c.type==='weapon'?`<div class="tog">${Object.entries(TOG).filter(([k])=>c.type==='minion'||/lifesteal|windfury|poison/.test(k)).map(([k,t])=>`<button data-tog="${k}" data-id="${id}" aria-pressed="${!!v(k)}">${t}</button>`).join('')}</div>`:''}</div>`:''}</div>`}
 function summary(){const o=[];for(const[id,n]of Object.entries(delta()))o.push(`${n>0?'+':''}${n} ${D.cards[id].name}`);for(const[id,e]of Object.entries(S.cards))o.push(`${D.cards[id].name} ${Object.entries(e).map(([p,v])=>`${TOG[p]||label(p)} ${typeof v==='boolean'?v?'มี':'ไม่มี':v}`).join(', ')}`);for(const[id,e]of Object.entries(S.heroes))o.push(`สกิล ${hname(id)} ${e['power.effect.kind']?'เรียกได้แค่ 1/1':Object.entries(e).map(([p,v])=>`${label(p.replace(/^power\./,''))} ${v}`).join(', ')}`);return o.join(' · ')}
-const PRE=[['the Grave Conductor ไม่มี Monarch\'s Domain',{deck:{sl_monarchs_domain:-1,neu_golem:1}}],['Arise! เรียกได้แค่ 1/1',{heroes:{shadowmonarch:{'power.effect.kind':'summon','power.effect.token':'tok_sl_shadow_infantry','power.effect.n':1}}}],['the Grave Conductor ไม่มีดูดเลือด',{cards:{sl_greed:{lifesteal:false},sl_beru:{lifesteal:false},sl_kamish_wrath:{lifesteal:false}}}]];
+const PRE=[['the Grave Conductor ไม่มี Conductor\'s Domain',{deck:{cnd_midnight_symphony:-1,neu_stalactite_golem:1}}],['Downbeat! เรียกได้แค่ 1/1',{heroes:{grave_conductor:{'power.effect.kind':'summon','power.effect.token':'tok_bone_fiddler','power.effect.n':1}}}],['the Grave Conductor ไม่มีดูดเลือด',{cards:{cnd_bass_of_the_crypt:{lifesteal:false},cnd_locust_tenor:{lifesteal:false},cnd_baton_of_last_nights:{lifesteal:false}}}]];
 function drawEdit(){const now=deckOf(true),ids=[...new Set([...Object.keys(D.rec[S.ka][S.sa]),...Object.keys(now)])].sort((a,b)=>D.cards[a].cost-D.cards[b].cost||D.cards[a].name.localeCompare(D.cards[b].name)),n=size(now);
- $('presets').innerHTML=S.ka==='shadowmonarch'?PRE.map(([t],i)=>`<button data-pre="${i}">${esc(t)}</button>`).join(''):'';
+ $('presets').innerHTML=S.ka==='grave_conductor'?PRE.map(([t],i)=>`<button data-pre="${i}">${esc(t)}</button>`).join(''):'';
  $('deck').innerHTML=ids.map((id)=>cardRow(id,now[id]||0,true)).join('');$('count').innerHTML=`<span class="${n===30?'':'warn'}">${n} จาก 30 ใบ</span>`;
  const P=D.heroes[S.ka].power||{};$('power').innerHTML=`<p><b>${esc(P.nameTH||P.name)}</b> <span class="dim">${esc(plain(P.textTH||P.text))}</span></p>`+fields(S.heroes,S.ka,{power:{cost:P.cost,effect:P.effect||{}}},'heroes');
  $('note').textContent=edited()?'ที่แก้ไว้: '+summary():'ยังไม่ได้แก้อะไร';$('reset').disabled=$('copy').disabled=!edited();drawFound();keep()}
-function drawFound(){const t=$('q').value.trim().toLowerCase(),now=deckOf(true);$('found').innerHTML=t.length<2?'':Object.values(D.cards).filter((c)=>!now[c.id]&&!c.token&&!/tok_|^sig_|^mvp/.test(c.id)&&(c.cardClass===S.ka||c.cardClass==='neutral'||!c.cardClass)&&(c.name.toLowerCase().includes(t)||(c.nameTH||'').includes(t))).slice(0,10).map((c)=>cardRow(c.id,0,false)).join('')||'<p class="dim">ไม่พบการ์ดของคลาสนี้หรือการ์ดกลางที่ชื่อนี้</p>'}
+function drawFound(){const t=$('q').value.trim().toLowerCase(),now=deckOf(true);$('found').innerHTML=t.length<2?'':Object.values(D.cards).filter((c)=>!now[c.id]&&!c.token&&!/tok_|^sig_|^overlord/.test(c.id)&&(c.cardClass===S.ka||c.cardClass==='neutral'||!c.cardClass)&&(c.name.toLowerCase().includes(t)||(c.nameTH||'').includes(t))).slice(0,10).map((c)=>cardRow(c.id,0,false)).join('')||'<p class="dim">ไม่พบการ์ดของคลาสนี้หรือการ์ดกลางที่ชื่อนี้</p>'}
 const count=(id,n)=>{const m=S.deck[dk()]||={};m[id]=(m[id]||0)+n;if(!m[id])delete m[id];if(!has(m))delete S.deck[dk()];drawEdit()};
 addEventListener('click',(ev)=>{const b=ev.target.closest('button');if(!b||!D)return;const d=b.dataset;
  if(d.open){open=open===d.open?null:d.open;drawEdit()}else if(d.dec)count(d.dec,-1);else if(d.inc)count(d.inc,1);

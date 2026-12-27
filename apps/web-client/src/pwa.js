@@ -37,7 +37,7 @@ export async function promptInstall() {
 
 // The whole art set for offline play is a big download, so the player decides (null = not asked yet). Without it each picture and sound is
 // still kept once it has been seen. Safari / iOS never does it: there it ran the page out of memory.
-const OFFLINE_KEY = 'ro_offline_art_v1', OFFLINE_MB = 50;
+const OFFLINE_KEY = 'sb_offline_art', OFFLINE_MB = 50;
 export const canOfflineArt = () => !IS_WEBKIT && !!REG;
 export const offlineArt = () => { try { const v = localStorage.getItem(OFFLINE_KEY); return v === null ? null : v === '1'; } catch { return false; } };
 const warm = () => navigator.serviceWorker.ready.then((r) => { if (r.active) r.active.postMessage({ type: 'warm-media' }); });
@@ -46,7 +46,7 @@ async function offlineArtStart() {
   const want = offlineArt(); if (want) return warm(); if (want === false) return;
   if (navigator.connection && navigator.connection.saveData) return;
   try { const k = (await caches.keys()).find((x) => x.startsWith('stairbound-media-')); if (k && (await (await caches.open(k)).keys()).length > 600) return setOfflineArt(true); } catch { /* ask */ } // already downloaded by an earlier version
-  const ready = () => { try { const s = JSON.parse(localStorage.getItem('ro_duel_store_v2') || '{}'); return ((s.stats || {}).games || 0) > 0 && !document.body.classList.contains('in-duel') && !document.getElementById('metaModal') && !document.querySelector('#roPwaToast.on'); } catch { return false; } };
+  const ready = () => { try { const s = JSON.parse(localStorage.getItem('sb_save') || '{}'); return ((s.stats || {}).games || 0) > 0 && !document.body.classList.contains('in-duel') && !document.getElementById('metaModal') && !document.querySelector('#sbPwaToast.on'); } catch { return false; } };
   const t = setInterval(() => { // on a menu, once a first match has been played
     if (offlineArt() !== null) return clearInterval(t); if (!ready()) return; clearInterval(t);
     toast(L(`Download all art for offline play? About ${OFFLINE_MB} MB, Wi-Fi is best.`, `โหลดภาพและเสียงทั้งหมดไว้เล่นออฟไลน์ไหม? ราว ${OFFLINE_MB} MB แนะนำให้ใช้ Wi-Fi`), [{ label: L('Download', 'โหลด'), run: () => setOfflineArt(true) }, { label: L('No', 'ไม่'), run: () => setOfflineArt(false) }], true);
@@ -55,8 +55,8 @@ async function offlineArtStart() {
 
 // top: a question that may wait while you use the menu; there the buttons are along the bottom
 function toast(html, buttons = [], top = false) {
-  let el = document.getElementById('roPwaToast');
-  if (!el) { el = document.createElement('div'); el.id = 'roPwaToast'; document.body.appendChild(el); }
+  let el = document.getElementById('sbPwaToast');
+  if (!el) { el = document.createElement('div'); el.id = 'sbPwaToast'; document.body.appendChild(el); }
   el.classList.toggle('top', top); el.innerHTML = `<span>${html}</span>${buttons.map((b, i) => `<button type="button" data-i="${i}">${b.label}</button>`).join('')}`;
   el.querySelectorAll('button').forEach((b) => (b.onclick = () => { const f = buttons[+b.dataset.i].run; el.classList.remove('on'); if (f) f(); }));
   el.classList.add('on');
@@ -69,13 +69,13 @@ function showIosHelp() {
 function ensureCss() {
   if (document.getElementById('pwa-css')) return;
   const st = document.createElement('style'); st.id = 'pwa-css';
-  st.textContent = `#roPwaToast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(92vw,560px);
+  st.textContent = `#sbPwaToast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(92vw,560px);
   padding:10px 12px 10px 16px;border-radius:12px;background:linear-gradient(180deg,#3a2410f2,#1c1006f7);border:2px solid #d6a33c;box-shadow:0 10px 30px #000c;color:#f6e7c8;
   font:600 14px/1.35 system-ui,'Noto Sans Thai',sans-serif;transition:transform .35s ease}
-#roPwaToast.on{transform:translate(-50%,0)}
-#roPwaToast.top{top:max(10px,env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-160%)}#roPwaToast.top.on{transform:translate(-50%,0)}
-#roPwaToast button{flex:none;cursor:pointer;border:2px solid #e8c476;border-radius:999px;padding:6px 14px;background:linear-gradient(180deg,#ffd76a,#c98a12);color:#2a1708;font:800 13px system-ui,'Noto Sans Thai',sans-serif}
-#roPwaToast .pw-ico{display:inline-block;vertical-align:-3px;margin:0 2px;color:#7ec8ff}`;
+#sbPwaToast.on{transform:translate(-50%,0)}
+#sbPwaToast.top{top:max(10px,env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-160%)}#sbPwaToast.top.on{transform:translate(-50%,0)}
+#sbPwaToast button{flex:none;cursor:pointer;border:2px solid #e8c476;border-radius:999px;padding:6px 14px;background:linear-gradient(180deg,#ffd76a,#c98a12);color:#2a1708;font:800 13px system-ui,'Noto Sans Thai',sans-serif}
+#sbPwaToast .pw-ico{display:inline-block;vertical-align:-3px;margin:0 2px;color:#7ec8ff}`;
   document.head.appendChild(st);
 }
 

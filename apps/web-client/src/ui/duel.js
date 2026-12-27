@@ -21,7 +21,7 @@ import { TUTORIAL } from '../match/tutorial.js';
 import { ic } from './icons.js';
 import { copyText, ensureMetaTheme, entering, journalSeen, modal, pill, toast, topbar, wireTopbar } from './metaKit.js';
 
-const clsName = (h) => (h && h.className ? L(h.className, h.classNameTH || h.className) : (h && h.name) || ''); // e.g. Returner (hero: the Clockwright)
+const clsName = (h) => (h && h.className ? L(h.className, h.classNameTH || h.className) : (h && h.name) || ''); // e.g. Clockwright (hero: the Clockwright)
 
 const CSS = `
 .cs-screen{position:fixed;inset:0;z-index:20;overflow-x:hidden;overflow-y:auto;padding:14px 18px 90px;color:#fbe9c8;background:radial-gradient(ellipse at 50% 40%,#7a1424 0%,#4c0a14 46%,#22040a 78%,#0d0104 100%);box-shadow:inset 0 0 160px 40px #000c}
@@ -62,14 +62,14 @@ const CSS = `
 .dz .cs-go:disabled{opacity:.45;box-shadow:none}
 @media (max-width:820px){.cs-body{grid-template-columns:1fr}.cs-detail{position:static}.cs-grid{--w:104px;--gx:10px;gap:16px 10px}.dz .cs-arch{width:104px}.cs-arch .cs-frame{width:104px;height:130px;border-radius:52px 52px 10px 10px;padding:4px}.cs-arch .cs-frame img,.cs-arch .cs-frame::after{border-radius:48px 48px 7px 7px}.cs-arch .cs-frame::after{inset:4px}.cs-arch .cs-name{min-width:0;width:104px;font-size:11.5px;padding:4px}.cs-arch .cs-medal{width:32px;height:32px;top:100px;left:-6px}.cs-screen{padding:10px 8px 84px}}
 button,input,textarea,select{font-family:inherit}
-#roRotate{display:none;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#2a1a08,#070d1c 70%);color:#ffe7a8;font:800 15px system-ui,'Noto Sans Thai',sans-serif}
-#roRotate b{font:900 24px Georgia,'Noto Sans Thai',serif;color:#fff1c8}
-#roRotate span{color:#e0c9a8;max-width:300px}
-#roRotate button{margin-top:10px;padding:10px 22px;border-radius:12px;border:2px solid #c99d56;background:linear-gradient(#3a2e17,#241b0c);color:#fde68a;font:800 14px inherit}
-#roRotate .rh-phone{width:64px;height:108px;border:5px solid #ffd76a;border-radius:14px;position:relative;animation:rhTurn 2.2s ease-in-out infinite;box-shadow:0 0 22px #ffb02e88}
-#roRotate .rh-phone i{position:absolute;left:50%;bottom:6px;width:14px;height:4px;margin-left:-7px;border-radius:2px;background:#ffd76a}
+#sbRotate{display:none;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#2a1a08,#070d1c 70%);color:#ffe7a8;font:800 15px system-ui,'Noto Sans Thai',sans-serif}
+#sbRotate b{font:900 24px Georgia,'Noto Sans Thai',serif;color:#fff1c8}
+#sbRotate span{color:#e0c9a8;max-width:300px}
+#sbRotate button{margin-top:10px;padding:10px 22px;border-radius:12px;border:2px solid #c99d56;background:linear-gradient(#3a2e17,#241b0c);color:#fde68a;font:800 14px inherit}
+#sbRotate .rh-phone{width:64px;height:108px;border:5px solid #ffd76a;border-radius:14px;position:relative;animation:rhTurn 2.2s ease-in-out infinite;box-shadow:0 0 22px #ffb02e88}
+#sbRotate .rh-phone i{position:absolute;left:50%;bottom:6px;width:14px;height:4px;margin-left:-7px;border-radius:2px;background:#ffd76a}
 @keyframes rhTurn{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){body.in-duel #roRotate:not(.dismissed){display:flex}}
+@media (orientation:portrait) and (pointer:coarse){body.in-duel #sbRotate:not(.dismissed){display:flex}}
 .mull-loading{display:flex;gap:10px;justify-content:center;padding:18px}
 .mull-loading i{width:60px;height:84px;border-radius:8px;background:linear-gradient(110deg,#1a2036 30%,#3a4a7a 50%,#1a2036 70%);background-size:220% 100%;animation:mlShim 1.1s linear infinite;border:2px solid #3a4a7a}
 @keyframes mlShim{from{background-position:120% 0}to{background-position:-120% 0}}
@@ -117,7 +117,7 @@ button,input,textarea,select{font-family:inherit}
 .dz .tag{display:inline-block;background:#1e293b;border-radius:10px;padding:1px 7px;margin:0 2px}
 `;
 
-let DIFF = 'normal'; try { DIFF = localStorage.getItem('ro_duel_diff_v2') === 'mvp' ? 'mvp' : 'normal'; } catch {}
+let DIFF = 'normal'; try { DIFF = localStorage.getItem('sb_difficulty') === 'overlord' ? 'overlord' : 'normal'; } catch {}
 const store = () => loadUnifiedStore();
 const powerArtOf = (id) => asset(manifest.CARD_ARTS[(HEROES[id] && HEROES[id].power && HEROES[id].power.artKey) || ''] || manifest.PORTRAITS[id] || manifest.PORTRAITS.swordsman);
 const classImages = () => Object.keys(HEROES).filter((k) => HEROES[k].selectable).flatMap((k) => [portrait(k), powerArtOf(k)]);
@@ -136,9 +136,9 @@ function goldenFromIds(ids) {
 }
 const goldenCopies = (ids) => { const col = loadEcon().collection || {}, c = {}; let n = 0; for (const id of ids) { c[id] = (c[id] || 0) + 1; if (c[id] <= ((col[id] && col[id].golden) || 0)) n++; } return n; };
 
-// a save nobody has played on yet (ro_qa_no_tutorial: the browser tests start from fresh saves all the time)
+// a save nobody has played on yet (sb_qa_no_tutorial: the browser tests start from fresh saves all the time)
 let WELCOMED = false;
-const isNewSave = (s) => { try { if (localStorage.getItem('ro_qa_no_tutorial')) return false; } catch {} return !s.tutorialDone && !(s.stats && s.stats.games) && !s.packsOpened && !Object.keys(s.etCleared || {}).length; };
+const isNewSave = (s) => { try { if (localStorage.getItem('sb_qa_no_tutorial')) return false; } catch {} return !s.tutorialDone && !(s.stats && s.stats.games) && !s.packsOpened && !Object.keys(s.etCleared || {}).length; };
 // the match that was closed before it ended, if it can still be played on
 function waiting() { const m = readMatch(); if (m && (!HEROES[m.mine] || !HEROES[m.opp] || (m.opts.towerRun && !savedRunFits(m)))) { clearMatch(); return null; } return m; }
 let RUN_RECOVERED = false, OFFERED = false; // offered once per visit, and again when a new match is started
@@ -149,7 +149,7 @@ export function mountHub(root) {
   const box = document.createElement('div'); box.className = 'dz'; root.innerHTML = ''; root.appendChild(box);
   ensureMetaTheme();
   watchLang(document.body);
-  if (PREVIEW && !document.getElementById('roPreview')) { const pb = document.createElement('div'); pb.id = 'roPreview'; pb.textContent = 'PREVIEW · Golden Hero (not saved)'; pb.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:3000;padding:4px 10px;border-radius:8px;background:rgba(120,80,0,.85);border:1px solid #ffd76a;color:#fff3c8;font:700 12px system-ui,sans-serif;pointer-events:none'; document.body.appendChild(pb); }
+  if (PREVIEW && !document.getElementById('sbPreview')) { const pb = document.createElement('div'); pb.id = 'sbPreview'; pb.textContent = 'PREVIEW · Golden Hero (not saved)'; pb.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:3000;padding:4px 10px;border-radius:8px;background:rgba(120,80,0,.85);border:1px solid #ffd76a;color:#fff3c8;font:700 12px system-ui,sans-serif;pointer-events:none'; document.body.appendChild(pb); }
   hub();
 
   // Thai glyphs come from a web font: once it has loaded, redraw the Hub so its buttons never keep fallback-blank text
@@ -158,7 +158,7 @@ export function mountHub(root) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (box.isConnected && box.querySelector('#bDuel')) hub(); }).catch(() => {});
   function hub() {
     if (!offInstall) offInstall = onInstallChange(() => { if (box.isConnected && box.querySelector('.hwb') && box.style.display !== 'none') hub(); }); // show/hide the Install pill
-    preloadImages([...classImages(), asset(manifest.CARD_ARTS.ro_booster_pack), asset('/assets/cardback_stair.webp')], 4000);
+    preloadImages([...classImages(), asset(manifest.CARD_ARTS.art_card_pack), asset('/assets/cardback_stair.webp')], 4000);
     document.body.classList.remove('in-duel');
     const s = store();
     const questsOpen = !journalSeen() && loadEcon().quests.some((q) => !q.done);
@@ -215,19 +215,19 @@ export function mountHub(root) {
   }
   // after: what to redraw when the window closes (the Hub, or the screen it was opened from)
   function settings(after = () => { if (box.isConnected && box.querySelector('#bDuel')) hub(); }) {
-    const timer = () => { try { return localStorage.getItem('ro_turn_timer_v1') === '1'; } catch { return false; } }, row = (id, icon, name, on) => `<button class="st-row" data-set="${id}" type="button" ${on == null ? '' : `role="switch" aria-checked="${on}"`}>${ic(icon)}<span>${name}</span>${on == null ? '<em class="st-go" aria-hidden="true"></em>' : `<em class="st-sw${on ? ' on' : ''}" aria-hidden="true"></em>`}</button>`;
+    const timer = () => { try { return localStorage.getItem('sb_turn_timer') === '1'; } catch { return false; } }, row = (id, icon, name, on) => `<button class="st-row" data-set="${id}" type="button" ${on == null ? '' : `role="switch" aria-checked="${on}"`}>${ic(icon)}<span>${name}</span>${on == null ? '<em class="st-go" aria-hidden="true"></em>' : `<em class="st-sw${on ? ' on' : ''}" aria-hidden="true"></em>`}</button>`;
     const body = () => `${row('snd', isMuted() ? 'soundOff' : 'soundOn', L('Sound', 'เสียง'), !isMuted())}${row('bgm', 'music', L('Music', 'เพลง'), isBgmOn())}${row('time', 'clock', L('Turn timer in solo duels', 'จับเวลาเทิร์นตอนเล่นคนเดียว'), timer())}${canOfflineArt() ? row('art', 'install', L('Offline art (about 50 MB)', 'ภาพสำหรับเล่นออฟไลน์ (ราว 50 MB)'), !!offlineArt()) : ''}${row('lang', 'globe', L('Language: English', 'ภาษา: ไทย'))}${row('tut', 'sword', L('Replay the tutorial', 'เล่นบทเรียนอีกครั้ง'))}${errorCount() ? row('err', 'copy', L(`Copy error report (${errorCount()})`, `คัดลอกรายงานข้อผิดพลาด (${errorCount()})`)) : ''}`;
     const m = modal({ title: L('Settings', 'ตั้งค่า'), body: `<div class="st-list">${body()}</div>`, onClose: after }), list = m.el.querySelector('.st-list');
     list.onclick = (e) => { const b = e.target.closest('[data-set]'); if (!b) return; const k = b.dataset.set;
       if (k === 'tut') { m.close(); return tutorial(); } if (k === 'err') return copyText(errorReport()); if (k === 'lang') { m.close(); toggleLang(); return settings(after); }
-      if (k === 'snd') toggleMuted(); else if (k === 'bgm') { toggleBgm(); bgmPlay(false); } else if (k === 'art') setOfflineArt(!offlineArt()); else { try { localStorage.setItem('ro_turn_timer_v1', timer() ? '0' : '1'); } catch {} } list.innerHTML = body(); list.querySelector(`[data-set="${k}"]`).focus(); };
+      if (k === 'snd') toggleMuted(); else if (k === 'bgm') { toggleBgm(); bgmPlay(false); } else if (k === 'art') setOfflineArt(!offlineArt()); else { try { localStorage.setItem('sb_turn_timer', timer() ? '0' : '1'); } catch {} } list.innerHTML = body(); list.querySelector(`[data-set="${k}"]`).focus(); };
   }
 
   // classic-style class select: crimson velvet backdrop, gold arched portraits, details panel, mastery progress.
   // Choose Your Deck -> Play (Duel VS AI or The Long Stair with the chosen deck)
   function playScreen(mode, towerBoss) {
     mountPlayScreen(box, {
-      mode, getDiff: () => DIFF, setDiff: (d) => { DIFF = d === 'mvp' ? 'mvp' : 'normal'; try { localStorage.setItem('ro_duel_diff_v2', DIFF); } catch {} },
+      mode, getDiff: () => DIFF, setDiff: (d) => { DIFF = d === 'overlord' ? 'overlord' : 'normal'; try { localStorage.setItem('sb_difficulty', DIFF); } catch {} },
       onPlay: (deck, m) => {
         const ids = deckIds(deck);
         if (m === 'tower') return towerBoss ? startMatch(deck.classId, towerBoss, { deckIds: ids, tower: true }) : tower(deck);
@@ -252,18 +252,18 @@ export function mountHub(root) {
   };
   // the worlds the heroes come from, one page each. The signs are our own drawings
   const WORLDS = [
-    { id: 'ro', name: 'Aldermere', icon: '<path d="M4 3l9 9-2 2-9-9V3zM20 3h2v2l-9 9-2-2zM6.500 13.500l4 4-2 2-1.500-1.500L4 21l-1-1 3-3-1.500-1.500zM17.500 13.500l2 2L18 17l3 3-1 1-3-3-1.500 1.500-2-2z"/>' },
-    { id: 'rezero', name: 'Candlewick', icon: '<path d="M12 4a8 8 0 1 1-7.700 5.800l1.900.6A6 6 0 1 0 12 6v3L7 5l5-4zM11 8h2v4l3 2-1 1.700-4-2.500z"/>' },
-    { id: 'jjk', name: 'Kilnhouse', icon: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 4 1-2 2-5 1-9zM12 13c0 2-2 2-2 4a2 2 0 0 0 4 0c0-2-1-2-2-4z"/>' },
-    { id: 'sl', name: 'Hollowgate', icon: '<path d="M9 4l11-2v13a3.500 3 0 1 1-2-2.700V7L11 8.300V18a3.500 3 0 1 1-2-2.700z"/>' }
+    { id: 'stair', name: 'Aldermere', icon: '<path d="M4 3l9 9-2 2-9-9V3zM20 3h2v2l-9 9-2-2zM6.500 13.500l4 4-2 2-1.500-1.500L4 21l-1-1 3-3-1.500-1.500zM17.500 13.500l2 2L18 17l3 3-1 1-3-3-1.500 1.500-2-2z"/>' },
+    { id: 'clock', name: 'Candlewick', icon: '<path d="M12 4a8 8 0 1 1-7.700 5.800l1.900.6A6 6 0 1 0 12 6v3L7 5l5-4zM11 8h2v4l3 2-1 1.700-4-2.500z"/>' },
+    { id: 'kiln', name: 'Kilnhouse', icon: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 4 1-2 2-5 1-9zM12 13c0 2-2 2-2 4a2 2 0 0 0 4 0c0-2-1-2-2-4z"/>' },
+    { id: 'hollow', name: 'Hollowgate', icon: '<path d="M9 4l11-2v13a3.500 3 0 1 1-2-2.700V7L11 8.300V18a3.500 3 0 1 1-2-2.700z"/>' }
   ];
-  let lastWorld = 'ro';
+  let lastWorld = 'stair';
   const PHONE = matchMedia('(orientation:landscape) and (max-height:520px)'); // same query as the phone block of the class picker in metaTheme.css
   function pickClass(cb, title, sel, onBack = hub, opts = {}) {
     setMetaRerender(() => { if (box.isConnected && box.querySelector('.cs-screen')) pickClass(cb, title, chosen, onBack, opts); });
-    const all = Object.keys(HEROES).filter((k) => HEROES[k].selectable), facOf = (k) => HEROES[k].faction || 'ro', worlds = WORLDS.filter((w) => all.some((k) => facOf(k) === w.id));
+    const all = Object.keys(HEROES).filter((k) => HEROES[k].selectable), facOf = (k) => HEROES[k].faction || 'stair', worlds = WORLDS.filter((w) => all.some((k) => facOf(k) === w.id));
     const st = store(), wins = st.classWins || {};
-    const world = sel && all.includes(sel) ? facOf(sel) : lastWorld, ids = all.filter((k) => facOf(k) === (worlds.some((w) => w.id === world) ? world : 'ro')); // one world at a time
+    const world = sel && all.includes(sel) ? facOf(sel) : lastWorld, ids = all.filter((k) => facOf(k) === (worlds.some((w) => w.id === world) ? world : 'stair')); // one world at a time
     const styleBtn = (s) => `<button type="button"${s === 'balanced' ? ' id="csStarter"' : ''} class="cs-go cs-style st-${s}" data-style="${s}"><svg viewBox="0 0 24 24" aria-hidden="true">${STYLE_INFO[s].icon}</svg><b>${styleName(s)}</b><small></small></button>`;
     let chosen = sel && ids.includes(sel) ? sel : ids[0]; // one is always picked: the panel is never empty and the buttons always work
     const arch = (id) => { const m = masteryOf(wins[id] || 0), h = HEROES[id];

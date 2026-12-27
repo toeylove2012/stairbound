@@ -46,7 +46,7 @@ export function mountHistory(X) {
   };
   const sameRef = (a, b) => !!(a && b && a.kind === b.kind && (a.kind === 'hero' ? a.side === b.side : a.uid === b.uid));
   const cardTextOf = (d) => (isTH() && d.textTH ? d.textTH : thCardText(d.text || '')); // rewritten TH text wins over auto-translation
-  const HIDDEN_SECRET = { name: 'Secret Trap', type: 'spell', isSecret: true, cost: '?', artKey: 'art_trap_bomb', text: 'Hidden enemy trap!', art: { icon: 'seed', c1: '#86ffae', c2: '#0d3a1e' } };
+  const HIDDEN_SECRET = { name: 'Secret Trap', type: 'spell', isSecret: true, cost: '?', artKey: 'art_trap_spark', text: 'Hidden enemy trap!', art: { icon: 'seed', c1: '#86ffae', c2: '#0d3a1e' } };
 
   // Enemy plays: a big readable card on the LEFT side for ~1.4s (size set by --rv-k / --rv-left, see syncReveal)
   // It never shows half a card: while its picture or its frame is on the way it lies face down, and turns over when both are there. Then the whole

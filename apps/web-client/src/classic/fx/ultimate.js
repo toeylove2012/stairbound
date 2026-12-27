@@ -132,7 +132,7 @@ export function planUltimate({ targets, w, h }) {
   const t2 = T.drain + T.eyes, t3 = t2 + T.ink, t4 = t3 + n * T.gap + T.hold, t5 = t4 + T.sheath; // eyes at T.drain, ink t2, cuts t3, silence t4, blast t5
   const click = t4 + 0.80 * T.sheath, rec = (id, o) => ['playRecipe', id, o];
   return { cuts, eyes: T.drain, ink: t2, field: t3, sheath: t4, click, blast: t5, end: t5 + T.blast, last: t5, wide: T.drain, name: t2 + 0.16, unname: t3 - 0.04, open: t5 + 0.62, hit: t5 + 0.78,
-    cues: [[0, 'filmDrain'], [T.drain, 'cue', 'film_awaken', { jitter: 0 }, ['filmEyes']], [t2, 'filmInk'], [t3 - 0.155, 'cue', 'film_iai', { jitter: 0 }], ...cuts.map((c, i) => [t3 + c.t, 'filmCut', i]), [t3, ...rec('shrine_cuts', { vol: 0.8 })], [t3 + cuts[n - 1].t, 'cue', 'film_cut_wave', { jitter: 0 }], [t4, 'filmSheath'], [click, 'filmClick'], [t5, 'filmSun'], [t5 + 0.30, 'filmBlast']],
+    cues: [[0, 'filmDrain'], [T.drain, 'cue', 'film_awaken', { jitter: 0 }, ['filmEyes']], [t2, 'filmInk'], [t3 - 0.155, 'cue', 'film_iai', { jitter: 0 }], ...cuts.map((c, i) => [t3 + c.t, 'filmCut', i]), [t3, ...rec('banquet_cuts', { vol: 0.8 })], [t3 + cuts[n - 1].t, 'cue', 'film_cut_wave', { jitter: 0 }], [t4, 'filmSheath'], [click, 'filmClick'], [t5, 'filmSun'], [t5 + 0.30, 'filmBlast']],
     jolts: [...cuts.map((c) => [t3 + c.t, 0.010, 22]), [t5 + 0.30, 0.022, 3.2]] };
 }
 export function createUltimate({ canvas, art, eyes, src, targets, w, h, quality = 1 }) {

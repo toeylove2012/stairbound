@@ -1,6 +1,6 @@
 // The last errors of the game, kept on this device only, so a player can send them (Settings > Copy error report). Nothing is sent by itself.
 import { APP_VERSION, APP_COMMIT } from './version.js';
-const KEY = 'ro_errors_v1', MAX = 20, NOISE = /ResizeObserver loop|^Script error\.?$/;
+const KEY = 'sb_errors', MAX = 20, NOISE = /ResizeObserver loop|^Script error\.?$/;
 const read = () => { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l.filter((e) => e && typeof e.msg === 'string') : []; } catch { return []; } };
 
 export function logError(err, where = '') {

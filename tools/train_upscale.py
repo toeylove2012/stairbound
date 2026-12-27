@@ -7,7 +7,7 @@ import cv2,numpy as np,glob,time,sys,os
 from numpy.lib.stride_tricks import sliding_window_view as sw
 os.environ.setdefault('OMP_NUM_THREADS','2'); rng=np.random.default_rng(1); R=4; S=3
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A=ROOT+'/apps/web-client/public/assets/'
-hr=[f for f in glob.glob(A+'*.webp')+glob.glob(A+'jjk/*.webp')+glob.glob(A+'sk/*.webp')+glob.glob(A+'rz/*.webp') if any(k in f for k in('card_','hero_','portrait_','board_')) or os.path.basename(f)[:-5] in('swordsman','magician','thief','archer','merchant','novice','taekwon','ninja','gunslinger')]
+hr=[f for f in glob.glob(A+'*.webp')+glob.glob(A+'kiln/*.webp')+glob.glob(A+'sk/*.webp')+glob.glob(A+'clock/*.webp') if any(k in f for k in('card_','hero_','portrait_','board_')) or os.path.basename(f)[:-5] in('swordsman','magician','thief','archer','merchant','novice','striker','ninja','gunslinger')]
 hr+=glob.glob(A+'ui/bg_*.webp')
 def prep(im,q):  # what a small file went through: shrink, webp
     h,w=im.shape[0]//S*S,im.shape[1]//S*S; im=im[:h,:w]; lo=cv2.resize(im,(w//S,h//S),interpolation=cv2.INTER_AREA); lo=cv2.imdecode(cv2.imencode('.webp',lo,[cv2.IMWRITE_WEBP_QUALITY,q])[1],1); return im,lo

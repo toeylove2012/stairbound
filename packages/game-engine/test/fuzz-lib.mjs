@@ -1,13 +1,13 @@
 // Random legal play + AI matches with invariant checks (used by fuzz.test.mjs and `pnpm sim:verify`).
 import * as E from '../src/index.js';
-import { CARDS, HEROES, QUESTS, KAFRA_POOLS } from '../../shared-data/src/index.js';
+import { CARDS, HEROES, QUESTS, LODESTAR_POOLS } from '../../shared-data/src/index.js';
 
 const SELECTABLE = Object.keys(HEROES).filter((k) => HEROES[k].selectable), BOSSES = Object.keys(HEROES).filter((k) => HEROES[k].boss);
 const POOL = Object.keys(CARDS).filter((k) => !CARDS[k].token && CARDS[k].type !== 'quest');
 const { MAX_HAND, MAX_BOARD } = E.GAME_RULES;
 
 export function newGame(hero0, hero1, seed, over = {}) {
-  return E.createGame({ cards: CARDS, heroes: HEROES, quests: QUESTS, kafra: KAFRA_POOLS, hero0, hero1, seed, ...over });
+  return E.createGame({ cards: CARDS, heroes: HEROES, quests: QUESTS, lodestar: LODESTAR_POOLS, hero0, hero1, seed, ...over });
 }
 // everything that must hold after EVERY action
 export function checkInvariants(g, where, bad) {

@@ -1,7 +1,7 @@
 // The one running match, written after every action, so a reload, a closed tab or a phone call never costs a match or a Weekly Run.
 // It is taken away in the same moment the result is recorded, so a match pays out once. Only one page plays it: whoever continued it last
 // owns it, and an older tab steps back to the Hub.
-const KEY = 'ro_match_v1', OWNER = 'ro_match_owner', TAB = Math.random().toString(36).slice(2);
+const KEY = 'sb_match', OWNER = 'sb_match_owner', TAB = Math.random().toString(36).slice(2);
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 export function claimMatch() { try { localStorage.setItem(OWNER, TAB); } catch { /* no storage: nothing to share */ } }

@@ -1,5 +1,5 @@
 // Broken glass, drawn by code on small canvases between the effects and the numbers: the pane that turns a spell away (Deflect), the shell of the Glasswright's
-// Infinity (it puts itself together, lights up where it is struck, bursts) and the tear that the Infernal Chef's World Slash leaves in the table itself.
+// Infinity (it puts itself together, lights up where it is struck, bursts) and the tear that the Infernal Chef's Last Cut leaves in the table itself.
 const RES = 1.5, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), out = (u) => 1 - (1 - u) ** 3, inn = (u) => u * u * u, back = (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
 const seeded = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
@@ -71,7 +71,7 @@ export function mountGlass(X) {
       if (t < 0.4) { const r = out(t / 0.4); c.beginPath(); c.ellipse(0, 0, A + 130 * r, B + 130 * r, 0, 0, 7); c.lineWidth = 9 * (1 - r) + 1; c.strokeStyle = color(torn, (0.9 * (1 - r)).toFixed(3)); c.stroke(); } }); return Promise.resolve();
   }
 
-  // ---------- World Slash: the table itself comes apart along the line, and closes again ----------
+  // ---------- Last Cut: the table itself comes apart along the line, and closes again ----------
   let table = null; const tableArt = () => { const u = (getComputedStyle($('#bg')).backgroundImage.match(/url\("?([^")]+)/) || [])[1]; if (!u) return null; if (!table || table.src !== u) { table = new Image(); table.src = u; } return table.complete && table.naturalWidth ? table : null; };
   function tear(p, dir) {
     tableArt(); if (calm()) return; const HALF = 560, N = 30, ux = Math.cos(dir), uy = Math.sin(dir), nx = -uy, ny = ux, rnd = Math.random; let z = 0;

@@ -1,10 +1,10 @@
 // Which 21:9 battlefield board a match uses (keys of assets-manifest.json BOARDS).
 // The Long Stair (weekly run, practice or a tower boss from Choose Your Deck) > Candlewick Court (either side plays
-// the Clockwright) > Aldermere (every other duel). `override` is a QA hook (localStorage ro_qa_board).
+// the Clockwright) > Aldermere (every other duel). `override` is a QA hook (localStorage sb_qa_board).
 export const BOARD_KEYS = ['aldermere', 'the_long_stair', 'candlewick_court'];
-export function pickBoard({ tower = false, returner = false, override = null } = {}) {
+export function pickBoard({ tower = false, clockwright = false, override = null } = {}) {
   if (override && BOARD_KEYS.includes(override)) return override;
-  return tower ? 'the_long_stair' : returner ? 'candlewick_court' : 'aldermere';
+  return tower ? 'the_long_stair' : clockwright ? 'candlewick_court' : 'aldermere';
 }
 // Large screens with a mouse play the PC layout: the hand at the bottom centre and your Hero above it. Its boards are the same
 // paintings with the lower arch higher up (tools/make_pc_boards.py). Phones and tablets keep theirs.

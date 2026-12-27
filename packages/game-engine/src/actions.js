@@ -1,11 +1,11 @@
 // Player actions: play a card, Hero Power, attack, use a Location, answer a choice; Secrets trigger here.
 import { dealDamage, enterBoard, resolveDeaths } from './combat.js';
 import { runEffect } from './effects.js';
-import { jjkPay, isDamageSpell, afterMinionAttack, afterHeroAttack } from './jjk.js';
-import { powerBlocked, slAfterCombat, slAfterHeroAttack, weaponBonus, weaponSwings } from './sl.js';
+import { kilnPay, isDamageSpell, afterMinionAttack, afterHeroAttack } from './kiln.js';
+import { powerBlocked, musicAfterCombat, musicAfterHeroAttack, weaponBonus, weaponSwings } from './music.js';
 import { effectiveCost, plainCost, targetSpec, validTargets, attackTargets, canPlay } from './queries.js';
 import { trackQuest, resolveQuests, giveJobCard, finishJobChange } from './quests.js';
-import { memoryActive, spendMemory, applyPredict } from './returner.js';
+import { memoryActive, spendMemory, applyPredict } from './clockwright.js';
 import { MAX_HAND, elementOf, emit, note, refName, withSource, pick, foe, mk, R, MR, sameRef, heroPower, makeMinion, findMinion, enchSeen, byItself } from './state.js';
 
 // ---------- secrets ----------
@@ -27,7 +27,7 @@ function triggerSecrets(g, defSide, kind, ctx = {}) {
 }
 // ---------- actions ----------
 export const isOutcast = (p, idx) => idx === 0 || idx === p.hand.length - 1; // Edge: the left- or right-most card of the hand
-const dropGuard = (g) => { for (const p of g.players) p.guard = 0; }; // Falling Blossom Emotion covers one action only
+const dropGuard = (g) => { for (const p of g.players) p.guard = 0; }; // One-Way Mirror covers one action only
 export function playCard(g, side, idx, target, pos) {
   const inst = g.players[side].hand[idx], prev = g.goldCtx;
   g.goldCtx = !!(inst && inst.golden);
@@ -46,12 +46,12 @@ function playCardInner(g, side, idx, target, pos) {
   emit(g, 'play', c.isSecret && side === 1 && !g.human1 ? { side, id: null, hidden: true } : { side, id: inst.id, target: useTarget || null, ...(outer && { outcast: true }) });
   if (c.overload) p.overload += c.overload;
   if (memUp) spendMemory(g, side, c.memory);
-  const prevUp = g.rzUp, prevEyes = g.eyesUp; g.rzUp = memUp; g.eyesUp = jjkPay(g, side, c, before);
+  const prevUp = g.clockUp, prevEyes = g.lensUp; g.clockUp = memUp; g.lensUp = kilnPay(g, side, c, before);
   try {
     const ok = playResolve(g, side, p, inst, c, useTarget, combo, pos);
     if (outer && !g.over && ok !== 'deflected') { runEffect(g, c.outcast, side, useTarget, null, combo, c.type === 'spell', undefined, c.elem); resolveDeaths(g); resolveQuests(g); }
     return !!ok;
-  } finally { g.rzUp = prevUp; g.eyesUp = prevEyes; }
+  } finally { g.clockUp = prevUp; g.lensUp = prevEyes; }
 }
 function playResolve(g, side, p, inst, c, useTarget, combo, pos) {
   if (c.type === 'quest') { p.quest = { id: c.questId, progress: 0 }; return true; }
@@ -187,7 +187,7 @@ function attackInner(g, side, attackerRef, target) {
       }
       if (atkB > 0) dealDamage(g, MR(a), atkB, foe(side), parried ? {} : { poison: dm.poison, freeze: dm.freezeAttacker, elem: elementOf(g.cards[dm.id]) });
       if (dm.thorns > 0 && a.hp > 0) { emit(g, 'thorns', { uid: dm.uid, side: dm.side, by: dm.thorns }); dealDamage(g, MR(a), dm.thorns, foe(side), {}); }
-      slAfterCombat(g, a, dm); afterMinionAttack(g, side, a, target);
+      musicAfterCombat(g, a, dm); afterMinionAttack(g, side, a, target);
     }
   }
   }, { line, from: MR(a), to: target });
@@ -213,7 +213,7 @@ function heroAttack(g, side, target) {
     const tf = findMinion(g, target.uid);
     if (tf) { const parried = parries(tf.m), atkB = parried ? blow : tf.m.atk, thorns = tf.m.thorns; dealDamage(g, target, blow, side, { strike: true, elem: w.elem, lifesteal: w.lifesteal }); if (atkB > 0 && !w.immuneAttack) dealDamage(g, R(side), atkB, foe(side), parried ? {} : { elem: elementOf(g.cards[tf.m.id]) }); if (thorns > 0 && !w.immuneAttack && p.hp > 0) { emit(g, 'thorns', { uid: tf.m.uid, side: tf.side, by: thorns }); dealDamage(g, R(side), thorns, foe(side), {}); } } // Immune while attacking (Noonday Blade)
   }
-  afterHeroAttack(g, side, w.id); slAfterHeroAttack(g, side, w.id, target);
+  afterHeroAttack(g, side, w.id); musicAfterHeroAttack(g, side, w.id, target);
   }, { line, from: R(side), to: target });
   w.durability--;
   if (w.durability <= 0) { note(g, `${w.name} shatters!`); p.weapon = null; emit(g, 'weaponbreak', { side }); }

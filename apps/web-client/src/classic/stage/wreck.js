@@ -64,7 +64,7 @@ export function mountWreck(X) {
   }
   function hire(k) {
     crew = spec[k].crew.map((to, i) => {
-      const el = document.createElement('button'), flip = to[0] > spec[k].x; el.type = 'button'; el.tabIndex = -1; el.className = `crew${flip ? '' : ' flip'}`; el.setAttribute('aria-label', U('Mossling at work', 'ช่างก้อนมอส')); el.innerHTML = `<img class="c-body" src="${pics.poring}" alt="" draggable="false"><img class="c-ham" src="${pics.hammer}" alt="" draggable="false"><b>!</b>`; box.appendChild(el);
+      const el = document.createElement('button'), flip = to[0] > spec[k].x; el.type = 'button'; el.tabIndex = -1; el.className = `crew${flip ? '' : ' flip'}`; el.setAttribute('aria-label', U('Mossling at work', 'ช่างก้อนมอส')); el.innerHTML = `<img class="c-body" src="${pics.art_mossling}" alt="" draggable="false"><img class="c-ham" src="${pics.hammer}" alt="" draggable="false"><b>!</b>`; box.appendChild(el);
       const c = { el, to, at: [spec[k].from + (i ? 70 : 0) * Math.sign(spec[k].from), to[1] + 20], ham: el.querySelector('.c-ham'), body: el.querySelector('.c-body'), scared: 0 }; el.style.transform = POS(c.at);
       el.addEventListener('click', (e) => { e.stopPropagation(); startle(c); }); return c;
     });
@@ -96,7 +96,7 @@ export function mountWreck(X) {
   return {
     setBoard(key) {
       if (key === board) return; board = key; run++; stare(false); crew = []; box.innerHTML = ''; under.innerHTML = ''; spec = PROPS[key] || {}; st = wreckState(names);
-      if (!Object.keys(spec).length) return; for (const [n, f] of [...Object.keys(spec).map((k) => [k, `wreck_${k}`]), ['poring', 'crew_mossling'], ['hammer', 'crew_hammer']]) { pics[n] = asset(`/assets/toys/${f}.webp`); new Image().src = pics[n]; }
+      if (!Object.keys(spec).length) return; for (const [n, f] of [...Object.keys(spec).map((k) => [k, `wreck_${k}`]), ['art_mossling', 'crew_mossling'], ['hammer', 'crew_hammer']]) { pics[n] = asset(`/assets/toys/${f}.webp`); new Image().src = pics[n]; }
     },
     // one blow from the match: how hard, over a whole row or not, of which element. The hits of one sweep count once
     blow(amt, sweep, style = 'physical') {

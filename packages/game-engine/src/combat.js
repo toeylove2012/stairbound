@@ -1,10 +1,10 @@
 // Damage, healing, Silence, summoning, deaths, boss Phase 2 and who won.
 import { domainHit } from './domain.js';
 import { runEffect } from './effects.js';
-import { adaptAfterHit } from './jjk.js';
-import { slAfterHit, slOnDeath } from './sl.js';
+import { adaptAfterHit } from './kiln.js';
+import { musicAfterHit, musicOnDeath } from './music.js';
 import { trackQuest } from './quests.js';
-import { recordFriendlyDeath } from './returner.js';
+import { recordFriendlyDeath } from './clockwright.js';
 import { GAME_RULES, ELEMENT_ADVANTAGE } from './rules.js';
 import { MAX_BOARD, enchSeen, elementOf, emit, note, tally, withSource, pick, foe, R, MR, makeMinion, findMinion, liveMinions, enemyCands, setFrozen } from './state.js';
 
@@ -23,15 +23,15 @@ export function dealDamage(g, ref, amt, srcSide, opts = {}) {
     if (ref.kind === 'hero') te = heroElem(g, ref.side); else { const f = findMinion(g, ref.uid); if (f) te = elementOf(g.cards[f.m.id]); }
     if (te && ELEMENT_ADVANTAGE[ae] === te) { adv = { ae, te, base: amt }; amt = Math.max(amt + 1, Math.ceil(amt * 1.5)); weak = true; }
   }
-  if (ref.kind === 'minion') { const f = findMinion(g, ref.uid); if (f && f.m.aeterna) { f.m.aeterna = false; amt *= 2; } } // Lex Aeterna: the next damage counts twice
+  if (ref.kind === 'minion') { const f = findMinion(g, ref.uid); if (f && f.m.judged) { f.m.judged = false; amt *= 2; } } // Lex Mark: the next damage counts twice
   let dealt = 0, targetSide; // events carry Health / Armor before (hp0, armor0) and after the hit, so the UI can show each hit land
-  { // Falling Blossom Emotion: this side ignores the first points of the current action
+  { // One-Way Mirror: this side ignores the first points of the current action
     const f = ref.kind === 'minion' ? findMinion(g, ref.uid) : null, P = ref.kind === 'hero' ? g.players[ref.side] : f && g.players[f.side];
     if (P && P.guard > 0) { const a = Math.min(P.guard, amt); P.guard -= a; amt -= a; if (amt <= 0) { tally(g, ref, 0); return 0; } }
   }
   if (ref.kind === 'hero') {
     targetSide = ref.side; const p = g.players[ref.side], hp0 = p.hp, armor0 = p.armor; let rem = amt;
-    if (p.infinityShield && !opts.pierceInfinity) { p.infinityShield = false; emit(g, 'infinity', { side: ref.side, on: false }); tally(g, ref, 0); return 0; } // Infinity: one whole hit, whatever its size
+    if (p.temperedGlass && !opts.pierceTempered) { p.temperedGlass = false; emit(g, 'tempered', { side: ref.side, on: false }); tally(g, ref, 0); return 0; } // Infinity: one whole hit, whatever its size
     if (p.armor > 0 && !opts.pierce) { const a = Math.min(p.armor, rem); p.armor -= a; rem -= a; }
     p.hp -= rem; dealt = amt;
     emit(g, 'dmg', { ref, amt, weak, hp0, armor0, hp: p.hp, armor: p.armor, ...(adv && { adv }) }); tally(g, ref, -amt, armor0 - p.armor);
@@ -48,7 +48,7 @@ export function dealDamage(g, ref, amt, srcSide, opts = {}) {
     if (opts.poison && m.hp > 0) { m.hp = 0; emit(g, 'poison', { ref: { kind: 'minion', uid: m.uid, side: m.side } }); }
     if (opts.freeze && m.hp > 0) setFrozen(g, m);
     dealt = amt; emit(g, 'dmg', { ref, amt, weak, hp0, hp, ...(adv && { adv }) }); tally(g, ref, -amt);
-    adaptAfterHit(g, m); slAfterHit(g, m);
+    adaptAfterHit(g, m); musicAfterHit(g, m);
   }
   if (dealt > 0 && opts.lifesteal && srcSide !== null && srcSide !== undefined) heal(g, R(srcSide), dealt, srcSide);
   if (dealt > 0 && srcSide !== null && srcSide !== undefined && targetSide !== srcSide) trackQuest(g, srcSide, 'damage_dealt', dealt);
@@ -88,7 +88,7 @@ export function silenceMinion(g, ref) {
   emit(g, 'silence', { ref: { kind: 'minion', uid: m.uid, side: m.side } });
   m.atkDebuff = 0; m.atkDebuffUntil = null; m.tempWindfury = false; stopBleed(g, m);
   if (m.windfury) m.attacks = Math.max(0, m.attacks - 1); // the extra attack goes with Flurry
-  Object.assign(m, { aeterna: false, charge: false, taunt: false, shield: false, poison: false, stealth: false, rush: false, lifesteal: false, cleave: false, thorns: 0, block: 0, dodge: false, parry: false, deflect: false, windfury: false, spellDmg: 0, spellGrow: false, spellShuriken: false, freezeAttacker: false, frozen: false, reborn: false, elusive: false, overheal: null, dr: null, silenced: true });
+  Object.assign(m, { judged: false, charge: false, taunt: false, shield: false, poison: false, stealth: false, rush: false, lifesteal: false, cleave: false, thorns: 0, block: 0, dodge: false, parry: false, deflect: false, windfury: false, spellDmg: 0, spellGrow: false, spellShuriken: false, freezeAttacker: false, frozen: false, reborn: false, elusive: false, overheal: null, dr: null, silenced: true });
   if (m.titan) m.titan = false; // no skills left, and nothing keeps it from attacking
   m.atk = d.atk; m.maxHp = d.hp; m.hp = Math.min(m.hp, m.maxHp); m.ench = []; enchSeen(m);
 }
@@ -121,7 +121,7 @@ export function sweepDeaths(g) {
     }
     if (!dead.length) return;
     for (const { m, s } of dead) emit(g, 'die', { uid: m.uid, side: s });
-    for (const { m, s } of dead) if (!m.isLocation) { g.players[s].graveyard.push(m.id); recordFriendlyDeath(g, s, m); slOnDeath(g, s); }
+    for (const { m, s } of dead) if (!m.isLocation) { g.players[s].graveyard.push(m.id); recordFriendlyDeath(g, s, m); musicOnDeath(g, s); }
     const born = new Map(); // dead uid -> what its Deathrattle summoned
     for (const { m, s, row } of dead) {
       if ((!m.dr && !m.reborn) || m.isLocation) continue;

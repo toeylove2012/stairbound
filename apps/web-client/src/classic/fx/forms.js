@@ -6,13 +6,13 @@ const STYLE = { fire: ['ball', 'fire'], ice: ['spikes', 'frost', 2], lightning: 
 // [layout, picture or colour, how many, width, turns per second]
 export const THING = {
   mvKunai: ['fan', MV.kunai, 1, 88], mvVenomKnife: ['fan', MV.vknife, 2, 80], mvArrow: ['fan', MV.arrow, 3, 88], mvFocus: ['fan', MV.arrow, 1, 124], mvFeatherShot: ['fan', MV.feather, 3, 64], mvSpears: ['fan', MV.spear, 3, 112], mvLex: ['fan', MV.holysword, 1, 116],
-  mvTrack: ['one', MV.scope, 1, 92, 0.25], mvCart: ['one', MV.cart, 1, 104], mvTatami: ['one', MV.tatami, 1, 92], mvTrap: ['one', MV.jaw, 1, 96], mvSound: ['one', MV.note, 1, 72], mvDisarm: ['rounds', 'bullet', 1], mvHeat: ['rounds', 'fire', 4], mvSkyBolt: ['ball', 'lightning'], mvWater: ['ball', 'ice'], mvBlossom: ['ball', 'fire'], mvMist: ['one', RO.stripShadow, 1, 96, -0.6],
-  mvSolar: ['one', RO.magnumBreak, 1, 92, 0.3], mvLoop: ['one', RO.soulEsma, 1, 112, -0.7], roMeteor: ['ball', 'fire'], roMagnumBreak: ['ball', 'fire'], roAsura: ['one', RO.asura, 1, 112], roSonicBlow: ['one', RO.sonicBlow, 1, 92, 0.4], roSonicRush: ['one', RO.sonicBlow, 1, 92, 0.4], roStripShadow: ['one', RO.stripShadow, 1, 96, 0.8], roGrandCross: ['one', RO.grandCross, 1, 112, 0.12], roDiamondDust: ['one', RO.diamondDust, 1, 108, 0.9],
-  roMammonite: ['one', RO.mammonite, 1, 100, 0.3], roAcidBomb: ['ball', 'poison'], roDesperado: ['rounds', 'bullet', 5], roHuumaShuriken: ['one', RO.huumaShuriken, 1, 104, 1.6], roSoulEsma: ['one', RO.soulEsma, 1, 100, 0.8], shuriken: ['wheels', 'physical', 3], crystal: ['spikes', 'frost', 3], slash: ['moon', 'wind'],
-  beam: ['star', 'holy'], jjkBlue: ['one', SPR.blue, 1, 92, 0.6], jjkRed: ['one', SPR.red, 1, 92, -0.6], blackFlash: ['one', SPR.blackFlash, 1, 96], dismantle: ['one', SPR.dismantle, 1, 96], cleaveWeb: ['one', SPR.cleave, 1, 96], fuga: ['one', SPR.fuga, 1, 116], worldSlash: ['one', SPR.worldSlash, 1, 120], shrineCuts: ['one', SPR.dismantle, 1, 120],
-  slVital: ['one', SL.vital_strike, 1, 92], slMutilate: ['one', SL.mutilate, 1, 96], slRuler: ['one', SL.rulers_authority, 1, 104, 0.3], slWave: ['one', SL.kamish_wrath, 1, 96], slDomain: ['one', SL.monarchs_domain, 1, 116, 0.2], slVenom: ['one', SL.kasaka_fang, 1, 92], slTusk: ['one', SL.tusk, 1, 104]
+  mvTrack: ['one', MV.scope, 1, 92, 0.25], mvCart: ['one', MV.cart, 1, 104], mvTatami: ['one', MV.tatami, 1, 92], mvTrap: ['one', MV.jaw, 1, 96], mvSound: ['one', MV.note, 1, 72], mvDisarm: ['rounds', 'bullet', 1], mvHeat: ['rounds', 'fire', 4], mvSkyBolt: ['ball', 'lightning'], mvWater: ['ball', 'ice'], mvBlossom: ['ball', 'fire'], mvMist: ['one', SKL.robBlind, 1, 96, -0.6],
+  mvSolar: ['one', SKL.blazingSweep, 1, 92, 0.3], mvLoop: ['one', SKL.spiritBarrage, 1, 112, -0.7], skMeteor: ['ball', 'fire'], skBlazingSweep: ['ball', 'fire'], skAllIn: ['one', SKL.allIn, 1, 112], skEightfoldSlash: ['one', SKL.eightfoldSlash, 1, 92, 0.4], skSlashRush: ['one', SKL.eightfoldSlash, 1, 92, 0.4], skRobBlind: ['one', SKL.robBlind, 1, 96, 0.8], skCrossOfLight: ['one', SKL.crossOfLight, 1, 112, 0.12], skGlitterFrost: ['one', SKL.glitterFrost, 1, 108, 0.9],
+  skMoneyTalks: ['one', SKL.moneyTalks, 1, 100, 0.3], skAcidFlask: ['ball', 'poison'], skBulletStorm: ['rounds', 'bullet', 5], skWindShuriken: ['one', SKL.windShuriken, 1, 104, 1.6], skSpiritBarrage: ['one', SKL.spiritBarrage, 1, 100, 0.8], shuriken: ['wheels', 'physical', 3], crystal: ['spikes', 'frost', 3], slash: ['moon', 'wind'],
+  beam: ['star', 'holy'], kilnCobalt: ['one', SPR.blue, 1, 92, 0.6], kilnRuby: ['one', SPR.red, 1, 92, -0.6], suddenFlare: ['one', SPR.suddenFlare, 1, 96], diceCut: ['one', SPR.diceCut, 1, 96], sliceWeb: ['one', SPR.cleave, 1, 96], flambe: ['one', SPR.flambe, 1, 116], lastCut: ['one', SPR.lastCut, 1, 120], banquetCuts: ['one', SPR.diceCut, 1, 120],
+  musSharpNote: ['one', MUS.sharp_note_art, 1, 92], musStaccato: ['one', MUS.mutilate, 1, 96], musPause: ['one', MUS.grand_pause_art, 1, 104, 0.3], musBaton: ['one', MUS.last_baton, 1, 96], musSymphony: ['one', MUS.symphony_art, 1, 116, 0.2], musRustyBow: ['one', MUS.rusty_bow, 1, 92], musOrganist: ['one', MUS.organist, 1, 104]
 };
-import { K, MV, RO, SPR, SL } from './gl.js';
+import { K, MV, SKL, SPR, MUS } from './gl.js';
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), out3 = (u) => 1 - (1 - u) ** 3;
 export function createForms({ add, run, after, safe, sfx, base, shake, camera, glow, light, sparks, stars, crystals, smoke, flame, arc, sprite, impact, iceBurst, ok }) {
   // a particle that stays at one point of its life until it is let go
@@ -46,9 +46,9 @@ export function createForms({ add, run, after, safe, sfx, base, shake, camera, g
   // the rain of Arrow Storm, lighter for the smaller ones: N arrows, `need` seconds to take shape
   const rain = (N, need, dim, more) => ({ need, make: (p, h) => volley(p, h, N, need, dim, more) });
   const FORM = {
-    ar_arr_strm: rain(11, 0.95, 0.58, 12), sig_severe_rainstorm: rain(9, 0.75, 0.5, 9), ar_arr_show: rain(7, 0.6, 0, 6),
+    ar_sky_full_of_arrows: rain(11, 0.95, 0.58, 12), sig_storm_of_arrows: rain(9, 0.75, 0.5, 9), ar_falling_arrows: rain(7, 0.6, 0, 6),
     // Cold Bolt: three spears of ice grow beside the Hero, point up, wait; then they rise over the target, turn and fall
-    mg_cold_bolt: { need: 0.42, make(p, h) {
+    mg_icy_grasp: { need: 0.42, make(p, h) {
       sfx('cast', 'ice'); const S = [[0, -96, 1, 0], [-66, -62, 0.78, -0.34], [66, -62, 0.78, 0.34]].map(([dx, dy, s, r], i) => ({ s, r, x: p.x + dx, y: p.y + dy, i, q: keep(add(K.ice, p.x + dx, p.y + dy + 30, { w: 2, h: 4, rot: r, pal: 'frost', life: 1, layer: 3 }), h) }));
       S.forEach((o) => after(o.i * 0.07, () => { sfx('cue', 'ice', { vol: 0.35, rate: 1.5 + o.i * 0.14, gap: 0 }); run(0.34, (u) => { if (!o.q) return; const e = out3(u) * (1 + 0.12 * Math.sin(u * Math.PI)); o.q.w = 18 * o.s * e; o.q.h = 62 * o.s * e; o.q.y = o.y + 30 * (1 - e); }); }));
       loop(h, (t) => { S.forEach((o) => { if (o.q && t > 0.5 && !h.back) { o.q.x = o.x + Math.sin(t * 2.2 + o.i * 2) * 3; o.q.y = o.y + Math.sin(t * 3 + o.i * 2.1) * 6; } }); if (Math.random() < 0.35) { const o = S[(Math.random() * 3) | 0], a = rnd(0, TAU), r = rnd(46, 80); add(K.shard, o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, { w: 3.4, h: 9, rot: a + Math.PI / 2, vx: -Math.cos(a) * r * 3.6, vy: -Math.sin(a) * r * 3.6, pal: 'ice', life: 0.25, layer: 2, env: [0.3, 0.85] }); } if (Math.random() < 0.12) smoke(p.x + rnd(-80, 80), p.y - 30, 26, { pal: 'ice', alpha: 0.35, life: 0.6, vy: -24 }); });
@@ -67,7 +67,7 @@ export function createForms({ add, run, after, safe, sfx, base, shake, camera, g
       } };
     } },
     // Jupitel Thunder: a ball of lightning gathers in front of the Hero, crackling; it flies slowly at first and goes off in a chain of shocks
-    mg_jupitel: { need: 0.45, make(p, h) {
+    mg_thunder_sphere: { need: 0.45, make(p, h) {
       sfx('cast', 'lightning'); const c = { x: p.x, y: p.y - 34 }, o = { life: 1, layer: 3 }, core = keep(add(K.ball, c.x, c.y, { ...o, w: 3, pal: 'lightning' }), h), halo = keep(add(K.glow, c.x, c.y, { ...o, w: 10, pal: 'lightning', add: 1, alpha: 0.8, layer: 2 }), h), lamp = keep(add(K.glow, c.x, c.y, { ...o, w: 20, h: 14, pal: 'lightning', add: 1, alpha: 0.4, layer: 0 }), h), R = { r: 0 };
       const put = (x, y, r) => { c.x = x; c.y = y; R.r = r; for (const [q, w, hh] of [[core, 1, 1], [halo, 2.5, 2.5], [lamp, 7, 4.6]]) if (q) { q.x = x; q.y = y; q.w = r * w; q.h = r * hh; } }, crack = (n) => { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), b = a + rnd(0.7, 2.2), r = R.r * rnd(1.05, 1.7); arc({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r }, { x: c.x + Math.cos(b) * r, y: c.y + Math.sin(b) * r }, { w: 7, jag: 12, segs: 5, forks: 0, life: 0.08 }); } };
       run(0.42, (u) => { put(c.x, c.y, 36 * out3(u) * (1 + 0.16 * Math.sin(u * Math.PI))); if (Math.random() < 0.7) { const a = rnd(0, TAU), r = rnd(80, 130); arc({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r }, c, { w: 7, jag: 16, segs: 6, forks: 0, life: 0.07 }); } });

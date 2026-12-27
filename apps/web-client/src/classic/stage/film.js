@@ -10,7 +10,7 @@ import ASSETS_MANIFEST from '@shared/assets-manifest.json';
 import CARDS from '@shared/cards.json';
 
 const SAMURAI = { eyes: [[0.474, 0.196], [0.512, 0.196]] }; // where the eyes are in the art (0..1)
-export const FILM_OF = { jjk_hollow_purple: 'prism', jjk_unlimited_void: 'kaleido', sk_fuga: 'flambe', sk_world_slash: 'lastcut', sk_malevolent_shrine: 'banquet', sig_asura_strike: 'ro_asura', mg_fire_ball: 'ro_meteor', sig_tetra_vortex: 'ro_meteor', th_sonic_b: 'ro_sonic', sl_monarchs_domain: 'symphony', mvp_card_dark_lord: 'dl_meteor', mvp_card_ifrit: 'ifrit_breath', mvp_card_naght: 'naght_cross', mvp_card_entweihen: 'crothen_thorns', rz_emilia: 'emilia_frost', jjk_nanami: 'nanami_ratio', rz_crusch: 'crusch_gale' }; // a spell, or a minion whose Arrival hits hard
+export const FILM_OF = { gls_white_light_prism: 'prism', gls_grand_kaleidoscope: 'kaleido', chf_flambe_for_everyone: 'flambe', chf_last_cut: 'lastcut', chf_grand_banquet: 'banquet', sig_all_in_punch: 'all_in', mg_fire_ball: 'meteor_fall', sig_four_element_vortex: 'meteor_fall', th_eightfold_slash: 'eightfold_film', cnd_midnight_symphony: 'symphony', lord_lord_of_the_last_candle: 'dl_meteor', lord_ifrit: 'ifrit_breath', lord_blade_of_nightfall: 'nightfall_cross', lord_thorn_lich: 'crothen_thorns', clk_queen_of_the_stopped_lake: 'queen_frost', gls_master_of_measures: 'measure_cut', clk_minute_hand_duelist: 'duelist_gale' }; // a spell, or a minion whose Arrival hits hard
 // a card whose picture is still a stand-in (ow/soon_*) has no film yet: its film is made of that picture
 for (const id of Object.keys(FILM_OF)) if (/\/soon_/.test(ASSETS_MANIFEST.CARD_ARTS[(CARDS[id] || {}).artKey] || '')) delete FILM_OF[id];
 export const filmHero = (film) => FILM_SPECS[film] && FILM_SPECS[film].hero; // whose portrait the film needs // spells that are a film
@@ -23,7 +23,7 @@ const COARSE = (() => { try { return matchMedia('(pointer: coarse)').matches; } 
 
 // a phone began every film at 1.15 px per CSS px (414 lines on a 720 line screen) and only then grew: a two-second film was over before it was sharp.
 // It starts at what this phone managed last time; the first time at 1.6, or its own pixels if there are fewer
-const Q_KEY = 'ro_film_q_v1', startQ = (h) => { let k = 0; try { k = +localStorage.getItem(Q_KEY) || 0; } catch {} return Math.max(0.9, Math.min(k || 1.6, window.devicePixelRatio || 1, 1100 / h, 2.2)); };
+const Q_KEY = 'sb_film_q', startQ = (h) => { let k = 0; try { k = +localStorage.getItem(Q_KEY) || 0; } catch {} return Math.max(0.9, Math.min(k || 1.6, window.devicePixelRatio || 1, 1100 / h, 2.2)); };
 
 // (kept here, not in classic.css: the card Inspect screen plays the film too, outside a duel)
 const CSS = `

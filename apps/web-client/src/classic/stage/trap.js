@@ -4,7 +4,7 @@ import * as H from '../helpers.js';
 import { U } from './common.js';
 
 const STRIDE = 250, HOLD = 860, THROW = 330;
-export const MARK = { ar_landmine: 'fire', ar_blast_m: 'fire', gs_mine_tr: 'fire', ar_claymore: 'bullet', ar_sandman: 'physical', jjk_simple_domain: 'slash' }; // how its damage looks (the number, the fall)
+export const MARK = { ar_land_mine: 'fire', ar_buried_charge: 'fire', gs_mine_trap: 'fire', ar_powder_keg_trap: 'bullet', ar_sleep_dust_trap: 'physical', gls_one_way_mirror: 'slash' }; // how its damage looks (the number, the fall)
 
 export function mountTrap(X) {
   const { $, S, V, VFX, sfx, cards, cardInner, calm, centerOf, corpses, elOfRef, heroPt, pace, ptOfRef, raiseRow, rootEl } = X;

@@ -14,9 +14,9 @@ export const CARD_W = 138, CARD_H = 194;
 // Card name on the curved ribbon: SVG <textPath> on a gentle arc, shrunk to fit long names (EN + Thai)
 // one shared arc for every name on the page: a new id per card made each redraw look like a changed card
 function nameArc() {
-  if (typeof document === 'undefined' || document.getElementById('roNameArc')) return;
+  if (typeof document === 'undefined' || document.getElementById('sbNameArc')) return;
   const s = document.createElement('div'); s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; s.setAttribute('aria-hidden', 'true');
-  s.innerHTML = '<svg width="0" height="0"><path id="roNameArc" d="M6,19.5 Q72,10.5 138,19.5" fill="none"/></svg>'; document.body.appendChild(s);
+  s.innerHTML = '<svg width="0" height="0"><path id="sbNameArc" d="M6,19.5 Q72,10.5 138,19.5" fill="none"/></svg>'; document.body.appendChild(s);
 }
 const escXml = (s) => String(s ?? '').replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export function nameRibbonSVG(name) {
@@ -25,7 +25,7 @@ export function nameRibbonSVG(name) {
   const fs = Math.max(7, Math.min(11.2, room / Math.max(1, plain.length * cw)));
   const fit = plain.length * cw * fs > room ? ` textLength="${room}" lengthAdjust="spacingAndGlyphs"` : '';
   return `<svg class="c-name-svg" viewBox="0 0 144 27" aria-hidden="true">` +
-    `<text font-size="${fs.toFixed(2)}"><textPath href="#roNameArc" startOffset="50%" text-anchor="middle"${fit}>${escXml(name)}</textPath></text></svg>`;
+    `<text font-size="${fs.toFixed(2)}"><textPath href="#sbNameArc" startOffset="50%" text-anchor="middle"${fit}>${escXml(name)}</textPath></text></svg>`;
 }
 export { frameCss };
 
@@ -59,7 +59,7 @@ export function makeCardMarkup({ elementOf, manifest, asset }) {
     if (d.artKey && PO[d.artKey]) return asset(PO[d.artKey]); // a skill of an advanced job shows whoever uses it
     if (d.artKey && d.art) return H.iconArt(d); // no picture yet
     const st = H.vfxStyleOf(d);
-    const k = { fire: 'fire', ice: 'ice', lightning: 'lightning', poison: 'poison', arrow: 'spell_arrow_trap', holy: 'holy', heal: 'holy', bullet: 'gun', shadow: 'spell_shuriken' }[st] || 'knight';
+    const k = { fire: 'fire', ice: 'ice', lightning: 'lightning', poison: 'poison', arrow: 'art_snare_wire', holy: 'holy', heal: 'holy', bullet: 'gun', shadow: 'art_star_flurry' }[st] || 'knight';
     return artUrl(k) || artUrl('knight');
   }
   const cardSrc = (d) => { const f = skinFilm(d); return f ? asset(f.still) : cardArtImg(d); }; // the picture a whole card shows

@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { CORES } from './cores.mjs';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { CARDS, HEROES, DECKS, QUESTS, KAFRA_POOLS } from '../../../packages/shared-data/src/index.js';
+import { CARDS, HEROES, DECKS, QUESTS, LODESTAR_POOLS } from '../../../packages/shared-data/src/index.js';
 import { STARTER_CLASSES, DECK_STYLES, buildRecommended } from '../../../packages/shared-data/src/starterDecks.js';
 import * as E from '../../../packages/game-engine/src/index.js';
 
@@ -21,7 +21,7 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url)), FILE = here('../
 const REC = buildRecommended(HEROES, DECKS), list = (r) => Object.entries(r).flatMap(([id, n]) => Array(n).fill(id));
 export function playDecks([ka, sa], [kb, sb], i, salt) {
   const flip = i % 2, a = list(REC[ka][sa]), b = list(REC[kb][sb]);
-  const g = E.createGame({ cards: CARDS, heroes: HEROES, quests: QUESTS, kafra: KAFRA_POOLS, hero0: flip ? kb : ka, hero1: flip ? ka : kb, deck0: flip ? b : a, deck1: flip ? a : b, seed: 1000 + i * 7919 + salt, aiDiff: 'normal' });
+  const g = E.createGame({ cards: CARDS, heroes: HEROES, quests: QUESTS, lodestar: LODESTAR_POOLS, hero0: flip ? kb : ka, hero1: flip ? ka : kb, deck0: flip ? b : a, deck1: flip ? a : b, seed: 1000 + i * 7919 + salt, aiDiff: 'normal' });
   g.ai0 = true;
   let stall = false;
   for (let t = 0; t < 120 && !g.over; t++) { const s = g.active; E.smartTurn(g, s); g.events.length = 0; g.log.length = 0; if (!g.over && g.active === s) { stall = true; break; } }
@@ -32,10 +32,10 @@ if (process.send) {
 } else {
   const hash = (x) => createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 12);
   const LOOKS = new Set(['name', 'nameTH', 'text', 'textTH', 'flavor', 'flavorTH', 'art', 'artKey', 'vfx', 'path', 'tags', 'deck', 'className', 'title', 'titleTH', 'desc', 'descTH', 'tag', 'tagTH']), does = (o) => JSON.stringify(o, (k, v) => (LOOKS.has(k) ? undefined : v)), dir = here('../../../packages/game-engine/src/');
-  const engine = hash(readdirSync(dir).sort().map((f) => readFileSync(dir + f, 'utf8').replace(/\r/g, '')).join('') + does(Object.values(CARDS).filter((c) => c.token)) + does(KAFRA_POOLS) + does([...new Set(Object.values(KAFRA_POOLS).flat())].map((id) => CARDS[id])));
+  const engine = hash(readdirSync(dir).sort().map((f) => readFileSync(dir + f, 'utf8').replace(/\r/g, '')).join('') + does(Object.values(CARDS).filter((c) => c.token)) + does(LODESTAR_POOLS) + does([...new Set(Object.values(LODESTAR_POOLS).flat())].map((id) => CARDS[id])));
   // everything a class can become: the quests and heroes along its job tree, and the signature cards they hand out
   const heroTree = (k) => { const seen = new Map(), walk = (h) => { if (!HEROES[h] || seen.has(h)) return; seen.set(h, HEROES[h]); for (const id of [HEROES[h].startQuest, HEROES[h].nextQuest]) { const q = QUESTS[id]; if (!q) continue; seen.set(id, [q, CARDS[id]]); for (const b of q.branches || []) for (const s of b.sigs || []) seen.set(s, CARDS[s]); [q.evolveTo, ...(q.branches || []).map((b) => b.evolveTo)].forEach(walk); } }; walk(k); return [...seen]; };
-  const WIDE = /"kind":"discover"(?!,"pool":"kafra")|addRandom(Class)?Spell|castRandomSpell|"key":"(yuta|crossroads)"/, every = hash(does(CARDS)); // cards that may bring any card of the game: any change can reach them
+  const WIDE = /"kind":"discover"(?!,"pool":"lodestar")|addRandom(Class)?Spell|castRandomSpell|"key":"(yuta|crossroads)"/, every = hash(does(CARDS)); // cards that may bring any card of the game: any change can reach them
   const print = ([k, s]) => { const all = Object.entries(REC[k][s]).sort().map(([id, n]) => n + does(CARDS[id])).join() + does(heroTree(k)); return hash(all + (WIDE.test(all) ? every : '')); };
   const args = process.argv.slice(2), only = args.filter((x) => !x.startsWith('--')), style = (args.find((x) => x.startsWith('--style=')) || '').slice(8), all = args.includes('--all'), show = args.includes('--list'), meta = args.includes('--meta');
   const known = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {}, prints = {}, fp = (d) => (prints[d.join(':')] ||= print(d));

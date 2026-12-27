@@ -3,8 +3,8 @@ import { playCard, usePower, attack, activateLocation } from './actions.js';
 import { createSeededRng } from './rng.js';
 import { shuffle, foe, sameRef, findMinion, spellBonus } from './state.js';
 import { GAME_RULES } from './rules.js';
-import { shrineDamage } from './jjk.js';
-import { memoryActive } from './returner.js';
+import { banquetDamage } from './kiln.js';
+import { memoryActive } from './clockwright.js';
 
 // ---------- UI previews (pure: simulate on a throwaway copy, never mutate g) ----------
 // Hand-written copy (a JSON round trip per simulated action was the AI's main cost). Card data, quests and Deathrattle
@@ -85,21 +85,21 @@ export function effectDamagePreview(g, side, e, isSpell) {
 const withCombo = (k) => (e) => (e.comboBonus ? [e[k], e[k] + e.comboBonus] : [e[k]]);
 const SPELL_NUMBERS = {
   damage: withCombo('amount'), aoe: (e) => (e.vs ? [e.amount, e.vs.amount] : withCombo('amount')(e)), aoeAll: (e) => [e.amount], damageAndHeal: (e) => [e.amount], damageAndSummon: (e) => [e.amount],
-  damageAndMulti: (e) => [e.amount, e.hitAmt || e.amount], freezeEnemy: (e) => (e.all && e.amount ? [e.amount] : []), randomMulti: (e) => [e.hits], tetraVortex: (e) => [e.hits || 4], unlimit: (e) => [e.hitAmt || 1],
-  asuraStrike: (e) => [e.base || 4], acidDemo: (e) => [e.base || 3], shatterArmor: (e) => [e.amount || 3], divestWeapon: (e) => [e.fallbackDmg || 3],
-  spendZenyDmg: (e) => [e.base], spendZenyAoE: (e) => [e.base], spendCoinsAoE: (e) => [e.base], spendCoinsDmg: (e) => [e.base, e.base + e.bonus], spendCoinsMulti: (e) => [e.minHits],
-  jjk: (e) => ({ black_flash: [2, 4], blue: [3, 1], red: [4, 2], flash_domain: [2], purple: [6, 10], dismantle: [2], cleave: [3, 6], amp: [2], fuga: [5, 9], world_slash: [6] })[e.key] || [],
-  sl: (e) => ({ vital: [3, 4], mutilate: [2], ruler: [3], domain: [e.dmg] })[e.key] || [],
-  rz: (e) => ({ el_minya: [3, 5], shamac: [2] })[e.key] || []
+  damageAndMulti: (e) => [e.amount, e.hitAmt || e.amount], freezeEnemy: (e) => (e.all && e.amount ? [e.amount] : []), randomMulti: (e) => [e.hits], fourVortex: (e) => [e.hits || 4], looseString: (e) => [e.hitAmt || 1],
+  allInPunch: (e) => [e.base || 4], acidVolley: (e) => [e.base || 3], shatterArmor: (e) => [e.amount || 3], disarmTrick: (e) => [e.fallbackDmg || 3],
+  spendCrownsDmg: (e) => [e.base], spendCrownsAoE: (e) => [e.base], spendCoinsAoE: (e) => [e.base], spendCoinsDmg: (e) => [e.base, e.base + e.bonus], spendCoinsMulti: (e) => [e.minHits],
+  kiln: (e) => ({ sudden_flare: [2, 4], cobalt: [3, 1], ruby: [4, 2], furnace: [2], prism: [6, 10], dice: [2], slice: [3, 6], cleanser: [2], flambe: [5, 9], last_cut: [6] })[e.key] || [],
+  sl: (e) => ({ sharp_note: [3, 4], staccato: [2], pause: [3], symphony: [e.dmg] })[e.key] || [],
+  clock: (e) => ({ shattered_dial: [3, 5], smoke: [2] })[e.key] || []
 };
 // [{ base, now }] for a card (or Hero Power) as `side` would play it now; empty when it prints no such number
 export function liveNumbers(g, side, d) {
   const e = d && (d.isSecret ? d.secret && d.secret.effect : d.effect); if (!e) return [];
-  if (e.kind === 'rz' && e.key === 'final_loop') { // grows with the Memory spent this game, its own cost included; no Spell Damage on top
+  if (e.kind === 'clock' && e.key === 'thirteenth') { // grows with the Memory spent this game, its own cost included; no Spell Damage on top
     const spent = g.players[side].totalMemorySpent + (d.memory && memoryActive(g, side, d) ? d.memory : 0);
     return [{ base: GAME_RULES.FINAL_LOOP_BASE, now: Math.min(GAME_RULES.FINAL_LOOP_CAP, GAME_RULES.FINAL_LOOP_BASE + spent) }];
   }
-  if (e.kind === 'jjk' && e.key === 'shrine') return [{ base: 3, now: shrineDamage(g.players[side]) + spellBonus(g, side) }];
+  if (e.kind === 'kiln' && e.key === 'banquet') return [{ base: 3, now: banquetDamage(g.players[side]) + spellBonus(g, side) }];
   if (d.type !== 'spell' && !e.isSpell) return [];
   const list = SPELL_NUMBERS[e.kind], sd = spellBonus(g, side);
   return list ? list(e).map((base) => ({ base, now: base + sd })) : [];

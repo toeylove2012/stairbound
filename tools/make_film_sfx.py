@@ -53,7 +53,7 @@ def furnace_roar():  # a pillar of fire: the thump of the air catching, then a r
     s = 2.3; t = T(s); n = noise(s); lfo = low(noise(s), 9); lfo = 1 + 2.2 * lfo / np.abs(lfo).max(); y = band(n, 90, 900) * lfo * np.exp(-t / .85) * (1 - np.exp(-t / .03)); y = y / np.abs(y).max() * .8; h = band(noise(s), 1500, 7000) * lfo ** 2 * np.exp(-t / .5); y += h / np.abs(h).max() * .32
     for _ in range(60): at(y, crack(.03, 1800, 9000, .004), rng.uniform(.05, 1.6), rng.uniform(.05, .28))
     at(y, drive(boom(1.4, 140, 36, .08, .5), 2.2), 0, .95); return hall(y, 1.5, .2, 3800)
-def shrine_bell():  # a temple bell the size of a house, with the ground under it
+def dinner_bell():  # a temple bell the size of a house, with the ground under it
     y = np.zeros(int(SR * 2.8)); t = T(2.7); f = 98; b = sum(np.sin(2 * np.pi * f * r * t + i) * np.exp(-t / d) * g + .6 * np.sin(2 * np.pi * (f * r + .9 + .5 * i) * t) * np.exp(-t / d) * g for i, (r, d, g) in enumerate(((1, 1.5, 1), (2.0, 1.1, .7), (2.41, .8, .55), (3.02, .7, .5), (4.13, .45, .42), (5.43, .3, .35), (6.79, .2, .3), (8.2, .14, .25)))); at(y, b / 3, .002, .9); at(y, crack(.12, 500, 6000, .015), 0, .6); at(y, drive(boom(1.8, 110, 33, .07, .55), 1.8), 0, .7); return hall(y, 2.4, .4, 3000)
 def awaken():  # eyes open: two heartbeats and a glint
     y = np.zeros(int(SR * 1.3))
@@ -87,4 +87,4 @@ def render(name, y, out=None):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in (iai, cut_wave, glass_world, time_stops, singularity, furnace_roar, shrine_bell, awaken, crest, breath, skyfall, chi_fist, ribbons): render(f.__name__, f())
+    for f in (iai, cut_wave, glass_world, time_stops, singularity, furnace_roar, dinner_bell, awaken, crest, breath, skyfall, chi_fist, ribbons): render(f.__name__, f())

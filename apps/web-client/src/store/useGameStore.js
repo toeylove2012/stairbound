@@ -1,47 +1,22 @@
-// Unified Versioned Save Store (Schema v2) — Auto-migrates legacy v1 localStorage keys
-const STORE_KEY = 'ro_duel_store_v2';
+// The one save of the game (schema 3; schema 2 is the earlier version, see oldSave.js)
+import { fromOldSave, oldGame } from './oldSave.js';
+const STORE_KEY = 'sb_save';
 
-export function migrateLegacyV1() {
-  const read = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; } };
-  const econ = read('ro_duel_econ_v1', null);
-  const et = read('ro_duel_et_v1', {});
-  const decks = read('ro_duel_decks_v1', {});
-  const stats = read('ro_duel_stats_v1', {});
-  const lang = (() => { try { return localStorage.getItem('ro_duel_lang_v1') || 'en'; } catch { return 'en'; } })();
-
-  return {
-    schemaVersion: 2,
-    lang,
-    gold: econ?.gold ?? 300,
-    dust: 0,
-    packs: econ?.packs ?? 2,
-    winsTowardBonus: econ?.winsTowardBonus ?? 0,
-    dailyWinGold: econ?.dailyWinGold ?? 0,
-    pityEpic: econ?.pityEpic ?? 0,
-    pityLeg: econ?.pityLeg ?? 0,
-    firstLegDone: econ?.firstLegDone ?? false,
-    packsOpened: econ?.packsOpened ?? 0,
-    collection: econ?.collection ?? {},
-    mvpKills: econ?.mvpKills ?? {},
-    etCleared: et,
-    decks,
-    stats
-  };
-}
+export const newSave = () => ({ schemaVersion: 3, gold: 300, dust: 0, packs: 2, winsTowardBonus: 0, dailyWinGold: 0, pityEpic: 0, pityLeg: 0, firstLegDone: false, packsOpened: 0, collection: {}, overlordKills: {}, etCleared: {}, decks: {}, stats: {} });
 
 // What is kept beside the save. PREV: the save as it was when the day's first change was made. BAD: the text of a save that could not be read,
 // untouched, so it can still be sent to somebody who can. NOTE: what happened to it, until the player has been told (takeSaveNote).
-const PREV = 'ro_duel_store_prev', BAD = 'ro_duel_store_bad', NOTE = 'ro_duel_store_note';
+const PREV = 'sb_save_prev', BAD = 'sb_save_bad', NOTE = 'sb_save_note';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
 const drop = (k) => { try { localStorage.removeItem(k); } catch { /* nothing to remove */ } };
-const parse = (raw) => { try { const o = JSON.parse(raw || 'null'); return o && !Array.isArray(o) && o.schemaVersion === 2 ? o : null; } catch { return null; } };
+const parse = (raw) => { try { const o = JSON.parse(raw || 'null'); return o && !Array.isArray(o) && o.schemaVersion === 3 ? o : null; } catch { return null; } };
 
 export function loadUnifiedStore() {
   const raw = get(STORE_KEY), ok = parse(raw); if (ok) return ok;
-  if (raw === null) { const first = migrateLegacyV1(); saveUnifiedStore(first); return first; } // a new player, or a save of version 1
+  if (raw === null) { const first = oldGame() || newSave(); saveUnifiedStore(first); return first; } // a new player, or one who comes from the earlier version
   // cut off, broken, or written by a newer version: never written over before it is safe under another name
-  const back = parse(get(PREV)), state = back || migrateLegacyV1();
+  const back = parse(get(PREV)), state = back || newSave();
   if (!put(BAD, raw)) { drop(PREV); if (!put(BAD, raw)) { drop(STORE_KEY); if (!put(BAD, raw)) put(STORE_KEY, raw); } } // no room for both: the broken one moves
   put(NOTE, JSON.stringify({ how: back ? 'restored' : 'new', at: (back && back.savedAt) || 0 }));
   saveUnifiedStore(state); return state;
@@ -67,7 +42,8 @@ export function exportSaveCode(state) {
 
 export function importSaveCode(code) {
   const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-  if (!parsed || Array.isArray(parsed) || parsed.schemaVersion !== 2) throw new Error('Invalid Save Code');
-  if (!saveUnifiedStore(parsed)) throw new Error('No room for the save');
-  return parsed;
+  if (!parsed || Array.isArray(parsed) || ![2, 3].includes(parsed.schemaVersion)) throw new Error('Invalid Save Code');
+  const save = parsed.schemaVersion === 2 ? fromOldSave(parsed) : parsed;
+  if (!saveUnifiedStore(save)) throw new Error('No room for the save');
+  return save;
 }

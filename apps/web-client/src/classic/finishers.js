@@ -9,10 +9,10 @@ export const BY_STYLE = { fire: 'burn', ice: 'frozen', lightning: 'zap', holy: '
 export const BY_WAY = { cut: 'split', thrust: 'pierce', smash: 'shatter', claw: 'rip', bite: 'chomp', dive: 'rip', bounce: 'squash', fist: 'launch', charge: 'launch', ghost: 'void', elem: null }; // elem: its element decides
 export const BY_STRIKE = {
   ball: 'shatter', axe: 'split', club: 'shatter', slash: 'split', shuriken: 'split', breath: 'burn', meteor: 'burn', crystal: 'shatter', beam: null,
-  roMagnumBreak: 'burn', roGrandCross: 'light', roMeteor: 'burn', roDiamondDust: 'frozen', roVermilion: 'zap', roAsura: 'launch', roSonicBlow: 'rip', roSonicRush: 'rip', roStripShadow: 'void', roMammonite: 'squash', roAcidBomb: 'melt', roArrowShower: 'pierce', roDesperado: 'pierce', roHuumaShuriken: 'split', roSoulEsma: 'void',
-  jjkBlue: 'void', jjkRed: 'launch', blackFlash: 'shatter', dismantle: 'split', cleaveWeb: 'rip', fuga: 'burn', worldSlash: 'split', shrineCuts: 'rip',
+  skBlazingSweep: 'burn', skCrossOfLight: 'light', skMeteor: 'burn', skGlitterFrost: 'frozen', skStormCall: 'zap', skAllIn: 'launch', skEightfoldSlash: 'rip', skSlashRush: 'rip', skRobBlind: 'void', skMoneyTalks: 'squash', skAcidFlask: 'melt', skFallingArrows: 'pierce', skBulletStorm: 'pierce', skWindShuriken: 'split', skSpiritBarrage: 'void',
+  kilnCobalt: 'void', kilnRuby: 'launch', suddenFlare: 'shatter', diceCut: 'split', sliceWeb: 'rip', flambe: 'burn', lastCut: 'split', banquetCuts: 'rip',
   mvVenomKnife: 'melt', mvKunai: 'burn', mvArrow: 'pierce', mvFocus: 'pierce', mvFeatherShot: 'pierce', mvCondor: 'rip', mvNue: 'zap', mvSound: 'shatter', mvSkyBolt: 'zap', mvColdBolt: 'frozen', mvSpearRain: 'frozen', mvLex: 'light', mvSolar: 'burn', mvSpears: 'pierce', mvTrap: 'frozen', mvDisarm: 'pierce',
-  mvCart: 'launch', mvTatami: 'squash', mvWater: 'frozen', mvBlossom: 'burn', mvMist: 'void', mvLoop: 'void', mvPlasma: 'burn', mvHeat: 'burn', mvTrack: 'pierce', mvSnake: 'chomp', mvVines: 'rip', slVital: 'pierce', slMutilate: 'split', slRuler: 'squash', slTusk: 'burn', slDomain: 'void', slVenom: 'melt', slWave: 'split'
+  mvCart: 'launch', mvTatami: 'squash', mvWater: 'frozen', mvBlossom: 'burn', mvMist: 'void', mvLoop: 'void', mvPlasma: 'burn', mvHeat: 'burn', mvTrack: 'pierce', mvSnake: 'chomp', mvVines: 'rip', musSharpNote: 'pierce', musStaccato: 'split', musPause: 'squash', musOrganist: 'burn', musSymphony: 'void', musRustyBow: 'melt', musBaton: 'split'
 };
 // way: how a body blow lands · strike: the motion of a spell or a shot ([style, kind, ...]) · style: its element
 export function finishOf({ way = null, strike = null, style = null } = {}) {

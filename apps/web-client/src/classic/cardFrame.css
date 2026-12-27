@@ -3,8 +3,8 @@
    warm parchment text box, bottom type plate, distinct Minion / Spell / Weapon / Location / Hero frames */
 .card{--cc:#a07a42;--fr:color-mix(in srgb,var(--cc) 52%,#d8b064);--fr-hi:color-mix(in srgb,var(--fr) 55%,#fff6d8);--fr-lo:color-mix(in srgb,var(--fr) 45%,#120a03)}
 .card.cls-swordsman{--cc:#c0392f}.card.cls-magician{--cc:#4d5ae0}.card.cls-thief{--cc:#6a8f2c}.card.cls-archer{--cc:#2f9a55}
-.card.cls-acolyte{--cc:#e0c050}.card.cls-merchant{--cc:#cf8431}.card.cls-novice{--cc:#c46aa8}.card.cls-taekwon{--cc:#e2642a}
-.card.cls-ninja{--cc:#4a5694}.card.cls-gunslinger{--cc:#94592a}.card.cls-neutral{--cc:#a88a5a}.card.cls-returner{--cc:#6d4aff}.card.cls-limitless{--cc:#2f9fd0}.card.cls-curseking{--cc:#a01034}
+.card.cls-acolyte{--cc:#e0c050}.card.cls-merchant{--cc:#cf8431}.card.cls-novice{--cc:#c46aa8}.card.cls-striker{--cc:#e2642a}
+.card.cls-ninja{--cc:#4a5694}.card.cls-gunslinger{--cc:#94592a}.card.cls-neutral{--cc:#a88a5a}.card.cls-clockwright{--cc:#6d4aff}.card.cls-glasswright{--cc:#2f9fd0}.card.cls-infernal_chef{--cc:#a01034}
 .card{border:4px solid var(--fr)!important;border-color:var(--fr-hi) var(--fr) var(--fr-lo) var(--fr)!important}
 /* bevel + subtle texture on every frame (sits under the art and text) */
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;border:none;pointer-events:none;z-index:0;
@@ -26,7 +26,7 @@
 /* curved ribbon nameplate with gold edge */
 .card .c-name{left:-7px!important;right:-7px!important;top:86px!important;height:27px!important;padding:0 15px 3px!important;border:none!important;border-radius:0!important;box-shadow:none!important;z-index:4;
   background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 30' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23fff2c8'/><stop offset='.5' stop-color='%23e3c27e'/><stop offset='1' stop-color='%23a37633'/></linearGradient></defs><path d='M1 11 L13 8.5 Q80 -1.5 147 8.5 L159 11 L152 18.5 L159 27 L146 24.5 Q80 15 14 24.5 L1 27 L8 18.5 Z' fill='url(%23g)' stroke='%234a2e0a' stroke-width='1.8'/><path d='M15 10.5 Q80 2 145 10.5' fill='none' stroke='%23fffbe8' stroke-opacity='.8' stroke-width='1.1'/><path d='M14 22.5 Q80 13.5 146 22.5' fill='none' stroke='%236b4a16' stroke-opacity='.55' stroke-width='1'/></svg>") center/100% 100% no-repeat!important;
-  color:#2a1606!important;font:800 10.6px/24px 'RO Card',Georgia,'Noto Sans Thai',serif!important;text-shadow:0 1px 0 rgba(255,248,220,.75)!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:drop-shadow(0 2px 2px rgba(0,0,0,.75))}
+  color:#2a1606!important;font:800 10.6px/24px 'SB Title',Georgia,'Noto Sans Thai',serif!important;text-shadow:0 1px 0 rgba(255,248,220,.75)!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:drop-shadow(0 2px 2px rgba(0,0,0,.75))}
 .card .c-name span{display:inline-block;transform:translateY(1px)}
 .card.is-spell .c-name{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 30' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f2fbff'/><stop offset='.5' stop-color='%23b9dcf7'/><stop offset='1' stop-color='%236a95c4'/></linearGradient></defs><path d='M1 11 L13 8.5 Q80 -1.5 147 8.5 L159 11 L152 18.5 L159 27 L146 24.5 Q80 15 14 24.5 L1 27 L8 18.5 Z' fill='url(%23g)' stroke='%2312284a' stroke-width='1.8'/><path d='M15 10.5 Q80 2 145 10.5' fill='none' stroke='%23ffffff' stroke-opacity='.8' stroke-width='1.1'/></svg>") center/100% 100% no-repeat!important;color:#0a1a36!important}
 .card.is-weapon .c-name{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 30' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f1f3f6'/><stop offset='.5' stop-color='%23aeb6c2'/><stop offset='1' stop-color='%23646d7a'/></linearGradient></defs><path d='M1 11 L13 8.5 Q80 -1.5 147 8.5 L159 11 L152 18.5 L159 27 L146 24.5 Q80 15 14 24.5 L1 27 L8 18.5 Z' fill='url(%23g)' stroke='%23222830' stroke-width='1.8'/><path d='M15 10.5 Q80 2 145 10.5' fill='none' stroke='%23ffffff' stroke-opacity='.75' stroke-width='1.1'/></svg>") center/100% 100% no-repeat!important;color:#14181e!important;text-shadow:0 1px 0 rgba(255,255,255,.6)!important}
@@ -54,7 +54,7 @@
 .card .c-text i,.card .c-text em{color:#4a3010}
 .card .c-text *{text-shadow:none!important}
 /* bottom type plate (Tribe / Spell / Weapon / Location / Hero / Quest / Secret) */
-.card .c-tribe,.card .c-school{bottom:-8px!important;z-index:7;min-width:60px;padding:1px 11px 2px;font:900 8.4px/12px 'RO Card',Georgia,'Noto Sans Thai',serif;border-radius:3px 3px 8px 8px;
+.card .c-tribe,.card .c-school{bottom:-8px!important;z-index:7;min-width:60px;padding:1px 11px 2px;font:900 8.4px/12px 'SB Title',Georgia,'Noto Sans Thai',serif;border-radius:3px 3px 8px 8px;
   background:linear-gradient(180deg,#e9d6a6 0%,#a88a54 55%,#6e542c 100%);border:1.5px solid #fbe9b8;color:#2a1806;text-shadow:0 1px 0 rgba(255,244,214,.7);box-shadow:0 2px 6px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,250,230,.75)}
 .card .c-tribe.t-spell{background:linear-gradient(180deg,#d8ecff,#6a95c4 60%,#2c4d7a);border-color:#eaf6ff;color:#081833;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .card .c-tribe.t-weapon{background:linear-gradient(180deg,#eef0f4,#9aa3b0 60%,#4b525e);border-color:#fff;color:#14181e;text-shadow:0 1px 0 rgba(255,255,255,.6)}
@@ -73,7 +73,7 @@
 /* card name bent along the ribbon (SVG textPath); the plain span stays for screen readers */
 .card .c-name .c-name-txt{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .card .c-name .c-name-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.card .c-name text{font-family:'RO Card',Georgia,'Noto Sans Thai',serif;font-weight:800;fill:#2a1606;stroke:rgba(255,248,220,.75);stroke-width:.7px;paint-order:stroke;letter-spacing:.1px}
+.card .c-name text{font-family:'SB Title',Georgia,'Noto Sans Thai',serif;font-weight:800;fill:#2a1606;stroke:rgba(255,248,220,.75);stroke-width:.7px;paint-order:stroke;letter-spacing:.1px}
 .card.is-spell .c-name text{fill:#0a1a36;stroke:rgba(255,255,255,.7)}
 .card.is-weapon .c-name text{fill:#14181e;stroke:rgba(255,255,255,.7)}
 .card.is-location .c-name text{fill:#08302c;stroke:rgba(255,255,255,.6)}
@@ -137,19 +137,19 @@
 /* cards in hand stand close together: their numbers stay inside the card, so no number sits on the neighbour. The big card under the pointer keeps the normal look */
 #hand .card.card.f2:not(:hover) .badge.atk{left:-1px!important}#hand .card.card.f2:not(:hover) .badge.hp,#hand .card.card.f2:not(:hover) .badge.dur{left:var(--hpx,102px)!important}
 .card.card.f2 .c-cost,.card.card.f2 .badge{display:grid!important;place-items:center;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important}
-.card.card.f2 .c-cost b,.card.card.f2 .badge b{position:static;margin:0;font:900 21px/1 'RO Card',Georgia,'Noto Serif Thai',serif!important;-webkit-text-stroke:3px #1d1208;paint-order:stroke fill;text-shadow:0 1.5px 1px rgba(0,0,0,.6)!important}
+.card.card.f2 .c-cost b,.card.card.f2 .badge b{position:static;margin:0;font:900 21px/1 'SB Title',Georgia,'Noto Serif Thai',serif!important;-webkit-text-stroke:3px #1d1208;paint-order:stroke fill;text-shadow:0 1.5px 1px rgba(0,0,0,.6)!important}
 .card.card.f2 .c-cost b{font-size:23px!important;-webkit-text-stroke-color:#0b2c66}
 .card.card.card.f2 .elem-pip{display:flex!important;left:auto!important;right:-9px!important;top:-12px!important;width:33px!important;height:33px!important;font-size:0!important;z-index:8}
 .card.card.card.f2 .c-gem{left:69px!important;top:121px!important;right:auto!important;width:10px!important;height:10px!important;margin:0!important;transform:translateX(-50%) rotate(45deg)!important;z-index:6}
 .card.card.card.f2 .c-name{left:0!important;right:0!important;top:0!important;width:100%;height:194px!important;background:none!important;filter:none;overflow:visible;z-index:4;pointer-events:none}
-.card.card.card.f2 .c-name text{font-family:'RO Card',Georgia,'Noto Sans Thai',serif;font-weight:900;fill:#fff3d2!important;stroke:#2c1a0a!important;stroke-width:2.2px!important;paint-order:stroke;stroke-linejoin:round;letter-spacing:.1px}
+.card.card.card.f2 .c-name text{font-family:'SB Title',Georgia,'Noto Sans Thai',serif;font-weight:900;fill:#fff3d2!important;stroke:#2c1a0a!important;stroke-width:2.2px!important;paint-order:stroke;stroke-linejoin:round;letter-spacing:.1px}
 .card.card.card.f2 .c-text{left:18px!important;right:17px!important;top:133px!important;bottom:14px!important;padding:1px 1px 3px!important;flex-direction:column;gap:3px;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:3;color:#2b1a0a!important}
 .card.card.f2 .c-text>span{width:auto}
 .card.card.card.f2 .c-text.sh{font-size:11.4px!important;line-height:1.15!important}
 .card.card.card.f2 .c-text b{color:#5b1306!important;font-weight:900}
 .card.card.card.f2.golden .c-text{color:#fff6dc!important}.card.card.card.f2.golden .c-text b{color:#ffe08a!important;text-shadow:none!important}
 .card.f2 .f2-pips{display:flex;gap:7px;flex:none}.card.f2 .f2-pips b{width:7px;height:7px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe9b0,#a86a1c);box-shadow:0 0 0 1px #2c1a0a}
-.card.card.card.f2 .c-tribe,.card.card.card.f2 .c-school{left:69px!important;right:auto!important;bottom:auto!important;top:184.4px!important;transform:translateX(-50%);min-width:0;max-width:62px;overflow:hidden;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;color:#f7dfac!important;font:900 7px/10px 'RO Card','Noto Sans Thai','RO Card',Georgia,serif!important;letter-spacing:.2px;text-shadow:0 1px 1px #000!important;z-index:5;white-space:nowrap}
+.card.card.card.f2 .c-tribe,.card.card.card.f2 .c-school{left:69px!important;right:auto!important;bottom:auto!important;top:184.4px!important;transform:translateX(-50%);min-width:0;max-width:62px;overflow:hidden;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;color:#f7dfac!important;font:900 7px/10px 'SB Title','Noto Sans Thai','SB Title',Georgia,serif!important;letter-spacing:.2px;text-shadow:0 1px 1px #000!important;z-index:5;white-space:nowrap}
 /* glints on the gold: only opacity and transform move, so the card is never repainted for them */
 .card.f2 .f2-gl{display:none}
 .card.f2.golden .f2-gl{display:block;position:absolute;width:22px;height:22px;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fffbe0 0 7%,#ffdf7a66 16%,transparent 42%),linear-gradient(90deg,transparent,#fff3bd 50%,transparent) 50% 50%/100% 1px no-repeat,linear-gradient(0deg,transparent,#fff3bd 50%,transparent) 50% 50%/1px 100% no-repeat;animation:f2Glint 6.4s ease-in-out infinite}

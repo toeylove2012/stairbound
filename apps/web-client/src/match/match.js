@@ -43,11 +43,11 @@ function goLandscape() {
 // resume: a match from savedMatch.js; false is returned when this version cannot play it on
 export function startMatch({ box, mine, opp, deck, mastery, diff, opts = {}, nav, resume = null }) {
   const isBoss = !!HEROES[opp].boss, coachT = opts.tutorial ? { id: '', foeDone: false } : null, E = coachT ? tutorialRules(ENGINE, coachT) : ENGINE;
-  const data = { cards: CARD_DB, heroes: HEROES, quests: questsData.QUESTS, kafra: questsData.KAFRA_POOLS };
+  const data = { cards: CARD_DB, heroes: HEROES, quests: questsData.QUESTS, lodestar: questsData.LODESTAR_POOLS };
   // who starts: the toss is real in a duel. Against a boss, and in the lesson, it is always you (the bosses are balanced that way)
-  let qaFirst = null; try { qaFirst = localStorage.getItem('ro_qa_first'); } catch {}
+  let qaFirst = null; try { qaFirst = localStorage.getItem('sb_qa_first'); } catch {}
   const first = isBoss || coachT ? 0 : qaFirst === '0' || qaFirst === '1' ? +qaFirst : Math.random() < 0.5 ? 0 : 1;
-  const g = resume ? E.loadGame(resume.g, data) : E.createGame({ ...data, hero0: mine, hero1: opp, deck0: deck, first, seed: (Math.random() * 2 ** 31) | 0, aiDiff: opts.diff || (isBoss ? 'mvp' : diff) });
+  const g = resume ? E.loadGame(resume.g, data) : E.createGame({ ...data, hero0: mine, hero1: opp, deck0: deck, first, seed: (Math.random() * 2 ** 31) | 0, aiDiff: opts.diff || (isBoss ? 'overlord' : diff) });
   if (!g) return false;
   const st = { mode: null, busy: false, recorded: false, reward: '', auto: resume ? !!resume.auto : !!opts.auto, left: (resume && resume.left) || TURN_SECONDS, mull: null, intro: !opts.auto && !resume, timer: false, forge: null, grave: false, powerHold: false, aimHold: false, cancelledAim: false, pendingFx: 0, snap: {}, fx: Promise.resolve(), gone: false, deeds: newDeeds(resume && resume.deeds, !!resume) };
   g.ai0 = st.auto; if (coachT) setupTutorial(ENGINE, g);
@@ -55,23 +55,23 @@ export function startMatch({ box, mine, opp, deck, mastery, diff, opts = {}, nav
   { const elig = g.players[0].hand.map((c, i) => i).filter((i) => E.mulliganable(g, g.players[0].hand[i])); if (!st.auto && !coachT && elig.length && (!resume || resume.mull)) st.mull = { marked: new Set() }; }
   // Pictures: only what this match can show (loadout.js), in the order it needs them. The VS opening stays until the board, both heroes, both
   // hands and both decks are ready; tokens and Job Cards follow while the Mulligan is open.
-  let qaBoard = null; try { qaBoard = localStorage.getItem('ro_qa_board'); } catch {}
-  const board = pickBoard({ tower: !!(opts.tower || opts.towerRun), returner: E.isReturner(g, 0) || E.isReturner(g, 1), override: qaBoard }), arts = (l) => l.map((c) => artOf(cards[c.id] || {})), [me, foe] = g.players;
+  let qaBoard = null; try { qaBoard = localStorage.getItem('sb_qa_board'); } catch {}
+  const board = pickBoard({ tower: !!(opts.tower || opts.towerRun), clockwright: E.isClockwright(g, 0) || E.isClockwright(g, 1), override: qaBoard }), arts = (l) => l.map((c) => artOf(cards[c.id] || {})), [me, foe] = g.players;
   const picOf = (id) => { const d = cards[id] || {}, k = d.type === 'hero' && d.heroKey; return !k ? artOf(d) : manifest.CARD_ARTS[k] ? asset(manifest.CARD_ARTS[k]) : portrait(k); }, once = (l) => [...new Set(l.filter(Boolean))]; // a Job Card shows its class portrait
   const ids = (l) => l.map((c) => c.id), plan = matchLoadout({ decks: [ids(me.deck).reverse(), ids(foe.deck).reverse()], hands: [ids(me.hand), ids(foe.hand)], cards, quests: g.quests, jobCardId: E.jobCardId });
   const field = [...me.board, ...foe.board].map((m) => m.id), must = once([asset(boardUrl(manifest, board)), portrait(me.heroId), portrait(foe.heroId), asset('/assets/cardback_stair.webp'), asset(`/assets/ui/board/deck_rest_${board}.webp`), ...skinImages(asset), ...Object.values(STATE_ART).map((f) => asset('/assets/ui/state/' + f)), ...Object.values(BOARD_ART).map((f) => asset('/assets/ui/board/' + f)), ...CHARMS.map((k) => SIGNS[k]), ...['el_fire', 'el_water', 'el_wind', 'el_holy', 'el_shadow'].map((n) => asset(`/assets/frames/mf_${n}.webp`)), ...[...plan.first, ...field].map(picOf)]), power = [me, foe].map((p) => artOf(E.heroPower(g, p.side))); // `field`: a match that is continued
-  const deckPics = once([...power, ...plan.deck.map(picOf)]).filter((u) => !must.includes(u)), rest = once([...plan.made.map(picOf), ...([...me.deck, ...me.hand, ...foe.deck, ...foe.hand].some((c) => (cards[c.id] || {}).forge) ? [asset(HAMMER)] : []), ...(PROPS[board] ? [...Object.keys(PROPS[board]).map((k) => `wreck_${k}`), 'crew_mossling', 'crew_hammer'].map((n) => asset(`/assets/toys/${n}.webp`)) : []), ...([me, foe].some((p) => p.heroId === 'shadowmonarch') ? ['atlas', 'arise', 'monarchs_domain'].map((n) => asset(`/assets/vfx/vfx_sl_${n}.webp`)) : [])]).filter((u) => !must.includes(u) && !deckPics.includes(u));
+  const deckPics = once([...power, ...plan.deck.map(picOf)]).filter((u) => !must.includes(u)), rest = once([...plan.made.map(picOf), ...([...me.deck, ...me.hand, ...foe.deck, ...foe.hand].some((c) => (cards[c.id] || {}).forge) ? [asset(HAMMER)] : []), ...(PROPS[board] ? [...Object.keys(PROPS[board]).map((k) => `wreck_${k}`), 'crew_mossling', 'crew_hammer'].map((n) => asset(`/assets/toys/${n}.webp`)) : []), ...([me, foe].some((p) => p.heroId === 'grave_conductor') ? ['atlas', 'downbeat', 'symphony'].map((n) => asset(`/assets/vfx/vfx_music_${n}.webp`)) : [])]).filter((u) => !must.includes(u) && !deckPics.includes(u));
   holdMatch([...must, ...deckPics, ...rest]); const loading = runLoadout({ must, deck: deckPics, rest }, (u) => loadOne(u));
   loading.ready.then(() => { st.mullReady = true; if (!st.gone) render(); });
   // cards the opponent holds (also those made during the match) and both next draws: their pictures go first, so nothing is ever turned over black
   let held = ''; const soon = () => { const l = [...foe.hand, ...foe.deck.slice(-2), ...me.hand, ...me.deck.slice(-2)], k = l.map((c) => c.id).join(); if (k !== held) { held = k; preloadImages(arts(l), 0, true); } };
   goLandscape(); document.body.classList.add('in-duel');
-  if (!document.getElementById('roRotate')) { // iOS (no orientation lock): a clear rotate-your-phone screen while in a duel
-    const rh = document.createElement('div'); rh.id = 'roRotate';
+  if (!document.getElementById('sbRotate')) { // iOS (no orientation lock): a clear rotate-your-phone screen while in a duel
+    const rh = document.createElement('div'); rh.id = 'sbRotate';
     rh.innerHTML = `<div class="rh-phone"><i></i></div><b id="rhTitle"></b><span id="rhSub"></span><button id="rhGo" type="button"></button>`;
     document.body.appendChild(rh); rh.querySelector('#rhGo').onclick = () => { rh.classList.add('dismissed'); goLandscape(); };
   }
-  { const rh = document.getElementById('roRotate'); rh.querySelector('#rhTitle').textContent = L('Rotate your phone', 'หมุนโทรศัพท์เป็นแนวนอน'); rh.querySelector('#rhSub').textContent = L('Stairbound plays best in landscape.', 'Stairbound เล่นได้ดีที่สุดในแนวนอน'); rh.querySelector('#rhGo').textContent = L('Continue anyway', 'เล่นต่อแบบนี้'); }
+  { const rh = document.getElementById('sbRotate'); rh.querySelector('#rhTitle').textContent = L('Rotate your phone', 'หมุนโทรศัพท์เป็นแนวนอน'); rh.querySelector('#rhSub').textContent = L('Stairbound plays best in landscape.', 'Stairbound เล่นได้ดีที่สุดในแนวนอน'); rh.querySelector('#rhGo').textContent = L('Continue anyway', 'เล่นต่อแบบนี้'); }
   box.style.display = 'none';
   g.players[0].goldenHero = !!mastery.golden; // cosmetic: golden Hero Power tokens + golden Job (hero) cards
   const S = mountStage({ parent: document.body, E, cards, heroes: HEROES, quests: questsData.QUESTS, asset, manifest, sfx: SFX });
@@ -108,15 +108,15 @@ export function startMatch({ box, mine, opp, deck, mastery, diff, opts = {}, nav
     patchStore((s) => { s.stats = s.stats || {}; s.stats.games = (s.stats.games || 0) + 1; if (won) { s.stats.wins = (s.stats.wins || 0) + 1; if (!practice) { s.classWins = s.classWins || {}; s.classWins[mine] = (s.classWins[mine] || 0) + 1; } } });
     st.reward = recordMatchEconomy(won, opp, isBoss, { practice });
     if (opts.towerRun) { if (won) towerRunWon(); else endTowerRun(); }
-    st.mvpDrop = st.reward.mvpCard || null; // the drop scene plays before the result screen
+    st.overlordDrop = st.reward.overlordCard || null; // the drop scene plays before the result screen
   }
   function tutorialSeen() { patchStore((s) => { s.tutorialDone = true; }); }
   function presentResult() {
     if (g.winner === 0) SFX.win(); else SFX.lose();
-    if (st.mvpDrop) M.modals.showMvpDrop(st.mvpDrop);
+    if (st.overlordDrop) M.modals.showOverlordDrop(st.overlordDrop);
     if (opts.towerRun && st.auto && g.winner === 0 && towerRunInfo().state === 'active') { // AUTO keeps climbing the weekly run
       const next = () => setTimeout(() => { if (st.gone) return; if (M.asking) return next(); leave(() => nav.nextFloor(true)); }, 2400); // the leave window is open: wait for the answer
-      if (st.mvpDrop) st.afterMvp = next; else next(); // wait for Collect when a card dropped
+      if (st.overlordDrop) st.afterOverlord = next; else next(); // wait for Collect when a card dropped
     }
   }
   const hints = !coachT && !resume && !st.auto && !hintsSeen() && !(loadEcon().stats || {}).games ? mountFirstHints(g, E) : null; M.hints = hints; if (hints) setTimeout(() => hints.sync([]), 200);

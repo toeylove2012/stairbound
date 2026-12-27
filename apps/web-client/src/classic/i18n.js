@@ -13,7 +13,7 @@ const LOGR = [
   [/^NEW QUEST: (.+) \((.+)\)\.$/, (m, a, b) => `เควสต์ใหม่: ${a} (${thCardText(b)})`],
   [/^JOB CHANGE! (.+) evolved to (.+)! Hero Power upgraded to (.+)\.$/, 'เปลี่ยนอาชีพ! $1 วิวัฒน์เป็น $2! สกิลฮีโร่อัพเกรดเป็น $3'],
   [/^Overlord BOSS ENCOUNTER! (.+) enters with (\d+) HP & (\d+) Armor!$/, 'พบบอส Overlord! $1 ปรากฏตัวพร้อม HP $2 และเกราะ $3'], [/^Refine SUCCESS! /, 'ตีบวกสำเร็จ! '], [/^Refine FAILED! (.+) shattered!/, 'ตีบวกล้มเหลว! $1 แตก!'],
-  // Returner (Clockwright)
+  // Clockwright (Clockwright)
   [/^(.+): Echoes (\d+)\/(\d+)\.$/, '$1: เสียงสะท้อน $2/$3'], [/^(.+) returns to (.+)'s hand\.$/, '$1 กลับขึ้นมือของ $2'], [/^(.+) feeds: \+(\d+)\/\+(\d+)\.$/, '$1 กลืนเหยื่อ: +$2/+$3'],
   [/^(.+): Lenses (\d+)\/(\d+)\.$/, '$1: เลนส์ $2/$3'], [/^(.+): Spice (\d+)\/(\d+)\.$/, '$1: เครื่องเทศ $2/$3'], [/^(.+) opens (.+) \(Barrier (\d+)\)\.$/, '$1 กาง $2 (ม่านพลัง $3)'], [/^(.+)'s Spectacle is broken\.$/, 'มหกรรมของ $1 แตก'], [/^(.+)'s Spectacle closes\.$/, 'มหกรรมของ $1 ปิดลง'], [/^Spectacles clash: (\d+) against (\d+)\.$/, 'มหกรรมปะทะ: $1 ต่อ $2'],
   [/^Grand Banquet cuts again \((\d+) left\)\.$/, 'งานเลี้ยงเสิร์ฟซ้ำ (เหลืออีก $1 ครั้ง)'],
@@ -34,7 +34,7 @@ export function trMsg(txt, heroes = null) {
   return trMsgBase(txt);
 }
 
-const KEY = 'ro_duel_lang';
+const KEY = 'sb_lang';
 export let LANG = 'en';
 try { const v = localStorage.getItem(KEY); if (v === 'th' || v === 'en') LANG = v; } catch {}
 setLangRaw(LANG);
@@ -79,7 +79,7 @@ const PAIRS = [
   ['Today', 'วันนี้'], ['packs', 'ซอง'], ['pack', 'ซอง'], ['Mana', 'มานา'], ['AI: Normal', 'AI: ปกติ'], ['AI: Overlord', 'AI: Overlord'], ['Language', 'ภาษา']
 ];
 
-// Whole strings only. Replacing fragments inside longer text used to break names ("Jack of All Trades", "Felt - Alleyway
+// Whole strings only. Replacing fragments inside longer text used to break names ("Jack of All Trades", "Pocketwatch Thief - Alleyway
 // Runner"); every sentence the UI builds itself is localised where it is written, with L(en, th) / U(en, th).
 const TO_TH = new Map(PAIRS), TO_EN = new Map(PAIRS.map(([en, th]) => [th, en]));
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT']);

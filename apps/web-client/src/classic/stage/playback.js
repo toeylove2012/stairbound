@@ -2,7 +2,7 @@
 import { HEAVY, PLATE } from './impact.js';
 import * as H from '../helpers.js';
 import { powerCard } from '../cardSkin.js';
-import { RO_LOCATION_LORE } from '../lore.js';
+import { LOCATION_LORE } from '../lore.js';
 import { isTH } from '../i18n.js';
 import { U, LOCS } from './common.js';
 import { DOMAINS } from './domain.js';
@@ -26,7 +26,7 @@ export function mountPlayback(X) {
   // every hand render until their own draw animation lands them, so nothing appears in hand before it is drawn
   async function playEvents(g, evs, snap, refresh = () => {}) {
     S.animating = true; S.queueEvents(evs); X.warmEvents(evs);
-    if (snap && evs.some((e) => e.type === 'play' && e.id === 'rz_satella')) for (const p of g.players) for (const m of p.board) if (!m.isLocation && snap[m.uid] && snap[m.uid].hp !== undefined) X.oldFace.set(m.uid, { atk: snap[m.uid].atk, hp: snap[m.uid].hp, maxHp: snap[m.uid].maxHp }); // their numbers change inside her black hole
+    if (snap && evs.some((e) => e.type === 'play' && e.id === 'clk_hour_that_ate_the_sun')) for (const p of g.players) for (const m of p.board) if (!m.isLocation && snap[m.uid] && snap[m.uid].hp !== undefined) X.oldFace.set(m.uid, { atk: snap[m.uid].atk, hp: snap[m.uid].hp, maxHp: snap[m.uid].maxHp }); // their numbers change inside her black hole
     try { await playEvents2(g, evs, snap || {}, refresh); }
     finally { if (V.form) { V.form.drop(); V.form = null; } X.closeFinish(); S.animating = false; S.dropEvents(evs); /* only this chain's: a queued chain keeps its own hidden */ clearCorpses(); X.endDuel && X.endDuel(); X.rushEnd(true); X.oldFace.clear(); X.settleRows(); X.syncDomain && X.syncDomain(g); if (S.holdEnv) { S.holdEnv = false; renderEnv(g); } X.warmPortraits(); }
   }
@@ -43,7 +43,7 @@ export function mountPlayback(X) {
   }
   async function playEvents2(g, evs, snap, draw) {
     // whatever a render does to the rows, minions glide to their slots; Armor and Ward that were not there before are heard
-    let guarded = !snap.armor, sigId = null; const sigKey = () => sigId, act = (d, attack, aim) => { V.strikeKind = null; sigId = d && !attack ? d.id || null : null; if (sfx.theme) sfx.theme(d, attack, aim); if (d && /^(tok_)?sl_/.test(d.id || '')) X.needShadow(); }; // sigId: whose painted skill picture belongs to what happens now
+    let guarded = !snap.armor, sigId = null; const sigKey = () => sigId, act = (d, attack, aim) => { V.strikeKind = null; sigId = d && !attack ? d.id || null : null; if (sfx.theme) sfx.theme(d, attack, aim); if (d && /^(cnd_|tok_(bone_fiddler|grave_cellist|flute_phantom|snare_ghoul)$)/.test(d.id || '')) X.needShadow(); }; // sigId: whose painted skill picture belongs to what happens now
     const refresh = () => {
       reflow(draw); if (guarded) return; guarded = true;
       if (g.players.some((p, i) => (p.armor || 0) > snap.armor[i]) && sfx.armorGain) sfx.armorGain();
@@ -51,11 +51,11 @@ export function mountPlayback(X) {
     };
     let castStyle = null, castSide = 0, castCard = null, cur = null, acted = false; const drawQ = []; V.snap0 = snap;
     let lsFrom = null, lsOn = false; // Lifesteal: where the last hit landed, and whether its source has Lifesteal
-    const STOP_ACT = ['play', 'attack', 'power', 'turn', 'titan', 'shrine', 'weaponfx', 'cast'];
+    const STOP_ACT = ['play', 'attack', 'power', 'turn', 'titan', 'banquet', 'weaponfx', 'cast'];
     // the events one action produced: up to the next play / attack / power / turn
     const groupEnd = (i) => { let k = i + 1; while (k < evs.length && !STOP_ACT.includes(evs[k].type)) k++; return k; };
     // how a spell's damage is shown: 'single' (projectile per hit), 'aoe' (one sweep over the hit sides, hits land together),
-    // 'barrage' (random multi-hit like Final Loop: brisk ~140ms missiles)
+    // 'barrage' (random multi-hit like Thirteenth Strike: brisk ~140ms missiles)
     let hitMode = 'single', hitLast = -1, aoeSides = null, hitSrc = null, strike = null, windup = null, shots = 0;
     // ONE classifier for every action that deals damage (spell, minion Battlecry / Arrival, Deathrattle, Secret, Hero Power):
     // style + origin point + how its hits are shown. `stops` = event types that end this action's damage group.
@@ -68,7 +68,7 @@ export function mountPlayback(X) {
       for (let j = i + 1; j < k; j++) if (evs[j].type === 'dmg' && evs[j].dr === own) { dmgs.push(evs[j]); hitLast = j; }
       if (!dmgs.length) { hitMode = 'single'; aoeSides = null; return false; }
       const uniq = new Set(dmgs.map((x) => refKey(x.ref)));
-      hitMode = card && card.id === 'sl_mutilate' ? 'barrage' : dmgs.length >= 2 && uniq.size === dmgs.length ? 'aoe' : dmgs.length >= 3 ? 'barrage' : 'single';
+      hitMode = card && card.id === 'cnd_staccato' ? 'barrage' : dmgs.length >= 2 && uniq.size === dmgs.length ? 'aoe' : dmgs.length >= 3 ? 'barrage' : 'single';
       aoeSides = hitMode === 'aoe' ? [...new Set(dmgs.map((x) => x.ref.side))] : null;
       castStyle = style; hitSrc = src; shots = 0; strike = H.strikeOf(card); V.strikeKind = strike && strike[1]; return true;
     }
@@ -132,7 +132,7 @@ export function mountPlayback(X) {
           if (filmed) {
             const has = classifyHits(i, castStyle || style, () => heroPt(e.side), STOP_ACT, d), foe = 1 - e.side, hits = has ? evs.slice(i + 1, hitLast + 1).filter((x) => x.type === 'dmg').map((x) => x.ref) : [], lane = stage.getBoundingClientRect();
             const show = playFilm({ film: FILM_OF[e.id], match: g, lethal: hits.some((r) => r.kind === 'hero' && g.players[r.side].hp <= 0), card: { ...d, id: e.id }, hero: portraitOf(filmHero(FILM_OF[e.id])), from: { kind: 'hero', side: e.side }, targets: hits.map((ref) => ({ ref })), at: { x: lane.left + lane.width / 2, y: lane.top + lane.height * (foe ? 0.36 : 0.56) }, title: d.name, sub: cardTextOf(d).replace(/<[^>]+>/g, '') });
-            if (show) { const spread = hits.length > new Set(hits.map(refKey)).size; if (!spread) { aoeSides = null; if (has) hitMode = 'aoe'; } await show.impact; if (e.id === 'sk_world_slash') worldTear(e, hits); if (show.burst && e.id !== 'th_sonic_b') { VFX.ultBurst(show.burst, spread ? [] : hits.map(ptOfRef)); } X.syncDomain(g); continue; } /* bolts at random (Tetra Vortex): the film opens, then each one falls */ // the film was the wave: everyone is hit at once
+            if (show) { const spread = hits.length > new Set(hits.map(refKey)).size; if (!spread) { aoeSides = null; if (has) hitMode = 'aoe'; } await show.impact; if (e.id === 'chf_last_cut') worldTear(e, hits); if (show.burst && e.id !== 'th_eightfold_slash') { VFX.ultBurst(show.burst, spread ? [] : hits.map(ptOfRef)); } X.syncDomain(g); continue; } /* bolts at random (Tetra Vortex): the film opens, then each one falls */ // the film was the wave: everyone is hit at once
           }
           const mine = evs.slice(i + 1, groupEnd(i)), hits = mine.some((x) => x.type === 'dmg' && x.dr === undefined), formed = !DOMAINS[d.id] && (hits || !!e.target || X.castTimed(d.id)); form = null; // a spell that only draws or gives has nothing to throw
           V.casts = V.casts && V.casts.turn === g.turn && V.casts.side === e.side ? { ...V.casts, n: V.casts.n + 1 } : { turn: g.turn, side: e.side, n: 1 }; const brisk = V.casts.n >= 3 ? 0.6 : 1; // from the third spell of a turn on everybody knows how it goes
@@ -143,10 +143,10 @@ export function mountPlayback(X) {
           if (!form) VFX.castWindup(heroPt(e.side), style);
           if (!form && ((d.cost || 0) >= 6 || H.rarityOf(d) === 'legend')) VFX.stageDim(0.22, 0.7); // big spells: classic-style board dim
           if (!form) await pace(420); if (d.vfx) X.needTechniques();
-          if (DOMAINS[d.id]) { await X.openDomain(d.id, heroPt(e.side)); if (d.id === 'jjk_unlimited_void') { impactFrame({ x: 800, y: 420 }, 120); VFX.camera && VFX.camera({ x: 800, y: 420 }, 2.4); triggerShake(16); await pace(420); } }
+          if (DOMAINS[d.id]) { await X.openDomain(d.id, heroPt(e.side)); if (d.id === 'gls_grand_kaleidoscope') { impactFrame({ x: 800, y: 420 }, 120); VFX.camera && VFX.camera({ x: 800, y: 420 }, 2.4); triggerShake(16); await pace(420); } }
           const k = groupEnd(i), grp = evs.slice(i + 1, k);
           const hasDmg = classifyHits(i, castStyle || style, () => heroPt(e.side), STOP_ACT, d);
-          if (hasDmg && strike && strike[1] === 'worldSlash') { hitMode = 'aoe'; aoeSides = [1 - e.side]; extraPt = e.target ? ptOfRef(e.target) || snap[e.target.uid] || null : null; } // one line through the minion it destroys and the Hero
+          if (hasDmg && strike && strike[1] === 'lastCut') { hitMode = 'aoe'; aoeSides = [1 - e.side]; extraPt = e.target ? ptOfRef(e.target) || snap[e.target.uid] || null : null; } // one line through the minion it destroys and the Hero
           if (off) { let tp = e.target && ptOfRef(e.target); if (tp) { guardPane = X.glass.pane(tp, heroPt(e.side)); tp = guardPane.at; } if (tp && form) await form.toss(tp, 0.9); else if (tp) await VFX.castProjectile(heroPt(e.side), tp, castStyle || style, 0.9, H.strikeOf(d)); }
           else if (!hasDmg) {
             // a spell with no damage still lands visibly, in its own colour: Freeze / Silence / Poison show their own
@@ -200,7 +200,7 @@ export function mountPlayback(X) {
         const wId = aId || (snap.weapons && snap.weapons[e.from.side]) || null, aim = aEl && tEl ? H.aimOf(wId) : null; // a gun, a bow or a spell
         act((wId && cards[wId]) || null, true, aim && aim[0]); sfx.voice && sfx.voice(aId || g.players[e.from.side].heroId, 'attack');
         if (blow && blow === fatal) X.openFinish(fatal.ref.side);
-        if (aId === 'jjk_miwa' && blow && blow.hp <= 0 && !guard && e.to.kind === 'minion' && evs.slice(i + 1, groupEnd(i)).some((x) => x.type === 'die' && x.uid === e.to.uid)) { // her blow kills: it is fought in the air
+        if (aId === 'gls_pane_bearer' && blow && blow.hp <= 0 && !guard && e.to.kind === 'minion' && evs.slice(i + 1, groupEnd(i)).some((x) => x.type === 'die' && x.uid === e.to.uid)) { // her blow kills: it is fought in the air
           const at = centerOf(aEl), sky = await X.skyCut(e.from, e.to); if (sky) { S.fxStats = { ...(S.fxStats || { aoe: 0, proj: 0 }), sky: ((S.fxStats || {}).sky || 0) + 1 }; going = sky.home; castStyle = null; hitSrc = null; swing = { ref: e.from, at, edge: true, style: 'physical', way: 'cut' }; continue; }
         }
         const way = aim ? 'point' : meleeOf(wId), home = aEl ? centerOf(aEl) : null, lg = await lunge(aEl, tEl, pow, !!(blow && e.to.kind === 'hero' && blow.hp !== undefined && blow.hp <= 0), way);
@@ -212,7 +212,7 @@ export function mountPlayback(X) {
           const k = sizeOf(pow), kind = aim[0] === 'arrow' ? 'bow' : aim[0] === 'bullet' ? 'gun' : /Kunai|shuriken|Knife|slash/.test(aim[1] || '') ? 'blade' : 'magic';
           if (!gpu() || !VFX.pointBlank) VFX.hitSpark(tp, aim[0]); else { if (kind === 'blade') VFX.addSlash(tp.x, tp.y, aim[2] || aim[0], null, false, k); await VFX.pointBlank(kind, centerOf(aEl), tp, k, aim[2] || aim[0]); } if (pow >= 6) X.strikeFrame(tp, pow, false);
         }
-        else if (tp) { if (gpu() && VFX.slBlow && VFX.slBlow(wId, tp, home, sizeOf(pow))) { /* a picture of its own (fx/sl.js) */ } else if (edge || !gpu()) VFX.addSlash(tp.x, tp.y, aSt, null, false, sizeOf(pow)); else if (!(way && VFX.melee && VFX.melee(way, tp, home, sizeOf(pow), aSt))) VFX.blunt(tp, sizeOf(pow), aSt); if (pow >= 6) X.strikeFrame(tp, pow, edge); }
+        else if (tp) { if (gpu() && VFX.musBlow && VFX.musBlow(wId, tp, home, sizeOf(pow))) { /* a picture of its own (fx/music.js) */ } else if (edge || !gpu()) VFX.addSlash(tp.x, tp.y, aSt, null, false, sizeOf(pow)); else if (!(way && VFX.melee && VFX.melee(way, tp, home, sizeOf(pow), aSt))) VFX.blunt(tp, sizeOf(pow), aSt); if (pow >= 6) X.strikeFrame(tp, pow, edge); }
         if (!gpu()) sfx.hit();
         if (lg) await pace(pow >= 6 ? 105 : 65); // hit-stop: hold the frame of impact so the blow has weight
         lungeBack(aEl, lg, !!(guard && guard.type === 'parry'), V.heftOf(aId, aId ? (snap[e.from.uid] || {}).atk || 0 : 3));
@@ -227,15 +227,15 @@ export function mountPlayback(X) {
           const el = $(`.minion[data-uid="${windup}"]`); windup = null;
           if (el && from) { const t = tp || from, l = Math.hypot(t.x - from.x, t.y - from.y) || 1, ux = ((t.x - from.x) / l) * 20, uy = ((t.y - from.y) / l) * 20; el.animate([{ transform: 'none', filter: 'none' }, { transform: `translate(${-ux * 0.6}px,${-uy * 0.6}px) scale(.93)`, filter: 'brightness(1.25)', offset: 0.42, easing: 'cubic-bezier(.5,0,.9,.4)' }, { transform: `translate(${ux}px,${uy}px) scale(1.13)`, filter: 'brightness(1.6)', offset: 0.58 }, { transform: 'none', filter: 'none' }], { duration: 620 / V.SPEED, easing: 'ease-out' }); if (gpu()) await VFX.arrivalCharge(from, castStyle); }
         }
-        const rushed = !!(spellHit && tp && strike && strike[1] === 'slMutilate' && X.canRush()); if (rushed) { if (form) { form.drop(); form = null; } S.fxStats.rush = (S.fxStats.rush || 0) + 1; await X.rushHit(castSide, tp); }
-        if (spellHit && tp && strike && strike[1] === 'roSonicRush' && gpu()) { // the eight cuts fall on the table, also after its film; the number waits for the last one
-          if (form && !form.gone) await form.launch(tp, 1); form = null; if (hitMode === 'aoe') await pace(430); /* the last pieces of the film fall out of the way */ X.rattle(e.ref); await VFX.castProjectile(from, tp, castStyle, Math.max(0.9, sizeOf(e.amt)), strike); hitMode = 'aoe'; aoeSides = null; S.fxStats.sonic = (S.fxStats.sonic || 0) + 1;
+        const rushed = !!(spellHit && tp && strike && strike[1] === 'musStaccato' && X.canRush()); if (rushed) { if (form) { form.drop(); form = null; } S.fxStats.rush = (S.fxStats.rush || 0) + 1; await X.rushHit(castSide, tp); }
+        if (spellHit && tp && strike && strike[1] === 'skSlashRush' && gpu()) { // the eight cuts fall on the table, also after its film; the number waits for the last one
+          if (form && !form.gone) await form.launch(tp, 1); form = null; if (hitMode === 'aoe') await pace(430); /* the last pieces of the film fall out of the way */ X.rattle(e.ref); await VFX.castProjectile(from, tp, castStyle, Math.max(0.9, sizeOf(e.amt)), strike); hitMode = 'aoe'; aoeSides = null; S.fxStats.eightfold = (S.fxStats.eightfold || 0) + 1;
         }
         if (spellHit && form && !form.own && !form.gone && (hitMode !== 'aoe' || aoeSides)) { const row = hitMode === 'aoe' ? $('#board-' + e.ref.side) : null; await form.launch((row && centerOf(row)) || tp || from); } // it draws back and bursts, then the strike below
-        if (rushed) { /* the dash was the blow */ } else if (spellHit && hitMode === 'aoe') { if (aoeSides) { late = !!form; const sides = aoeSides; aoeSides = null; const pts = (sd) => evs.slice(i, hitLast + 1).filter((x) => x.type === 'dmg' && x.dr === e.dr && x.ref.side === sd).map((x) => ptOfRef(x.ref)).concat(extraPt || []).filter(Boolean); await Promise.all(sides.map((sd) => VFX.castAoE(sd, castStyle, e.amt >= 5 ? 1 : e.amt >= 3 ? 0.5 : 0.25, pts(sd), from, strike))); extraPt = null; if (strike && H.BIG_HIT.has(strike[1])) { const q = tp || from; if (strike[1] === 'worldSlash') worldTear({ target: castAim }, [e.ref]); impactFrame(q, 120, strike[1] === 'worldSlash'); VFX.hitstop && VFX.hitstop(75, 0.08); VFX.camera && VFX.camera({ x: 800, y: q.y }, 2.2); triggerShake(16); } } if (tp && !gpu()) VFX.hitSpark(tp, castStyle); }
+        if (rushed) { /* the dash was the blow */ } else if (spellHit && hitMode === 'aoe') { if (aoeSides) { late = !!form; const sides = aoeSides; aoeSides = null; const pts = (sd) => evs.slice(i, hitLast + 1).filter((x) => x.type === 'dmg' && x.dr === e.dr && x.ref.side === sd).map((x) => ptOfRef(x.ref)).concat(extraPt || []).filter(Boolean); await Promise.all(sides.map((sd) => VFX.castAoE(sd, castStyle, e.amt >= 5 ? 1 : e.amt >= 3 ? 0.5 : 0.25, pts(sd), from, strike))); extraPt = null; if (strike && H.BIG_HIT.has(strike[1])) { const q = tp || from; if (strike[1] === 'lastCut') worldTear({ target: castAim }, [e.ref]); impactFrame(q, 120, strike[1] === 'lastCut'); VFX.hitstop && VFX.hitstop(75, 0.08); VFX.camera && VFX.camera({ x: 800, y: q.y }, 2.2); triggerShake(16); } } if (tp && !gpu()) VFX.hitSpark(tp, castStyle); }
         else if (spellHit && hitMode === 'barrage' && tp) { if (form && form.own && !form.gone) await form.launch(tp, 1, evs.slice(i, hitLast + 1).filter((x) => x.type === 'dmg' && x.dr === e.dr).map((x) => ptOfRef(x.ref))); if (form && form.shot) await form.shot(shots++, tp); else { const shot = VFX.castProjectile(from, tp, castStyle, 0.62, strike), first = shots++ === 0; if (gpu()) await Promise.race([shot, pace(first ? 430 : 125)]); /* the first one may gather itself (a drawn bow, a circle): its number waits for contact */ else { await pace(140); VFX.hitSpark(tp, castStyle); } } }
         else if (spellHit && tp && form && form.own && !form.gone) { await form.launch(tp, Math.max(0.9, sizeOf(e.amt))); late = true; }
-        else if (spellHit && tp) { late = !!form; await VFX.castProjectile(from, tp, castStyle, Math.max(0.82, sizeOf(e.amt)), strike); if (strike && strike[1] === 'roAsura' && e.amt >= 6) { impactFrame(tp, 110); VFX.hitstop && VFX.hitstop(75, 0.08); } if (!gpu()) VFX.hitSpark(tp, castStyle); }
+        else if (spellHit && tp) { late = !!form; await VFX.castProjectile(from, tp, castStyle, Math.max(0.82, sizeOf(e.amt)), strike); if (strike && strike[1] === 'skAllIn' && e.amt >= 6) { impactFrame(tp, 110); VFX.hitstop && VFX.hitstop(75, 0.08); } if (!gpu()) VFX.hitSpark(tp, castStyle); }
         if (e === fatal) X.landed();
         const weakTxt = e.weak ? `${e.adv ? `${ICON[e.adv.ae]}\u25B6${ICON[e.adv.te]} ` : ''}${U('WEAK!', 'แพ้ธาตุ!')} ${e.adv && e.adv.base === 1 ? '+1' : '\u00D71.5'}` : ''; // the reason stays readable on the hit itself
         const burst = !!(tp && !castStyle && e.amt >= 4 && VFX.critBurst);
@@ -250,7 +250,7 @@ export function mountPlayback(X) {
         if (tp && e !== fatal) { if (e.ref.kind === 'hero' && e.armor0 >= PLATE && e.armor === 0) X.crackFrame(tp, 'steel'); else if (e.amt >= HEAVY) X.crackFrame(tp, 'heavy'); }
         X.wreck && X.wreck.blow(e.amt, spellHit && hitMode === 'aoe', (spellHit ? castStyle : swing && swing.style) || 'physical'); // the scenery feels it too
         if (e.weak && !burst) floatText(e.ref, weakTxt, 'why', tp); // one WEAK! label: the burst already says it
-        if (tp && e.ref.kind === 'minion' && (snap[e.ref.uid] || {}).id === 'sl_iron') VFX.signature('sl_iron', [tp]);
+        if (tp && e.ref.kind === 'minion' && (snap[e.ref.uid] || {}).id === 'cnd_brass_sentinel') VFX.signature('cnd_brass_sentinel', [tp]);
         if (tp) lsFrom = tp; if (e.ref.kind === 'hero' && e.armor0 > 0) sfx.armorHit && sfx.armorHit();
         if (e.amt >= 5 && !(spellHit && hitMode === 'aoe')) triggerShake(Math.min(10, 2 + e.amt)); // only heavy blows shake the board (a sweep has its own shake)
         if (cur) { cur.dmg = (cur.dmg || 0) + e.amt; if (cur.tgt && sameRef(cur.tgt.ref, e.ref)) cur.tgtDmg = (cur.tgtDmg || 0) + e.amt; renderHistory(); }
@@ -276,7 +276,7 @@ export function mountPlayback(X) {
         await animBurn(e.side, e.id);
       } else if (e.type === 'fatigue') {
         await animFatigue(e.side, e.dmg);
-      } else if (e.type === 'freeze' && X.oldFace.size && castCard && castCard.id === 'rz_satella') { // everyone else goes through the black hole and comes back as 1/1 in ice
+      } else if (e.type === 'freeze' && X.oldFace.size && castCard && castCard.id === 'clk_hour_that_ate_the_sun') { // everyone else goes through the black hole and comes back as 1/1 in ice
         const uids = [...X.oldFace.keys()], els = uids.map((u) => $(`.board .minion[data-uid="${u}"]`)).filter(Boolean), change = () => { X.oldFace.clear(); for (const u of uids) X.pendingFreeze.delete(u); refresh(); };
         if (await X.blackHole(els, { inside: change })) { S.fxStats = { ...(S.fxStats || { aoe: 0, proj: 0 }), hole: ((S.fxStats || {}).hole || 0) + 1 }; while (evs[i + 1] && evs[i + 1].type === 'freeze') i++; await pace(260); } else { X.oldFace.clear(); i--; }
       } else if (e.type === 'freeze') {
@@ -297,20 +297,20 @@ export function mountPlayback(X) {
         const p = e.side === 0 && $('#res-0') && $('#res-0').offsetParent ? centerOf($('#res-0')) : heroPt(e.side); VFX.coinBurst(p); sfx.coin && sfx.coin();
       } else if (e.type === 'exile') {
         const c = corpses.get(e.uid), p = c ? centerOf(c) : snap[e.uid];
-        if (p) { if (castCard && castCard.id === 'sl_shadow_exchange') VFX.signature('sl_shadow_exchange', [p]); else VFX.silenceWave(p); }
+        if (p) { if (castCard && castCard.id === 'cnd_changing_seats') VFX.signature('cnd_changing_seats', [p]); else VFX.silenceWave(p); }
         if (c) { corpses.delete(e.uid); await c.animate([{ filter: 'none', opacity: 1 }, { filter: 'hue-rotate(250deg) saturate(2) brightness(1.6)', opacity: 1, offset: 0.3 }, { filter: 'hue-rotate(260deg) saturate(1.4) brightness(.7) blur(3px)', opacity: 0 }], { duration: 500 / V.SPEED, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}); c.remove(); } // in place, like a death: no spin, no jump
         if (!evs[i + 1] || !['die', 'exile', 'deathrattle'].includes(evs[i + 1].type)) await releaseHold();
       } else if (e.type === 'souls') { // a shadow soul rises from the fallen into the Grave Conductor's pill, or leaves it
         const m = $('#res-' + e.side), p = m && m.offsetParent ? centerOf(m) : heroPt(e.side); refresh(); if (e.delta > 0) { sfx.cue && sfx.cue('dark_portal', { vol: 0.5, rate: 1.3, gap: 0.5 }); mote(p, 'shadow'); await pace(140); }
-      } else if (e.type === 'feast') { // Beru
-        const r = { kind: 'minion', side: e.side, uid: e.uid }, p = ptOfRef(r); refresh(); if (p) { VFX.signature('sl_beru', [p]); floatText(r, `+${e.n}/+${e.n}`, 'buff', p); await pace(320); }
-      } else if (e.type === 'weaken') { const p = ptOfRef(e.ref); refresh(); if (p) { VFX.signature('sl_stealth', [p]); floatText(e.ref, `-${e.n} ${U('Attack', 'พลังโจมตี')}`, 'info', p); await pace(240); }
-      } else if (e.type === 'sixeyes' || e.type === 'finger') {
+      } else if (e.type === 'feast') { // Locust Tenor
+        const r = { kind: 'minion', side: e.side, uid: e.uid }, p = ptOfRef(r); refresh(); if (p) { VFX.signature('cnd_locust_tenor', [p]); floatText(r, `+${e.n}/+${e.n}`, 'buff', p); await pace(320); }
+      } else if (e.type === 'weaken') { const p = ptOfRef(e.ref); refresh(); if (p) { VFX.signature('cnd_muted_passage', [p]); floatText(e.ref, `-${e.n} ${U('Attack', 'พลังโจมตี')}`, 'info', p); await pace(240); }
+      } else if (e.type === 'lens' || e.type === 'finger') {
         const m = $('#res-' + e.side), p = m && m.offsetParent ? centerOf(m) : heroPt(e.side); if (e.delta > 0) { sfx.cue && sfx.cue(e.type === 'finger' ? 'dark_surge' : 'portal', { vol: 0.8, gap: 0.7 }); mote(p, e.type === 'finger' ? 'red' : 'ice'); await pace(180); }
       } else if (e.type === 'mark') {
-        const [en, th, col] = { castBlue: ['Cobalt', 'Cobalt', 'ice'], castRed: ['Ruby', 'Ruby', 'red'], castDismantle: ['Dice', 'Dice', 'red'], castCleave: ['Slice', 'Slice', 'red'] }[e.key], m = $('#res-' + e.side), p = m && m.offsetParent ? centerOf(m) : heroPt(e.side);
+        const [en, th, col] = { castCobalt: ['Cobalt', 'Cobalt', 'ice'], castRuby: ['Ruby', 'Ruby', 'red'], castDice: ['Dice', 'Dice', 'red'], castSlice: ['Slice', 'Slice', 'red'] }[e.key], m = $('#res-' + e.side), p = m && m.offsetParent ? centerOf(m) : heroPt(e.side);
         mote(p, col); floatText({ kind: 'mark', side: e.side }, U(`${en} marked`, `บันทึก ${th}`), 'info', p); await pace(220);
-      } else if (e.type === 'infinity') {
+      } else if (e.type === 'tempered') {
         const p = heroPt(e.side), r = { kind: 'hero', side: e.side }; refresh(); if (e.on) { sfx.shieldUp && sfx.shieldUp(); sfx.cue && sfx.cue('cut_spark', { vol: 0.6, gap: 0.15 }); X.glass.orb(p, 'on', { side: e.side }); await pace(430); } else { X.glass.orb(p, 'off', { side: e.side, torn: !!e.torn }); sfx.shatter && sfx.shatter(); VFX.hitstop && VFX.hitstop(60, 0.08); VFX.camera && VFX.camera(p, 1.2); if (e.torn) flashRef(r); floatText(r, e.torn ? U('Glass broken!', 'กระจกแตก!') : U('INFINITY', 'กระจกรับไว้!'), 'info', p); await pace(420); }
       } else if (e.type === 'guard') {
         const p = heroPt(e.side); sfx.cue && sfx.cue('cut_parry'); X.glass.orb(p, 'hit', { side: e.side }); floatText({ kind: 'hero', side: e.side }, U('Prevents 3', 'กัน 3'), 'info', p); await pace(260);
@@ -329,10 +329,10 @@ export function mountPlayback(X) {
         const d = g.players[e.side].domain, k = X.lastPlaque && X.lastPlaque(); sfx.cue && sfx.cue('glass', { vol: 0.4, gap: 0.08 }); if (k) X.domainPlaque(e.side, { id: k.id, max: k.max, left: k.left, barrier: e.value }); else if (d) X.domainPlaque(e.side, { ...d, barrier: e.value }); if (e.value > 0) await pace(120);
       } else if (e.type === 'clash') { // two worlds, one board
         const c = { x: 800, y: 450 }; X.needTechniques(); impactFrame(c, 140, true); VFX.speedLines && VFX.speedLines(c); VFX.camera && VFX.camera(c, 2); triggerShake(18); sfx.cue && sfx.cue('film_cut_wave', { jitter: 0 }, ['ultBoom']); await banner(`${U('SPECTACLES CLASH', 'มหกรรมปะทะ')} ${e.a} : ${e.b}`, 'job');
-      } else if (e.type === 'vow') {
+      } else if (e.type === 'burnt') {
         const p = heroPt(e.side); sfx.cue && sfx.cue('seal'); mote(p, 'red'); floatText({ kind: 'mark', side: e.side }, U('Next spell -3 Mana', 'เวทถัดไป -3 มานา'), 'info', p); refresh(); await pace(300);
-      } else if (e.type === 'shrine') { // the domain cuts again at the end of its owner's turn
-        const d = cards.sk_malevolent_shrine; X.needTechniques(); castSide = e.side; castCard = null; acted = true; lsOn = false; lsFrom = null; act(d); X.pulseDomain();
+      } else if (e.type === 'banquet') { // the domain cuts again at the end of its owner's turn
+        const d = cards.chf_grand_banquet; X.needTechniques(); castSide = e.side; castCard = null; acted = true; lsOn = false; lsFrom = null; act(d); X.pulseDomain();
         cur = pushHistory({ owner: e.side, kind: 'spell', img: cardArtImg(d), card: d, title: d.name, detail: U(`Cuts again (${e.left} left)`, `ฟันซ้ำ (เหลือ ${e.left} ครั้ง)`) }); banner && banner(U('Grand Banquet', 'มหางานเลี้ยง'), ''); await pace(300); classifyHits(i, 'physical', () => heroPt(e.side), STOP_ACT, d);
       } else if (e.type === 'weaponfx') { act(cards[e.id]); const at = heroPt(e.side); classifyHits(i, styleOf(cards[e.id], 'lightning'), () => at, STOP_ACT, cards[e.id]);
       } else if (e.type === 'cast') { // a random spell (Copycat Scroll, Prodigy EX...): show which one it became, then it strikes the way that spell strikes
@@ -390,7 +390,7 @@ export function mountPlayback(X) {
           else setTimeout(() => { if (gpu()) VFX.land(at, k, en.pal); else VFX.summonPop(at, (c && c.art && c.art.c1) || '#98c4f0'); if (k > 1.5) triggerShake(4); }, en.hit / V.SPEED);
           if (c && H.rarityOf(c) === 'legend') legend = at;
         }
-        if (X.aura && sigId === 'power:shadowmonarch' && !played) X.aura.bow(e.side, arrive + 340); if (X.aura && legend && played) X.aura.seen(null, e.side);
+        if (X.aura && sigId === 'power:grave_conductor' && !played) X.aura.bow(e.side, arrive + 340); if (X.aura && legend && played) X.aura.seen(null, e.side);
         if (legend) { S.fxStats = S.fxStats || { aoe: 0, proj: 0 }; S.fxStats.legend = (S.fxStats.legend || 0) + 1; await pace(arrive); impactFrame(legend, 100); await pace(430); }
         else await pace(arrive + (played ? 220 : 180));
       } else if (e.type === 'duel') { // everything up to its end is one scene; without it (reduced motion, no GPU) the blows are shown like any others
@@ -454,7 +454,7 @@ export function mountPlayback(X) {
   const sx = sfx;
   async function playLocationCutscene(locId) {
     const el = $('#locCutscene'); if (!el) return;
-    const d = cards[locId] || {}; const meta = RO_LOCATION_LORE[locId] || RO_LOCATION_LORE.loc_prontera;
+    const d = cards[locId] || {}; const meta = LOCATION_LORE[locId] || LOCATION_LORE.loc_aldermere_cathedral;
     const envLayer = $('#envLayer'), cutBg = $('#lcCutinBg');
     const bgImg = LOCS[locId] ? asset('/assets/' + LOCS[locId].art + '.webp') : cardArtImg(d);
     el.style.setProperty('--lc-color', meta.color); el.style.setProperty('--lc-glow', meta.glow);

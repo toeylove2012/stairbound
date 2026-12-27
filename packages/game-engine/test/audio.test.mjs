@@ -38,7 +38,7 @@ test('a theme belongs to a real Hero, its song is there and its loop is a loop',
   const { THEMES, themeOf, partOf, enterAt } = await import(new URL('../../../apps/web-client/src/match/theme.js', import.meta.url));
   for (const [id, t] of Object.entries(THEMES)) { assert.ok(HEROES[id], id); const f = new URL('../../../apps/web-client/public/' + t.src, import.meta.url), sec = fs.statSync(f).size * 8 / 192000; assert.ok(t.from > 0 && t.to > t.from + 30 && t.to <= sec, `${id}: loop ends at ${t.to} of ${sec}`);
     if (t.jobs) { assert.equal(HEROES[id].tier, 1, `${id}: a growing song belongs to a 1st job`); for (const j of [1, 2, 3]) { const p = partOf(t, j); assert.ok(p.enter >= 0 && p.enter < p.to && p.to > p.from + 30 && p.to <= sec, `${id}: job ${j}`); assert.ok(Math.abs(((p.to - p.from) / t.bar) % 1) < 0.001, `${id}: job ${j} loops whole bars`); for (const now of [0.4, 33.33, 130.1]) { const at = enterAt(p, now); assert.ok(at >= p.enter && at < p.enter + t.bar && Math.abs((((at - now) / t.bar) % 1 + 1.5) % 1 - 0.5) < 0.001, 'the bar goes on'); } } } }
-  assert.equal(themeOf(['swordsman', 'shadowmonarch']), THEMES.shadowmonarch); assert.equal(themeOf(['swordsman', 'thief']), null); assert.equal(themeOf([]), null);
+  assert.equal(themeOf(['swordsman', 'grave_conductor']), THEMES.grave_conductor); assert.equal(themeOf(['swordsman', 'thief']), null); assert.equal(themeOf([]), null);
 });
 test('the song steps back under a blow, and further under a harder one; clicks and voices never break it', async () => {
   const { duckDepth, makeDuck } = await import(new URL('../../../apps/web-client/src/match/theme.js', import.meta.url));
@@ -54,23 +54,23 @@ test('no monster Size anywhere: cards and Hero Powers have no Big bonus', () => 
 });
 test('high-resolution art: every file listed in HD exists', () => {
   const root = new URL('../../../', import.meta.url), man = JSON.parse(fs.readFileSync(new URL('packages/shared-data/src/assets-manifest.json', root)));
-  const at = (d) => new URL('apps/web-client/public/assets/' + d, root), dirs = ['', 'ow/', 'jjk/', 'sk/', 'rz/', 'sl/']; // the loader looks in hd/ next to the small picture
+  const at = (d) => new URL('apps/web-client/public/assets/' + d, root), dirs = ['', 'ow/', 'hd/']; // the loader looks in hd/ next to the small picture
   assert.deepEqual(man.HD.filter((f) => { const d = dirs.find((x) => fs.existsSync(at(x + f))); return d === undefined || !fs.existsSync(at(d + 'hd/' + f)); }), []);
 });
 test('painted cards: every picture a skin names exists, and no two cards share a name with an Overlord', () => {
   const root = new URL('../../../apps/web-client/', import.meta.url), src = fs.readFileSync(new URL('src/classic/cardSkin.js', root), 'utf8');
   const classes = [...src.match(/const CLASSES = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]); assert.deepEqual([...new Set(Object.values(CARDS).map((d) => d.cardClass || 'neutral'))].filter((k) => k !== 'neutral' && !classes.includes(k)), []);
-  const files = [...classes, 'neutral', 'mvp', 'golden'].map((k) => `assets/frames/frame_${k}.webp`).concat(['mana', 'atk', 'hp', 'dur'].map((k) => `assets/frames/badge_${k}.webp`), 'assets/fonts/bitter-card.woff',
+  const files = [...classes, 'neutral', 'overlord', 'golden'].map((k) => `assets/frames/frame_${k}.webp`).concat(['mana', 'atk', 'hp', 'dur'].map((k) => `assets/frames/badge_${k}.webp`), 'assets/fonts/bitter-card.woff',
     [...src.matchAll(/still: '\/([^']+)', film: '\/([^']+)'/g)].flatMap((m) => [m[1], m[2] + '.webm', m[2] + '.mp4']));
   assert.ok(files.length >= 20); assert.deepEqual(files.filter((f) => !fs.existsSync(new URL('public/' + f, root))), []);
-  const mvp = Object.entries(CARDS).filter(([k]) => k.startsWith('mvp_card_')); assert.deepEqual(mvp.filter(([k, d]) => Object.entries(CARDS).some(([j, e]) => j !== k && e.name === d.name)).map(([k]) => k), []);
+  const overlord = Object.entries(CARDS).filter(([k]) => k.startsWith('overlord_card_')); assert.deepEqual(overlord.filter(([k, d]) => Object.entries(CARDS).some(([j, e]) => j !== k && e.name === d.name)).map(([k]) => k), []);
 });
 test('finisher films: every film belongs to a real card, runs in order, and every sound it calls exists', async () => {
   const src = fs.readFileSync(new URL('../../../apps/web-client/src/classic/stage/film.js', import.meta.url), 'utf8'), of = [...src.match(/FILM_OF = \{(.*?)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]]), bad = [];
   for (const [id, film] of of) if (!CARDS[id] || !(FILM_SPECS[film]?.self ? CARDS[id].type === 'minion' && FILM_SPECS[film].title.length === 2 : HEROES[FILM_SPECS[film]?.hero])) bad.push(id);
   assert.deepEqual([...new Set(of.map(([, f]) => f))].sort(), Object.keys(FILM_SPECS).sort());
   const firsts = Object.values(FILM_SPECS).map((s) => s.beats[0][0]), lasts = Object.values(FILM_SPECS).map((s) => s.beats.at(-1)[0]); assert.equal(new Set(firsts).size, firsts.length, 'two films open alike'); assert.equal(new Set(lasts).size, lasts.length, 'two films end alike');
-  const { BURSTS } = await import(new URL('../../../apps/web-client/src/classic/fx/ro.js', import.meta.url)); for (const [k, s] of Object.entries(FILM_SPECS)) if (s.burst && s.burst !== 'arise' && !BURSTS[s.burst]) bad.push(`${k}: burst ${s.burst}`); // an unknown one drew a black box
+  const { BURSTS } = await import(new URL('../../../apps/web-client/src/classic/fx/skills.js', import.meta.url)); for (const [k, s] of Object.entries(FILM_SPECS)) if (s.burst && s.burst !== 'downbeat' && !BURSTS[s.burst]) bad.push(`${k}: burst ${s.burst}`); // an unknown one drew a black box
   for (const [id, brief] of Object.keys(FILM_SPECS).flatMap((k) => (FILM_SPECS[k].brief ? [[k, false], [k, true]] : [[k, false]]))) {
     const P = planFilm(id, brief); const more = FILM_SPECS[id].long ? 0.8 : 0; if (FILM_SPECS[id].lib && !(P.hit < (brief ? 1 : 2 + more) && P.end < (brief ? 1.4 : 2.5 + more))) bad.push(`${id}: too long`); if (!(P.name < P.unname && P.last < P.open && P.open <= P.hit + 0.2 && P.hit < P.end && P.end < 5.5)) bad.push(`${id}: order`); // under five and a half seconds
     for (const [t, name, key] of P.cues) if (!(t >= 0 && t < P.end) || (name === 'playRecipe' && !RECIPES[key]) || (name === 'cue' && !M.sfx[key])) bad.push(`${id}: ${name} ${key} at ${t}`);

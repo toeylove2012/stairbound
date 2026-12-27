@@ -19,16 +19,16 @@ export function out(ac) {
 export const primeAudio = () => loadSamples(audioCtx()); // starts loading the recorded sounds (match, pack opening)
 const flag = (key) => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
 const keep = (key, on) => { try { localStorage.setItem(key, on ? '1' : '0'); } catch {} };
-let MUTED = flag('ro_duel_mute_v2'), BGM_ON = flag('ro_duel_bgm_v2');
+let MUTED = flag('sb_mute'), BGM_ON = flag('sb_bgm');
 export const isMuted = () => MUTED;
-export function toggleMuted() { MUTED = !MUTED; keep('ro_duel_mute_v2', MUTED); hush(); return MUTED; }
+export function toggleMuted() { MUTED = !MUTED; keep('sb_mute', MUTED); hush(); return MUTED; }
 // Sound off = nothing is heard, the music included; it waits where it is and goes on from there
 function hush() {
   if (AC && OUT.has(AC)) { const g = out(AC).music.gain; g.cancelScheduledValues(AC.currentTime); g.setTargetAtTime(MUTED ? 0 : 1, AC.currentTime, 0.015); }
   if (BGM && BGM.theme) BGM.theme.hold(MUTED); else if (BGM) { clearTimeout(BGM.t); if (!MUTED) BGM.play(); } else if (WANT && !MUTED) bgmPlay(true);
 }
 export const isBgmOn = () => BGM_ON;
-export function toggleBgm() { BGM_ON = !BGM_ON; keep('ro_duel_bgm_v2', BGM_ON); bgmPlay(BGM_ON); return BGM_ON; }
+export function toggleBgm() { BGM_ON = !BGM_ON; keep('sb_bgm', BGM_ON); bgmPlay(BGM_ON); return BGM_ON; }
 
 // Procedural fantasy BGM (WebAudio): slow pad + arpeggio loop.
 let BGM = null, THEME = null, WANT = false; // WANT: a match asked for music (it may be muted right now)
@@ -64,7 +64,7 @@ function tone(f, d = 0.12, type = 'sine', vol = 0.06, slide = 0) {
     o.connect(g); g.connect(out(AC)); o.start(); o.stop(AC.currentTime + d);
   } catch {}
 }
-// ---- RO-style refine sounds (WebAudio synth; silent when muted) ----
+// ---- SKL-style refine sounds (WebAudio synth; silent when muted) ----
 const acx = () => (MUTED ? null : audioCtx());
 function noiseHit(ac, t, dur, freq, q, vol, type = 'bandpass') {
   const n = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
@@ -98,7 +98,7 @@ function refineSfx(ok) {
     partial(ac, r, 92, 0.5, 0.22, 'sine', -50); partial(ac, r, 220, 0.45, 0.05, 'sawtooth', -150);
   }
 }
-export function mvpDropSfx() {
+export function overlordDropSfx() {
   const ac = acx(); if (!ac) return;
   const t = ac.currentTime + 0.05;
   noiseHit(ac, t, 0.5, 6000, 0.7, 0.06, 'highpass'); // rising shimmer of the light pillar
@@ -147,12 +147,12 @@ const direct = (fn) => (...x) => { const ac = acx(); if (ac) try { fn(ac, ac.cur
 const steel = (a, t, f, vol, dur) => [1, 1.47, 2.09, 2.56, 3.38].forEach((k, i) => partial(a, t, f * k, dur / (1 + i * 0.45), vol / (1 + i * 0.7), 'sine', -f * k * 0.02));
 const FILM = {
   filmDrain: direct((a, t) => { noise(a, t, 0.5, { f: 5200, to: 140, vol: 0.16 }); partial(a, t, 150, 0.6, 0.14, 'sine', -95); }),
-  // ARISE: a ring in the ears while the air is gone, then the floor drops out
+  // DOWNBEAT: a ring in the ears while the air is gone, then the floor drops out
   loom: direct((a, t) => { partial(a, t, 47, 1.7, 0.16, 'sine', -7); partial(a, t, 70.5, 1.5, 0.05, 'triangle', -8); [0.05, 0.3, 0.95, 1.2].forEach((d, i) => thump(a, t + d, 0.2, 62, i % 2 ? 0.16 : 0.24)); }), // stage/aura.js: this aim ends the match
   stamp: direct((a, t, i = 0) => { thump(a, t, 0.16, 150 - i * 8, 0.42); noise(a, t, 0.05, { f: 2400, to: 700, vol: 0.12 }); }), // the result screen: a stamp comes down
   kneel: direct((a, t) => { thump(a, t + 0.08, 0.2, 90, 0.22); noise(a, t, 0.16, { f: 700, to: 260, vol: 0.04, attack: 0.04 }); }),
-  arisePing: direct((a, t) => { [3520, 5274, 7040].forEach((f, i) => partial(a, t, f, 0.5 - i * 0.1, 0.030 - i * 0.008, 'sine')); thump(a, t, 0.42, 120, 0.12); }),
-  ariseDrop: direct((a, t) => { thump(a, t, 0.62, 150, 0.9); thump(a, t + 0.12, 0.5, 64, 0.8); for (let i = 0; i < 6; i++) partial(a, t + 0.06 + i * 0.075, 46 - i * 2, 0.16, 0.13 - i * 0.015, 'sawtooth', 6); noise(a, t, 0.7, { f: 1400, to: 70, vol: 0.2 }); }),
+  downbeatPing: direct((a, t) => { [3520, 5274, 7040].forEach((f, i) => partial(a, t, f, 0.5 - i * 0.1, 0.030 - i * 0.008, 'sine')); thump(a, t, 0.42, 120, 0.12); }),
+  downbeatDrop: direct((a, t) => { thump(a, t, 0.62, 150, 0.9); thump(a, t + 0.12, 0.5, 64, 0.8); for (let i = 0; i < 6; i++) partial(a, t + 0.06 + i * 0.075, 46 - i * 2, 0.16, 0.13 - i * 0.015, 'sawtooth', 6); noise(a, t, 0.7, { f: 1400, to: 70, vol: 0.2 }); }),
   filmEyes: direct((a, t) => { thump(a, t, 0.5, 58, 0.5); thump(a, t + 0.3, 0.36, 52, 0.5); partial(a, t, 41, 1.0, 0.10, 'sawtooth', 6); noise(a, t + 0.1, 0.62, { f: 900, to: 7200, vol: 0.045, type: 'bandpass', attack: 0.5 }); }),
   filmInk: direct((a, t) => { noise(a, t, 0.32, { f: 3600, to: 300, vol: 0.26, attack: 0.01 }); thump(a, t + 0.12, 0.55, 72, 0.7); noise(a, t + 0.12, 0.10, { f: 1900, vol: 0.3 }); thump(a, t + 0.62, 0.3, 64, 0.5); }),
   filmCut: direct((a, t, i) => { noise(a, t, 0.10, { f: 7800, to: 2400, vol: 0.26, type: 'highpass', attack: 0.002 }); noise(a, t, 0.16, { f: 1400, to: 260, vol: 0.20 }); steel(a, t, 1480 + (i % 4) * 210, 0.035, 0.34); thump(a, t, 0.24, 130, 0.12); }),
@@ -214,8 +214,8 @@ const swingOf = (pow, fatal) => (fatal ? 'fatal' : GUN() ? 'gunshot' : FIST() ? 
 let enteringUntil = 0;
 // the recipe a spell or skill of its own lands with; not while that card is still arriving
 const ownHit = () => (actor && Date.now() > enteringUntil ? hitOf(actor.id) : null);
-const DARK = ['mvp_card_dark_lord', 'mvp_card_baphomet', 'mvp_card_beelzebub'], entry = () => (!actor ? 'legend_entry' : DARK.includes(actor.id) ? 'dark_boss_entry' : actor.mvpDrop || actor.titan ? 'boss_entry' : 'legend_entry');
-const CLASS_WEAPON = { swordsman: 'sword', thief: 'dagger', archer: 'bow', merchant: 'hammer', taekwon: 'martial', ninja: 'dagger', gunslinger: 'gun', limitless: 'martial', curseking: 'claw', shadowmonarch: 'dagger' };
+const DARK = ['lord_lord_of_the_last_candle', 'lord_baphomet', 'lord_beelzebub'], entry = () => (!actor ? 'legend_entry' : DARK.includes(actor.id) ? 'dark_boss_entry' : actor.overlordDrop || actor.titan ? 'boss_entry' : 'legend_entry');
+const CLASS_WEAPON = { swordsman: 'sword', thief: 'dagger', archer: 'bow', merchant: 'hammer', striker: 'martial', ninja: 'dagger', gunslinger: 'gun', glasswright: 'martial', infernal_chef: 'claw', grave_conductor: 'dagger' };
 const hitBy = (k) => rec(k >= 1.1 ? 'hit_heavy' : 'hit_light', { vol: Math.min(1.25, 0.6 + 0.4 * k) });
 export const SFX = {
   ...SYNTH, playRecipe, jobSong: themeJob,
@@ -224,7 +224,7 @@ export const SFX = {
     theme = null; actor = d || null; if (!d) return; if (attack && aim) { theme = { bullet: 'gun', arrow: 'bow' }[aim] || null; return; } theme = weaponOf(d.id) || weaponOf(d.artKey); if (theme) return;
     if (/shuriken|kunai|huuma/i.test(d.name || '')) theme = 'shuriken';
     else if (attack && meleeOf(d.id)) theme = MELEE_SOUND[meleeOf(d.id)]; // the way it fights is also what is heard
-    else if (attack) theme = ['Brute', 'Insect', 'Dragon', 'Demon'].includes(d.tribe) ? 'claw' : ['Demi-Human', 'Undead'].includes(d.tribe) || (!d.tribe && ['swordsman', 'archer', 'taekwon', 'ninja', 'gunslinger'].includes(d.cardClass)) ? CLASS_WEAPON[d.cardClass] || null : null; // no tribe in these classes = a person of that class
+    else if (attack) theme = ['Brute', 'Insect', 'Dragon', 'Demon'].includes(d.tribe) ? 'claw' : ['Demi-Human', 'Undead'].includes(d.tribe) || (!d.tribe && ['swordsman', 'archer', 'striker', 'ninja', 'gunslinger'].includes(d.cardClass)) ? CLASS_WEAPON[d.cardClass] || null : null; // no tribe in these classes = a person of that class
   },
   blade: () => ['sword', 'dagger', 'windblade'].includes(theme) || /^cut_/.test(theme || ''), // does whoever acts now hold an edge?
   // one named sound of a technique; `back` ([name, ...args]) is what plays while the recording is not loaded
