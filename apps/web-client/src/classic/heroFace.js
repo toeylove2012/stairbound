@@ -1,8 +1,8 @@
 // How a hero's picture sits in its arch on the board (heroSlot.js): every face about the same size, eyes at the same height.
 // FACE: where the face is in the square picture, in % of its side: [middle of the face, eye line, height of the head]. A new portrait needs a line here (a test checks).
 export const FACE = {
-  swordsman: [49, 30, 32], knight: [50, 30, 31], rune_knight: [50, 30, 31], crusader: [53, 30, 36], royal_guard: [49, 38, 38], magician: [52, 33, 33], wizard: [49, 30, 26], warlock: [51, 26, 35], sage: [52, 26, 31], sorcerer: [50, 27, 30],
-  thief: [52, 27, 28], assassin: [51, 26, 28], guillotine_cross: [50, 26, 27], rogue: [52, 27, 30], shadow_chaser: [56, 37, 40], archer: [52, 27, 33], hunter: [46, 27, 35], ranger: [47, 27, 30], bard: [53, 25, 28], minstrel: [52, 26, 28],
+  swordsman: [52, 28, 33], knight: [49, 27, 33], rune_knight: [52, 27, 33], crusader: [49, 25, 30], royal_guard: [49, 25, 30], magician: [49, 32, 31], wizard: [49, 33, 31], warlock: [49, 33, 31], sage: [49, 35, 35], sorcerer: [50, 35, 35],
+  thief: [54, 27, 34], assassin: [56, 26, 33], guillotine_cross: [55, 26, 33], rogue: [51, 28, 34], shadow_chaser: [51, 28, 34], archer: [60, 34, 31], hunter: [48, 27, 30], ranger: [57, 35, 31], bard: [50, 25, 34], minstrel: [49, 26, 34],
   acolyte: [51, 29, 29], priest: [52, 28, 29], arch_bishop: [50, 28, 28], monk: [52, 28, 32], sura: [52, 35, 38], merchant: [53, 22, 28], blacksmith: [52, 22, 27], mechanic: [51, 26, 25], alchemist: [47, 27, 25], genetic: [51, 32, 39],
   novice: [39, 30, 34], super_novice: [52, 25, 27], taekwon: [52, 29, 29], star_gladiator: [52, 29, 29], star_emperor: [53, 29, 29], soul_linker: [50, 28, 25], soul_reaper: [51, 29, 37], ninja: [52, 30, 27], kagerou: [49, 28, 28], gunslinger: [53, 21, 26], rebellion: [50, 21, 26],
   returner: [52, 32, 32], limitless: [50, 23, 25], curseking: [48, 23, 33], shadowmonarch: [58, 32, 27],

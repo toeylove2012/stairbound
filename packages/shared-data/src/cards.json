@@ -18,7 +18,7 @@
     }
   },
   "venom_knife_0": {
-    "name": "Venom Knife",
+    "name": "Poisoned Knife",
     "type": "spell",
     "cost": 0,
     "token": true,
@@ -120,7 +120,7 @@
     }
   },
   "tok_shadow_clone": {
-    "name": "Shadow Clone",
+    "name": "Smoke Double",
     "type": "minion",
     "cost": 1,
     "atk": 1,
@@ -206,7 +206,7 @@
     "hp": 1,
     "windfury": true,
     "token": true,
-    "artKey": "taekwon",
+    "artKey": "art_kick_spirit",
     "text": "<b>Flurry</b>",
     "art": {
       "icon": "sun",
@@ -710,7 +710,7 @@
     }
   },
   "sig_backstab": {
-    "name": "Backstab",
+    "name": "Knife in the Back",
     "type": "spell",
     "cost": 3,
     "token": true,
@@ -975,7 +975,7 @@
     }
   },
   "sig_reflect_shield": {
-    "name": "Reflect Shield",
+    "name": "Mirror Shield",
     "type": "spell",
     "cost": 3,
     "token": true,
@@ -1046,7 +1046,7 @@
     "cost": 3,
     "token": true,
     "elem": "water",
-    "artKey": "art_storm_gust",
+    "artKey": "art_sinking_mire",
     "effect": {
       "kind": "quagmire",
       "atkDebuff": 1,
@@ -1279,7 +1279,7 @@
       "armor": 3,
       "draw": 1
     },
-    "text": "Gain <b>3 Armor</b>, summon a 2/2 Shadow Clone with <b>Dodge</b> &amp; draw a card.",
+    "text": "Gain <b>3 Armor</b>, summon a 2/2 Smoke Double with <b>Dodge</b> &amp; draw a card.",
     "art": {
       "icon": "shuriken",
       "c1": "#98c0ff",
@@ -1461,7 +1461,7 @@
   },
   "sw_sword_m": {
     "id": "sw_sword_m",
-    "name": "Sword Mastery",
+    "name": "Sword Drill",
     "type": "spell",
     "artKey": "art_sword_mastery",
     "cost": 1,
@@ -1482,7 +1482,7 @@
   },
   "sw_provoke": {
     "id": "sw_provoke",
-    "name": "Provoke",
+    "name": "Loud Insult",
     "type": "spell",
     "artKey": "art_provoke",
     "cost": 2,
@@ -1743,7 +1743,7 @@
   },
   "mg_energy_c": {
     "id": "mg_energy_c",
-    "name": "Energy Coat",
+    "name": "Mantle of Sparks",
     "type": "spell",
     "artKey": "art_energy_coat",
     "cost": 1,
@@ -1780,7 +1780,7 @@
   },
   "mg_soul_str": {
     "id": "mg_soul_str",
-    "name": "Elder Willow",
+    "name": "Grumbling Willow",
     "type": "minion",
     "artKey": "art_elder_willow",
     "cost": 2,
@@ -2049,7 +2049,7 @@
   },
   "th_venom_k": {
     "id": "th_venom_k",
-    "name": "Throw Venom Knife",
+    "name": "Poisoned Toss",
     "type": "spell",
     "artKey": "art_throw_venom_knife",
     "cost": 1,
@@ -2070,7 +2070,7 @@
   },
   "th_ench_p": {
     "id": "th_ench_p",
-    "name": "Enchant Poison",
+    "name": "Poisoned Edge",
     "type": "spell",
     "artKey": "poison",
     "cost": 2,
@@ -2425,7 +2425,7 @@
   },
   "ar_sandman": {
     "id": "ar_sandman",
-    "name": "Sandman Trap",
+    "name": "Sleep-Dust Trap",
     "type": "spell",
     "isSecret": true,
     "secret": {
@@ -2448,7 +2448,7 @@
   },
   "ar_claymore": {
     "id": "ar_claymore",
-    "name": "Claymore Trap",
+    "name": "Powder Keg Trap",
     "type": "spell",
     "isSecret": true,
     "secret": {
@@ -2512,7 +2512,7 @@
   },
   "ar_arr_show": {
     "id": "ar_arr_show",
-    "name": "Arrow Shower",
+    "name": "Falling Arrows",
     "type": "spell",
     "artKey": "art_arrow_shower",
     "cost": 3,
@@ -2532,7 +2532,7 @@
   },
   "ar_windwalk": {
     "id": "ar_windwalk",
-    "name": "Wind Walk",
+    "name": "Borrowed Breeze",
     "type": "spell",
     "artKey": "art_windwalk",
     "cost": 2,
@@ -2605,7 +2605,7 @@
   },
   "ar_blast_m": {
     "id": "ar_blast_m",
-    "name": "Blast Mine",
+    "name": "Buried Charge",
     "type": "spell",
     "isSecret": true,
     "secret": {
@@ -2650,7 +2650,7 @@
   },
   "ar_arr_strm": {
     "id": "ar_arr_strm",
-    "name": "Arrow Storm",
+    "name": "Sky Full of Arrows",
     "type": "spell",
     "artKey": "art_arrow_storm",
     "cost": 6,
@@ -3023,7 +3023,7 @@
   },
   "mc_pushcart": {
     "id": "mc_pushcart",
-    "name": "Pushcart",
+    "name": "Trusty Cart",
     "type": "minion",
     "artKey": "art_cart_homun",
     "cost": 1,
@@ -3064,7 +3064,7 @@
   },
   "mc_adren": {
     "id": "mc_adren",
-    "name": "Adrenaline Rush",
+    "name": "Hammer Rhythm",
     "type": "spell",
     "artKey": "art_adrenaline_rush",
     "cost": 2,
@@ -3654,7 +3654,7 @@
   },
   "tk_peaceful": {
     "id": "tk_peaceful",
-    "name": "Peaceful Break",
+    "name": "Tea Break",
     "type": "spell",
     "artKey": "art_peaceful_break",
     "cost": 1,
@@ -3693,7 +3693,7 @@
   },
   "tk_warm_w": {
     "id": "tk_warm_w",
-    "name": "Warm Wind",
+    "name": "Southern Breeze",
     "type": "spell",
     "artKey": "art_warm_wind",
     "cost": 2,
@@ -3758,7 +3758,7 @@
     "id": "tk_tumbling",
     "name": "Paper-Charm Boy",
     "type": "minion",
-    "artKey": "taekwon",
+    "artKey": "art_paper_boy",
     "cost": 2,
     "atk": 2,
     "hp": 2,
@@ -3880,7 +3880,7 @@
   },
   "tk_sol_exp": {
     "id": "tk_sol_exp",
-    "name": "Solar Explosion",
+    "name": "High Noon Burst",
     "type": "spell",
     "cost": 4,
     "artKey": "art_solar_explosion",
@@ -3939,7 +3939,7 @@
     "id": "nj_cicada",
     "name": "Kimono Doll",
     "type": "minion",
-    "artKey": "art_miyabi_ningyo",
+    "artKey": "art_kimono_doll",
     "cost": 1,
     "atk": 1,
     "hp": 1,
@@ -3957,7 +3957,7 @@
   },
   "nj_shurik": {
     "id": "nj_shurik",
-    "name": "Throw Shuriken",
+    "name": "Star Flurry",
     "type": "spell",
     "artKey": "spell_shuriken",
     "cost": 1,
@@ -3978,7 +3978,7 @@
   },
   "nj_nj_aura": {
     "id": "nj_nj_aura",
-    "name": "Ninja Aura",
+    "name": "Quiet Focus",
     "type": "spell",
     "artKey": "art_ninja_aura",
     "cost": 2,
@@ -4020,7 +4020,7 @@
   },
   "nj_watery": {
     "id": "nj_watery",
-    "name": "Watery Evasion",
+    "name": "Puddle Step",
     "type": "spell",
     "cost": 2,
     "artKey": "art_watery_evasion",
@@ -4041,7 +4041,7 @@
   },
   "nj_nj_cln": {
     "id": "nj_nj_cln",
-    "name": "Shadow Clone",
+    "name": "Smoke Double",
     "type": "minion",
     "artKey": "sig_shadow_clone",
     "cost": 2,
@@ -4081,7 +4081,7 @@
   },
   "nj_crimson": {
     "id": "nj_crimson",
-    "name": "Crimson Blossom",
+    "name": "Petals of Flame",
     "type": "spell",
     "cost": 3,
     "artKey": "art_crimson_blossom",
@@ -4121,7 +4121,7 @@
   },
   "nj_tatami": {
     "id": "nj_tatami",
-    "name": "Flip Tatami",
+    "name": "Lift the Mat",
     "type": "spell",
     "artKey": "art_flip_tatami",
     "cost": 3,
@@ -4141,7 +4141,7 @@
   },
   "nj_mirror": {
     "id": "nj_mirror",
-    "name": "Mirror Image",
+    "name": "Two of Me",
     "type": "spell",
     "artKey": "art_mirror_image",
     "cost": 4,
@@ -4160,7 +4160,7 @@
   },
   "nj_final_s": {
     "id": "nj_final_s",
-    "name": "Final Strike",
+    "name": "Life for a Life",
     "type": "spell",
     "artKey": "art_final_strike",
     "cost": 4,
@@ -4181,7 +4181,7 @@
   },
   "nj_exp_drg": {
     "id": "nj_exp_drg",
-    "name": "Fire Dragon Seal",
+    "name": "Seal of the Ember Dragon",
     "type": "minion",
     "cost": 4,
     "atk": 3,
@@ -4244,7 +4244,7 @@
   },
   "gs_flip_c": {
     "id": "gs_flip_c",
-    "name": "Flip the Coin",
+    "name": "Heads or Tails",
     "type": "spell",
     "artKey": "art_flip_coin",
     "cost": 0,
@@ -4441,7 +4441,7 @@
   },
   "gs_desper": {
     "id": "gs_desper",
-    "name": "Desperado",
+    "name": "Bullet Storm",
     "type": "spell",
     "artKey": "art_desperado",
     "cost": 3,
@@ -4461,7 +4461,7 @@
   },
   "gs_heat_b": {
     "id": "gs_heat_b",
-    "name": "Heat Barrel",
+    "name": "Red-Hot Barrel",
     "type": "spell",
     "artKey": "art_heat_barrel",
     "cost": 2,
@@ -4501,7 +4501,7 @@
   },
   "gs_track": {
     "id": "gs_track",
-    "name": "Tracking Shot",
+    "name": "Marked Shot",
     "type": "spell",
     "artKey": "art_tracking_shot",
     "cost": 4,

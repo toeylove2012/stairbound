@@ -152,7 +152,7 @@
         {
           "evolveTo": "rogue",
           "path": "Rogue → Phantom",
-          "tag": "Path B: Strip Weapon & Backstab",
+          "tag": "Path B: Strip Weapon & Knife in the Back",
           "tagTH": "สาย B ปลดอาวุธ & ลอบแทง",
           "sigs": [
             "sig_divest_weapon",

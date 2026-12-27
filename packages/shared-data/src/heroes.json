@@ -157,7 +157,7 @@
       "name": "Wizard",
       "nextQuest": "q_warlock",
       "power": {
-        "name": "Frost Diver",
+        "name": "Creeping Frost",
         "cost": 2,
         "text": "Deal 2 dmg &amp; Freeze target.",
         "target": "any",
@@ -234,7 +234,7 @@
         "neu_medusa": 1
       },
       "power": {
-        "name": "Envenom",
+        "name": "Dirty Needle",
         "cost": 2,
         "text": "Deal 1 dmg. Combo: Deal 2.",
         "target": "any",
@@ -766,7 +766,7 @@
       "name": "Ninja",
       "path": "Ninja → Shadowmaster",
       "tags": [
-        "Shadow Clones",
+        "Smoke Doubles",
         "Ninjutsu",
         "Shuriken"
       ],
@@ -961,7 +961,7 @@
       "name": "Sage",
       "nextQuest": "q_sorcerer",
       "power": {
-        "name": "Spell Breaker",
+        "name": "Unravel",
         "cost": 2,
         "text": "Silence enemy minion &amp; deal 1 dmg (scales with Spell Dmg).",
         "target": "enemy",
@@ -1104,7 +1104,7 @@
       "name": "Monk",
       "nextQuest": "q_sura",
       "power": {
-        "name": "Spirit Bullets",
+        "name": "Fists of Breath",
         "cost": 2,
         "text": "Deal 2 damage to any target.",
         "target": "any",

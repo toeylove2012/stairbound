@@ -128,26 +128,26 @@
   "ow_flute_phantom.png": "/assets/ow/flute_phantom.webp",
   "ow_snare_ghoul.png": "/assets/ow/snare_ghoul.webp",
   "ow_beelzebub.png": "/assets/ow/beelzebub.webp",
-  "ow_hero_swordsman.png": "/assets/swordsman.webp",
-  "ow_hero_knight.png": "/assets/portrait_knight.webp",
-  "ow_hero_rune_knight.png": "/assets/portrait_rune_knight.webp",
-  "ow_hero_crusader.png": "/assets/portrait_crusader_v2.webp",
-  "ow_hero_royal_guard.png": "/assets/portrait_royal_guard_v2.webp",
-  "ow_hero_magician.png": "/assets/magician.webp",
-  "ow_hero_wizard.png": "/assets/portrait_wizard.webp",
-  "ow_hero_warlock.png": "/assets/portrait_warlock_v2.webp",
-  "ow_hero_sage.png": "/assets/portrait_sage.webp",
-  "ow_hero_sorcerer.png": "/assets/portrait_sorcerer.webp",
-  "ow_hero_thief.png": "/assets/thief.webp",
-  "ow_hero_assassin.png": "/assets/portrait_assassin.webp",
-  "ow_hero_guillotine_cross.png": "/assets/portrait_guillotine_cross.webp",
-  "ow_hero_rogue.png": "/assets/portrait_rogue.webp",
-  "ow_hero_shadow_chaser.png": "/assets/portrait_shadow_chaser_v2.webp",
-  "ow_hero_archer.png": "/assets/archer.webp",
-  "ow_hero_hunter.png": "/assets/portrait_hunter_v2.webp",
-  "ow_hero_ranger.png": "/assets/portrait_ranger.webp",
-  "ow_hero_bard.png": "/assets/portrait_bard.webp",
-  "ow_hero_minstrel.png": "/assets/portrait_minstrel.webp",
+  "ow_hero_swordsman.png": "/assets/ow/hero_swordsman.webp",
+  "ow_hero_knight.png": "/assets/ow/hero_knight.webp",
+  "ow_hero_rune_knight.png": "/assets/ow/hero_rune_knight.webp",
+  "ow_hero_crusader.png": "/assets/ow/hero_crusader.webp",
+  "ow_hero_royal_guard.png": "/assets/ow/hero_royal_guard.webp",
+  "ow_hero_magician.png": "/assets/ow/hero_magician.webp",
+  "ow_hero_wizard.png": "/assets/ow/hero_wizard.webp",
+  "ow_hero_warlock.png": "/assets/ow/hero_warlock.webp",
+  "ow_hero_sage.png": "/assets/ow/hero_sage.webp",
+  "ow_hero_sorcerer.png": "/assets/ow/hero_sorcerer.webp",
+  "ow_hero_thief.png": "/assets/ow/hero_thief.webp",
+  "ow_hero_assassin.png": "/assets/ow/hero_assassin.webp",
+  "ow_hero_guillotine_cross.png": "/assets/ow/hero_guillotine_cross.webp",
+  "ow_hero_rogue.png": "/assets/ow/hero_rogue.webp",
+  "ow_hero_shadow_chaser.png": "/assets/ow/hero_shadow_chaser.webp",
+  "ow_hero_archer.png": "/assets/ow/hero_archer.webp",
+  "ow_hero_hunter.png": "/assets/ow/hero_hunter.webp",
+  "ow_hero_ranger.png": "/assets/ow/hero_ranger.webp",
+  "ow_hero_bard.png": "/assets/ow/hero_bard.webp",
+  "ow_hero_minstrel.png": "/assets/ow/hero_minstrel.webp",
   "ow_hero_acolyte.png": "/assets/acolyte.webp",
   "ow_hero_priest.png": "/assets/portrait_priest.webp",
   "ow_hero_arch_bishop.png": "/assets/portrait_arch_bishop.webp",
@@ -170,6 +170,65 @@
   "ow_hero_rebellion.png": "/assets/portrait_rebellion.webp",
   "ow_goat_king.png": "/assets/ow/goat_king.webp",
   "ow_goat_imp.png": "/assets/ow/goat_imp.webp",
-  "ow_horned_stalker.png": "/assets/ow/horned_stalker.webp"
+  "ow_horned_stalker.png": "/assets/ow/horned_stalker.webp",
+  "ow_clocktower_witch.png": "/assets/card_art_bathory.webp",
+  "ow_woolly_helper.png": "/assets/card_art_cart_homun.webp",
+  "ow_jack_of_all_trades.png": "/assets/card_art_jack_of_all_trades.webp",
+  "ow_puppet_heir.png": "/assets/card_art_kiel_d01.webp",
+  "ow_meadow_hare.png": "/assets/card_art_lunatic.webp",
+  "ow_clemence_high_priestess.png": "/assets/card_art_margaretha.webp",
+  "ow_kimono_doll.png": "/assets/card_art_miyabi_ningyo.webp",
+  "ow_little_shield_angel.png": "/assets/card_art_skeggiold.webp",
+  "ow_high_noon_burst.png": "/assets/card_art_solar_explosion.webp",
+  "ow_sinking_mire.png": "/assets/card_art_storm_gust.webp",
+  "ow_whirlwind_kick.png": "/assets/card_art_tornado_stance.webp",
+  "ow_vengeful_prisoner.png": "/assets/card_neu_injustice.webp",
+  "ow_cold_focus.png": "/assets/card_art_madness_canceller.webp",
+  "ow_ace_of_the_outlaws.png": "/assets/card_art_rebellion_ace.webp",
+  "ow_marked_shot.png": "/assets/card_art_tracking_shot.webp",
+  "ow_price_on_your_head.png": "/assets/card_gun.webp",
+  "ow_puddle_step.png": "/assets/card_art_watery_evasion.webp",
+  "ow_two_of_me.png": "/assets/card_art_mirror_image.webp",
+  "ow_life_for_a_life.png": "/assets/card_art_final_strike.webp",
+  "ow_quiet_focus.png": "/assets/card_art_ninja_aura.webp",
+  "ow_loud_insult.png": "/assets/card_art_provoke.webp",
+  "ow_roundhouse_kick.png": "/assets/card_art_roundhouse_kick.webp",
+  "ow_southern_breeze.png": "/assets/card_art_warm_wind.webp",
+  "ow_kick_spirit.png": "/assets/card_taekwon.webp",
+  "ow_medusa.png": "/assets/card_neu_medusa.webp",
+  "ow_hailstone_archer.png": "/assets/card_neu_gazeti.webp",
+  "ow_pale_widow.png": "/assets/card_art_miyabi_ningyo.webp",
+  "ow_howling_blizzard.png": "/assets/card_art_storm_gust.webp",
+  "ow_paper_charm_boy.png": "/assets/card_taekwon.webp",
+  "ow_golden_kick.png": "/assets/card_taekwon.webp",
+  "ow_hero_novice.png": "/assets/ow/hero_novice.webp"
+ },
+ "keepOld": {
+  "ow_kimono_doll.png": [
+   "art_miyabi_ningyo",
+   "art_boss_white_lady",
+   "boss_white_lady"
+  ],
+  "ow_pale_widow.png": [
+   "art_kimono_doll"
+  ],
+  "ow_howling_blizzard.png": [
+   "art_sinking_mire"
+  ],
+  "ow_sinking_mire.png": [
+   "art_storm_gust"
+  ],
+  "ow_paper_charm_boy.png": [
+   "taekwon",
+   "art_kick_spirit"
+  ],
+  "ow_kick_spirit.png": [
+   "taekwon",
+   "art_paper_boy"
+  ],
+  "ow_golden_kick.png": [
+   "art_paper_boy",
+   "art_kick_spirit"
+  ]
  }
 }

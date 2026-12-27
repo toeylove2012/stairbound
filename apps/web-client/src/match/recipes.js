@@ -7,7 +7,7 @@
 const O = (n) => `sfx/own/${n}.mp3`, F = (n) => `sfx/film/film_${n}.mp3`; // both synthesised here: tools/make_own_sfx.py, tools/make_film_sfx.py
 const R = [0.95, 1.05], LOW = [0.96, 1.04];
 export const RECIPES = {
-  gunshot: { name: ['Gunshot', 'ยิงปืน'], when: ['Gunslinger attacks, Desperado, Tracking Shot', 'Gunslinger โจมตี, Desperado, Tracking Shot'], hit: 110, layers: [
+  gunshot: { name: ['Gunshot', 'ยิงปืน'], when: ['Gunslinger attacks, Bullet Storm, Marked Shot', 'Gunslinger โจมตี, Bullet Storm, Marked Shot'], hit: 110, layers: [
     { file: O('gun_cock'), delayMs: 0, gain: 0.6, rate: R, lenMs: 120 }, { file: O('gun_blast'), delayMs: 110, gain: 1.1, rate: R }, { file: O('bass_hit'), delayMs: 115, gain: 0.45, rate: LOW }] },
   gun_ready: { name: ['Reload', 'บรรจุกระสุน'], when: ['A gun spell winds up', 'ง้างเวทปืน'], hit: 0, layers: [
     { file: O('reload'), delayMs: 0, gain: 0.95, rate: R }, { file: O('click'), delayMs: 285, gain: 0.4, rate: R }] },
