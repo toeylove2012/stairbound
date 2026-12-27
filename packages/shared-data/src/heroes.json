@@ -1300,7 +1300,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE Fire dmg.",
         "target": null,
-        "artKey": "art_bigfoot_savage",
+        "artKey": "pow_boss_eddga",
         "effect": {
           "kind": "summon",
           "token": "tok_bigfoot",
@@ -1384,7 +1384,7 @@
         "cost": 2,
         "text": "Gain <b>3 Armor</b> &amp; summon a 2/2 <b>Taunt Old Bear</b>.",
         "target": null,
-        "artKey": "art_gtb",
+        "artKey": "pow_boss_gtb",
         "effect": {
           "kind": "summon",
           "token": "tok_bigfoot",
@@ -1462,7 +1462,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Wind dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_boss_mistress",
+        "artKey": "pow_boss_mistress",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1544,7 +1544,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Taunt Old Bear</b>.",
         "target": null,
-        "artKey": "art_maya",
+        "artKey": "pow_boss_maya",
         "effect": {
           "kind": "summon",
           "token": "tok_bigfoot",
@@ -1623,7 +1623,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Water dmg, summon a 2/1 <b>Goat Imp</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_boss_drake",
+        "artKey": "pow_boss_drake",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1707,7 +1707,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Charge Ember Fox</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_moonlight_flower",
+        "artKey": "pow_boss_moonlight",
         "effect": {
           "kind": "summon",
           "token": "tok_nine_tail",
@@ -1790,7 +1790,7 @@
         "cost": 2,
         "text": "Restore 3 HP, gain 3 Armor &amp; summon a 1/1 <b>Ward Dawn Maiden</b>.",
         "target": null,
-        "artKey": "art_miyabi_ningyo",
+        "artKey": "pow_boss_white_lady",
         "effect": {
           "kind": "summon",
           "token": "tok_valk_slave",
@@ -1874,7 +1874,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Water dmg &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_boss_turtle_gen",
+        "artKey": "pow_boss_turtle_gen",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -1952,7 +1952,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_boss_samurai",
+        "artKey": "pow_boss_samurai",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -2029,7 +2029,7 @@
         "cost": 2,
         "text": "Summon a 2/1 <b>Goat Imp</b> &amp; gain 3 Armor.",
         "target": null,
-        "artKey": "art_osiris",
+        "artKey": "pow_boss_osiris",
         "effect": {
           "kind": "summon",
           "token": "tok_bapho_jr",
@@ -2108,7 +2108,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Fire dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_boss_pharaoh",
+        "artKey": "pow_boss_pharaoh",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2187,7 +2187,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Water dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_boss_snake_lord",
+        "artKey": "pow_boss_snake_lord",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2269,7 +2269,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Charge Ember Fox</b>.",
         "target": null,
-        "artKey": "art_doppelganger",
+        "artKey": "pow_boss_doppel",
         "effect": {
           "kind": "summon",
           "token": "tok_nine_tail",
@@ -2434,7 +2434,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Taunt Old Bear</b> &amp; gain 1 Armor.",
         "target": null,
-        "artKey": "art_orc_hero",
+        "artKey": "pow_boss_orc_hero",
         "effect": {
           "kind": "summon",
           "token": "tok_bigfoot",
@@ -2514,7 +2514,7 @@
         "cost": 2,
         "text": "Summon a 2/2 <b>Stealth Dark Illusion</b> &amp; deal 1 AoE dmg.",
         "target": null,
-        "artKey": "art_dark_lord",
+        "artKey": "pow_boss_dark_lord",
         "effect": {
           "kind": "summon",
           "token": "tok_dark_illusion",
@@ -2592,7 +2592,7 @@
         "cost": 2,
         "text": "Summon a 2/1 <b>Goat Imp</b> &amp; deal 1 AoE dmg.",
         "target": null,
-        "artKey": "art_baphomet_true",
+        "artKey": "pow_boss_baphomet",
         "effect": {
           "kind": "summon",
           "token": "tok_bapho_jr",
@@ -2672,7 +2672,7 @@
         "cost": 3,
         "text": "Deal 1 AoE Shadow dmg &amp; summon a 2/2 <b>Stealth Dark Illusion</b>.",
         "target": null,
-        "artKey": "art_boss_hibram",
+        "artKey": "pow_boss_hibram",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2752,7 +2752,7 @@
         "cost": 2,
         "text": "Deal 1 AoE Fire dmg &amp; gain 2 Armor.",
         "target": null,
-        "artKey": "art_boss_ifrit",
+        "artKey": "pow_boss_ifrit",
         "effect": {
           "kind": "aoe",
           "amount": 1,
@@ -2832,7 +2832,7 @@
         "cost": 3,
         "text": "Summon a 1/1 <b>Ward Dawn Maiden</b> &amp; deal 1 AoE dmg.",
         "target": null,
-        "artKey": "sig_valkyrie",
+        "artKey": "pow_boss_valkyrie",
         "effect": {
           "kind": "summon",
           "token": "tok_valk_slave",
