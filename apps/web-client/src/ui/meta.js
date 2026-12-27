@@ -22,13 +22,13 @@ import { makeCardMarkup, ensureMetaCardCss } from '../classic/cardMarkup.js';
 // Pack screen styles: Classic pack rules + full-bleed overrides (no frame, blurred backdrop).
 const PACK_FULLBLEED = `
 #packModal.pk-full{position:fixed;inset:0;z-index:900;display:block;overflow:hidden;background:#05070d}
-#packModal.pk-full::before{content:'';position:absolute;inset:-40px;background:url('${(import.meta.env.BASE_URL || './')}assets/ui/bg_shop.webp') center/cover no-repeat;filter:blur(5px) brightness(.5) saturate(1.15);z-index:0}
+#packModal.pk-full::before{content:'';position:absolute;inset:-40px;background:url('${(import.meta.env.BASE_URL || './')}assets/ui/scene_shop.webp') center/cover no-repeat;filter:blur(3px) brightness(.62) saturate(1.1);z-index:0}
 #packModal.pk-full .pk-shell{position:relative;z-index:1;width:100vw;height:100vh;max-width:none;max-height:none;border:none;border-radius:0;box-shadow:none;background:transparent;display:grid;grid-template-columns:240px 1fr;grid-template-rows:1fr 44px;overflow:hidden}
 #packModal.pk-full .pk-side{background:linear-gradient(90deg,rgba(6,8,16,.55),transparent);border:none;box-shadow:none}
 #packModal.pk-full .pk-arena{border:none;box-shadow:none;background:transparent;padding-top:max(16px,env(safe-area-inset-top))}
 #packModal.pk-full .pk-plaque{top:max(14px,env(safe-area-inset-top));border-top:3px solid #8a6b48;border-radius:12px}
 #packModal.pk-full .pk-count-pill{top:10px;right:10px}
-#packModal.pk-full .pk-stone-bg{opacity:.55;border:none;box-shadow:none}
+#packModal.pk-full .pk-stone-bg{display:none}
 #packModal.pk-full .pk-bottom-bar{background:rgba(0,0,0,.38);border:none;color:#f5ebd6}
 #packModal.pk-full .pk-gold{font:900 15px system-ui,'Noto Sans Thai',sans-serif;color:#ffe699}
 #packModal.pk-full .pk-act{cursor:pointer;padding:10px 26px;border-radius:10px;border:2px solid #c99d56;background:linear-gradient(#3a2e17,#241b0c);color:#fde68a;font:800 15px Georgia,'Noto Sans Thai',serif}
@@ -102,8 +102,7 @@ const PACK_FULLBLEED = `
 #packModal.pk-full .pk-fx{position:absolute;pointer-events:none}#packModal.pk-full .pk-arena.dim .pk-top-bar{z-index:44}#packModal.pk-full .pk-arena.dim .pk-plaque{opacity:0}
 #packModal.pk-full .pk-slot[data-gold]:not([data-rar="legend"]) .pk-vortex{background:conic-gradient(from 0deg,#fff6cf,#ffc53d,#c27a12,#ffe58a,#e0951d,#fff6cf);box-shadow:0 0 70px #ffc23dcc}
 @media (max-width:820px){#packModal.pk-full .pk-shell{grid-template-columns:1fr;grid-template-rows:auto 1fr 40px}}
-#packModal.pk-full .pk-stage.row5 .pk-slot.dealt{top:42%!important}
-#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="0"]{left:10%!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="1"]{left:30%!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="2"]{left:50%!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="3"]{left:70%!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="4"]{left:90%!important}
+#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="0"]{left:10%!important;top:calc(50% + var(--rise)*2)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="1"]{left:30%!important;top:calc(50% + var(--rise)*1)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="2"]{left:50%!important;top:calc(50% + var(--rise)*0)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="3"]{left:70%!important;top:calc(50% + var(--rise)*-1)!important}#packModal.pk-full .pk-stage.row5 .pk-slot.dealt[data-idx="4"]{left:90%!important;top:calc(50% + var(--rise)*-2)!important}
 @media (max-width:1000px),(max-height:560px){#packModal.pk-full.revealing .pk-side{display:none}#packModal.pk-full.revealing .pk-shell{grid-template-columns:1fr;grid-template-rows:1fr 40px}#packModal.pk-full.revealing .pk-stage{height:calc(100vh - 110px)}#packModal.pk-full.revealing .pk-plaque{display:none}#packModal.pk-full.revealing .pk-top-bar{top:4px!important}}
 `;
 function ensurePackCss() { if (document.getElementById('pack-css')) return; const st = document.createElement('style'); st.id = 'pack-css'; st.textContent = packCss + PACK_FULLBLEED; document.head.appendChild(st); }
@@ -243,7 +242,7 @@ export function formatReward(r) {
   if (!r || !r.won) return '';
   const lines = [];
   if (r.gold > 0) {
-    const notes = r.items.map((it) => it.k === 'threeWin' ? L(`3-win bonus +${it.g} G`, `โบนัสชนะ 3 ครั้ง +${it.g} G`) : it.k === 'tower' ? L(`Tower reward +${it.g} G`, `รางวัลบันได +${it.g} G`)
+    const notes = r.items.map((it) => it.k === 'threeWin' ? L(`3-win bonus +${it.g} G`, `โบนัสชนะ 3 ครั้ง +${it.g} G`) : it.k === 'tower' ? L(`Stair reward +${it.g} G`, `รางวัลบันได +${it.g} G`)
       : L(`Quest "${questName(it)}" +${it.g} G`, `เควสต์ "${questName(it)}" +${it.g} G`));
     lines.push(`🪙 +${r.gold} G (${notes.join(' · ')}) · ${L('Total', 'รวม')} ${r.total} G`);
   } else if (!r.threeWinCapped) lines.push(L(`3-win bonus: ${r.winsTowardBonus}/3 (+${THREE_WIN_GOLD} G)`, `ชนะครบ 3 ครั้ง: ${r.winsTowardBonus}/3 (+${THREE_WIN_GOLD} G)`));
@@ -469,11 +468,13 @@ export function mountMeta(box, screen, back) {
         sp.style.background = i % 3 ? '#ffd76a' : '#c06bff'; box.appendChild(sp);
       }
     }
-    // the 5 revealed cards scale to the space they have (3 on top, 2 below; never overlapping)
+    // the 5 revealed cards scale to the space they have (never overlapping)
     function fitStage() {
       const st = $('#pkStage'); if (!st) return; const r = st.getBoundingClientRect(); if (!r.width) return;
-      const row = r.width / r.height > 2.1; st.classList.toggle('row5', row); // short landscape screens: one row of 5, bigger cards
-      const sc = row ? Math.max(0.4, Math.min(1.12, (r.width * 0.18) / 188, (r.height * 0.7) / 262)) : Math.max(0.42, Math.min(1.12, (r.width * 0.26) / 188, (r.height * 0.4) / 262));
+      // wide: the cards climb like a flight of stairs, one step each; upright phones keep 3 + 2
+      const wide = r.width / r.height > 1.25; st.classList.toggle('row5', wide);
+      const sc = wide ? Math.max(0.4, Math.min(1.14, (r.width * 0.186) / 188, (r.height * 0.74) / 262)) : Math.max(0.42, Math.min(1.12, (r.width * 0.26) / 188, (r.height * 0.4) / 262));
+      st.style.setProperty('--rise', `${Math.max(0, Math.min(64, (r.height - 262 * sc - 24) / 4)).toFixed(1)}px`);
       st.style.setProperty('--s', sc.toFixed(3));
     }
     function deal() {

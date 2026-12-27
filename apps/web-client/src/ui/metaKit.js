@@ -8,8 +8,8 @@ import { ic } from './icons.js';
 
 export function ensureMetaTheme() {
   loadSkin(asset); if (document.getElementById('meta-css')) return;
-  const url = (n) => `url('${new URL(asset(`/assets/ui/bg_${n}.webp`), document.baseURI).href}')`, st = document.createElement('style'); st.id = 'meta-css';
-  st.textContent = `:root{--bg-hub:${url('hub')};--bg-tower:${url('tower')};--bg-collection:${url('collection')};--bg-shop:${url('shop')}}\n${themeCss}`; document.head.appendChild(st);
+  const url = (n) => `url('${new URL(asset(`/assets/ui/scene_${n}.webp`), document.baseURI).href}')`, st = document.createElement('style'); st.id = 'meta-css';
+  st.textContent = `:root{--bg-hub:${url('hub')};--bg-tower:${url('stair')};--bg-collection:${url('library')};--bg-shop:${url('shop')}}\n${themeCss}`; document.head.appendChild(st);
 }
 // 'enter' only when the screen is opened, not on every redraw of the same screen
 export const entering = (box, sel) => (box.querySelector(sel) ? '' : ' enter');

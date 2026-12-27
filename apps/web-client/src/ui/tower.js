@@ -22,9 +22,9 @@ const esc = (s) => String(s ?? '').replace(/&(?!(amp|lt|gt|quot|#\d+);)/g, '&amp
 const bossName = (k) => String(HEROES[k]?.name || k).replace(/^Overlord\s+/i, '');
 const MILESTONES = [25, 50, 75, 100, 101]; // same list recordMatchEconomy uses for the 50 Gold first clear
 const WING_META = {
-  1: { en: 'Lower Tower', th: 'บันไดช่วงล่าง', c: '#3f8a3a' },
-  2: { en: 'Middle Tower', th: 'บันไดช่วงกลาง', c: '#2f6fb0' },
-  3: { en: 'Upper Tower', th: 'บันไดช่วงบน', c: '#7a3cb0' },
+  1: { en: 'Lower Stair', th: 'บันไดช่วงล่าง', c: '#3f8a3a' },
+  2: { en: 'Middle Stair', th: 'บันไดช่วงกลาง', c: '#2f6fb0' },
+  3: { en: 'Upper Stair', th: 'บันไดช่วงบน', c: '#7a3cb0' },
   4: { en: 'Summit', th: 'ยอดบันได', c: '#b0322a' }
 };
 export function towerWings() {
@@ -84,7 +84,7 @@ export function mountTowerScreen(box, ctx) {
             <p class="et-run-state"><b>${run.state === 'active' ? L('Run in progress', 'กำลังไต่บันได') : run.state === 'ready' ? L('A new run is ready', 'พร้อมเริ่มรอบใหม่') : L('Run used this week', 'ใช้รอบของสัปดาห์นี้แล้ว')}</b> · ${esc(runSub)}</p>`
             : `<p><b>${esc(bossName(boss))}</b> · ${esc(h.etSource || h.etFloorLabel)} · ${L('Health', 'พลังชีวิต')} ${h.bossHp || 30}${h.bossArmor ? ` · ${L('Armor', 'เกราะ')} ${h.bossArmor}` : ''}</p>
           <p class="et-p2"><b>${L('Phase 2', 'เฟส 2')}</b> — ${L('at half Health the Overlord powers up', 'เมื่อพลังชีวิตเหลือครึ่งหนึ่ง Overlord จะเพิ่มพลัง')}: <b>${esc(p2n || '')}</b>${p2d ? ` · ${esc(p2d)}` : ''}${h.phase2Power ? ` ${L('Hero Power becomes', 'สกิลฮีโร่เปลี่ยนเป็น')} <b>${esc(h.phase2Power.name)}</b>.` : ''}</p>`}
-          <p class="et-rule">${L(`Tower rule: when your deck runs out, each draw costs you no more than ${GAME_RULES.TOWER_FATIGUE_CAP} damage.`, `กฎบันได: เมื่อเด็คหมด จั่วแต่ละครั้งเสียเลือดไม่เกิน ${GAME_RULES.TOWER_FATIGUE_CAP}`)}</p>
+          <p class="et-rule">${L(`Stair rule: when your deck runs out, each draw costs you no more than ${GAME_RULES.TOWER_FATIGUE_CAP} damage.`, `กฎบันได: เมื่อเด็คหมด จั่วแต่ละครั้งเสียเลือดไม่เกิน ${GAME_RULES.TOWER_FATIGUE_CAP}`)}</p>
           <div class="et-stats"><span>${L('Cleared', 'ผ่านแล้ว')} <b>${cleared} / ${all.length}</b></span><span>${esc(wing.name)} <b>${wCleared} / ${wing.bosses.length}</b></span></div>
           <div class="et-track" aria-hidden="true">${all.map((k) => `<i class="${done[k] ? 'done' : ''}${k === boss ? ' now' : ''}${MILESTONES.includes(HEROES[k].etFloor) ? ' ms' : ''}"></i>`).join('')}</div>
           <div class="et-reward"><b>${L('Rewards', 'ของรางวัล')}:</b> ${auto ? `${L('Gold per floor (first clear 25/50, repeat 5)', 'Gold ต่อชั้น (ผ่านครั้งแรก 25/50, ซ้ำ 5)')} + ${L(`${pct} Overlord Legendary Card Drop`, `ลุ้นดรอปการ์ด Overlord ระดับตำนาน ${pct}`)}` : L('Practice fight — counts only for the daily boss quest (other rewards come from the Weekly Run)', 'โหมดซ้อม — นับเฉพาะเควสต์ปราบบอสประจำวัน (รางวัลอื่นได้จากการไต่บันไดประจำสัปดาห์)')}</div>
@@ -104,7 +104,7 @@ export function mountTowerScreen(box, ctx) {
         </div>
         <footer class="et-foot">
           <div class="et-deck">${auto && run.state === 'active' ? L(`Run deck: <b>${esc((loadDecks().deckList.find((x) => x.id === run.run.deckId) || {}).name || HEROES[run.run.classId]?.name || '')}</b>`, `เด็คของรอบนี้: <b>${esc((loadDecks().deckList.find((x) => x.id === run.run.deckId) || {}).name || HEROES[run.run.classId]?.name || '')}</b>`) : deck ? `${L('Deck', 'เด็ค')}: <b>${esc(deck.name)}</b> <button id="etDeck" class="et-sm">${L('Change', 'เปลี่ยน')}</button>` : L('No complete deck selected', 'ยังไม่ได้เลือกเด็คที่ครบ 30 ใบ')}</div>
-          <button id="etGo" class="et-go"${auto && run.state === 'cooldown' ? ' disabled' : ''}>${auto ? (run.state === 'active' ? L('Continue', 'ไปต่อ') : run.state === 'ready' ? (deck ? L('Challenge the Tower', 'เริ่มไต่บันได') : L('Choose', 'เลือกเด็ค')) : esc(formatCountdown(run.nextAt - Date.now()))) : deck ? L(`Practice ${h.etFloorLabel}`, `ซ้อมชั้น ${h.etFloorLabel}`) : L('Choose', 'เลือกเด็ค')}</button>
+          <button id="etGo" class="et-go"${auto && run.state === 'cooldown' ? ' disabled' : ''}>${auto ? (run.state === 'active' ? L('Continue', 'ไปต่อ') : run.state === 'ready' ? (deck ? L('Start the Climb', 'เริ่มไต่บันได') : L('Choose', 'เลือกเด็ค')) : esc(formatCountdown(run.nextAt - Date.now()))) : deck ? L(`Practice ${h.etFloorLabel}`, `ซ้อมชั้น ${h.etFloorLabel}`) : L('Choose', 'เลือกเด็ค')}</button>
         </footer>
       </section></div>`;
     const $ = (q) => box.querySelector(q);

@@ -168,7 +168,7 @@ export function mountHub(root) {
     box.innerHTML = `<div class="hwb meta-stage bg-hub${entering(box, '.hwb')}"><div class="meta-embers" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
       <div class="hwb-corner"><button id="bInstall" class="hwb-pill install" type="button" ${canInstall() ? '' : 'hidden'}>${ic('install')}<span>${L('Install', 'ติดตั้งแอป')}</span></button>${pill('gold', `${s.gold} G`, 'Gold', 'hwb-res')}${pill('dust', s.dust || 0, 'Arcane Dust', 'hwb-res dust')}
         <button id="bMute" class="hwb-pill icon" type="button" aria-label="${isMuted() ? L('Sound off', 'ปิดเสียง') : L('Sound on', 'เปิดเสียง')}">${ic(isMuted() ? 'soundOff' : 'soundOn')}</button><button id="bLang" class="hwb-pill" type="button">${ic('globe')}<span>${isTH() ? 'ไทย' : 'EN'}</span></button><button id="bSet" class="hwb-pill icon" type="button" aria-label="${L('Settings', 'ตั้งค่า')}">${ic('gear')}</button></div>
-      <div class="hwb-box"><div class="hwb-title"><span>STAIRBOUND</span></div>
+      <div class="hwb-box"><img class="hwb-logo" src="${asset('/assets/ui/logo_stairbound.webp')}" alt="STAIRBOUND" draggable="false">
         ${mode('bDuel', 'sword', L('Duel', 'ดวลการ์ด'), L('Choose your deck and duel the AI', 'เลือกเด็คแล้วดวลกับ AI'))}
         ${mode('bTower', 'tower', L('The Long Stair', 'บันไดไร้สิ้นสุด'), L('Climb 23 Overlord bosses · Weekly Run', 'ไต่ 23 บอส Overlord · ลงได้สัปดาห์ละครั้ง'))}
         ${mode('bPvp', 'shield', L('PvP Arena', 'สนาม PvP'), L('Duel other players', 'ดวลกับผู้เล่นคนอื่น'), true)}</div>
