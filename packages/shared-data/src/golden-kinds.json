@@ -363,5 +363,20 @@
  "quiet_focus.webp": "blood",
  "roundhouse_kick.webp": "dust",
  "southern_breeze.webp": "fire",
- "two_of_me.webp": "star"
+ "two_of_me.webp": "star",
+ "acid_flask_volley.webp": "venom",
+ "ballad_of_the_realm.webp": "wind",
+ "book_of_the_sun_and_moon.webp": "dust",
+ "cross_of_light.webp": "holy",
+ "dawn_maiden.webp": "holy",
+ "deadly_coating.webp": "venom",
+ "grace_of_the_high_altar.webp": "holy",
+ "holy_spirit.webp": "holy",
+ "mark_of_judgment.webp": "holy",
+ "noon_heat.webp": "dust",
+ "poison_cloud.webp": "venom",
+ "seraph_of_dawn.webp": "holy",
+ "shelter_of_prayer.webp": "holy",
+ "storm_of_arrows.webp": "wind",
+ "trial_of_the_assassin.webp": "venom"
 }

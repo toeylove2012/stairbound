@@ -84,7 +84,7 @@ export const RECIPES = {
     { file: O('shockwave'), delayMs: 0, gain: 1.0, rate: LOW, hp: 130 }, { file: O('crunch'), delayMs: 0, gain: 0.6, rate: R, hp: 120 }, { file: O('quake'), delayMs: 0, gain: 1.15, rate: LOW }] },
   ro_sonic_ult: { name: ['Eightfold Slash, ultimate', 'Eightfold Slash อัลติเมต'], when: ['The Eightfold Slash film', 'หนัง Eightfold Slash'], hit: 0, layers: [
     { file: F('ribbons'), delayMs: 0, gain: 0.95, rate: LOW, hp: 140 }, { file: O('cut_ring'), delayMs: 0, gain: 0.85, rate: R, hp: 300 }, { file: O('sub_drop'), delayMs: 0, gain: 0.95, rate: LOW }] },
-  sonic_cut: { name: ['Eightfold Slash', 'Eightfold Slash'], when: ['Eightfold Slash, Backstab', 'Eightfold Slash, Backstab'], hit: 0, layers: [
+  sonic_cut: { name: ['Eightfold Slash', 'Eightfold Slash'], when: ['Eightfold Slash, Knife in the Back', 'Eightfold Slash, Knife in the Back'], hit: 0, layers: [
     { file: O('cut_ring'), delayMs: 0, gain: 0.7, rate: R, hp: 300 }, { file: O('cut_light'), delayMs: 0, gain: 0.6, rate: R, hp: 140 }, { file: O('cut_snap'), delayMs: 0, gain: 1, rate: R }] },
   money_hammer: { name: ['Money Talks', 'Money Talks'], when: ['Money Talks, Runaway Cart', 'Money Talks, Runaway Cart'], hit: 0, layers: [
     { file: O('cut_snap'), delayMs: 0, gain: 0.7, rate: R, hp: 200 }, { file: O('hammer_blow'), delayMs: 0, gain: 1.05, rate: LOW }] },
@@ -96,7 +96,7 @@ export const RECIPES = {
     { file: O('punch'), delayMs: 0, gain: 0.9, rate: R, hp: 140 }, { file: O('shockwave'), delayMs: 0, gain: 1.05, rate: LOW }] },
   dragon_breath: { name: ['Dragon Breath', 'ลมหายใจมังกร'], when: ['Dragon Breath, Exploding Dragon, Ifrit', 'Dragon Breath, Exploding Dragon, Ifrit'], hit: 0, layers: [
     { file: O('fire_burst'), delayMs: 0, gain: 0.7, rate: [0.86, 0.94] }, { file: F('furnace_roar'), delayMs: 0, gain: 1.05, rate: LOW }] },
-  final_strike: { name: ['Final Strike', 'Final Strike'], when: ['Final Strike, Melt the Blade', 'Final Strike, Melt the Blade'], hit: 0, layers: [
+  final_strike: { name: ['All or Nothing', 'All or Nothing'], when: ['All or Nothing, Melt the Blade', 'All or Nothing, Melt the Blade'], hit: 0, layers: [
     { file: O('cut_light'), delayMs: 0, gain: 0.8, rate: R }, { file: O('cut_heavy'), delayMs: 10, gain: 1.1, rate: R }, { file: O('bass_hit'), delayMs: 14, gain: 0.6, rate: LOW }] }
 };
 export const isLead = (r, l) => l.delayMs < r.hit - 20; // the wind-up, as opposed to the blow
