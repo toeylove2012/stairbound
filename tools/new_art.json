@@ -306,21 +306,21 @@
   "ow_pumpkin_cannon.png": "/assets/ow/pumpkin_cannon.webp",
   "ow_beginners_luck.png": "/assets/ow/beginners_luck.webp",
   "ow_little_of_everything.png": "/assets/ow/little_of_everything.webp",
-  "ow_kick_stance.png": "/assets/card_taekwon.webp",
-  "ow_suns_warmth.png": "/assets/card_taekwon.webp",
-  "ow_falling_stars.png": "/assets/card_taekwon.webp",
-  "ow_spirit_spark.png": "/assets/card_art_sohee_ninetail.webp",
-  "ow_quiet_harvest.png": "/assets/card_art_sohee_ninetail.webp",
-  "ow_shuriken_toss.png": "/assets/card_ninja.webp",
-  "ow_whirling_knives.png": "/assets/card_ninja.webp",
-  "ow_steady_shot.png": "/assets/card_gun.webp",
-  "ow_quick_volley.png": "/assets/card_gun.webp",
-  "ow_fists_of_breath.png": "/assets/card_sig_asura_strike.webp",
-  "ow_last_gate.png": "/assets/card_sig_asura_strike.webp",
-  "ow_twin_edges.png": "/assets/card_art_abysmal_knight.webp",
-  "ow_creeping_thorns.png": "/assets/card_art_abysmal_knight.webp",
-  "ow_fly_swarm.png": "/assets/ow/pitchfork_imp.webp",
-  "ow_dark_fang.png": "/assets/ow/rakta_ember_tiger.webp",
+  "ow_kick_stance.png": "/assets/ow/kick_stance.webp",
+  "ow_suns_warmth.png": "/assets/ow/suns_warmth.webp",
+  "ow_falling_stars.png": "/assets/ow/falling_stars.webp",
+  "ow_spirit_spark.png": "/assets/ow/spirit_spark.webp",
+  "ow_quiet_harvest.png": "/assets/ow/quiet_harvest.webp",
+  "ow_shuriken_toss.png": "/assets/ow/shuriken_toss.webp",
+  "ow_whirling_knives.png": "/assets/ow/whirling_knives.webp",
+  "ow_steady_shot.png": "/assets/ow/steady_shot.webp",
+  "ow_quick_volley.png": "/assets/ow/quick_volley.webp",
+  "ow_fists_of_breath.png": "/assets/ow/fists_of_breath.webp",
+  "ow_last_gate.png": "/assets/ow/last_gate.webp",
+  "ow_twin_edges.png": "/assets/ow/twin_edges.webp",
+  "ow_creeping_thorns.png": "/assets/ow/creeping_thorns.webp",
+  "ow_fly_swarm.png": "/assets/ow/fly_swarm.webp",
+  "ow_dark_fang.png": "/assets/ow/dark_fang.webp",
   "ow_all_or_nothing.png": "/assets/ow/all_or_nothing.webp",
   "ow_blessing.png": "/assets/card_art_blessing.webp",
   "ow_doppelganger.png": "/assets/card_art_doppelganger.webp",
@@ -335,7 +335,9 @@
   "ow_rapid_fire.png": "/assets/card_art_rapid_shower.webp",
   "ow_borrowed_breeze.png": "/assets/card_art_windwalk.webp",
   "ow_linnea_eagle_eye.png": "/assets/card_sig_falcon_hunter.webp",
-  "ow_discount_coin.png": "/assets/card_spell_zeny_coins.webp"
+  "ow_discount_coin.png": "/assets/card_spell_zeny_coins.webp",
+  "ow_ysolde_high_wizard.png": "/assets/card_minion_mage.webp",
+  "ow_bullet_storm.png": "/assets/card_art_desperado.webp"
  },
  "keepOld": {},
  "only": {
@@ -773,6 +775,12 @@
   ],
   "ow_discount_coin.png": [
    "spell_zeny_coins"
+  ],
+  "ow_ysolde_high_wizard.png": [
+   "minion_mage"
+  ],
+  "ow_bullet_storm.png": [
+   "art_desperado"
   ]
  }
 }
