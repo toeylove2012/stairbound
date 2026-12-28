@@ -2,7 +2,6 @@
 // user drew: it shoots from the left rim to the right one, stays a moment, then its tail follows. The picture behind it is bent a little and light breaks at its edges.
 // (Not thin hard strokes, those looked like cat scratches; not curling ribbons, those looked like worms.)
 // One loop draws every `.m-wind` canvas at 30 frames a second, from the clock alone: a redraw of the board never makes the wind jump.
-import { arch } from '../heroSlot.js';
 const PAD = 28, RES = 1.6, GO = .36, STAY = .46, NEXT = .72, OUT = 13;            // seconds: to cross, to stay, between two starts (GO + STAY + GO stays below 2 x NEXT: never a third one)
 // x1 y1 x2 y2 in half widths of the portrait from its middle, then how thick
 const LINES = [[-.93, -.27, .83, -.52, 1], [-.19, -.95, .94, .15, .8], [-.45, .87, .97, .13, .9], [-.89, .35, .69, .65, 1], [-.65, -.72, .96, -.21, .85], [-.97, .07, .75, -.69, 1],
@@ -37,7 +36,7 @@ function draw(cv, now) {
   if (!s) { const f = cv.classList.contains('hero-wind') && cv.parentElement?.querySelector('.hero-frame'), A = f ? f.clientWidth / 2 : 46, B = f ? f.clientHeight / 2 : 61, host = cv.closest('.minion'); // a Hero: the arch of this board (heroSlot.js)
     cv.width = Math.round(2 * (A + PAD) * RES); cv.height = Math.round(2 * (B + PAD) * RES);
     s = { ctx: cv.getContext('2d'), A, B, clip: null, at0: null, off: ((+(host?.dataset.uid) || 0) % 7) * 2.9, art: host?.classList.contains('stealth') ? null : cv.parentElement?.querySelector(f ? '.hero-frame img' : '.m-body img') };
-    if (f) { s.clip = new Path2D(); s.clip.addPath(new Path2D(arch(2 * A, 2 * B)), new DOMMatrix([1, 0, 0, 1, -A, -B])); if (s.art) s.at0 = [s.art.offsetLeft - A, s.art.offsetTop - B, s.art.offsetWidth, s.art.offsetHeight]; } seen.set(cv, s); }
+    if (f) { s.clip = new Path2D(); s.clip.addPath(new Path2D(cv.parentElement.querySelector('.hero-rim .line').getAttribute('d')), new DOMMatrix([1, 0, 0, 1, -A, -B])); if (s.art) s.at0 = [s.art.offsetLeft - A, s.art.offsetTop - B, s.art.offsetWidth, s.art.offsetHeight]; } seen.set(cv, s); }
   const { ctx, A, B } = s, t = now / 1000 + s.off, art = s.art?.complete && s.art.naturalWidth ? s.art : null, total = 2 * GO + STAY, n = Math.floor(t / NEXT);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(RES, 0, 0, RES, cv.width / 2, cv.height / 2);
   for (const i of [n - 1, n]) { const k = (t - i * NEXT) / total; if (i >= 0 && k < 1) band(ctx, LINES[i % LINES.length], k, t, A, B, art, s.at0, s.clip); }

@@ -1,4 +1,4 @@
-// The heroes stand in the arches painted on the board: the picture fills the opening exactly, and the board's own gold rim is its frame.
+// The heroes stand in frames of the board's own stone or gold (assets/ui/board/hero_<board>_<foe|me>.webp, painted by tools/make_hero_frames.py from this file).
 // SLOT: the inner edge of the gold rim in stage units (1600 x 900), measured on each board picture: [left, right, tip of the arch, bottom], enemy first.
 // A new or repainted board needs a line here (a test checks that every board has one).
 export const SLOT = {
@@ -10,9 +10,12 @@ export const SLOT = {
   board_candlewick_court_pc: [[727, 877, 69, 236], [724, 876, 588, 758]]
 };
 const r = (n) => +n.toFixed(1);
-// the arch as a path; origin: the opening's own top left corner. grow: that much wider on every side
-export function arch(w, h, grow = 0) {
-  const g = grow, m = w / 2, k = 85; // k: how far down the sides begin to bend
-  return `M${-g} ${h + g}V${k}C${-g} ${40 - g} ${r(m * 0.33 - g * 0.8)} ${9 - g} ${r(m)} ${r(-g * 1.15)}C${r(m * 1.67 + g * 0.8)} ${9 - g} ${w + g} ${40 - g} ${w + g} ${k}V${h + g}Z`;
+// the shape of the opening belongs to the board: a round arch in Aldermere, a cut slab on the Long Stair, a low curve at Candlewick Court (the same shapes: outline() in tools/make_hero_frames.py)
+export const kindOf = (key) => (/long_stair/.test(key) ? 'octa' : /candlewick/.test(key) ? 'court' : 'round');
+export function arch(w, h, kind = 'round') {
+  const m = r(w / 2);
+  if (kind === 'octa') return `M0 ${h}V36L36 0H${w - 36}L${w} 36V${h}Z`;
+  if (kind === 'court') return `M0 ${h}V20Q${m} -20 ${w} 20V${h}Z`;
+  return `M0 ${h}V70A${m} 70 0 0 1 ${w} 70V${h}Z`;
 }
-export const slotOf = (url, side) => { const key = (/(board_\w+)\.webp/.exec(url || '') || [])[1], [l, rt, t, b] = (SLOT[key] || SLOT.board_aldermere)[side === 1 ? 0 : 1]; return { x: l, y: t, w: rt - l, h: b - t }; };
+export const slotOf = (url, side) => { const k = (/(board_\w+)\.webp/.exec(url || '') || [])[1], key = SLOT[k] ? k : 'board_aldermere', [l, rt, t, b] = SLOT[key][side === 1 ? 0 : 1]; return { x: l, y: t, w: rt - l, h: b - t, kind: kindOf(key), frame: `/assets/ui/board/hero_${key.slice(6)}_${side === 1 ? 'foe' : 'me'}.webp` }; };

@@ -40,3 +40,10 @@ test("on a PC no board puts your Hero's frame under your hand", async () => { //
   const { SLOT } = await import(new URL('apps/web-client/src/classic/heroSlot.js', root)); const pc = Object.entries(SLOT).filter(([k]) => k.endsWith('_pc')); assert.ok(pc.length >= 3);
   assert.deepEqual(pc.filter(([, [, me]]) => me[3] > 760).map(([k]) => k), []); // the hand begins at 770 of 900
 });
+test("every hero frame is painted, and cut for the opening it stands round", async () => { // 28 Dec 2026: frames in the board's own stone (tools/make_hero_frames.py); a slot that moves needs its frame painted again
+  const { slotOf, arch } = await import(new URL('apps/web-client/src/classic/heroSlot.js', root)); const { readFileSync } = await import('node:fs');
+  for (const u of [...Object.values(M.BOARDS), ...Object.values(M.BOARDS_PC)]) for (const o of [0, 1]) {
+    const s = slotOf(u, o), b = readFileSync(new URL('apps/web-client/public' + s.frame, root)), i = b.indexOf('VP8X'); assert.ok(i > 0, s.frame);
+    assert.deepEqual([b.readUIntLE(i + 12, 3) + 1, b.readUIntLE(i + 15, 3) + 1], [(s.w + 68) * 2, (s.h + 68) * 2], s.frame); assert.match(arch(s.w, s.h, s.kind), /^M0 .*Z$/);
+  }
+});
