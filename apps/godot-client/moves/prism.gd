@@ -36,7 +36,7 @@ func apply() -> void:
 	var E := Vector3(0, EYE_Y, rz + 2.75 * f); var up := _e(RISE, RISE + 0.85, t); var turn := _back((t - HOLD) / 0.30, 2.2) * float(t > HOLD); var bye := _e(HIT + 0.05, HIT + 0.75, t)
 	glass.visible = t > RISE and bye < 1.0; glass.position = E + Vector3(0, -3.0 * (1.0 - up) + 0.06 * sin(c * 1.6), 0); glass.basis = Basis(Vector3.UP, 2.6 * (1.0 - up) + 0.22 * sin(c * 0.7) * (1.0 - _e(HOLD - 0.3, HOLD, t)) + TAU / 6.0 * turn + 7.0 * bye * bye) * Basis.from_scale(Vector3(1.0 - bye, 1.0 + 0.8 * bye, 1.0 - bye) * 0.92 + Vector3.ONE * 0.001)
 	var fan := _e(TURN, TURN + 0.10, t) * (1.0 - _e(CUT, CUT + 0.05, t)); var open := _e(TURN + 0.04, TURN + 0.75, t); var beam := _e(BEAM, BEAM + 0.10, t) * float(t < CUT); var full := _e(BEAM + 0.1, HOLD, t) * float(t < CUT) * (0.55 + 0.45 * aura) + fan * 0.6
-	_put("glass", "t", c); _put("glass", "power", up * (0.75 + 0.35 * full) * (1.0 - 0.9 * _e(CUT, CUT + 0.05, t) * (1.0 - _e(HIT, HIT + 0.05, t)))); _put("glass", "inner", full * 0.22)
+	_put("glass", "t", c); _put("glass", "power", up * (0.72 - 0.10 * full) * (1.0 - 0.9 * _e(CUT, CUT + 0.05, t) * (1.0 - _e(HIT, HIT + 0.05, t)))); _put("glass", "inner", full * 0.05)
 	var S := ground(from_px); S.z += 0.6 * -f; var tip := E + Vector3(0, 0.1, 0); _draw_line("in", S + Vector3(0, 0.25, 0), tip, 0.34 + 0.20 * aura, Vector3(0.8, 0.9, 1.0) * 0.55, {"head": beam, "tail": 0.0, "core": 1.0, "smoke": 0.5}); (mats["in_node"] as Node3D).visible = beam > 0.0
 	_shine("heart", tip, 3.4 + 1.6 * aura + 1.4 * fan, Vector3(0.85, 0.93, 1.0), full * 0.28)
 	# --- the enemies: grey, coloured by the ray that falls on them, then three of each

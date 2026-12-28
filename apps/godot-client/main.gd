@@ -10,6 +10,8 @@ func _ready() -> void:
 		var q: Node = load("res://test/cast.gd").new(); q.main = self; add_child(q); return
 	if arg.has("blows"):
 		var q2: Node = load("res://test/blows.gd").new(); q2.main = self; add_child(q2); return
+	if arg.has("cards"):
+		var q3: Node = load("res://test/cards.gd").new(); q3.main = self; add_child(q3); return
 	if arg.has("look"):
 		var k: Node = load("res://test/look.gd").new(); k.main = self; add_child(k); return
 	if arg.has("hands") or arg.has("soak"):
@@ -43,13 +45,14 @@ func _moves() -> void:
 		var b := A.button(grid, "", Vector2(236, 214), func(): me = MOVES[k] if MOVES[k] != "" else me; table = k; _go()); var t := TextureRect.new(); t.texture = A.pic(A.art_of(A.data.cards[k])); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.position = Vector2(8, 8); t.size = Vector2(220, 152); t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 		A.label(b, Vector2(118, 186), 17, str(A.data.cards[k].name), Color.WHITE, 224)
 	A.button(v, A.L("Back", "กลับ"), Vector2(220, 70), func(): trying = false; _menu(), 26).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return A.L(str(h.className), str(h.classNameTH)) if h.has("className") else str(h.name) # every class by its class name, also those whose Hero has a name of his own
 func _pickers(v: Node, keys: Array, title: String, mine: bool) -> void:
 	var l := A.label(v, Vector2.ZERO, 26, title, A.GOLD, 800); l.custom_minimum_size = Vector2(0, 36); var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 7); v.add_child(r); var all := []
 	var mark := func():
 		for q in all: var on: bool = q[0] == (me if mine else foe); q[1].add_theme_stylebox_override("normal", A.box(Color("1c1428"), Color("ffd98a") if on else Color("5b4a35"), 5 if on else 2, 10)); q[1].modulate = Color.WHITE if on else Color(0.72, 0.7, 0.76)
 	for k in keys:
 		var b := Button.new(); b.focus_mode = Control.FOCUS_NONE; b.custom_minimum_size = Vector2(100, 134); r.add_child(b); all.append([k, b]); var t := TextureRect.new(); t.texture = A.pic(A.face(k)); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.position = Vector2(6, 6); t.size = Vector2(88, 96); t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
-		var n := A.label(b, Vector2(50, 117), 15, str(A.data.heroes[k].name), Color.WHITE, 100); n.clip_text = false; b.pressed.connect(_picked.bind(k, mine, mark))
+		var n := A.label(b, Vector2(50, 117), 13 if _class(k).length() > 11 else 15, _class(k), Color.WHITE, 100); n.clip_text = false; b.pressed.connect(_picked.bind(k, mine, mark))
 	mark.call()
 func _picked(k: String, mine: bool, mark: Callable) -> void:
 	A.sound("click", 0.6)

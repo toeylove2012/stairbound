@@ -2,6 +2,8 @@ class_name CardFace
 extends Control
 # One card as it is held in the hand: 453 x 720 units (the size of the painted frame). Scale the node, never the parts.
 const SIZE := Vector2(453, 720)
+const TEXT_W := 306.0
+const TEXT_H := 150.0
 const TRIBE_TH := {"Minion": "มินเนี่ยน", "Spell": "เวทมนตร์", "Secret": "กับดักลับ", "Weapon": "อาวุธ", "Location": "สถานที่", "Job Card": "การ์ดอาชีพ", "Job Quest": "เควสต์อาชีพ"}
 const GEMS := {"common": Color("e8eef4"), "rare": Color("2f8dff"), "epic": Color("b23df0"), "legend": Color("ff9c1a")}
 var id := ""; var uid := -1; var d := {}; var glow: Panel; var cost_l: Label; var _name := ""; var _fs := 34
@@ -15,16 +17,17 @@ func _build(inst: Dictionary) -> void:
 	glow = Panel.new(); var g := StyleBoxFlat.new(); g.bg_color = Color(0.3, 1.0, 0.35, 0.0); g.set_corner_radius_all(30); g.shadow_color = Color(0.25, 1.0, 0.35, 0.85); g.shadow_size = 26; glow.add_theme_stylebox_override("panel", g); glow.position = Vector2(14, 34); glow.size = Vector2(425, 660); glow.mouse_filter = MOUSE_FILTER_IGNORE; glow.visible = false; add_child(glow)
 	_tex(A.pic(A.art_of(d)), Rect2(38, 50, 377, 356), true); _tex(A.pic("frames/frame_" + skin(d)), Rect2(Vector2.ZERO, SIZE))
 	var gem := Panel.new(); var s := StyleBoxFlat.new(); s.bg_color = GEMS.get(rarity(d, id), Color.WHITE); s.set_corner_radius_all(20); s.border_color = Color("e8c476"); s.set_border_width_all(5); s.shadow_size = 5; s.shadow_color = Color(0, 0, 0, 0.7); gem.add_theme_stylebox_override("panel", s); gem.size = Vector2(34, 34); gem.position = Vector2(209, 446); gem.mouse_filter = MOUSE_FILTER_IGNORE; add_child(gem)
-	var t := A.text_of(d); var n := RegEx.create_from_string("\\[.*?\\]").sub(t, "", true).length(); _fs = 33 if n < 30 else 30 if n <= 46 else 27 if n <= 70 else 24 if n <= 100 else 21
+	var t := A.text_of(d); var plain := RegEx.create_from_string("\\[.*?\\]").sub(t, "", true); _fs = 33 # as large as fits between the ornaments, the plate below and the two badges
+	while _fs > 18 and A.bold.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_CENTER, TEXT_W, _fs).y > TEXT_H: _fs -= 1
 	var r := RichTextLabel.new(); r.bbcode_enabled = true; r.scroll_active = false; r.fit_content = false; r.mouse_filter = MOUSE_FILTER_IGNORE; r.add_theme_font_override("normal_font", A.body); r.add_theme_font_override("bold_font", A.bold); r.add_theme_font_size_override("normal_font_size", _fs); r.add_theme_font_size_override("bold_font_size", _fs); r.add_theme_color_override("default_color", A.INK); r.add_theme_constant_override("line_separation", -1)
-	r.text = "[center]" + t.replace("[b]", "[b][color=#6e1606]").replace("[/b]", "[/color][/b]") + "[/center]"; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.position = Vector2(56, 486); r.size = Vector2(341, 160); add_child(r)
+	r.text = "[center]" + t.replace("[b]", "[b][color=#6e1606]").replace("[/b]", "[/color][/b]") + "[/center]"; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.position = Vector2(226.5 - TEXT_W * 0.5, 486); r.size = Vector2(TEXT_W, 154); add_child(r)
 	A.label(self, Vector2(226, 667), 22, kind(d), A.GOLD, 180)
 	_tex(load("res://art/badge_mana.webp"), Rect2(-18, -4, 104, 118)); cost_l = A.label(self, Vector2(34, 54), 62, str(int(d.get("cost", 0))), Color.WHITE, 130)
 	var a: int = d.get("atk", 0) + inst.get("bonusAtk", 0) + inst.get("atkBuff", 0); var h: int = d.get("hp", d.get("durability", 2)) + inst.get("bonusDur", 0) + inst.get("hpBuff", 0)
 	if d.type in ["minion", "weapon"]: _tex(load("res://art/badge_atk.webp"), Rect2(-32, 590, 132, 132)); _n(A.label(self, Vector2(36, 652), 58, str(a), Color.WHITE, 130), a, d.get("atk", 0))
 	if d.type == "minion": _tex(load("res://art/mf_hp.webp"), Rect2(362, 588, 122, 136)); _n(A.label(self, Vector2(423, 664), 58, str(h), Color.WHITE, 130), h, d.get("hp", 0))
 	elif d.type in ["weapon", "location"]: _tex(load("res://art/badge_dur.webp"), Rect2(362, 590, 124, 132)); A.label(self, Vector2(424, 658), 58, str(h), Color.WHITE, 130)
-	var e = d.get("elem", d.get("elemIcon"))
+	var e = d.get("elem", d.get("elemIcon")); if e == null: e = (d.effect if d.get("effect") else d.get("battlecry") if d.get("battlecry") else {}).get("elem") # what it hits with is what the sign says
 	if A.ELEM.has(e): _tex(load("res://art/mf_el_%s.webp" % e), Rect2(376, 6, 92, 92))
 	_name = str(d.name).replace("&amp;", "&") if int(inst.get("refine", 0)) == 0 else "+%d %s" % [inst.refine, d.name]
 	var over := Control.new(); over.size = SIZE; over.mouse_filter = MOUSE_FILTER_IGNORE; over.draw.connect(_draw_name.bind(over)); add_child(over)
