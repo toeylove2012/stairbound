@@ -26,7 +26,6 @@ var poses := {}
 var blade: MeshInstance3D
 var pts: Array[Vector3] = []
 var starts: Array[float] = []
-var back: ShaderMaterial
 
 func build() -> void:
 	length = 6.6; damage = 4; hits_hero = true; away = true; _halves(); warm_at = [0.5, 1.2, 2.1, 2.7, 3.1, 4.0, 4.8, 5.0]
@@ -89,7 +88,6 @@ func _reed() -> ArrayMesh:
 		if i < 8: ix.append_array([i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2])
 	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_INDEX] = ix; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
 
-func rest() -> void: super.rest(); back.set_shader_parameter("cut", false)
 
 func apply() -> void:
 	var clock := t + held; var aura := _e(0.0, WAIT, held) if t < SLICE else _e(0.0, WAIT, held) * (1.0 - _e(SLICE, SLICE + 0.5, t)); var gone := _e(SNAP - 0.05, SNAP + 0.55, t); var sl := t - SLICE

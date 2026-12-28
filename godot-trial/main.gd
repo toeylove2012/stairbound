@@ -49,20 +49,23 @@ func _table() -> void:
 		_sprite(tex("back"), Vector2(1506, y - 22), Vector2(74, 99), root)
 	for side in 2: # the heroes stand in the board's own stone (tools/make_hero_frames.py of the web game: same openings, same round arch)
 		var box := Rect2(724, 586, 152, 170) if side == 0 else Rect2(726, 97, 149, 155); var h := box.size.y; var pic := tex("hero_me" if side == 0 else "hero_foe"); var c := Vector2(0.48, 0.42) if side == 0 else Vector2(0.52, 0.44); var ww := 0.82
-		var p := Polygon2D.new(); var pts := PackedVector2Array([Vector2(0, h)]); var uv := PackedVector2Array()
+		var hn := Node2D.new(); root.add_child(hn); var p := Polygon2D.new(); var pts := PackedVector2Array([Vector2(0, h)]); var uv := PackedVector2Array()
 		for i in 25: pts.append(Vector2(box.size.x * (0.5 - 0.5 * cos(PI * i / 24.0)), 70.0 - 70.0 * sin(PI * i / 24.0)))
 		pts.append(Vector2(box.size.x, h))
 		for q in pts: uv.append((c + (q - box.size * 0.5) / box.size.x * ww) * 512.0)
-		p.polygon = pts; p.uv = uv; p.texture = pic; p.position = box.position; root.add_child(p); _sprite(tex("hero_aldermere_pc_me" if side == 0 else "hero_aldermere_pc_foe"), box.get_center(), box.size + Vector2(68, 68), root)
-		_sprite(tex("hp"), Vector2(box.end.x - 9, box.end.y - 20), Vector2(50, 56), root); var l := _num(root, Vector2(box.end.x - 9, box.end.y - 22), 25); hero.append({"hp": 30, "label": l, "pos": box.get_center()})
+		p.polygon = pts; p.uv = uv; p.texture = pic; p.position = box.position; hn.add_child(p); _sprite(tex("hero_aldermere_pc_me" if side == 0 else "hero_aldermere_pc_foe"), box.get_center(), box.size + Vector2(68, 68), hn)
+		_sprite(tex("hp"), Vector2(box.end.x - 9, box.end.y - 20), Vector2(50, 56), hn); var l := _num(hn, Vector2(box.end.x - 9, box.end.y - 22), 25); hero.append({"hp": 30, "label": l, "pos": box.get_center(), "node": hn})
 	floor_ = ColorRect.new(); floor_.position = Vector2(-400, -100); floor_.size = Vector2(2400, 1100); floor_.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(floor_)
-	for k in ["flambe", "judgement"]:
+	for k in ["flambe", "judgement", "last_cut"]:
 		var m: BigMove = load("res://%s.gd" % k).new(); add_child(m); moves[k] = m
-		if k == "judgement": m.back = back_mat
-		m.setup(cam, noise, "floor" if k == "flambe" else "pool"); m.hit.connect(_move_hit); m.hit_one.connect(func(i: int):
+		m.back = back_mat
+		m.setup(cam, noise, {"flambe": "floor", "judgement": "pool", "last_cut": "pass"}[k]); m.hit.connect(_move_hit); m.hit_one.connect(func(i: int):
 			for x in minions:
 				if x.side == 1 and x.slot == i and not x.dead: _hurt(x, move.damage))
-		m.done.connect(_move_done); m.cue.connect(sound); m.land.connect(_jump); m.shake.connect(func(p: float): shake_ = maxf(shake_, p))
+		m.done.connect(_move_done); m.cue.connect(sound); m.land.connect(_jump); m.hit_hero.connect(_hero_hit); m.destroy.connect(func(i: int):
+			for x in minions:
+				if x.side == 1 and x.slot == i and not x.dead: x.dead = true; x["taken"] = true)
+		m.shake.connect(func(p: float): shake_ = maxf(shake_, p))
 	_use("judgement")
 	aim = Line2D.new(); aim.width = 9; aim.default_color = Color("ff5a3c"); aim.visible = false; aim.antialiased = true
 
@@ -131,18 +134,20 @@ func _hurt(m: Dictionary, n: int) -> void:
 var snap_: SubViewport
 func _take() -> void:
 	if snap_ == null:
-		snap_ = SubViewport.new(); snap_.size = Vector2i(1080, 460); snap_.size_2d_override = Vector2i(540, 230); snap_.size_2d_override_stretch = true; snap_.transparent_bg = true; snap_.disable_3d = true; add_child(snap_)
+		snap_ = SubViewport.new(); snap_.size = Vector2i(1440, 460); snap_.size_2d_override = Vector2i(720, 230); snap_.size_2d_override_stretch = true; snap_.transparent_bg = true; snap_.disable_3d = true; add_child(snap_)
 	for c in snap_.get_children(): c.queue_free()
 	var list := []
 	for i in 3: list.append({"px": Vector2.ZERO, "dies": false, "there": false})
 	for m in minions:
 		if m.side == 1 and not m.dead:
 			var i: int = m.slot; var n: Node2D = m.node.duplicate(); n.position = Vector2(90 + 180 * i, 115); n.visible = true; snap_.add_child(n); list[i] = {"px": m.home, "dies": m.hp <= move.damage, "there": true}
+	var hn: Node2D = hero[1].node.duplicate(); hn.position = Vector2(630, 115) - hero[1].pos; hn.visible = true; snap_.add_child(hn)
 	snap_.render_target_update_mode = SubViewport.UPDATE_ONCE; move.take(list, snap_.get_texture())
 func _jump() -> void:
 	for m in minions:
 		if m.dead: continue
-		var h := 20.0 if m.side == 0 else 9.0; var tw := create_tween(); tw.tween_interval(absf(m.home.x - 800.0) * 0.00018); tw.tween_property(m.node, "position", m.home + Vector2(0, -h), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); tw.parallel().tween_property(m.node, "rotation", 0.05 if m.home.x > 800.0 else -0.05, 0.09); tw.tween_property(m.node, "position", m.home, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); tw.parallel().tween_property(m.node, "rotation", 0.0, 0.13)
+		var h0: Vector2 = m.home + (move.nudge[m.slot] if m.side == 1 and move.t >= 0.0 else Vector2.ZERO)
+		var h := 20.0 if m.side == 0 else 9.0; var tw := create_tween(); tw.tween_interval(absf(m.home.x - 800.0) * 0.00018); tw.tween_property(m.node, "position", h0 + Vector2(0, -h), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); tw.parallel().tween_property(m.node, "rotation", 0.05 if m.home.x > 800.0 else -0.05, 0.09); tw.tween_property(m.node, "position", h0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); tw.parallel().tween_property(m.node, "rotation", 0.0, 0.13)
 		tw.tween_callback(func(): sound("thud", 0.35, 1.3 + randf() * 0.3))
 func _use(k: String) -> void: move = moves[k]; floor_.material = move.floor_mat
 func cast() -> void:
@@ -151,8 +156,8 @@ func cast() -> void:
 func _move_hit() -> void:
 	for m in minions:
 		if m.side == 1: _hurt(m, move.damage)
-	if move.hits_hero:
-		hero[1].hp = maxi(0, hero[1].hp - move.damage); hero[1].label.text = str(hero[1].hp); _number(hero[1].pos, move.damage)
+	if move.hits_hero: _hero_hit(move.damage)
+func _hero_hit(n: int) -> void: hero[1].hp = maxi(0, hero[1].hp - n); hero[1].label.text = str(hero[1].hp); _number(hero[1].pos, n)
 func _tune(p95: float) -> void:
 	var goal := 1000.0 / clampf(DisplayServer.screen_get_refresh_rate(), 50.0, 120.0) * 1.12; var old := res
 	if p95 > goal and res > 0.55: res = maxf(0.55, res - (0.14 if p95 > goal * 1.5 else 0.08))
@@ -189,7 +194,7 @@ func _stats(a: PackedFloat32Array) -> Array:
 func _hud() -> void:
 	hud = CanvasLayer.new(); hud.layer = 10; add_child(hud); front = Node2D.new(); hud.add_child(front); var ui := Control.new(); ui.name = "ui"; ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(ui)
 	var box := HBoxContainer.new(); box.add_theme_constant_override("separation", 14); box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); box.position = Vector2(26, -104); box.offset_top = -104; box.offset_left = 26; ui.add_child(box)
-	_button(box, "RONIN", 170, func(): _press_move("judgement")); _button(box, "FLAMBE", 170, func(): _press_move("flambe")); ten_btn = _button(box, "x10", 96, func(): _press_ten()); _button(box, "Reset", 130, func(): _press_reset())
+	_button(box, "RONIN", 170, func(): _press_move("judgement")); _button(box, "FLAMBE", 170, func(): _press_move("flambe")); _button(box, "LAST CUT", 190, func(): _press_move("last_cut")); ten_btn = _button(box, "x10", 96, func(): _press_ten()); _button(box, "Reset", 130, func(): _press_reset())
 	fps_label = Label.new(); fps_label.add_theme_font_size_override("font_size", 21); fps_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); fps_label.add_theme_constant_override("outline_size", 7); fps_label.position = Vector2(26, 18); ui.add_child(fps_label)
 func _press_move(k: String) -> void:
 	if lock: return
@@ -230,13 +235,20 @@ func _process(dt: float) -> void:
 	# the table shakes with the 3D stage; minions take the light of the fire
 	shake_t += dt; shake_ = maxf(0.0, shake_ - dt * 2.6 * maxf(shake_, 0.35)); var o := Vector2(sin(shake_t * 61.0), cos(shake_t * 47.0)) * 9.0 * shake_ * shake_; root.position = (get_viewport().get_visible_rect().size - Vector2(W, H)) * 0.5 + o; cam.h_offset = -o.x / 112.0; cam.v_offset = o.y / 112.0
 	for m in minions:
-		if m.side == 1: m.node.visible = not (move.carry and move.t >= 0.0) and not (m.dead and move.halves.size() > 0 and move.t >= 0.0) and not m.get("taken", false)
+		if m.side == 1: m.node.visible = not (move.t >= 0.0 and move.holds(m.slot)) and not (m.dead and move.halves.size() > 0 and move.t >= 0.0) and not m.get("taken", false)
 	if runs_left > 0 and move.held > 0.5: move.tap()
+	for m in minions: # the enemies make room for a move, and come back after it
+		var off: Vector2 = move.nudge[m.slot] if m.side == 1 and move.t >= 0.0 else Vector2.ZERO
+		if off != Vector2.ZERO:
+			if off != m.get("off", Vector2.ZERO): m.node.position = m.home + off
+			m["off"] = off
+		elif m.get("off", Vector2.ZERO) != Vector2.ZERO: m.node.position = m.home; m["off"] = Vector2.ZERO
+	minions[1].node.modulate = Color.WHITE.lerp(Color(0.35, 0.28, 0.32), move.dark if move.away and move.t >= 0.0 else 0.0)
+	hero[1].node.visible = not (move.t >= 0.0 and move.has_method("holds_hero") and move.holds_hero())
 	if move.t >= 0.0:
 		for m in minions:
 			_par(m, "lightup", move.tint_ * move.light * (1.0 if m.side == 1 else 0.55))
 			_par(m, "dark", move.dark)
-		if move.away: minions[1].node.modulate = Color.WHITE.lerp(Color(0.35, 0.28, 0.32), move.dark)
 	aim.visible = not picked.is_empty()
 	if aim.visible:
 		var a: Vector2 = picked.home; var b := front.get_local_mouse_position(); var pts := PackedVector2Array()

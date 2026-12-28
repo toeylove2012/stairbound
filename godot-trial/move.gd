@@ -2,6 +2,8 @@ class_name BigMove extends Node3D
 # What every big move shares. A move is a plan in time: apply() puts everything where it is at `t`, so it can be stopped on any picture.
 signal hit
 signal hit_one(slot: int) # the blow lands on one enemy only
+signal destroy(slot: int) # that enemy is gone, whatever its Health
+signal hit_hero(n: int)
 signal done
 signal cue(name: String, volume: float, pitch: float)
 signal shake(power: float)
@@ -26,6 +28,9 @@ var victims := [] # the enemies as real cards: { px, dies }, their pictures are 
 var cards: Texture2D
 var carry := false # true while the move holds them; the board hides its own then
 var halves := []
+var back: ShaderMaterial # the whole table as one picture (can be cut, or turned into two tones)
+var nudge := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO] # how far the enemies make room
+func holds(_slot: int) -> bool: return carry # slot 3 is the enemy Hero
 # the player's own gesture: the move stops at `hold_at` until he taps, or by itself after `wait` seconds
 var hold_at := -1.0
 var wait := 2.6
@@ -38,11 +43,11 @@ func setup(c: Camera3D, n: Texture2D, floor_shader: String) -> void:
 	cam = c; noise = n; floor_mat = ShaderMaterial.new(); floor_mat.shader = load("res://shaders/%s.gdshader" % floor_shader)
 	for kv in [["noise", noise], ["cam_pos", cam.position], ["cam_rot", cam.basis]]: floor_mat.set_shader_parameter(kv[0], kv[1])
 	build(); visible = false
-# two halves for each of three cards; a card is 180 x 230 stage pixels in the picture
+# two halves for each of three cards and for the Hero; a picture is 180 x 230 stage pixels in the picture
 func _halves() -> void:
-	for i in 6:
+	for i in 8:
 		var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1.80, 2.30); m.mesh = q; m.material_override = _mat("half", "half%d" % i); m.visible = false; m.extra_cull_margin = 20.0; (m.material_override as ShaderMaterial).render_priority = 2; add_child(m); halves.append(m)
-		_put("half%d" % i, "side", 1.0 if i % 2 else -1.0); _put("half%d" % i, "size", q.size); _put("half%d" % i, "rect", Vector4((i / 2) / 3.0, 0, 1.0 / 3.0, 1))
+		_put("half%d" % i, "side", 1.0 if i % 2 else -1.0); _put("half%d" % i, "size", q.size); _put("half%d" % i, "rect", Vector4((i / 2) / 4.0, 0, 0.25, 1))
 func take(list: Array, pic: Texture2D) -> void:
 	victims = list; cards = pic
 	for i in halves.size(): _put("half%d" % i, "pic", pic)
@@ -120,4 +125,4 @@ func _once(at: float, id: String, f: Callable) -> void:
 func _put(k: String, n: String, v: Variant) -> void: (mats[k] as ShaderMaterial).set_shader_parameter(n, v)
 static func _e(a: float, b: float, x: float) -> float: return smoothstep(a, b, x)
 
-func rest() -> void: t = -1.0; visible = false; light = 0.0; dark = 0.0; carry = false; floor_mat.set_shader_parameter("dim", 0.0); floor_mat.set_shader_parameter("plate", 0.0); cam.fov = cam.get_meta("fov")
+func rest() -> void: t = -1.0; visible = false; light = 0.0; dark = 0.0; carry = false; nudge = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]; back.set_shader_parameter("cut", false); back.set_shader_parameter("grey", 0.0); floor_mat.set_shader_parameter("dim", 0.0); floor_mat.set_shader_parameter("plate", 0.0); cam.fov = cam.get_meta("fov")
