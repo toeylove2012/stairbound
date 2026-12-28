@@ -20,3 +20,12 @@ A move would mean: rules 2,400 lines, screens and effects 12,200, styles 3,000 a
 
 ## Needed
 Network access to `downloads.godotengine.org`, `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` (Godot and its export templates) and `dl.google.com` (Android build tools).
+
+## Where it stands (28 Dec 2026, 07:10)
+- Built in `godot-trial/` with Godot 4.5: board, two Heroes, six minions that fight, the frame meter, x10, and the big move. The same project exports to Android (32 MB APK) and to the browser (38 MB + 6 MB, not published).
+- The move follows the method of the owner's reference clip, with an object of our own: the chef's great copper pan. A stair of light is drawn on a stove plate, the pan lands and tosses three times, it catches fire, the fire rolls over everybody, the pan bursts and the damage lands. All of it is a function of time (`flambe.gd`): no simulation, one draw call per thing, 260 + 64 + 9 flames, 850 sparks.
+- Renderer: Compatibility (OpenGL ES 3), not Mobile (Vulkan): it is the one that also runs in a browser, and the only one that can be looked at in the workshop. The 2D table is drawn into a picture that stands behind the 3D stage, because that renderer cannot put a canvas behind 3D.
+- Everything is drawn once behind a curtain at the start, so no shader is compiled while the move plays.
+- NOT known yet: how smooth it is on a real phone. The workshop has no graphics card; its frame times mean nothing. The owner presses x10 and reads the line at the top left.
+- NOT done: the same pan in the web game, for a side-by-side.
+- Pictures without a phone: `godot --path godot-trial -- --shot=1.2,5.4 --out=/tmp`; film: `--write-movie film.avi -- --film`.
