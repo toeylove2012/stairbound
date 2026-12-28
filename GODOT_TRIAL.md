@@ -21,11 +21,13 @@ A move would mean: rules 2,400 lines, screens and effects 12,200, styles 3,000 a
 ## Needed
 Network access to `downloads.godotengine.org`, `github.com`, `release-assets.githubusercontent.com`, `objects.githubusercontent.com` (Godot and its export templates) and `dl.google.com` (Android build tools).
 
-## Where it stands (28 Dec 2026, 07:10)
-- Built in `godot-trial/` with Godot 4.5: board, two Heroes, six minions that fight, the frame meter, x10, and the big move. The same project exports to Android (32 MB APK) and to the browser (38 MB + 6 MB, not published).
+## Where it stands (28 Dec 2026, 08:00)
+- Built in `godot-trial/` with Godot 4.5: board, two Heroes, six minions that fight, the frame meter, x10, and the big move. The same project exports to Android (35 MB APK) and to the browser (38 MB + 6 MB, not published).
 - The move follows the method of the owner's reference clip, with an object of our own: the chef's great copper pan. A stair of light is drawn on a stove plate, the pan lands and tosses three times, it catches fire, the fire rolls over everybody, the pan bursts and the damage lands. All of it is a function of time (`flambe.gd`): no simulation, one draw call per thing, 260 + 64 + 9 flames, 850 sparks.
 - Renderer: Compatibility (OpenGL ES 3), not Mobile (Vulkan): it is the one that also runs in a browser, and the only one that can be looked at in the workshop. The 2D table is drawn into a picture that stands behind the 3D stage, because that renderer cannot put a canvas behind 3D.
 - Everything is drawn once behind a curtain at the start, so no shader is compiled while the move plays.
 - NOT known yet: how smooth it is on a real phone. The workshop has no graphics card; its frame times mean nothing. The owner presses x10 and reads the line at the top left.
 - NOT done: the same pan in the web game, for a side-by-side.
 - Pictures without a phone: `godot --path godot-trial -- --shot=1.2,5.4 --out=/tmp`; film: `--write-movie film.avi -- --film`.
+- Second look (the first one was judged 6-7 out of 10 beside the reference clip): (1) mist round the plate and smoke that takes the colour of the fire; (2) the plate is a carved relief (`tools/make_plate.py`: tiles, chips, cracks, bolts) lit by the fire above it, with eight iron lamps on the rim; (3) thin lines in the drawing, sparks are short streaks; (4) darker fire and metal, so the pan can be read inside its own fire; (5) the broken pan is a second mesh with real thickness, smooth faces and torn edges that cool, bounces once and burns away.
+- `Smoke: on/off` in the trial: press x10 once with each, the difference is the price of the smoke. If the phone is over 17 ms (p95): first smoke off, then fewer flames in the wave, then the noise look-ups in `floor.gdshader`.

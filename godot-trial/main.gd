@@ -7,7 +7,7 @@ const ME := [["Pitchfork Imp", "pitchfork_imp", 2, 1, Vector2(0.44, 0.5)], ["Hal
 const FOE := [["Bell Wraith", "bell_wraith", 3, 5, Vector2(0.5, 0.5)], ["Beelzebub", "beelzebub", 6, 8, Vector2(0.5, 0.45)], ["Mimic", "mimic", 3, 4, Vector2(0.5, 0.5)]]
 var view: SubViewport; var hud: CanvasLayer; var root: Node2D; var front: Node2D; var cam: Camera3D; var move: Node3D; var noise: Texture2D; var font: Font
 var minions := []; var hero := []; var picked: Dictionary = {}; var aim: Line2D; var lock := false; var sounds := {}; var shake_ := 0.0; var shake_t := 0.0
-var fps_label: Label; var frames := PackedFloat32Array(); var run_frames := PackedFloat32Array(); var runs_left := 0; var result := ""; var last_us := 0; var play_btn: Button; var ten_btn: Button; var shots: Array[float] = []; var out_dir := "."
+var fps_label: Label; var frames := PackedFloat32Array(); var run_frames := PackedFloat32Array(); var runs_left := 0; var result := ""; var last_us := 0; var lite_btn: Button; var play_btn: Button; var ten_btn: Button; var shots: Array[float] = []; var out_dir := "."
 
 func tex(n: String) -> Texture2D: return load("res://art/%s.webp" % n)
 func _ready() -> void:
@@ -56,7 +56,7 @@ func _table() -> void:
 			uv.append(Vector2(c.x + (q.x - 0.5) * ww, c.y + (q.y - 0.42) * ww * h / 150.0) * 512.0)
 		p.polygon = pts; p.uv = uv; p.texture = pic; root.add_child(p); var rim := Line2D.new(); rim.points = pts; rim.closed = true; rim.width = 7; rim.default_color = Color("d9ab4c"); rim.joint_mode = Line2D.LINE_JOINT_ROUND; rim.antialiased = true; root.add_child(rim); var rim2 := rim.duplicate(); rim2.width = 2; rim2.default_color = Color("fff0b8"); root.add_child(rim2)
 		_sprite(tex("hp"), Vector2(866, top + h - 18), Vector2(50, 56), root); var l := _num(root, Vector2(866, top + h - 20), 25); hero.append({"hp": 30, "label": l, "pos": Vector2(800, top + h * 0.5)})
-	var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/floor.gdshader"); fm.set_shader_parameter("noise", noise); fm.set_shader_parameter("cam_pos", cam.position); fm.set_shader_parameter("cam_rot", cam.basis)
+	var fm := ShaderMaterial.new(); fm.shader = load("res://shaders/floor.gdshader"); fm.set_shader_parameter("noise", noise); fm.set_shader_parameter("plate_n", load("res://art/plate.png")); fm.set_shader_parameter("plate_p", load("res://art/plate_p.png")); fm.set_shader_parameter("cam_pos", cam.position); fm.set_shader_parameter("cam_rot", cam.basis)
 	var fl := ColorRect.new(); fl.position = Vector2(-400, -100); fl.size = Vector2(2400, 1100); fl.material = fm; fl.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(fl)
 	move = load("res://flambe.gd").new(); add_child(move); move.setup(cam, fm, noise); move.hit.connect(_flambe_hit); move.done.connect(_flambe_done); move.cue.connect(sound); move.shake.connect(func(p: float): shake_ = maxf(shake_, p))
 	aim = Line2D.new(); aim.width = 9; aim.default_color = Color("ff5a3c"); aim.visible = false; aim.antialiased = true
@@ -136,7 +136,7 @@ func _flambe_done() -> void:
 			reset()
 			flambe()
 		else:
-			var s := _stats(ten); result = "TEN MOVES: p95 %.1f ms, longest %.1f ms, %d fps" % [s[1], s[0], int(round(s[2]))]; ten.clear()
+			var s := _stats(ten); result = "TEN MOVES (%s): p95 %.1f ms, longest %.1f ms, %d fps" % [lite_btn.text, s[1], s[0], int(round(s[2]))]; ten.clear()
 var film := false
 var ten := PackedFloat32Array()
 func _stats(a: PackedFloat32Array) -> Array:
@@ -149,7 +149,7 @@ func _stats(a: PackedFloat32Array) -> Array:
 func _hud() -> void:
 	hud = CanvasLayer.new(); hud.layer = 10; add_child(hud); front = Node2D.new(); hud.add_child(front); var ui := Control.new(); ui.name = "ui"; ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(ui)
 	var box := HBoxContainer.new(); box.add_theme_constant_override("separation", 14); box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); box.position = Vector2(26, -104); box.offset_top = -104; box.offset_left = 26; ui.add_child(box)
-	play_btn = _button(box, "FLAMBE", 220, func(): _press_move()); ten_btn = _button(box, "x10", 96, func(): _press_ten()); _button(box, "Reset", 130, func(): _press_reset())
+	play_btn = _button(box, "FLAMBE", 220, func(): _press_move()); ten_btn = _button(box, "x10", 96, func(): _press_ten()); _button(box, "Reset", 130, func(): _press_reset()); lite_btn = _button(box, "Smoke: on", 180, func(): _press_lite())
 	fps_label = Label.new(); fps_label.add_theme_font_size_override("font_size", 21); fps_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9)); fps_label.add_theme_constant_override("outline_size", 7); fps_label.position = Vector2(26, 18); ui.add_child(fps_label)
 func _press_move() -> void:
 	if lock: return
@@ -161,6 +161,9 @@ func _press_ten() -> void:
 	ten.clear(); runs_left = 10; ten_btn.text = "10"
 	reset()
 	flambe()
+func _press_lite() -> void:
+	if lock: return
+	move.lite = not move.lite; lite_btn.text = "Smoke: off" if move.lite else "Smoke: on"
 func _press_reset() -> void:
 	if not lock: reset()
 func _revive() -> void:
@@ -189,7 +192,7 @@ func _process(dt: float) -> void:
 	# the table shakes with the 3D stage; minions take the light of the fire
 	shake_t += dt; shake_ = maxf(0.0, shake_ - dt * 2.6 * maxf(shake_, 0.35)); var o := Vector2(sin(shake_t * 61.0), cos(shake_t * 47.0)) * 9.0 * shake_ * shake_; root.position = (get_viewport().get_visible_rect().size - Vector2(W, H)) * 0.5 + o; cam.h_offset = -o.x / 112.0; cam.v_offset = o.y / 112.0
 	if move.t >= 0.0:
-		var warm := Vector3(0.25, 0.45, 1.0).lerp(Vector3(1.0, 0.52, 0.18), smoothstep(0.30, 0.52, move.heat)); var d := smoothstep(0.0, 0.6, move.t) * (1.0 - smoothstep(6.7, 7.6, move.t))
+		var warm := Vector3(0.25, 0.45, 1.0).lerp(Vector3(1.0, 0.52, 0.18), smoothstep(0.30, 0.52, move.heat)); var d := smoothstep(0.0, 0.6, move.t) * (1.0 - smoothstep(7.6, 8.5, move.t))
 		for m in minions:
 			_par(m, "lightup", warm * move.light * (1.0 if m.side == 1 else 0.55))
 			_par(m, "dark", d)
