@@ -194,15 +194,13 @@ func apply() -> void:
 	_put("cloud", "t", t); _put("cloud", "born", SERVE); _put("cloud", "fire", fire * 0.6); _put("cloud", "dens", 0.50 * out_); (mats["cloud_node"] as Node3D).visible = t > SERVE and t < SERVE + 2.0 and not lite
 	_show_ring(pan.position + Vector3(1.55, 0.95, 2.7))
 	cam.fov = cam.get_meta("fov") * (1.0 - 0.03 * _e(SCOOP, TOSS[1], t) * (1.0 - _e(FLING, FLING + 0.25, t)) - 0.03 * aura + 0.05 * _e(FLING, FLING + 0.3, t) * (1.0 - _e(BACK, CATCH, t)) - 0.05 * exp(-maxf(0.0, t - CATCH) * 3.0) * float(t > CATCH))
-	# --- once
-	_once(0.02, "a", func(): cue.emit("hush", 0.6, 0.8))
-	for i in 3: _once(0.22 + i * 0.09, "k%d" % i, func(): cue.emit("click", 0.8, 0.9 + i * 0.12))
-	_once(GAS, "gas", func(): cue.emit("charge", 0.6, 1.2)); _once(SCOOP - 0.02, "in", func(): cue.emit("swish_heavy", 1.0, 0.85)); _once(SCOOP + 0.32, "land", func(): cue.emit("clash", 0.7, 0.7); cue.emit("thud", 1.0, 0.8); shake.emit(0.8))
-	for i in 3: _once(GAS + 0.6 + i * 0.13, "hot%d" % i, func(): cue.emit("card_brush", 0.5, 1.4 + i * 0.1))
+	# --- once. Recorded sounds; only the fire is still made by code (charge, fire_burst, film_furnace_roar): recordings are asked for
+	for i in 3: _once(0.22 + i * 0.09, "k%d" % i, func(): cue.emit("ronin_click", 0.35, 1.5 + i * 0.08))
+	_once(GAS, "gas", func(): cue.emit("charge", 0.45, 1.2)); _once(SCOOP - 0.10, "in", func(): cue.emit("slash_wind", 0.7, 0.8)); _once(SCOOP + 0.32, "land", func(): cue.emit("clash_heavy", 0.8, 0.55); cue.emit("hit_big", 0.9, 0.9); shake.emit(0.8))
 	for i in 2:
-		_once(TOSS[i], "t%d" % i, func(): cue.emit("swish_heavy", 0.8, 1.05 + 0.12 * i)); _once(TOSS[i] + 0.10, "f%d" % i, func(): cue.emit("fire_burst", 0.45 + 0.15 * i, 1.3 - 0.12 * i)); _once(TOSS[i] + AIRTIME, "c%d" % i, func(): cue.emit("thud", 0.9, 1.0); cue.emit("clash", 0.35, 0.8 + 0.1 * i); shake.emit(0.45))
-	_once(FLING - 0.03, "hum", func(): cue.emit("cast_hum", 0.45, 0.8)); _once(FLING, "fling", func(): cue.emit("swish_heavy", 1.0, 0.7); cue.emit("gale", 0.8, 1.3); shake.emit(0.5)); _once(FLING + 0.74, "drip", func(): cue.emit("glint", 0.35, 1.5))
-	_once(BACK - 0.02, "down", func(): cue.emit("swish_heavy", 0.7, 0.55)); _once(CATCH, "roar", func(): cue.emit("film_furnace_roar", 1.0, 1.0); cue.emit("fire_burst", 1.0, 0.75); cue.emit("quake", 0.8, 1.1); shake.emit(1.4))
-	_once(SERVE, "serve", func(): cue.emit("swish_heavy", 0.9, 1.1))
-	for i in 3: _once(DOWN[i], "d%d" % i, func(): cue.emit("slam", 0.8, 1.05 + 0.12 * i); shake.emit(0.8); land.emit(); hit_one.emit(i))
-	_once(LEAVE + 0.02, "ting", func(): cue.emit("clash", 0.4, 1.5)); _once(LEAVE + 0.24, "bye", func(): cue.emit("swish_heavy", 0.6, 1.2))
+		_once(TOSS[i], "t%d" % i, func(): cue.emit("swing_air", 0.7, 0.95 + 0.12 * i)); _once(TOSS[i] + 0.10, "f%d" % i, func(): cue.emit("fire_burst", 0.35 + 0.12 * i, 1.2 - 0.12 * i)); _once(TOSS[i] + AIRTIME, "c%d" % i, func(): cue.emit("hit_body", 0.9, 1.0); cue.emit("clash_heavy", 0.35, 0.65 + 0.06 * i); shake.emit(0.45))
+	_once(FLING - 0.02, "fling", func(): cue.emit("slash_cleave", 0.9, 0.8); shake.emit(0.5))
+	_once(BACK - 0.02, "down", func(): cue.emit("swing_air", 0.7, 0.7)); _once(CATCH, "roar", func(): cue.emit("film_furnace_roar", 0.9, 0.9); cue.emit("fire_burst", 0.8, 0.75); cue.emit("shock_debris", 0.9, 0.8); cue.emit("clash_heavy", 0.6, 0.5); shake.emit(1.4))
+	_once(SERVE, "serve", func(): cue.emit("slash_wind", 0.8, 1.05))
+	for i in 3: _once(DOWN[i], "d%d" % i, func(): cue.emit("hit_big", 0.9, 1.0 + 0.10 * i); shake.emit(0.8); land.emit(); hit_one.emit(i))
+	_once(LEAVE + 0.24, "bye", func(): cue.emit("swing_air", 0.6, 1.2))
