@@ -210,6 +210,32 @@ func play(to := "") -> void:
 	else: var b: String = Save.next_floor() if to == "climb" else to; await A.want([A.face(b)]); picture(A.face(b), Rect2(960, 390, 300, 300)); text(Vector2(1110, 366), 28, "%s · %s" % [A.data.heroes[b].etFloorLabel, A.data.heroes[b].name], A.GOLD, 800)
 	lead(btn(Rect2(1180, 752, 390, 120), A.L("TO THE TABLE", "เริ่มเล่น") if to != "climb" or Save.climb().state == "active" else A.L("START CLIMBING", "เริ่มไต่บันได"), _sit, 34)).disabled = not ok
 	if not ok: text(Vector2(860, 812), 24, A.L("This deck is not complete", "เด็คนี้ยังไม่ครบ"), RED, 560)
+# ---------- the training hall: one small table for every word (lesson.gd) ----------
+const GROUPS := [["attack", "Attack", "โจมตี"], ["guard", "Guard", "ป้องกัน"], ["magic", "Magic", "เวทและสถานะ"], ["cards", "Cards", "การ์ดพิเศษ"], ["jobs", "Jobs", "แต้มประจำอาชีพ"]]
+var group := "attack"
+func sample(l: Dictionary) -> String: # the card that stands for the word: one that has it
+	var ids: Array = []
+	for r in [l.get("hand", []), l.get("board", []).map(func(c): return c[0]), l.get("foes", []).map(func(c): return c[0])]: ids.append_array(r)
+	for id in ids:
+		if l.k in A.data.thai.kws.get(id, []): return id
+	return ids[0]
+func hall(g := "") -> void:
+	if g: group = g
+	var ls: Array = A.data.lessons; var mine: Array = ls.filter(func(l): return l.g == group); await want(["ui/room_training"] + mine.map(func(l): return A.art_of(_def(sample(l))))); room("ui/room_training", 0.6)
+	var got: int = ls.filter(func(l): return A.learnt.has(l.k)).size(); head(A.L("Training hall  %d/%d", "ห้องฝึก  %d/%d") % [got, ls.size()], main._menu)
+	for i in GROUPS.size():
+		var q: Array = GROUPS[i]; var of: Array = ls.filter(func(l): return l.g == q[0]); var b := btn(Rect2(40 + i * 306, 92, 296, 66), "%s  %d/%d" % [A.L(q[1], q[2]), of.filter(func(l): return A.learnt.has(l.k)).size(), of.size()], func(): A.sound("card_slide", 0.6); hall(q[0]), 24)
+		if q[0] == group: lead(b)
+	var cols := 5; var w := 292.0; var h := 200.0; var rows := ceili(mine.size() / float(cols)); var y0 := 180.0 + (3 - rows) * 60.0
+	for i in mine.size():
+		var l: Dictionary = mine[i]; var in_row: int = cols if i / cols < rows - 1 else mine.size() - (rows - 1) * cols; var x := 800.0 - (in_row * (w + 14.0) - 14.0) * 0.5 + (i % cols) * (w + 14.0); var r := Rect2(x, y0 + (i / cols) * (h + 14.0), w, h); var ok: bool = A.learnt.has(l.k)
+		plate(r, Color(0.09, 0.055, 0.045, 0.94)).get_theme_stylebox("panel").border_color = Color("8dff7a") if ok else EDGE; picture(A.art_of(_def(sample(l))), Rect2(r.position + Vector2(8, 8), Vector2(w - 16, h - 66)))
+		text(Vector2(r.get_center().x, r.end.y - 30), 27, Lesson.title(l.k), Color("fff6de"), w - 20)
+		if ok: picture("res://art/kit/icon_check.webp", Rect2(r.end.x - 62, r.position.y + 10, 52, 52), box, false)
+		touch(r, func(): main.lesson(l.k))
+	var first: Array = ls.filter(func(l): return not A.learnt.has(l.k))
+	if first.size(): lead(btn(Rect2(620, 822, 360, 68), A.L("Go on: %s", "เรียนต่อ: %s") % Lesson.title(first[0].k), func(): main.lesson(first[0].k), 26))
+func _def(id: String) -> Dictionary: return A.data.cards[id] if A.data.cards.has(id) else A.data.heroes[id.trim_prefix("job_")] if A.data.heroes.has(id.trim_prefix("job_")) else {}
 func backs() -> void:
 	await want(["ui/room_bindery"]); room("ui/room_bindery", 0.62); head(A.L("Card back", "หลังการ์ด"), func(): (main._menu if goal == "menu" else play.bind(goal)).call())
 	for i in Save.BACKS.size():

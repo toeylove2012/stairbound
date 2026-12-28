@@ -32,6 +32,13 @@ func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void
 	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
+# a lesson of the training hall: its own small table, one step at a time
+var lesson: Lesson; var lesson_ := {}
+func start_lesson(l: Dictionary) -> void:
+	board = "candlewick_court" if l.g == "jobs" else "aldermere"; g = SB.lessonGame(A.data, l); lesson_ = l; practice = true
+	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
+func main_look(b: Button) -> void: b.add_theme_stylebox_override("normal", A.wood(b.custom_minimum_size.y, true)); b.add_theme_stylebox_override("hover", A.wood(b.custom_minimum_size.y, true, Color(1.15, 1.12, 1.05))); b.add_theme_color_override("font_color", Color("fff6de"))
+func _not_now() -> bool: _cancel(); _say(A.L("Follow the hand first", "ลองทำตามมือที่ชี้ก่อนนะ")); return false
 # the table for trying a big move: he stands there with his last skill open, the enemy has a full row
 func set_table(id: String) -> void:
 	practice = true; g["active"] = 0; g["events"] = []; g["pending"] = null
@@ -60,7 +67,7 @@ func _tokens(v, l: Array, deep: int) -> void:
 	elif v is String and g.cards.has(v): _need(v, l, deep + 1)
 
 func _ready() -> void:
-	root = Node2D.new(); add_child(root); low = _layer(root); mid = _layer(root); hand_l = _layer(root); aim = Node2D.new(); aim.draw.connect(_draw_aim); root.add_child(aim); fx = _layer(root); top = CanvasLayer.new(); top.layer = 5; add_child(top)
+	root = Node2D.new(); add_child(root); low = _layer(root); low.z_index = -2; mid = _layer(root); hand_l = _layer(root); aim = Node2D.new(); aim.draw.connect(_draw_aim); root.add_child(aim); anvil = Node2D.new(); anvil.draw.connect(_draw_anvil); anvil.visible = false; anvil.z_index = 39; root.add_child(anvil); fx = _layer(root); top = CanvasLayer.new(); top.layer = 5; add_child(top)
 	_table(); get_viewport().size_changed.connect(_fit); _fit(); stage = Stage.new(); add_child(stage); stage.setup(self); sync()
 	for p in g.players: # a Colossus with a big move in this match: get it ready behind the loading picture
 		var need := {}
@@ -69,7 +76,9 @@ func _ready() -> void:
 		for f in need: await stage.warm(f, [p.side])
 	ready_now.emit()
 	if practice: busy = false; sync()
-	else: _mulligan()
+	if not lesson_.is_empty(): lesson = Lesson.make(self, lesson_); auto_btn.visible = false; log_btn.visible = false
+	if practice: return
+	_mulligan()
 func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
 func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5
 
@@ -333,6 +342,8 @@ func play() -> void:
 				if Stage.FILMS.has(sk.get("film", "")): film = {"film": sk.film, "side": e.side, "uid": e.uid, "name": sk.name}
 				await _banner(str(sk.name), 0.7 if film.is_empty() else 0.35)
 			"questdone": await _banner(A.L("QUEST COMPLETE", "เควสต์สำเร็จ"), 0.7)
+			"forged":
+				if e.side == 0: _burst(DECK[0], Color("ffb347"), 60); A.sound("clash_heavy", 0.8); shake = 0.5; _sync_hand(); _number(DECK[0], A.L("Forged!", "หลอมแล้ว!"), A.GOLD); await wait(0.5)
 			"jobchange": await A.want([A.face(e.to), A.art_of(A.data.heroes[e.to].power)]); A.sound("fanfare_win", 0.7); _burst(hero[e.side].home, A.GOLD, 50); _face(e.side, e.to); _power(e.side); await _banner(A.L("JOB CHANGE: ", "เปลี่ยนอาชีพ: ") + str(A.data.heroes[e.to].name), 1.0)
 			"phase2": A.sound("quake_far", 1.0); shake = 0.9; await _banner(str(A.data.heroes[g.players[1].heroId].get("p2Name", "PHASE 2")), 1.1)
 			"domain":
@@ -511,14 +522,59 @@ func think(f: Callable) -> Variant: # on a phone the bot thinks beside the pictu
 	var out := [null]; var t := WorkerThreadPool.add_task(func(): out[0] = f.call())
 	while not WorkerThreadPool.is_task_completed(t): await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(t); return out[0]
+# ---------- whose hour it is: the music turns when the match does (tuned on 160 duels: it comes in 105 of 107 won ones, about the sixth turn, and who hears it wins 84 of 100)
+var mood := ""; var lowest := 0.0; var halo: Node2D; var embers: CPUParticles2D
+func _power_of(p: Dictionary) -> float:
+	var n: float = p.hand.size() * 1.1 + (g.cards[p.weapon.id].get("atk", 0) if p.weapon else 0)
+	for x in p.board: n += 2.0 if SB.T(x.isLocation) else (0.6 if SB.T(x.frozen) else 1.0) * x.atk + 0.7 * x.hp + (1.5 if SB.T(x.shield) else 0.0)
+	return n
+func lead() -> float: var a: Dictionary = g.players[0]; var b: Dictionary = g.players[1]; return _power_of(a) - _power_of(b) + (a.hp + a.armor - b.hp - b.armor) * 0.35
+func in_reach() -> bool: # my minions could end it with their next blows
+	var n := 0
+	for x in g.players[1].board:
+		if SB.T(x.taunt) and not SB.T(x.stealth): return false
+	for x in g.players[0].board: n += 0 if SB.T(x.isLocation) else int(x.atk) * (2 if SB.T(x.windfury) else 1)
+	return n >= (g.players[1].hp + g.players[1].armor) * 0.85
+func _feel() -> void:
+	if practice or lesson or g.over: return
+	var l := lead(); var near := in_reach(); lowest = minf(lowest, l); var want := mood
+	if mood == "" and g.turn >= 5 and (l >= 10.0 or near): want = "turn" if lowest <= -8.0 else "climax" if near else "hero"
+	elif mood == "hero" and near: want = "climax"
+	elif mood != "" and l <= -2.0 and not near: want = ""; lowest = l
+	if want == mood: return
+	mood = want; print("MOOD ", mood, " turn ", g.turn, " lead ", snappedf(l, 0.1)); A.music(mood if mood != "" else "boss" if A.data.heroes[g.players[1].baseHeroId].get("boss") else "battle"); _shine()
+func _shine() -> void: # the hero of this hour stands in his own light
+	if halo == null:
+		var n: Node2D = hero[0].node; halo = Node2D.new(); halo.material = add_mat(); halo.modulate.a = 0.0; n.add_child(halo); n.move_child(halo, 0); halo.draw.connect(func():
+			var b: Vector2 = hero[0].box.size * (3.3 + 0.12 * sin(clock * 2.6)); halo.draw_texture_rect(dot(), Rect2(-b * 0.5, b), false, Color(1.0, 0.55, 0.16, 0.85)); halo.draw_texture_rect(dot(), Rect2(-b * 0.32, b * 0.64), false, Color(1.0, 0.8, 0.4, 0.7)))
+		embers = CPUParticles2D.new(); embers.texture = dot(); embers.material = add_mat(); embers.amount = 26; embers.lifetime = 2.4; embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE; embers.emission_rect_extents = Vector2(120, 20); embers.position = Vector2(0, 80); embers.direction = Vector2(0, -1); embers.spread = 14.0; embers.gravity = Vector2(0, -26); embers.initial_velocity_min = 40; embers.initial_velocity_max = 110; embers.scale_amount_min = 0.12; embers.scale_amount_max = 0.38; embers.color = Color(1.0, 0.75, 0.35, 0.9); embers.emitting = false; hero[0].node.add_child(embers); A.drop.connect(_drop)
+	_to(halo, "modulate:a", 1.0 if mood != "" else 0.0, 1.2); embers.emitting = mood != ""
+func _drop() -> void: # the great moment of the song: the table feels it
+	if mood == "" or not is_inside_tree(): return
+	shake = maxf(shake, 0.45); _burst(hero[0].home, Color("ffc766"), 70); var r := Node2D.new(); r.position = hero[0].home; r.material = add_mat(); fx.add_child(r); r.scale = Vector2.ONE * 0.2
+	r.draw.connect(func():
+		for i in 4: r.draw_arc(Vector2.ZERO, 300.0 - i * 9.0, 0, TAU, 96, Color(1.0, 0.72, 0.3, 0.5 - i * 0.11), 10.0, true))
+	_to(r, "scale", Vector2.ONE * 3.6, 0.9, Tween.TRANS_EXPO); _to(r, "modulate:a", 0.0, 0.9).tween_callback(r.queue_free)
 func after() -> void: # after anything that happened: play it, then whoever is next
 	await play()
 	if not is_inside_tree() or over: return
+	_feel()
 	if g.active == 1: await _foe_turn()
-	elif g.get("pending") and not auto: _choice()
-	else: busy = false; sync(); _auto()
+	elif g.get("pending") and not auto:
+		if lesson: lesson.next()
+		_choice()
+	else:
+		busy = false; sync()
+		if lesson: lesson.next()
+		_auto()
 func _foe_turn() -> void:
 	busy = true; var guard := 60
+	if lesson:
+		await wait(0.5)
+		for a in lesson.foe_turn():
+			SB.lessonDo(g, 1, a); await play(); await wait(0.5)
+			if not is_inside_tree(): return
+		SB.endTurn(g); await after(); return
 	while not over and g.active == 1 and guard > 0:
 		guard -= 1; var did = await think(func(): return SB.aiStep(g, 1))
 		if not is_inside_tree(): return
@@ -536,9 +592,11 @@ func _auto() -> void:
 	await wait(0.12); await after()
 func _end_turn() -> void:
 	if busy or g.active != 0 or over: return
+	if lesson and not lesson.allows(["end"]): _not_now(); return
 	open_ = false; _cancel(); busy = true; SB.endTurn(g); after()
-func do(f: Callable) -> bool: # an action of the player
+func do(f: Callable, act := []) -> bool: # an action of the player; act: what it is, for a lesson
 	if busy: return false
+	if lesson and not lesson.allows(act): return _not_now()
 	if not SB.T(f.call()): A.sound("latch", 0.5, 0.7); return false
 	busy = true; after(); return true
 func _finish() -> void:
@@ -550,7 +608,9 @@ func _finish() -> void:
 func _process(dt: float) -> void:
 	clock += dt; shake = maxf(0.0, shake - dt * 2.8 * maxf(shake, 0.3)); _fit(); root.position += Vector2(sin(clock * 61.0), cos(clock * 47.0)) * 11.0 * shake * shake
 	if aim.visible: aim.queue_redraw()
-	if not busy and g.active == 0 and not over and modal == null:
+	if anvil.visible: anvil.queue_redraw()
+	if halo and halo.modulate.a > 0.0: halo.queue_redraw()
+	if not busy and g.active == 0 and not over and modal == null and lesson == null:
 		left -= dt / Engine.time_scale; timer_bar.visible = left < 20.0; timer_bar.size.x = 600.0 * clampf(left / 20.0, 0.0, 1.0)
 		if left <= 0.0: _end_turn()
 	else: timer_bar.visible = false
@@ -621,7 +681,7 @@ func _move(p: Vector2) -> void:
 	if held.kind == "card":
 		var f: CardFace = hand.get(held.uid); var i := hi(held.uid)
 		if f == null or i < 0: return
-		var out: bool = not _in_hand(p) and not busy and g.active == 0 and SB.T(SB.canPlay(g, 0, i))
+		var out: bool = not _in_hand(p) and not busy and g.active == 0 and (SB.T(SB.canPlay(g, 0, i)) or _can_forge(i)); anvil.visible = out and _can_forge(i); anvil.queue_redraw()
 		if out and not src.has("card"):
 			open_ = false
 			src = {"card": held.uid}; var spec = SB.needsTarget(g, 0, i)
@@ -637,6 +697,12 @@ func _move(p: Vector2) -> void:
 		if src.has("targets"): f.scale = Vector2.ONE * 0.42; _place(f, Vector2(420, 680)); aim.visible = true; _hot(_pick(p, src.targets))
 		else: f.scale = Vector2.ONE * 0.36; _place(f, p); _row(0, _slot(p.x) if f.d.type in ["minion", "location"] else -1)
 	elif src.has("targets"): aim.visible = true; _hot(_pick(p, src.targets))
+var anvil: Node2D # while a card that can be forged is carried: my deck takes it
+func _can_forge(i: int) -> bool: return SB.T(SB.canForge(g, 0, i))
+func _draw_anvil() -> void:
+	var b := 0.5 + 0.5 * sin(clock * 6.0); var t := A.L("Forge: 2 Mana", "หลอม: 2 มานา"); var w := A.title.get_string_size(t, 0, -1, 24).x
+	for i in 3: anvil.draw_arc(DECK[0], 88 + i * 7 + 5 * b, 0, TAU, 48, Color(1.0, 0.62, 0.2, 0.8 - i * 0.25), 6.0, true)
+	anvil.draw_style_box(A.pill(), Rect2(DECK[0] - Vector2(w * 0.5 + 24, 24), Vector2(w + 48, 48))); anvil.draw_string(A.title, DECK[0] + Vector2(-w * 0.5, 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, A.GOLD)
 func _hot(r: Dictionary) -> void:
 	if r == hot: return
 	hot = r; _ready_marks(); adv = []
@@ -647,17 +713,23 @@ func _slot(x: float) -> int: return units.values().filter(func(u): return u.side
 func _up(p: Vector2) -> void:
 	var h := held; held = {}
 	if h.is_empty(): return
+	anvil.visible = false
 	if h.kind == "card":
+		if moved and hi(h.uid) >= 0 and p.distance_to(DECK[0]) < 105.0 and _can_forge(hi(h.uid)):
+			var fi := hi(h.uid); src = {}
+			if do(func(): return SB.forgeCard(g, 0, fi), ["forge", h.uid]): return
 		if src.has("targets"):
 			var r := _pick(p, src.targets)
 			if not r.is_empty():
 				_fire(r)
 				return
+			if lesson and moved and not ref_at(p).is_empty(): lesson.tried(["noplay", h.uid, ref_at(p)])
+			if moved and ref_at(p).get("kind") == "minion": var em = _m(ref_at(p).uid); _say(A.L("Spells cannot choose this minion", "เวทเลือกตัวนี้เป็นเป้าไม่ได้") if em != null and (SB.T(em.get("elusive")) or SB.T(em.get("stealth"))) else A.L("This is not a target for the card", "ใบนี้ใช้กับเป้านี้ไม่ได้"))
 		elif src.has("card") and moved:
 			var i := hi(h.uid)
 			var at := _slot(p.x)
 			src = {}
-			if do(func(): return SB.playCard(g, 0, i, null, at)):
+			if do(func(): return SB.playCard(g, 0, i, null, at), ["play", h.uid]):
 				return
 			_say(_why(h.uid))
 		elif moved and not _in_hand(p) and hi(h.uid) >= 0: _say(_why(h.uid))
@@ -670,16 +742,18 @@ func _up(p: Vector2) -> void:
 		if not r.is_empty(): _fire(r)
 		else:
 			var no := ref_at(p); var att: bool = src.get("kind") == "attack"
+			if lesson and att and not no.is_empty(): lesson.tried(["no", src.ref, no])
 			_cancel()
 			if att and no.get("side") == 1: _say(A.L("A minion with Taunt stands in the way", "ต้องตีตัวที่มียั่วยุก่อน") if g.players[1].board.any(func(m): return SB.T(m.get("taunt")) and not SB.T(m.get("stealth"))) else A.L("This cannot be attacked now", "ตีเป้านี้ตอนนี้ไม่ได้"))
 		return
 	if moved and h.get("unit") and h.side == 0 and h.kind == "minion": # it was pulled, but it cannot strike
 		var m = _m(h.uid)
 		if m != null: _say(_why_not(m))
+		if lesson and not ref_at(p).is_empty(): lesson.tried(["no", SB.MR(m), ref_at(p)])
 		return
 	if h.kind == "power" and not moved and src.get("kind") == "power" and not src.has("targets"):
 		src = {}
-		if do(func(): return SB.usePower(g, 0, null)):
+		if do(func(): return SB.usePower(g, 0, null), ["power"]):
 			return
 	if src.get("kind") == "loc" and not src.has("targets") and not moved:
 		var uid = src.uid
@@ -705,17 +779,18 @@ func _why_not(m: Dictionary) -> String:
 	if SB.T(m.get("frozen")): return A.L("It is frozen", "ตัวนี้ถูกแช่แข็งอยู่")
 	if SB.T(m.get("isLocation")): return A.L("Tap a location to use it", "แตะสถานที่เพื่อใช้งาน")
 	if int(m.get("atk", 0)) <= 0: return A.L("It has no Attack", "ตัวนี้ไม่มีพลังโจมตี")
+	if SB.T(m.get("titan")) and int(m.get("titanUsed", 0)) != 7: return A.L("It must use all 3 skills first", "ต้องใช้สกิลให้ครบ 3 ก่อน")
 	if SB.T(m.get("sick")): return A.L("It can attack next turn", "เพิ่งลงสนาม โจมตีได้เทิร์นหน้า")
 	return A.L("It has already attacked", "ตัวนี้โจมตีไปแล้ว")
 func _fire(r: Dictionary) -> void:
 	var s := src; src = {}; held = {}; aim.visible = false; hot = {}
 	match s.kind:
-		"attack": do(func(): return SB.attack(g, 0, s.ref, r))
-		"power": do(func(): return SB.usePower(g, 0, r))
+		"attack": do(func(): return SB.attack(g, 0, s.ref, r), ["hit", s.ref, r])
+		"power": do(func(): return SB.usePower(g, 0, r), ["power", r])
 		"loc": do(func(): return SB.activateLocation(g, 0, s.uid, r))
 		"play":
 			var i := hi(s.card)
-			if not do(func(): return SB.playCard(g, 0, i, r)):
+			if not do(func(): return SB.playCard(g, 0, i, r), ["play", s.card, r]):
 				_fan()
 func _cancel() -> void: src = {}; aim.visible = false; hot = {}; _ready_marks(); _fan(); _row(0)
 var adv := [] # who takes more damage because of the elements, if I let go now
@@ -800,5 +875,5 @@ func _choice() -> void:
 func _titan(uid) -> void:
 	var m = _m(uid); var list: Array = SB.titanSkills(g, m); var v := _dialog(str(m.name), A.L("One skill each turn", "ใช้ได้เทิร์นละ 1 สกิล")); var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 24); v.add_child(r)
 	for k in list.size():
-		var t: String = str(list[k].name) + "\n" + A.wrap(RegEx.create_from_string("\\[.*?\\]").sub(A.text_of(list[k]), "", true), 300, 23); var b := A.button(r, t, Vector2(330, 190), func(): _close(); do(func(): return SB.useTitan(g, 0, uid, k)), 23); b.disabled = not SB.T(SB.titanReady(g, m, k))
+		var t: String = str(list[k].name) + "\n" + A.wrap(RegEx.create_from_string("\\[.*?\\]").sub(A.text_of(list[k]), "", true), 300, 23); var b := A.button(r, t, Vector2(330, 190), func(): _close(); do(func(): return SB.useTitan(g, 0, uid, k), ["titan", uid, k]), 23); b.disabled = not SB.T(SB.titanReady(g, m, k))
 	var c := CenterContainer.new(); v.add_child(c); A.button(c, A.L("Back", "กลับ"), Vector2(160, 62), func(): _close(), 22)

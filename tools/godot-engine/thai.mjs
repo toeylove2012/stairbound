@@ -1,5 +1,6 @@
 // The Thai the web game makes on the fly (thCardText), written out for the Godot client: { cards: { id: text }, powers: { hero: text }, tribes, log: [[pattern, replacement]], logEnd }
 import { setLangRaw, thCardText, TRIBE_TH } from '../../apps/web-client/src/classic/i18n_data.js';
+import fs from 'node:fs';
 import { LOGR, LOG_END } from '../../apps/web-client/src/classic/i18n.js';
 import { buildJobCards } from '../../packages/game-engine/src/index.js';
 import { CARDS, HEROES, QUESTS } from '../../packages/shared-data/src/index.js';
@@ -28,5 +29,6 @@ console.log(JSON.stringify({
   quests: Object.fromEntries(Object.entries(QUESTS).map(([k, q]) => [k, cut(q.descTH || thCardText(q.desc || ''))])),
   bosses: Object.fromEntries(Object.entries(HEROES).filter(([, h]) => h.p2DescTH).map(([k, h]) => [k, cut(h.p2DescTH)])),
   kw: Object.fromEntries([...KEYS].map((k) => [k, [...kwOf(k, false), kwOf(k, true)[0], cut(kwOf(k, true)[1])]])), kws,
+  lessons: JSON.parse(fs.readFileSync(new URL('./lessons.json', import.meta.url), 'utf8')).map((l) => ({ ...l, end: [l.end[0], cut(l.end[1])], steps: l.steps.map((s) => ({ ...s, t: [s.t[0], cut(s.t[1])] })) })), // the training hall
   terms: TERMS, tribes: TRIBE_TH, log, logEnd: LOG_END.map(([rx, to]) => [rx.source, to]),
 }));

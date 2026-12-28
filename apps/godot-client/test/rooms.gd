@@ -20,7 +20,7 @@ func _ready() -> void:
 			if Save.climb().state != "active": break
 			P._onward(true); await shot("next")
 		get_tree().quit(); return
-	main._menu(); await shot("menu"); P.library(); await shot("library"); P.tab = "magician"; P.mana_ = -1; P.library(Save.deck("%s" % Save.s.deckList[0].id).duplicate(true)); await shot("deck"); P.library(); P.press("lord_ifrit" if A.data.cards.has("lord_ifrit") else "mg_fire_ball"); await shot("press")
+	A.learnt = {"battlecry": true, "rush": true}; main._menu(); await shot("menu"); P.hall("attack"); await shot("hall"); P.hall("guard"); await shot("hall2"); P.library(); await shot("library"); P.tab = "magician"; P.mana_ = -1; P.library(Save.deck("%s" % Save.s.deckList[0].id).duplicate(true)); await shot("deck"); P.library(); P.press("lord_ifrit" if A.data.cards.has("lord_ifrit") else "mg_fire_ball"); await shot("press")
 	P.new_deck(); await shot("new_deck"); P._style("ninja"); await shot("style"); P.stall(); await shot("stall"); P.parcel(); await shot("parcel"); var pk: TextureRect = P.box.find_children("*", "TextureRect", false, false)[-1]; await P._cut(pk); await shot("cards_down")
 	for i in 5: var b: Button = P.box.find_child("turn%d" % i, false, false); b.pressed.emit(); await get_tree().create_timer(0.5).timeout
 	await shot("cards_up"); P.play(); await shot("play"); P.backs(); await shot("backs"); P.stair(); await shot("stair"); P.play("climb"); await shot("climb")

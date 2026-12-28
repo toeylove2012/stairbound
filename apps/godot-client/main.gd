@@ -13,6 +13,10 @@ func _ready() -> void:
 			else: m.open_ = true; m.src = {"read": m.g.players[0].hand[int(arg.get("i", "0"))].uid}; m._fan())
 	if arg.has("small"): var z: Node = load("res://test/legible.gd").new(); z.main = self; add_child(z)
 	if arg.has("ronin") or arg.has("bake_ronin"): var v: Node = load("res://test/ronin.gd").new(); v.main = self; add_child(v); return
+	if arg.has("wind"): var y5: Node = load("res://test/wind.gd").new(); y5.main = self; add_child(y5); return
+	if arg.has("mood"): var y4: Node = load("res://test/mood.gd").new(); y4.main = self; add_child(y4); return
+	if arg.has("signs"): var y3: Node = load("res://test/signs.gd").new(); y3.main = self; add_child(y3); return
+	if arg.has("lessons"): var y2: Node = load("res://test/lessons.gd").new(); y2.main = self; add_child(y2); return
 	if arg.has("elements"): var y1: Node = load("res://test/elements.gd").new(); y1.main = self; add_child(y1); return
 	if arg.has("economy"):
 		var e: Node = load("res://test/economy.gd").new(); e.main = self; add_child(e); return
@@ -46,6 +50,7 @@ func _menu() -> void:
 	pages.lead(pages.sign_("sword", Rect2(540, 320, 520, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52)); pages.sign_("stair", Rect2(540, 464, 520, 104), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
 	pages.sign_("library", Rect2(540, 582, 254, 90), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 25); pages.sign_("pack", Rect2(806, 582, 254, 90), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
 	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("key", Rect2(806, 686, 254, 78), A.L("Card back", "หลังการ์ด"), func(): pages.goal = "menu"; pages.backs(), 23)
+	pages.sign_("check", Rect2(540, 778, 520, 74), A.L("Training hall: every word, %d/%d", "ห้องฝึก: เรียนทุกคำ %d/%d") % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall(), 25)
 	pages.btn(Rect2(20, 824, 150, 58), "ไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); _menu(), 22); pages.btn(Rect2(184, 824, 190, 58), A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music("menu"); _menu(), 20); pages.btn(Rect2(1390, 824, 190, 58), A.L("Save code", "โค้ดเซฟ"), pages.codes, 20)
 	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.list(d); _go()
@@ -70,6 +75,16 @@ func _go() -> void:
 	for s in 2: var at := Vector2(330 if s == 0 else 1270, 430); pages.picture(A.face([me, foe][s]), Rect2(at - Vector2(150, 150), Vector2(300, 300)), r); pages.picture("res://art/kit/frame_portrait_sq.webp", Rect2(at - Vector2(172, 172), Vector2(344, 344)), r, false); pages.text(at + Vector2(0, 208), 32, str(A.data.heroes[[me, foe][s]].name).trim_prefix("Overlord "), A.GOLD, 480)
 	pages.text(Vector2(800, 430), 76, "VS", A.GOLD, 300); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = Vector2(550, 800); r.add_child(bar)
 	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); (m._log() if arg.has("log") else null); m.open_ = arg.has("open"); m.finished.connect(_end); m.quit.connect(_leave)
+func lesson(k: String) -> void: # a small table is laid in a moment: no way there, no VS
+	if m and is_instance_valid(m): m.queue_free()
+	var l := Lesson.find(k); await A.want(["ui/room_training"]); pages.room("ui/room_training", 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics()); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
+	m.quit.connect(_lesson_out.bind("hall"))
+	while m.lesson == null: await get_tree().process_frame
+	m.lesson.leave.connect(_lesson_out)
+func _lesson_out(where: String) -> void:
+	var k: String = m.lesson_.k; m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; m = null
+	if where == "hall": pages.hall(str(Lesson.find(k).g))
+	else: lesson(k if where == "again" else Lesson.after_(k))
 func _end(won: int) -> void:
 	over = true
 	if trying or arg.has("soak") or arg.has("hands") or arg.has("auto"): _leave(); return

@@ -1,0 +1,74 @@
+class_name Lesson
+extends Control
+# One lesson of the training hall: a small laid table (tools/godot-engine/lessons.json, played with the real rules by lessons.test.mjs), one thing to do at a time, shown by a moving hand.
+signal leave(where: String) # "next", "again", "hall"
+var m: Match; var l := {}; var at := -1; var plate: Panel; var words: VBoxContainer; var hint: Node2D; var clock := 0.0; var done := false
+static func find(k: String) -> Dictionary: return A.data.lessons.filter(func(x): return x.k == k)[0]
+static func after_(k: String) -> String: # the next one not yet done, going round
+	var ks: Array = A.data.lessons.map(func(x): return x.k); var i := ks.find(k)
+	for n in range(1, ks.size()):
+		if not A.learnt.has(ks[(i + n) % ks.size()]): return ks[(i + n) % ks.size()]
+	return ks[(i + 1) % ks.size()]
+static func title(k: String) -> String: var q: Array = A.data.thai.kw[k]; return q[2] if A.th else q[0]
+static func make(mt: Match, x: Dictionary) -> Lesson:
+	var c := Lesson.new(); c.m = mt; c.l = x; c.mouse_filter = MOUSE_FILTER_IGNORE; c.set_anchors_preset(PRESET_FULL_RECT); mt.top.add_child(c); c._build(); return c
+func _build() -> void:
+	plate = Panel.new(); plate.add_theme_stylebox_override("panel", A.leather()); plate.position = Vector2(20, 150); plate.mouse_filter = MOUSE_FILTER_IGNORE; add_child(plate)
+	words = VBoxContainer.new(); words.position = Vector2(34, 30); words.add_theme_constant_override("separation", 10); words.mouse_filter = MOUSE_FILTER_IGNORE; plate.add_child(words)
+	hint = Node2D.new(); hint.z_index = 45; hint.draw.connect(_draw_hint); m.root.add_child(hint); next()
+func step() -> Dictionary: return l.steps[at] if at >= 0 and at < l.steps.size() else {}
+func _line(t: String, fs: int, c: Color, f: Font = A.body) -> Label:
+	var n := Label.new(); n.text = A.wrap(t, 398.0, fs, f); n.add_theme_font_override("font", f); n.add_theme_font_size_override("font_size", fs); n.add_theme_color_override("font_color", c); n.mouse_filter = MOUSE_FILTER_IGNORE; words.add_child(n); return n
+func next() -> void: # the thing asked for has happened
+	at += 1
+	for c in words.get_children(): c.queue_free(); words.remove_child(c)
+	var q: Array = A.data.thai.kw[l.k]; done = at >= l.steps.size(); _line(title(l.k), 36, A.GOLD, A.title); _line(q[3] if A.th else q[1], 22, Color("cfc3ad")); var bar := ColorRect.new(); bar.color = Color("8a6a3a"); bar.custom_minimum_size = Vector2(398, 2); words.add_child(bar)
+	if not done:
+		_line(A.L(step().t[0], step().t[1]), 28, Color("fff8ea")); _line(A.L("Step %d of %d", "ขั้นที่ %d จาก %d") % [at + 1, l.steps.size()], 22, Color("a89a80"))
+		if at > 0: A.sound("coin_ring", 0.45)
+	else:
+		_line(A.L("Learnt!", "เข้าใจแล้ว!"), 32, Color("8dff7a"), A.title); _line(A.L(l.end[0], l.end[1]), 28, Color("fff8ea")); A.learn(l.k); A.sound("fanfare_win", 0.6)
+		for b in [[A.L("Next: %s", "ต่อไป: %s") % title(after_(l.k)), "next"], [A.L("Again", "ลองอีกครั้ง"), "again"], [A.L("All lessons", "เลือกบทเรียน"), "hall"]]:
+			var n := A.button(words, b[0], Vector2(398, 66), func(): leave.emit(b[1]), 25); n.mouse_filter = MOUSE_FILTER_STOP
+			if b[1] == "next": m.main_look(n)
+	await get_tree().process_frame
+	if is_inside_tree(): words.reset_size(); plate.size = words.size + Vector2(68, 62); plate.position.y = clampf(886.0 - plate.size.y, 84.0, 150.0)
+# ---------- what the player may do now
+func allows(a: Array) -> bool: # a: what he wants to do, with uids and places
+	if done: return true
+	var s: Array = step().do
+	if s[0] != a[0]: return false
+	match str(s[0]):
+		"play", "forge", "noplay": return m.g.players[0].hand[s[1]].uid == a[1] and (s.size() < 3 or a.size() < 3 or SB.T(SB.sameRef(SB.lessonRef(m.g, s[2]), a[2])))
+		"hit", "no": return SB.T(SB.sameRef(SB.lessonRef(m.g, s[1]), a[1])) and SB.T(SB.sameRef(SB.lessonRef(m.g, s[2]), a[2]))
+		"power": return s.size() < 2 or SB.T(SB.sameRef(SB.lessonRef(m.g, s[1]), a[1]))
+		"titan": return s[2] == a[2]
+	return true
+func tried(a: Array) -> void: # a blow the rules refuse: here that is the lesson
+	if not done and str(step().do[0]) in ["no", "noplay"] and allows(a): next()
+func foe_turn() -> Array: return step().do[1] if not done and str(step().do[0]) == "end" else []
+# ---------- the hand that shows it
+func _process(dt: float) -> void: clock += dt; plate.visible = m.peek == null and m.modal == null and not (m.stage and m.stage.on); hint.visible = plate.visible and not done and not m.busy and m.held.is_empty() and not m.src.has("targets"); hint.queue_redraw()
+func _spot(w) -> Vector2: var r = SB.lessonRef(m.g, w); return m.pos(r) if r else Vector2(800, m.ROW[0])
+func _draw_hint() -> void:
+	var s: Array = step().get("do", []); if s.is_empty(): return
+	var a := Vector2.ZERO; var b = null
+	match str(s[0]):
+		"play", "noplay", "forge":
+			if s[1] >= m.g.players[0].hand.size() or not m.hand.has(m.g.players[0].hand[s[1]].uid): return
+			var f: CardFace = m.hand[m.g.players[0].hand[s[1]].uid]; a = f.position + CardFace.SIZE * 0.5; b = m.DECK[0] if s[0] == "forge" else _spot(s[2]) if s.size() > 2 else Vector2(800, m.ROW[0])
+		"hit", "no": a = _spot(s[1]); b = _spot(s[2])
+		"power": a = m.POWER[0]; b = _spot(s[1]) if s.size() > 1 else null
+		"titan": a = _spot(s[1])
+		"end": a = m.end_btn.position + m.end_btn.size * 0.5
+		_: return
+	var t := fmod(clock, 1.7) / 1.7; var c := Color("ffe07a"); var beat := 0.5 + 0.5 * sin(clock * 5.0)
+	hint.draw_arc(a, 46 + 6 * beat, 0, TAU, 40, Color(0.1, 0.05, 0.0, 0.5), 11.0, true); hint.draw_arc(a, 46 + 6 * beat, 0, TAU, 40, Color(c, 0.95), 5.0, true); hint.draw_arc(a, 58 + 9 * beat, 0, TAU, 40, Color(c, 0.3), 4.0, true)
+	if b == null: _finger(a + Vector2(0, 10.0 * beat), c); return
+	var way := func(k: float) -> Vector2: return a.lerp(b, k) + Vector2(0, -70.0 * sin(k * PI))
+	var n := maxi(6, int(a.distance_to(b) / 30.0))
+	for i in range(1, n): var k := i / float(n); hint.draw_circle(way.call(k), 8.5, Color(0.1, 0.05, 0.0, 0.55 if k < smoothstep(0.1, 0.75, t) else 0.25)); hint.draw_circle(way.call(k), 5.5, Color(c, 0.85 if k < smoothstep(0.1, 0.75, t) else 0.28))
+	hint.draw_arc(b, 40, 0, TAU, 40, Color(c, 0.35 + 0.55 * smoothstep(0.7, 0.85, t)), 5.0, true); _finger(way.call(smoothstep(0.1, 0.75, t)), Color(c, 1.0 - smoothstep(0.88, 1.0, t)))
+func _finger(p: Vector2, c: Color) -> void: hint.draw_circle(p, 21, Color(0, 0, 0, 0.45 * c.a)); hint.draw_circle(p, 17, c); hint.draw_circle(p, 9, Color(1, 1, 1, c.a))
+func _exit_tree() -> void:
+	if is_instance_valid(hint): hint.queue_free()

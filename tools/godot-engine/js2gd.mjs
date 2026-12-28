@@ -5,7 +5,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const req = createRequire(import.meta.url); const ts = (() => { for (const p of ['typescript', '/opt/npm-tools/node_modules/typescript']) try { return req(p); } catch { /* next */ } throw new Error('typescript is missing'); })();
 const here = path.dirname(fileURLToPath(import.meta.url)), SRC = path.resolve(here, '../../packages/game-engine/src');
-const MODS = ['rules', 'music', 'kiln', 'state', 'domain', 'clockwright', 'combat', 'effects', 'queries', 'quests', 'turns', 'forge', 'actions', 'preview', 'ai', 'save'], K = ts.SyntaxKind;
+const MODS = ['rules', 'music', 'kiln', 'state', 'domain', 'clockwright', 'combat', 'effects', 'queries', 'quests', 'turns', 'forge', 'actions', 'preview', 'ai', 'save', 'lesson'], K = ts.SyntaxKind;
 // spots written another way in GDScript (helpers are in prelude.gd)
 const SWAPS = { state: [["g.log[at].replace(/([.!])$/, (m) => ` (${own})${m}`)", '__endNote(g.log[at], own)']],
   turns: [["!/^(nv_|mc_|gs_|clk_|gls_|chf_|cnd_)/.test(id)", '!__ownWorld(id)'], ['seed = Date.now()', 'seed = 1']],

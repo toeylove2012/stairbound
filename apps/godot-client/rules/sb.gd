@@ -5295,3 +5295,79 @@ static func loadGame(data = null, _a203 = null) -> Variant:
 	var players = _mapi(s.players, (func(p_2 = null, i = null): return _merge([makePlayer(g, i, p_2.get("baseHeroId"), []), p_2])))
 	__drop(s, "rng")
 	return _assign(g, [s, {"players": players, "events": []}])
+# ---------- lesson.js ----------
+static func lessonRef(g = null, w = null) -> Variant:
+	if (not T(w)):
+		return null
+	if _eq(w, "me"):
+		return R(0)
+	if _eq(w, "foe"):
+		return R(1)
+	var list = g.players[(0 if T(w.begins_with("m")) else 1)].get("board")
+	var m = _at(list, _index("0123456", _slice(w, 1)))
+	return (MR(m) if T(m) else null)
+static func lessonGame(data = null, l = null) -> Variant:
+	var g = createGame({"cards": data.get("cards"), "heroes": data.get("heroes"), "quests": data.get("quests"), "lodestar": data.get("lodestar"), "hero0": (l.get("me") if T(l.get("me")) else "swordsman"), "hero1": (l.get("foe") if T(l.get("foe")) else "magician"), "seed": (l.get("seed") if T(l.get("seed")) else 7), "first": 0})
+	g["human1"] = false
+	g["pending"] = null
+	g["pendingQ"] = []
+	var s = 0
+	while (s < 2):
+		var p = g.players[s]
+		var own = ((l.get("p") if (s == 0) else l.get("q")) if T((l.get("p") if (s == 0) else l.get("q"))) else {})
+		var row = ((l.get("board") if (s == 0) else l.get("foes")) if T((l.get("board") if (s == 0) else l.get("foes"))) else [])
+		var cards = ((l.get("hand") if (s == 0) else l.get("foeHand")) if T((l.get("hand") if (s == 0) else l.get("foeHand"))) else [])
+		var pile = ((l.get("deck") if (s == 0) else l.get("foeDeck")) if T((l.get("deck") if (s == 0) else l.get("foeDeck"))) else [])
+		p["board"] = []
+		p["hand"] = []
+		p["quest"] = null
+		p["maxMana"] = 5
+		p["mana"] = 5
+		for c in _it(row):
+			p.get("board").append(_assign(makeMinion(g, _at(c, 0), s), [{"sick": false}, (_at(c, 1) if T(_at(c, 1)) else {})]))
+		for c_2 in _it(cards):
+			p.get("hand").append(mk(g, c_2))
+		var deck = []
+		var i = 0
+		while (i < 6):
+			deck.append(mk(g, "sw_haunted_armor"))
+			i += 1
+		var i_2 = (pile.size() - 1)
+		while _ge(i_2, 0):
+			deck.append(mk(g, _at(pile, i_2)))
+			i_2 -= 1
+		p["deck"] = deck
+		_assign(p, [own])
+		if T(own.get("mana")):
+			p["maxMana"] = min(10, own.get("mana"))
+		s += 1
+	g["events"] = []
+	return g
+static func lessonDo(g = null, side = null, a = null) -> Variant:
+	var k = _at(a, 0)
+	if _eq(k, "play"):
+		return (not (not T(playCard(g, side, _at(a, 1), lessonRef(g, _at(a, 2))))))
+	if _eq(k, "hit"):
+		return (not (not T(attack(g, side, lessonRef(g, _at(a, 1)), lessonRef(g, _at(a, 2))))))
+	if _eq(k, "power"):
+		return (not (not T(usePower(g, side, lessonRef(g, _at(a, 1))))))
+	if _eq(k, "titan"):
+		return (not (not T(useTitan(g, side, lessonRef(g, _at(a, 1)).get("uid"), _at(a, 2)))))
+	if _eq(k, "forge"):
+		return (not (not T(forgeCard(g, side, _at(a, 1)))))
+	if _eq(k, "pick"):
+		if (not T(g.get("pending"))):
+			return false
+		resolvePending(g, (_at(g.get("pending").get("choices"), _at(a, 1)) if (g.get("pending").get("type") == "discover") else _at(a, 1)))
+		return true
+	if _eq(k, "end"):
+		endTurn(g)
+		return true
+	if _eq(k, "no"):
+		var m = _at(g.players[side].get("board"), _index("0123456", _slice(_at(a, 1), 1)))
+		var to = lessonRef(g, _at(a, 2))
+		return ((not T(minionCanAttack(g, m))) or (not minionTargets(g, m).any((func(r = null): return T(sameRef(r, to))))))
+	if _eq(k, "noplay"):
+		var to_2 = lessonRef(g, _at(a, 2))
+		return (not validTargets(g, side, needsTarget(g, side, _at(a, 1)), true).any((func(r_2 = null): return T(sameRef(r_2, to_2)))))
+	return false

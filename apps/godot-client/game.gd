@@ -9,13 +9,15 @@ func _enter_tree() -> void:
 	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
 	title = load("res://art/bitter-card.woff"); body = load("res://art/Loma.otf"); bold = load("res://art/Loma-Bold.otf"); title.fallbacks = [bold]
 	var c := ConfigFile.new()
-	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true)
+	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true); learnt = c.get_value("a", "learnt", {})
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
 	for f in ResourceLoader.list_directory("res://sfx/"):
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for i in 18: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
-func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.save("user://settings.cfg")
+func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
+var learnt := {} # lessons of the training hall that were played to the end
+func learn(k: String) -> void: learnt[k] = true; save()
 func L(en: String, thai: String) -> String: return thai if th else en
 
 # ---------- pictures ----------
@@ -94,12 +96,28 @@ func sound(n: String, v := 1.0, pitch := 1.0) -> void:
 		if not p.playing: p.stream = _sounds[n]; p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * randf_range(0.97, 1.03); p.play(); return
 
 var tune := true; var _now := ""; var _band: AudioStreamPlayer
+# Songs that start in the middle: a quiet run-up from `enter`, the great moment at `drop` (the table answers it), then round and round between `from` and `to`.
+signal drop
+const SONGS := {"hero": {"file": "hero", "enter": 2.0, "drop": 10.0, "from": 12.56, "to": 76.56}, # we are getting the better of him
+	"climax": {"file": "hero", "enter": 72.0, "drop": 74.0, "from": 71.86, "to": 103.86}, # the next turn can end it: the same song, its last part, on the beat (a bar is 2 seconds)
+	"turn": {"file": "turn", "enter": 47.25, "drop": 53.4, "from": 13.43, "to": 157.40}} # we were losing, and now we are not
+var part := {}; var _fell := false
+func _process(_d: float) -> void:
+	if part.is_empty() or not is_instance_valid(_band) or not _band.playing: return
+	var t := _band.get_playback_position()
+	if not _fell and t >= part.drop and t < part.drop + 1.0: _fell = true; drop.emit()
+	if t >= part.to: _start(part.file, part.from + t - part.to, 0.06)
+func _start(file: String, at: float, fade: float, loop := false) -> void:
+	var old := _band; _band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -15.0 if part.is_empty() else -12.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(old): var w := create_tween(); w.tween_property(old, "volume_db", -50.0, maxf(fade, 0.06)); w.tween_callback(old.queue_free)
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
 func music(n: String) -> void:
 	if not tune: n = ""
 	elif n in ["victory", "defeat"] and not ResourceLoader.exists("res://music/%s.mp3" % n): n = "menu"
 	if n == _now: return
-	_now = n
+	if SONGS.has(n):
+		var same: bool = part.get("file") == SONGS[n].file and is_instance_valid(_band); var now: float = _band.get_playback_position() if same else 0.0; part = SONGS[n]; _now = n; _fell = false; _start(part.file, part.enter + (fposmod(now - part.enter, 2.0) if same else 0.0), 0.35 if same else 1.4); return
+	_now = n; part = {}
 	if _band: var old := _band; var w := create_tween(); w.tween_property(old, "volume_db", -50.0, 0.9); w.tween_callback(old.queue_free); _band = null
 	if n == "" or not ResourceLoader.exists("res://music/%s.mp3" % n): return
 	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(); create_tween().tween_property(_band, "volume_db", -15.0, 1.6)

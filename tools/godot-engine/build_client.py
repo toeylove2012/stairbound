@@ -16,17 +16,18 @@ if not PICS:
     melee = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/apps/web-client/src/classic/melee.js').then((m) => console.log(JSON.stringify(m.MELEE)))"], check=True, capture_output=True, text=True).stdout) # what a minion strikes with, from its picture
     econ = json.loads(subprocess.run(['node', '--input-type=module', '-e', "Promise.all([import('" + ROOT + "/packages/shared-data/src/economy.js'), import('" + ROOT + "/packages/game-engine/src/rules.js')]).then(([e, r]) => console.log(JSON.stringify({ pack: e.PACK_COST_GOLD, three: e.THREE_WIN_GOLD, daily: e.DAILY_WIN_GOLD_CAP, drop: e.OVERLORD_DROP_RATE, golden: e.OVERLORD_GOLDEN_RATE, pity: e.PITY_TIMERS, foil: e.GOLDEN_FOIL_RATES, dust: e.ARCANE_DUST, rest_days: r.GAME_RULES.TOWER_RUN_COOLDOWN_DAYS })))"], check=True, capture_output=True, text=True).stdout)
     thai = json.loads(subprocess.run(['node', ROOT + '/tools/godot-engine/thai.mjs'], check=True, capture_output=True, text=True).stdout); cards = j('cards.json') # the web game makes this Thai while it runs; here it is written into the data
+    lessons = thai.pop('lessons')
     for k, t in thai.pop('cards').items(): cards[k]['textTH'] = t
     for k, t in thai.pop('powers').items(): a, b = k.split('.'); h['HEROES'][a][b]['textTH'] = t
     for k, t in thai.pop('bosses').items(): h['HEROES'][k]['p2DescTH'] = t
-    json.dump({'econ': econ, 'thai': thai, 'rarity': rar, 'melee': melee, 'cards': cards, 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
+    json.dump({'econ': econ, 'thai': thai, 'lessons': lessons, 'rarity': rar, 'melee': melee, 'cards': cards, 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
               open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
 for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden', 'aldermere', 'the_long_stair', 'candlewick_court'): want[f'ui/load_{b}'], want[f'board_{b}_v2'] = (1800, 80), (2100, 86)
 for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
     for s in ('me', 'foe'): want[f'ui/board/hero_{b}_{s}'] = (999, 90)
 for k in 'swordsman magician archer acolyte thief merchant novice striker ninja gunslinger clockwright glasswright infernal_chef grave_conductor neutral overlord'.split(): want['frames/frame_' + k + ('_v2' if os.path.exists(f'{PUB}/assets/frames/frame_{k}_v2.webp') else '')] = (999, 90)
-for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge victory defeat stairwell'.split()]: want[k] = (1600, 82)
+for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge victory defeat stairwell training'.split()]: want[k] = (1600, 82)
 want['pack_moonstair'] = (700, 86)
 def one(it):
     k, (size, quality) = it; src, dst = f'{PUB}/assets/{k}.webp', f'{OUT}/pics/{k}.pic'
