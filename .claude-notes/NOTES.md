@@ -46,6 +46,9 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - Measured here only; not yet confirmed on the phone. Left: the camera push (`scale` on #shaker) still paints about 57 times.
 
 ## Godot client (from 28 Dec 2026, the owner: "move the whole game to Godot, and it must also play on the web")
+- 2026-12-28 15:19 the owner said to put the Godot web version online (stairbound, GitHub Pages) before the moves are finished, for friends to test. pages.yml now builds apps/godot-client for the web (Godot 4.5 from its own releases, `build_client.py --pics`); still only by hand (Run workflow) after his yes. The .import files are in git now: without them the mipmaps are lost on another machine.
+- Ronin's sound: version 2 (layered) is the owner's choice. The played card leaves the hand at once. Last Cut and Flambe play in the match.
+- Big moves written from here on use moves/kit.gd (solid bodies) and the shared tools in move.gd (`_cards`, `_solid`, `_line`, `_shine`, `_floor`); a card whose move file does not exist yet is played the ordinary way (`Stage.made_for`).
 - DECISION: one Godot 4.5 project, `apps/godot-client`, for Android and the web. The web client stays as it is until the Godot one can do everything.
 - DECISION: the rules are NOT written a second time. `tools/godot-engine/js2gd.mjs` turns packages/game-engine (JavaScript) into `rules/sb.gd`. JavaScript stays the only source: tests, sims and balance hold for both. After any change of rules or cards: `python3 tools/godot-engine/build_client.py`.
 - PROOF: `trace.mjs` plays matches in JavaScript and writes a fingerprint of the state after every action, `play.gd` plays the same in GDScript. 483 matches, about 64,000 actions, all the same (400 random play, 83 by the bots). Bot: at most 0.78 s for one action here (JavaScript is about 20 times faster).
