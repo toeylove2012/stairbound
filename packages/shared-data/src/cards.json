@@ -688,7 +688,7 @@
       "draw": 1
     },
     "text": "Destroy enemy Locations, give all friendly minions <b>Ward</b> &amp; gain <b>3 Armor</b>.",
-    "textTH": "ทำลายสถานที่ของศัตรู มินเนี่ยนฝั่งเราทุกตัวได้<b>โล่คุ้มภัย</b> และรับ<b>เกราะ 3</b>",
+    "textTH": "ทำลายสถานที่ของศัตรู มินเนี่ยนฝั่งเราทุกตัวได้<b>โล่คุ้มภัย</b> และรับเกราะ <b>+3</b>",
     "art": {
       "icon": "sunshield",
       "c1": "#98e0ff",
@@ -774,7 +774,7 @@
       "c1": "#b8ffea",
       "c2": "#144a42"
     },
-    "textTH": "ดาเมจ <b>4</b> ใส่ศัตรู 1 ตัว จั่วการ์ด 1 ใบ"
+    "textTH": "ทำดาเมจ <b>4</b> ใส่ศัตรู 1 ตัว จั่วการ์ด 1 ใบ"
   },
   "sig_storm_of_arrows": {
     "name": "Storm of Arrows",
@@ -833,7 +833,7 @@
       "c1": "#ffb868",
       "c2": "#5a1c08"
     },
-    "textTH": "ดาเมจ <b>3</b> ใส่มินเนี่ยนศัตรูทั้งหมด รับ<b>เกราะ 3</b>"
+    "textTH": "ทำดาเมจ <b>3</b> ใส่มินเนี่ยนศัตรูทั้งหมด รับเกราะ <b>+3</b>"
   },
   "sig_acid_flask_volley": {
     "name": "Acid Flask Volley",
@@ -849,8 +849,8 @@
       "crowns": 2,
       "elem": "fire"
     },
-    "text": "Deal <b>4+VIT/Armor Fire</b> dmg to an enemy &amp; gain <b>+2 Crowns</b>.",
-    "textTH": "ทำดาเมจไฟ <b>4 + VIT/เกราะ</b> ใส่ศัตรู 1 ตัว และรับ <b>+2 Crowns</b>",
+    "text": "Deal <b>4–9 Fire</b> damage: more to a tougher enemy. Gain <b>+2 Crowns</b>.",
+    "textTH": "ทำดาเมจไฟ <b>4–9</b> ใส่ศัตรู 1 ตัว ยิ่งอึดยิ่งโดนแรง และรับ <b>+2 Crowns</b>",
     "art": {
       "icon": "tonic",
       "c1": "#c8ff7a",
@@ -1022,7 +1022,7 @@
       "c1": "#ffc078",
       "c2": "#5a2008"
     },
-    "textTH": "ดาเมจ <b>4</b> ใส่ศัตรู 1 ตัว รับ<b>เกราะ 2</b> จั่วการ์ด 1 ใบ"
+    "textTH": "ทำดาเมจ <b>4</b> ใส่ศัตรู 1 ตัว รับเกราะ <b>+2</b> จั่วการ์ด 1 ใบ"
   },
   "sig_parrying_aura": {
     "name": "Parrying Aura",
@@ -1226,7 +1226,7 @@
       "armor": 3
     },
     "text": "Restore <b>4 HP</b>, gain <b>3 Armor</b> &amp; cast a random class Spell!",
-    "textTH": "ฟื้นฟูเลือดฮีโร่ <b>4</b> รับ<b>เกราะ 3</b> และร่ายเวทอาชีพแบบสุ่ม 1 ใบ",
+    "textTH": "ฟื้นฟูฮีโร่เรา <b>4</b> รับเกราะ <b>+3</b> และร่ายเวทอาชีพแบบสุ่ม 1 ใบ",
     "art": {
       "icon": "crown",
       "c1": "#ffd8f0",
@@ -1266,7 +1266,7 @@
       "armor": 3
     },
     "text": "Restore <b>4 HP</b>, gain <b>3 Armor</b> &amp; give a random friendly minion <b>Dodge</b>.",
-    "textTH": "ฟื้นฟูเลือดฮีโร่ <b>4</b> รับ<b>เกราะ 3</b> มินเนี่ยนฝั่งเราแบบสุ่ม 1 ตัวได้<b>หลบหลีก</b>",
+    "textTH": "ฟื้นฟูฮีโร่เรา <b>4</b> รับเกราะ <b>+3</b> มินเนี่ยนฝั่งเราแบบสุ่ม 1 ตัวได้<b>หลบหลีก</b>",
     "art": {
       "icon": "heal",
       "c1": "#e8d0ff",
@@ -1291,7 +1291,7 @@
       "c1": "#98c0ff",
       "c2": "#142648"
     },
-    "textTH": "รับ<b>เกราะ 3</b> อัญเชิญร่างแยก 2/2 ที่มี<b>หลบหลีก</b> จั่วการ์ด 1 ใบ"
+    "textTH": "รับเกราะ <b>+3</b> อัญเชิญร่างแยก 2/2 ที่มี<b>หลบหลีก</b> จั่วการ์ด 1 ใบ"
   },
   "sig_disarm": {
     "name": "Disarm",
@@ -1957,7 +1957,7 @@
       "c2": "#0e2c52"
     },
     "overload": 1,
-    "textTH": "ดาเมจ 5 <b>ล้า (1)</b>"
+    "textTH": "ทำดาเมจ 5 <b>ล้า (1)</b>"
   },
   "mg_storm_wraith": {
     "id": "mg_storm_wraith",
@@ -2020,7 +2020,7 @@
       "c2": "#14245a"
     },
     "overload": 2,
-    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูทุกตัวและ<b>แช่แข็ง</b> <b>ล้า (2)</b>"
+    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรูทุกตัวและ<b>แช่แข็ง</b> <b>ล้า (2)</b>"
   },
   "th_desert_viper": {
     "id": "th_desert_viper",
@@ -2615,7 +2615,7 @@
       "amount": 1,
       "style": "arrow"
     },
-    "textTH": "ดาเมจ 4 แล้วยิงธนูสุ่ม 2 ดอก (ดอกละ 1) <b>ขอบมือ:</b> ยิงเพิ่ม 3 ดอก"
+    "textTH": "ทำดาเมจ 4 แล้วยิงธนูสุ่ม 2 ดอก (ดอกละ 1) <b>ขอบมือ:</b> ยิงเพิ่ม 3 ดอก"
   },
   "ar_buried_charge": {
     "id": "ar_buried_charge",
@@ -2800,7 +2800,7 @@
       "kind": "gainArmor",
       "amount": 2
     },
-    "textTH": "<b>ยั่วยุ</b> <b>ฮีลเกิน:</b> รับเกราะ 2"
+    "textTH": "<b>ยั่วยุ</b> <b>ฮีลเกิน:</b> รับเกราะ +2"
   },
   "ac_lantern_moth": {
     "id": "ac_lantern_moth",
@@ -2891,7 +2891,7 @@
       "c2": "#5c440a"
     },
     "elem": "holy",
-    "textTH": "ดาเมจศักดิ์สิทธิ์ 3 ใส่มินเนี่ยนศัตรูทั้งหมด ถ้าเป็นอันเดดหรือปีศาจ โดน 5"
+    "textTH": "ทำดาเมจแสง 3 ใส่มินเนี่ยนศัตรูทั้งหมด ถ้าเป็นผีดิบหรือปีศาจ โดน 5"
   },
   "ac_shared_chant": {
     "id": "ac_shared_chant",
@@ -2953,7 +2953,7 @@
       "c2": "#5c440a"
     },
     "elem": "holy",
-    "textTH": "ดาเมจศักดิ์สิทธิ์ 4 ถ้าเป็นมินเนี่ยน พลังโจมตี -2 ด้วย"
+    "textTH": "ทำดาเมจแสง 4 ถ้าเป็นมินเนี่ยน พลังโจมตี -2 ด้วย"
   },
   "ac_cathedral_fiend": {
     "id": "ac_cathedral_fiend",
@@ -4193,7 +4193,7 @@
       "c1": "#78a8d8",
       "c2": "#142038"
     },
-    "textTH": "ดาเมจ 8 ฮีโร่ของคุณเสียเลือด 3"
+    "textTH": "ทำดาเมจ 8 ฮีโร่ของคุณเสียเลือด 3"
   },
   "nj_seal_of_the_ember_dragon": {
     "id": "nj_seal_of_the_ember_dragon",
@@ -4898,7 +4898,7 @@
       "title": "Lodestar Storage"
     },
     "text": "<b>Arrival:</b> <b>Find</b> 1 of 3 iconic skills for your class.",
-    "textTH": "<b>ลงสนาม:</b> <b>ค้นหา</b>สกิล ประจำอาชีพของคุณ 1 ใบจาก 3 ใบ",
+    "textTH": "<b>ลงสนาม:</b> <b>ค้นหา</b>สกิลประจำอาชีพของคุณ 1 ใบจาก 3 ใบ",
     "art": {
       "icon": "book",
       "c1": "#ffe89e",
@@ -5009,7 +5009,7 @@
       "amount": 4
     },
     "text": "<b>Taunt</b>. <b>Arrival:</b> Gain <b>4 Armor</b>.",
-    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ได้รับ <b>4 เกราะ</b>"
+    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> รับเกราะ <b>+4</b>"
   },
   "lord_gilded_scarab": {
     "id": "lord_gilded_scarab",
@@ -5034,7 +5034,7 @@
       "armor": 4
     },
     "text": "<b>Taunt</b>. <b>Ward</b>. <b>Arrival:</b> Destroy enemy Locations. <b>Ward</b> your minions. +4 Armor.",
-    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ทำลายสถานที่ของศัตรู ให้<b>โล่คุ้มภัย</b>มินเนี่ยนเรา ได้ <b>4 เกราะ</b>"
+    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ทำลายสถานที่ของศัตรู ให้<b>โล่คุ้มภัย</b>มินเนี่ยนเรา รับเกราะ <b>+4</b>"
   },
   "lord_queen_of_wasps": {
     "id": "lord_queen_of_wasps",
@@ -5109,7 +5109,7 @@
       "hp": 0
     },
     "text": "<b>Rush</b>. <b>Arrival:</b> Give all your minions <b>+2 Attack</b>.",
-    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> มินเนี่ยนฝั่งเราทั้งหมดได้ <b>+2 ATK</b>"
+    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> มินเนี่ยนฝั่งเราทั้งหมดได้พลังโจมตี <b>+2</b>"
   },
   "lord_lady_of_foxfires": {
     "id": "lord_lady_of_foxfires",
@@ -5159,7 +5159,7 @@
       "amount": 6
     },
     "text": "<b>Lifesteal</b>. <b>Arrival:</b> Restore <b>6 Health</b> to your Hero.",
-    "textTH": "<b>ดูดเลือด</b> <b>ลงสนาม:</b> ฟื้นฟู <b>6 HP</b> ให้ฮีโร่เรา"
+    "textTH": "<b>ดูดเลือด</b> <b>ลงสนาม:</b> ฟื้นฟูฮีโร่เรา <b>6</b>"
   },
   "lord_general_stoneback": {
     "id": "lord_general_stoneback",
@@ -5387,7 +5387,7 @@
       "amount": 5
     },
     "text": "<b>Taunt</b>. <b>Ward</b>. <b>Arrival:</b> Gain <b>5 Armor</b>.",
-    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ได้รับ <b>5 เกราะ</b>"
+    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> รับเกราะ <b>+5</b>"
   },
   "lord_lord_of_the_last_candle": {
     "id": "lord_lord_of_the_last_candle",
@@ -5505,7 +5505,7 @@
       "armor": 5
     },
     "text": "<b>Ward</b>. <b>Arrival:</b> Give all your minions <b>+1/+2</b> and <b>Ward</b>. Gain <b>5 Armor</b>.",
-    "textTH": "<b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> มินเนี่ยนฝั่งเราทั้งหมดได้ <b>+1/+2</b> และ<b>โล่คุ้มภัย</b> ได้รับ <b>5 เกราะ</b>"
+    "textTH": "<b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> มินเนี่ยนฝั่งเราทั้งหมดได้ <b>+1/+2</b> และ<b>โล่คุ้มภัย</b> รับเกราะ <b>+5</b>"
   },
   "lord_beelzebub": {
     "id": "lord_beelzebub",
@@ -5685,7 +5685,7 @@
     "rarity": "common",
     "cardClass": "clockwright",
     "text": "<b>Arrival:</b> Reveal 2 random enemy hand cards. <b>Memory (1)</b>: 2 damage to an enemy minion.",
-    "textTH": "<b>ลงสนาม:</b> เปิดดูการ์ด 2 ใบแบบสุ่มในมือศัตรู <b>ความทรงจำ (1)</b>: ดาเมจ 2 ใส่มินเนี่ยนศัตรู 1 ตัว",
+    "textTH": "<b>ลงสนาม:</b> เปิดดูการ์ด 2 ใบแบบสุ่มในมือศัตรู <b>ความทรงจำ (1)</b>: ทำดาเมจ 2 ใส่มินเนี่ยนศัตรู 1 ตัว",
     "art": {
       "icon": "wind",
       "c1": "#ffc2e2",
@@ -5782,7 +5782,7 @@
     "rarity": "common",
     "cardClass": "clockwright",
     "text": "An enemy minion has 1 Attack until your next turn. <b>Memory (1)</b>: Also <b>Silence</b> it and deal 2 damage.",
-    "textTH": "มินเนี่ยนศัตรู 1 ตัวเหลือพลังโจมตี 1 จนถึงเทิร์นหน้าของคุณ <b>ความทรงจำ (1)</b>: <b>ใบ้</b>และดาเมจ 2 ด้วย",
+    "textTH": "มินเนี่ยนศัตรู 1 ตัวเหลือพลังโจมตี 1 จนถึงเทิร์นหน้าของคุณ <b>ความทรงจำ (1)</b>: <b>ใบ้</b>และทำดาเมจ 2 ด้วย",
     "art": {
       "icon": "skull",
       "c1": "#b0a0d8",
@@ -5805,7 +5805,7 @@
     "rarity": "rare",
     "cardClass": "clockwright",
     "text": "<b>Arrival:</b> Deal 2 damage to an enemy minion. <b>Memory (2)</b>: Hit ALL enemy minions instead.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 2 ใส่มินเนี่ยนศัตรู 1 ตัว <b>ความทรงจำ (2)</b>: ใส่มินเนี่ยนศัตรูทุกตัวแทน",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนศัตรู 1 ตัว <b>ความทรงจำ (2)</b>: ใส่มินเนี่ยนศัตรูทุกตัวแทน",
     "art": {
       "icon": "sword",
       "c1": "#9fd0ff",
@@ -5831,7 +5831,7 @@
     "rarity": "rare",
     "cardClass": "clockwright",
     "text": "The first time you spend Memory each turn, restore 3 Health to your hero and gain +1/+1.",
-    "textTH": "ครั้งแรกที่คุณใช้ความทรงจำในแต่ละเทิร์น ฟื้นฟูเลือดฮีโร่คุณ 3 และรับ +1/+1",
+    "textTH": "ครั้งแรกที่คุณใช้ความทรงจำในแต่ละเทิร์น ฟื้นฟูฮีโร่เรา 3 และรับ +1/+1",
     "art": {
       "icon": "book",
       "c1": "#ffe0f0",
@@ -5874,7 +5874,7 @@
     "rarity": "rare",
     "cardClass": "clockwright",
     "text": "<b>Arrival:</b> Deal 3 damage to an enemy minion. <b>Memory (2)</b>: 2 to adjacent ones too.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 3 ใส่มินเนี่ยนศัตรู 1 ตัว <b>ความทรงจำ (2)</b>: ตัวข้างเคียงโดน 2 ด้วย",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 3 ใส่มินเนี่ยนศัตรู 1 ตัว <b>ความทรงจำ (2)</b>: ตัวข้างเคียงโดน 2 ด้วย",
     "art": {
       "icon": "wind",
       "c1": "#c0ffd8",
@@ -5925,7 +5925,7 @@
     "rarity": "epic",
     "cardClass": "clockwright",
     "text": "<b>Taunt</b>. <b>Memory (2)</b>: Gain +2/+2 and restore 4 Health to your hero.",
-    "textTH": "<b>ยั่วยุ</b> <b>ความทรงจำ (2)</b>: รับ +2/+2 และฟื้นฟูเลือดฮีโร่คุณ 4",
+    "textTH": "<b>ยั่วยุ</b> <b>ความทรงจำ (2)</b>: รับ +2/+2 และฟื้นฟูฮีโร่เรา 4",
     "art": {
       "icon": "shield",
       "c1": "#ffe08a",
@@ -5950,7 +5950,7 @@
     "rarity": "rare",
     "cardClass": "clockwright",
     "text": "Deal 3 damage to all enemy minions. <b>Memory (3)</b>: 5 instead; <b>Freeze</b> survivors.",
-    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูทั้งหมด <b>ความทรงจำ (3)</b>: ดาเมจ 5 แทน และ<b>แช่แข็ง</b>ตัวที่รอด",
+    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรูทั้งหมด <b>ความทรงจำ (3)</b>: ทำดาเมจ 5 แทน และ<b>แช่แข็ง</b>ตัวที่รอด",
     "art": {
       "icon": "ice",
       "c1": "#d0f4ff",
@@ -6038,7 +6038,7 @@
     "rarity": "common",
     "cardClass": "clockwright",
     "text": "Restore 5 Health to your hero. <b>Memory (1)</b>: Also give a friendly minion +2/+2 and <b>Lifesteal</b>.",
-    "textTH": "ฟื้นเลือดฮีโร่ 5 <b>ความทรงจำ (1)</b>: ให้มินเนี่ยนฝั่งเรา 1 ตัว +2/+2 และ<b>ดูดเลือด</b>",
+    "textTH": "ฟื้นฟูฮีโร่เรา 5 <b>ความทรงจำ (1)</b>: ให้มินเนี่ยนฝั่งเรา 1 ตัว +2/+2 และ<b>ดูดเลือด</b>",
     "art": {
       "icon": "heal",
       "c1": "#fff6c0",
@@ -6269,7 +6269,7 @@
     "rarity": "legend",
     "cardClass": "clockwright",
     "text": "Split 6 damage (+1 per Memory spent, max 16) among enemies. <b>Memory (5)</b>: +4 to enemy hero.",
-    "textTH": "ดาเมจ 6 (+1 ต่อความทรงจำที่ใช้ไป สูงสุด 16) กระจายใส่ศัตรู <b>ความทรงจำ (5)</b>: ฮีโร่ศัตรูโดนอีก 4",
+    "textTH": "ทำดาเมจ 6 (+1 ต่อความทรงจำที่ใช้ไป สูงสุด 16) กระจายใส่ศัตรู <b>ความทรงจำ (5)</b>: ฮีโร่ศัตรูโดนอีก 4",
     "art": {
       "icon": "clock",
       "c1": "#ffb0b0",
@@ -6332,7 +6332,7 @@
     "rarity": "common",
     "cardClass": "clockwright",
     "text": "Restore your hero to the Health you had at the start of your last turn.",
-    "textTH": "ฟื้นเลือดฮีโร่คุณกลับไปเท่ากับตอนเริ่มเทิร์นล่าสุดของคุณ",
+    "textTH": "ฟื้นเลือดฮีโร่เรากลับไปเท่ากับตอนเริ่มเทิร์นล่าสุดของคุณ",
     "art": {
       "icon": "clock",
       "c1": "#ffd0d0",
@@ -6374,7 +6374,7 @@
     "rarity": "common",
     "cardClass": "glasswright",
     "text": "<b>Rush</b>. After this attacks a minion, deal 1 damage to it again.",
-    "textTH": "<b>จู่โจม</b> หลังโจมตีมินเนี่ยน ดาเมจ 1 ใส่มันซ้ำอีกครั้ง",
+    "textTH": "<b>จู่โจม</b> หลังโจมตีมินเนี่ยน ทำดาเมจ 1 ใส่มันซ้ำอีกครั้ง",
     "art": {
       "icon": "warlord",
       "c1": "#7fd8ff",
@@ -6421,7 +6421,7 @@
     "rarity": "common",
     "cardClass": "glasswright",
     "text": "<b>Arrival:</b> Deal 1 damage to an enemy minion and 1 to the enemy Hero.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 1 ใส่มินเนี่ยนศัตรู และ 1 ใส่ฮีโร่ศัตรู",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 1 ใส่มินเนี่ยนศัตรู และ 1 ใส่ฮีโร่ศัตรู",
     "art": {
       "icon": "hammer",
       "c1": "#7fe6ff",
@@ -6446,7 +6446,7 @@
     "rarity": "common",
     "cardClass": "glasswright",
     "text": "Gain 4 Armor, <b>Tempered Glass</b> and 1 <b>Lens</b>.",
-    "textTH": "รับเกราะ 4 <b>กระจกนิรภัย</b> และ<b>เลนส์</b> 1",
+    "textTH": "รับเกราะ +4 <b>กระจกนิรภัย</b> และ<b>เลนส์</b> 1",
     "art": {
       "icon": "sunshield",
       "c1": "#9ff4ff",
@@ -6467,7 +6467,7 @@
     "rarity": "rare",
     "cardClass": "glasswright",
     "text": "Deal 2 damage to an enemy. <b>Combo</b>, or if you attacked this turn: Deal 4 and gain 1 <b>Lens</b>.",
-    "textTH": "ดาเมจ 2 ใส่ศัตรู <b>คอมโบ</b> หรือโจมตีไปแล้วเทิร์นนี้: ดาเมจ 4 แทน และรับ<b>เลนส์</b> 1",
+    "textTH": "ทำดาเมจ 2 ใส่ศัตรู <b>คอมโบ</b> หรือโจมตีไปแล้วเทิร์นนี้: ทำดาเมจ 4 แทน และรับ<b>เลนส์</b> 1",
     "art": {
       "icon": "bolt",
       "c1": "#ff5a5a",
@@ -6490,7 +6490,7 @@
     "rarity": "rare",
     "cardClass": "glasswright",
     "text": "Deal 3 damage to an enemy minion and 1 to its neighbors. Marks Cobalt.",
-    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรู และ 1 ใส่ตัวข้างเคียง (บันทึก Cobalt)",
+    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรู และ 1 ใส่ตัวข้างเคียง (บันทึก Cobalt)",
     "art": {
       "icon": "nova",
       "c1": "#7fc4ff",
@@ -6581,7 +6581,7 @@
     "rarity": "rare",
     "cardClass": "glasswright",
     "text": "<b>Arrival:</b> Deal 3 damage to an enemy minion, or 5 if its Health is even.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 3 ใส่มินเนี่ยนศัตรู ถ้าเลือดเป็นเลขคู่ ดาเมจ 5 แทน",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 3 ใส่มินเนี่ยนศัตรู ถ้าเลือดเป็นเลขคู่ ทำดาเมจ 5 แทน",
     "art": {
       "icon": "blade",
       "c1": "#ffe08a",
@@ -6606,7 +6606,7 @@
     "rarity": "rare",
     "cardClass": "glasswright",
     "text": "Deal 4 damage to an enemy minion and 2 to the enemy Hero. Marks Ruby.",
-    "textTH": "ดาเมจ 4 ใส่มินเนี่ยนศัตรู และ 2 ใส่ฮีโร่ศัตรู (บันทึก Ruby)",
+    "textTH": "ทำดาเมจ 4 ใส่มินเนี่ยนศัตรู และ 2 ใส่ฮีโร่ศัตรู (บันทึก Ruby)",
     "art": {
       "icon": "nova",
       "c1": "#ff7a6a",
@@ -6682,7 +6682,7 @@
     "rarity": "epic",
     "cardClass": "glasswright",
     "text": "<b>Freeze</b> ALL enemy minions and deal 2 damage to them. Draw a card.",
-    "textTH": "<b>แช่แข็ง</b>มินเนี่ยนศัตรูทั้งหมด และดาเมจ 2 ใส่ทุกตัว จั่วการ์ด 1 ใบ",
+    "textTH": "<b>แช่แข็ง</b>มินเนี่ยนศัตรูทั้งหมด และทำดาเมจ 2 ใส่ทุกตัว จั่วการ์ด 1 ใบ",
     "art": {
       "icon": "nova",
       "c1": "#d8b0ff",
@@ -6754,7 +6754,7 @@
     "rarity": "legend",
     "cardClass": "glasswright",
     "text": "Deal 6 <b>Piercing</b> damage to ALL enemies. If you cast Cobalt and Ruby this match, deal 10 instead.",
-    "textTH": "ดาเมจ 6 แบบ<b>ทะลวง</b>ใส่ศัตรูทั้งหมด ถ้าเคยร่ายทั้ง Cobalt และ Ruby ในแมตช์นี้ ดาเมจ 10 แทน",
+    "textTH": "ทำดาเมจ 6 แบบ<b>ทะลวง</b>ใส่ศัตรูทั้งหมด ถ้าเคยร่ายทั้ง Cobalt และ Ruby ในแมตช์นี้ ทำดาเมจ 10 แทน",
     "art": {
       "icon": "nova",
       "c1": "#e09aff",
@@ -6863,7 +6863,7 @@
     "rarity": "common",
     "cardClass": "infernal_chef",
     "text": "Deal 2 damage to 2 random enemies. Marks Dice.",
-    "textTH": "ดาเมจ 2 ใส่ศัตรูแบบสุ่ม 2 เป้าหมาย (บันทึก Dice)",
+    "textTH": "ทำดาเมจ 2 ใส่ศัตรูแบบสุ่ม 2 เป้าหมาย (บันทึก Dice)",
     "art": {
       "icon": "blade",
       "c1": "#ff8a8a",
@@ -6885,7 +6885,7 @@
     "rarity": "common",
     "cardClass": "infernal_chef",
     "text": "<b>Rush</b>. <b>Arrival:</b> Deal 1 damage to a random enemy.",
-    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ดาเมจ 1 ใส่ศัตรูแบบสุ่ม",
+    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ทำดาเมจ 1 ใส่ศัตรูแบบสุ่ม",
     "art": {
       "icon": "bolt",
       "c1": "#ffe890",
@@ -6934,7 +6934,7 @@
     "rarity": "rare",
     "cardClass": "infernal_chef",
     "text": "Deal 3 damage to an enemy minion and <b>Bleed 1</b>. If it is damaged, deal 6 instead. Marks Slice.",
-    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูและ<b>เลือดออก 1</b> ถ้าบาดเจ็บอยู่ ดาเมจ 6 แทน (บันทึก Slice)",
+    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรูและ<b>เลือดออก 1</b> ถ้าบาดเจ็บอยู่ ทำดาเมจ 6 แทน (บันทึก Slice)",
     "art": {
       "icon": "blade",
       "c1": "#ff9a90",
@@ -6957,7 +6957,7 @@
     "rarity": "rare",
     "cardClass": "infernal_chef",
     "text": "<b>Silence</b> an enemy. Strip <b>Ward</b>, <b>Tempered Glass</b> and 4 Barrier. Deal 2 damage to it.",
-    "textTH": "<b>ใบ้</b>ศัตรู ล้าง<b>โล่คุ้มภัย</b> <b>กระจกนิรภัย</b> และม่านพลัง 4 แล้วดาเมจ 2 ใส่เป้าหมาย",
+    "textTH": "<b>ใบ้</b>ศัตรู ล้าง<b>โล่คุ้มภัย</b> <b>กระจกนิรภัย</b> และม่านพลัง 4 แล้วทำดาเมจ 2 ใส่เป้าหมาย",
     "art": {
       "icon": "sunshield",
       "c1": "#8fe8ff",
@@ -7005,7 +7005,7 @@
     "rarity": "epic",
     "cardClass": "infernal_chef",
     "text": "After your Hero attacks, deal 2 damage to a random enemy minion. <b>Forge:</b> to all of them.",
-    "textTH": "หลังฮีโร่โจมตี ดาเมจ 2 ใส่มินเนี่ยนศัตรูแบบสุ่ม <b>หลอม:</b> ใส่ทุกตัว",
+    "textTH": "หลังฮีโร่โจมตี ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูแบบสุ่ม <b>หลอม:</b> ใส่ทุกตัว",
     "art": {
       "icon": "bolt",
       "c1": "#ffe890",
@@ -7028,7 +7028,7 @@
     "rarity": "epic",
     "cardClass": "infernal_chef",
     "text": "After your Hero attacks, deal 2 damage to all enemy minions.",
-    "textTH": "หลังฮีโร่โจมตี ดาเมจ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
+    "textTH": "หลังฮีโร่โจมตี ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
     "art": {
       "icon": "bolt",
       "c1": "#ffe890",
@@ -7104,7 +7104,7 @@
     "rarity": "epic",
     "cardClass": "infernal_chef",
     "text": "<b>Arrival:</b> Deal 2 damage to ALL other minions.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 2 ใส่มินเนี่ยนอื่นทั้งหมด",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนอื่นทั้งหมด",
     "art": {
       "icon": "flame",
       "c1": "#ffb040",
@@ -7177,7 +7177,7 @@
     "rarity": "legend",
     "cardClass": "infernal_chef",
     "text": "Deal 5 damage to ALL enemies. If you cast Dice and Slice this match, deal 9 instead.",
-    "textTH": "ดาเมจ 5 ใส่ศัตรูทั้งหมด ถ้าเคยร่ายทั้ง Dice และ Slice ในแมตช์นี้ ดาเมจ 9 แทน",
+    "textTH": "ทำดาเมจ 5 ใส่ศัตรูทั้งหมด ถ้าเคยร่ายทั้ง Dice และ Slice ในแมตช์นี้ ทำดาเมจ 9 แทน",
     "art": {
       "icon": "flame",
       "c1": "#ffb84a",
@@ -7200,7 +7200,7 @@
     "rarity": "legend",
     "cardClass": "infernal_chef",
     "text": "Destroy an enemy minion. Deal 6 <b>Piercing</b> damage to the enemy Hero, even through <b>Tempered Glass</b>.",
-    "textTH": "ทำลายมินเนี่ยนศัตรู 1 ตัว และดาเมจ 6 แบบ<b>ทะลวง</b>ใส่ฮีโร่ศัตรู ทะลุแม้<b>กระจกนิรภัย</b>",
+    "textTH": "ทำลายมินเนี่ยนศัตรู 1 ตัว และทำดาเมจ 6 แบบ<b>ทะลวง</b>ใส่ฮีโร่ศัตรู ทะลุแม้<b>กระจกนิรภัย</b>",
     "art": {
       "icon": "blade",
       "c1": "#ff9aa8",
@@ -7224,7 +7224,7 @@
     "rarity": "legend",
     "cardClass": "infernal_chef",
     "text": "<b>Spectacle</b> 12: Deal 3 damage (+1 per 2 <b>Spice</b>) to ALL enemies. Repeats at your next 2 turn ends.",
-    "textTH": "<b>มหกรรม</b> 12: ดาเมจ 3 (+1 ต่อ<b>เครื่องเทศ</b> 2) ใส่ศัตรูทั้งหมด ซ้ำตอนจบเทิร์นเราอีก 2 เทิร์น",
+    "textTH": "<b>มหกรรม</b> 12: ทำดาเมจ 3 (+1 ต่อ<b>เครื่องเทศ</b> 2) ใส่ศัตรูทั้งหมด ซ้ำตอนจบเทิร์นเราอีก 2 เทิร์น",
     "art": {
       "icon": "crown",
       "c1": "#ff6a6a",
@@ -7398,7 +7398,7 @@
     "rarity": "common",
     "cardClass": "grave_conductor",
     "text": "Draw a card. Gain 1 <b>Echo</b>. Your 2nd Daily Rehearsal also restores 4 Health.",
-    "textTH": "จั่ว 1 ใบ รับ<b>เสียงสะท้อน</b> 1 ถ้าใช้ใบนี้เป็นครั้งที่ 2 ฟื้นฟูฮีโร่ 4 ด้วย",
+    "textTH": "จั่ว 1 ใบ รับ<b>เสียงสะท้อน</b> 1 ถ้าใช้ใบนี้เป็นครั้งที่ 2 ฟื้นฟูฮีโร่เรา 4 ด้วย",
     "art": {
       "icon": "scroll",
       "c1": "#38bdf8",
@@ -7530,7 +7530,7 @@
     "rarity": "common",
     "cardClass": "grave_conductor",
     "text": "Deal 3 damage to an enemy. If it is undamaged, deal 4 and gain 1 <b>Echo</b>.",
-    "textTH": "ดาเมจ 3 ใส่ศัตรู ถ้าเป้าหมายเลือดเต็ม ดาเมจ 4 แทนและรับ<b>เสียงสะท้อน</b> 1",
+    "textTH": "ทำดาเมจ 3 ใส่ศัตรู ถ้าเป้าหมายเลือดเต็ม ทำดาเมจ 4 แทนและรับ<b>เสียงสะท้อน</b> 1",
     "art": {
       "icon": "blade",
       "c1": "#60a5fa",
@@ -7623,7 +7623,7 @@
     "rarity": "rare",
     "cardClass": "grave_conductor",
     "text": "<b>Taunt</b>. <b>Ward</b>. Whenever this takes damage, gain 1 Armor.",
-    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> ทุกครั้งที่ตัวนี้รับดาเมจ ฮีโร่เรารับเกราะ 1",
+    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> ทุกครั้งที่ตัวนี้รับดาเมจ ฮีโร่เรารับเกราะ +1",
     "art": {
       "icon": "hammer",
       "c1": "#a855f7",
@@ -7646,7 +7646,7 @@
     "rarity": "epic",
     "cardClass": "grave_conductor",
     "text": "Deal 2 damage to a random enemy. Repeat 3 more times.",
-    "textTH": "ดาเมจ 2 ใส่ศัตรูแบบสุ่ม ทำซ้ำอีก 3 ครั้ง",
+    "textTH": "ทำดาเมจ 2 ใส่ศัตรูแบบสุ่ม ทำซ้ำอีก 3 ครั้ง",
     "art": {
       "icon": "blade",
       "c1": "#38bdf8",
@@ -7667,7 +7667,7 @@
     "rarity": "epic",
     "cardClass": "grave_conductor",
     "text": "Deal 3 damage to all enemy minions and <b>Freeze</b> them. Gain 2 <b>Echoes</b>.",
-    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูทั้งหมด และ<b>แช่แข็ง</b> รับ<b>เสียงสะท้อน</b> 2",
+    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรูทั้งหมด และ<b>แช่แข็ง</b> รับ<b>เสียงสะท้อน</b> 2",
     "art": {
       "icon": "sprite",
       "c1": "#a855f7",
@@ -7688,7 +7688,7 @@
     "rarity": "epic",
     "cardClass": "grave_conductor",
     "text": "<b>Spell Damage +1</b>. <b>Arrival:</b> Deal 2 Fire damage to all enemy minions.",
-    "textTH": "<b>พลังเวท +1</b> <b>ลงสนาม:</b> ดาเมจไฟ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
+    "textTH": "<b>พลังเวท +1</b> <b>ลงสนาม:</b> ทำดาเมจไฟ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
     "art": {
       "icon": "flame",
       "c1": "#fb923c",
@@ -7764,7 +7764,7 @@
     "rarity": "legend",
     "cardClass": "grave_conductor",
     "text": "<b>Lifesteal</b>. After your Hero attacks, deal 2 damage to all enemies. <b>Forge:</b> 3 damage.",
-    "textTH": "<b>ดูดเลือด</b> หลังฮีโร่โจมตี ดาเมจ 2 ใส่ศัตรูทั้งหมด <b>หลอม:</b> เป็น 3 ดาเมจ",
+    "textTH": "<b>ดูดเลือด</b> หลังฮีโร่โจมตี ทำดาเมจ 2 ใส่ศัตรูทั้งหมด <b>หลอม:</b> เป็น 3 ดาเมจ",
     "art": {
       "icon": "blade",
       "c1": "#f43f5e",
@@ -7786,7 +7786,7 @@
     "rarity": "legend",
     "cardClass": "grave_conductor",
     "text": "<b>Lifesteal</b>. After your Hero attacks, deal 3 damage to all enemies.",
-    "textTH": "<b>ดูดเลือด</b> หลังฮีโร่โจมตี ดาเมจ 3 ใส่ศัตรูทั้งหมด",
+    "textTH": "<b>ดูดเลือด</b> หลังฮีโร่โจมตี ทำดาเมจ 3 ใส่ศัตรูทั้งหมด",
     "art": {
       "icon": "blade",
       "c1": "#f43f5e",
@@ -7809,7 +7809,7 @@
     "rarity": "legend",
     "cardClass": "grave_conductor",
     "text": "<b>Rush</b>. <b>Lifesteal</b>. When this kills a minion in combat, heal your Hero 3 and gain +2/+2.",
-    "textTH": "<b>จู่โจม</b> <b>ดูดเลือด</b> เมื่อฆ่ามินเนี่ยนจากการต่อสู้ ฟื้นฟูฮีโร่ 3 และรับ +2/+2",
+    "textTH": "<b>จู่โจม</b> <b>ดูดเลือด</b> เมื่อฆ่ามินเนี่ยนจากการต่อสู้ ฟื้นฟูฮีโร่เรา 3 และรับ +2/+2",
     "art": {
       "icon": "beast",
       "c1": "#a855f7",
@@ -7859,7 +7859,7 @@
     "rarity": "legend",
     "cardClass": "grave_conductor",
     "text": "Resurrect your 2 costliest minions. Your minions gain <b>Rush</b>. Deal 2 damage to all enemies.",
-    "textTH": "ชุบมินเนี่ยนเราที่แพงสุด 2 ตัว มินเนี่ยนเราทุกตัวได้<b>จู่โจม</b> ดาเมจ 2 ใส่ศัตรูทั้งหมด",
+    "textTH": "ชุบมินเนี่ยนเราที่แพงสุด 2 ตัว มินเนี่ยนเราทุกตัวได้<b>จู่โจม</b> ทำดาเมจ 2 ใส่ศัตรูทั้งหมด",
     "art": {
       "icon": "crown",
       "c1": "#a855f7",
@@ -7909,7 +7909,7 @@
     "elem": "fire",
     "artKey": "art_desert_wolf",
     "text": "<b>Rush</b>. <b>Arrival:</b> Give all other friendly <b>Brutes</b> +1 Attack.",
-    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> <b>สัตว์ป่า</b>ฝ่ายเราตัวอื่น +1 พลังโจมตี",
+    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> <b>สัตว์ป่า</b>ฝั่งเราตัวอื่น พลังโจมตี +1",
     "rush": true,
     "battlecry": {
       "kind": "buffTribe",
@@ -7966,7 +7966,7 @@
     "elem": "fire",
     "artKey": "art_cinder_bat",
     "text": "<b>Last Breath:</b> Deal 2 dmg to a random enemy.",
-    "textTH": "<b>เสียงสุดท้าย:</b> ดาเมจ 2 ใส่ศัตรูสุ่ม 1 ตัว",
+    "textTH": "<b>เสียงสุดท้าย:</b> ทำดาเมจ 2 ใส่ศัตรูสุ่ม 1 ตัว",
     "deathrattle": {
       "kind": "randomEnemyDamage",
       "amount": 2
@@ -7991,7 +7991,7 @@
     "elem": "fire",
     "artKey": "art_orc_veteran",
     "text": "<b>Arrival:</b> Give all other friendly <b>Demi-Humans</b> +1/+1.",
-    "textTH": "<b>ลงสนาม:</b> <b>กึ่งมนุษย์</b>ฝ่ายเราตัวอื่น +1/+1",
+    "textTH": "<b>ลงสนาม:</b> <b>กึ่งมนุษย์</b>ฝั่งเราตัวอื่น +1/+1",
     "battlecry": {
       "kind": "buffTribe",
       "tribes": [
@@ -8087,7 +8087,7 @@
     "elem": "water",
     "artKey": "art_hailstone_archer",
     "text": "<b>Arrival:</b> Deal 1 Water dmg to an enemy minion and <b>Freeze</b> it.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจน้ำ 1 ใส่มินเนี่ยนศัตรูและ<b>แช่แข็ง</b>",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจน้ำ 1 ใส่มินเนี่ยนศัตรูและ<b>แช่แข็ง</b>",
     "battlecry": {
       "kind": "damage",
       "amount": 1,
@@ -8212,7 +8212,7 @@
     "elem": "fire",
     "artKey": "art_chimera",
     "text": "<b>Arrival:</b> Deal 2 dmg to all enemy minions.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
     "battlecry": {
       "kind": "aoe",
       "amount": 2
@@ -8258,7 +8258,7 @@
     "tribe": "Demi-Human",
     "artKey": "art_molten_thread",
     "text": "<b>Arrival:</b> Deal 3 damage to the enemy Hero, or 1 to a minion and <b>Bleed 2</b>.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 3 ใส่ฮีโร่ศัตรู หรือดาเมจ 1 ใส่มินเนี่ยนและ<b>เลือดออก 2</b>",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 3 ใส่ฮีโร่ศัตรู หรือทำดาเมจ 1 ใส่มินเนี่ยนและ<b>เลือดออก 2</b>",
     "battlecry": {
       "kind": "damage",
       "amount": 1,
@@ -8402,7 +8402,7 @@
     "elem": "water",
     "artKey": "art_sink_leviathan",
     "text": "<b>Taunt</b>. <b>Arrival:</b> Deal 2 dmg to all enemy minions.",
-    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ดาเมจ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
+    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูทั้งหมด",
     "taunt": true,
     "battlecry": {
       "kind": "aoe",
@@ -8427,7 +8427,7 @@
     "tribe": "Undead",
     "artKey": "art_page_turner",
     "text": "<b>Rush</b>. <b>Arrival:</b> Deal 1 damage to a random enemy.",
-    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ดาเมจ 1 ใส่ศัตรูสุ่ม 1 ตัว",
+    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ทำดาเมจ 1 ใส่ศัตรูสุ่ม 1 ตัว",
     "rush": true,
     "battlecry": {
       "kind": "randomEnemyDamage",
@@ -8474,7 +8474,7 @@
     "tribe": "Undead",
     "artKey": "art_drowned_harpist",
     "text": "<b>Taunt</b>. <b>Arrival:</b> Deal 2 damage to an enemy minion.",
-    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ดาเมจ 2 ใส่มินเนี่ยนศัตรู 1 ตัว",
+    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนศัตรู 1 ตัว",
     "taunt": true,
     "battlecry": {
       "kind": "damage",

@@ -728,12 +728,12 @@ func _cards_row(v: Node, list: Array, k: float, f: Callable) -> Array:
 		var c := CardFace.make(list[i].id, g.cards, list[i]); c.pivot_offset = Vector2.ZERO; c.scale = Vector2.ONE * k; b.add_child(c); r.add_child(b); b.pressed.connect(f.bind(i)); out.append(c)
 	return out
 func _mulligan() -> void:
-	busy = true; hand_l.visible = false; var h: Array = g.players[0].hand; var out := {}; var v := _dialog(A.L("Mulligan", "เปลี่ยนการ์ด"), A.L("Tap the cards you want to replace", "แตะใบที่อยากเปลี่ยน")); var faces := []; var x := {}
-	faces = _cards_row(v, h, 0.6, func(i: int):
+	busy = true; hand_l.visible = false; var h: Array = g.players[0].hand; var out := {}; var v := _dialog(A.L("Mulligan", "เปลี่ยนการ์ด"), A.L("Tap the cards you want to replace", "แตะใบที่อยากเปลี่ยน")); var x := {}
+	x["f"] = _cards_row(v, h, 0.6, func(i: int):
 		if not SB.T(SB.mulliganable(g, h[i])): return
 		if out.has(i): out.erase(i)
 		else: out[i] = true
-		faces[i].modulate = Color(0.42, 0.4, 0.5) if out.has(i) else Color.WHITE; A.sound("card_brush", 0.6); x.b.text = A.L("Replace %d", "เปลี่ยน %d ใบ") % out.size() if out.size() else A.L("Keep hand", "เก็บไว้ทั้งหมด"))
+		x.f[i].modulate = Color(0.42, 0.4, 0.5) if out.has(i) else Color.WHITE; A.sound("card_brush", 0.6); x.b.text = A.L("Replace %d", "เปลี่ยน %d ใบ") % out.size() if out.size() else A.L("Keep hand", "เก็บไว้ทั้งหมด"))
 	var ok := func():
 		_close(); hand_l.visible = true; SB.mulligan(g, 0, out.keys()); SB.mulligan(g, 1, _foe_mulligan()); g["events"] = [{"type": "turn", "side": g.active}]; after()
 	var c := CenterContainer.new(); v.add_child(c); x["b"] = A.button(c, A.L("Keep hand", "เก็บไว้ทั้งหมด"), Vector2(260, 74), ok)

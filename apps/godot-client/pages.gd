@@ -189,7 +189,7 @@ func _flip(b: TextureRect, x: Dictionary, at: Vector2, i: int) -> void:
 	if t: text(at + Vector2(0, 232), 23, t, Color("8dff7a") if x.new else Color("c9b0ff"), 280)
 	await get_tree().create_timer(0.24).timeout
 func _done() -> void:
-	btn(Rect2(290, 770, 320, 84), A.L("To the library", "ไปห้องสมุด"), func(): tab = ""; library(), 26); btn(Rect2(640, 770, 320, 84), A.L("Back to the stall", "กลับแผงขาย"), stall, 26); btn(Rect2(990, 770, 320, 84), A.L("Another (%d)", "เปิดอีก (%d)") % Save.s.packs, parcel, 28).disabled = Save.s.packs < 1
+	btn(Rect2(290, 770, 320, 84), A.L("To the library", "ดูการ์ด"), func(): tab = ""; library(), 26); btn(Rect2(640, 770, 320, 84), A.L("Back to the stall", "กลับแผงขาย"), stall, 26); btn(Rect2(990, 770, 320, 84), A.L("Another (%d)", "เปิดอีก (%d)") % Save.s.packs, parcel, 28).disabled = Save.s.packs < 1
 
 # ---------- choosing a deck, then the enemy ----------
 var goal := "" # "" = an ordinary duel, "climb" = the weekly climb, else the boss to practise against
