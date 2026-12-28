@@ -1,15 +1,19 @@
 extends Node
 # Menu -> loading -> match -> menu. Workshop: -- --me=archer --foe=ninja --board=aldermere --auto --seed=5 --shot=6,12 --out=/dir
-var layer: CanvasLayer; var ui: Control; var m: Match; var me := "swordsman"; var foe := "magician"; var arg := {}; var over := false
+var layer: CanvasLayer; var ui: Control; var m: Match; var me := "swordsman"; var foe := "magician"; var arg := {}; var over := false; var table := ""
 func _ready() -> void:
-	layer = CanvasLayer.new(); add_child(layer)
+	layer = CanvasLayer.new(); layer.layer = 8; add_child(layer)
 	for a in OS.get_cmdline_user_args(): var q := a.trim_prefix("--").split("="); arg[q[0]] = q[1] if q.size() > 1 else "1"
 	me = arg.get("me", me); foe = arg.get("foe", foe)
 	if arg.has("shot"): _shots()
+	if arg.has("cast"):
+		var q: Node = load("res://test/cast.gd").new(); q.main = self; add_child(q); return
 	if arg.has("look"):
 		var k: Node = load("res://test/look.gd").new(); k.main = self; add_child(k); return
 	if arg.has("hands") or arg.has("soak"):
 		var t: Node = load("res://test/player.gd").new(); t.main = self; add_child(t); return
+	table = arg.get("table", "")
+	if table != "": _go(); return
 	if arg.has("me") or arg.has("auto"): _go()
 	else: _menu()
 func _clear() -> void:
@@ -23,7 +27,7 @@ func _menu() -> void:
 	var keys := _heroes(); await A.want(["ui/scene_hub"] + keys.map(func(k): return A.face(k))); _page("ui/scene_hub"); var v := VBoxContainer.new(); v.set_anchors_preset(Control.PRESET_FULL_RECT); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 12); ui.add_child(v)
 	var lo := TextureRect.new(); lo.texture = load("res://art/logo_stairbound.webp"); lo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lo.custom_minimum_size = Vector2(0, 130); v.add_child(lo)
 	_pickers(v, keys, A.L("Your class", "อาชีพของคุณ"), true); _pickers(v, keys, A.L("Your opponent", "คู่ต่อสู้"), false)
-	var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 20); v.add_child(r); A.button(r, A.L("PLAY", "เล่น"), Vector2(280, 84), _go, 36); A.button(r, "ไทย" if not A.th else "English", Vector2(140, 84), func(): A.th = not A.th; A.save(); _menu(), 24)
+	var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 20); v.add_child(r); A.button(r, A.L("PLAY", "เล่น"), Vector2(280, 84), _go, 36); A.button(r, A.L("Try RONIN", "ลองท่า RONIN"), Vector2(250, 84), func(): table = "lord_nameless_ronin"; _go(), 24); A.button(r, "ไทย" if not A.th else "English", Vector2(140, 84), func(): A.th = not A.th; A.save(); _menu(), 24)
 func _pickers(v: Node, keys: Array, title: String, mine: bool) -> void:
 	var l := A.label(v, Vector2.ZERO, 26, title, A.GOLD, 800); l.custom_minimum_size = Vector2(0, 36); var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 7); v.add_child(r); var all := []
 	var mark := func():
@@ -38,8 +42,10 @@ func _picked(k: String, mine: bool, mark: Callable) -> void:
 	else: foe = k
 	mark.call()
 func _go() -> void:
-	A.sound("latch", 0.6); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), arg.get("board", "")); m.auto = arg.has("auto"); await A.want(["ui/scene_stair"]); _page("ui/scene_stair"); var l := A.label(ui, get_viewport().get_visible_rect().size * 0.5, 44, "%s  vs  %s" % [A.data.heroes[me].name, A.data.heroes[foe].name], A.GOLD, 1200); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = l.position + Vector2(350, 96); ui.add_child(bar)
-	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); _clear(); add_child(m); m.finished.connect(func(_w): over = true; _leave()); m.quit.connect(_leave)
+	A.sound("latch", 0.6); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), arg.get("board", "")); m.auto = arg.has("auto")
+	if table != "": m.set_table(table); table = ""
+	await A.want(["ui/scene_stair"]); _page("ui/scene_stair"); var l := A.label(ui, get_viewport().get_visible_rect().size * 0.5, 44, "%s  vs  %s" % [A.data.heroes[me].name, A.data.heroes[foe].name], A.GOLD, 1200); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = l.position + Vector2(350, 96); ui.add_child(bar)
+	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); m.finished.connect(func(_w): over = true; _leave()); m.quit.connect(_leave)
 func _leave() -> void: m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; _menu()
 func _shots() -> void:
 	var i := 0

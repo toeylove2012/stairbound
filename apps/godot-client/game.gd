@@ -46,12 +46,13 @@ func _lane(queue: Array, left: Array) -> void:
 		var k: String = queue.pop_back()
 		if r.request(base + k + ".pic") == OK:
 			var a: Array = await r.request_completed
-			if a[1] == 200: _put(k, a[3])
+			_put(k, a[3] if a[1] == 200 else PackedByteArray())
 		left[0] -= 1
 	r.queue_free()
 func _put(k: String, b: PackedByteArray) -> void:
-	if b.is_empty(): push_warning("no picture " + k); return
+	if b.is_empty(): push_warning("no picture " + k); _pics[k] = _blank(); return
 	var i := Image.new()
+	_pics[k] = _blank() # also when the web did not deliver it: a missing picture is asked for once, not for ever
 	if i.load_webp_from_buffer(b) == OK: i.generate_mipmaps(); _pics[k] = ImageTexture.create_from_image(i)
 func art_of(d: Dictionary) -> String:
 	for k in [d.get("heroKey"), d.get("artKey")]:

@@ -3,25 +3,35 @@ extends Node2D
 # One duel. The rules (SB, made from the JavaScript engine) change the state `g` at once and leave a list of events; this scene plays that list and then compares itself with the state (`sync`).
 signal finished(winner: int)
 signal quit
+signal ready_now # everything is warm, the loading picture may go
 # the phone boards: the Heroes stand at the edge, the middle belongs to the minions
 const SLOTS := {"aldermere": [[726, 875, 93, 252], [724, 876, 675, 844]], "the_long_stair": [[723, 879, 74, 241], [724, 877, 671, 840]], "candlewick_court": [[727, 876, 65, 236], [724, 876, 689, 858]]}
 const ROW := [553.0, 364.0]; const DECK := [Vector2(1506, 584), Vector2(1506, 270)]; const POWER := [Vector2(944, 770), Vector2(944, 158)]; const TURN := 60.0; const MID := 458.0
+var practice := false # no mulligan: the table is already set
 var open_ := false; var ext := 0.0 # open_: the hand is spread out over the table; ext: how much wider than 16:9 the screen is, on each side
 var g := {}; var board := "aldermere"; var root: Node2D; var low: Node2D; var mid: Node2D; var hand_l: Node2D; var fx: Node2D; var top: CanvasLayer; var modal: Control
 var units := {}; var hand := {}; var foe_hand: Array[Sprite2D] = []; var hero := [{}, {}]; var busy := true; var auto := false; var over := false
 var end_btn: Button; var auto_btn: Button; var mana: Node2D; var timer_bar: ColorRect; var left := TURN; var shake := 0.0; var clock := 0.0
+var stage: Stage; var film := {}
 var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
 func start(me: String, foe: String, seed_ := 0, where := "") -> void:
 	board = where if where != "" else ["aldermere", "the_long_stair", "candlewick_court"][randi() % 3]
 	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2})
 	g["human1"] = false
+# the table for trying a big move: he stands there with his last skill open, the enemy has a full row
+func set_table(id: String) -> void:
+	practice = true; g["active"] = 0; g["events"] = []; g["pending"] = null
+	for s in 2: g.players[s].board.clear(); g.players[s].maxMana = 10; g.players[s].mana = 10
+	var x = SB.makeMinion(g, id, 0); x["titanUsed"] = 3; x["sick"] = false; g.players[0].board.append(x)
+	for k in ["neu_ice_colossus", "sw_haunted_armor", "sw_crimson_knight", "neu_ghoul", "sw_orc_warrior"]: g.players[1].board.append(SB.makeMinion(g, k, 1))
+	g.players[1].deck.append(SB.mk(g, id)) # his own copy, for the return match
 # every picture this match can need at once: both decks, both Heroes, the board
 func pics() -> Array:
 	var l := ["board_%s" % board, "ui/board/hero_%s_me" % board, "ui/board/hero_%s_foe" % board]
 	for p in g.players:
 		l.append(A.face(p.heroId)); l.append(A.art_of(A.data.heroes[p.heroId].power))
-		for c in p.deck + p.hand: _need(c.id, l, 0)
+		for c in p.deck + p.hand + p.board: _need(c.id, l, 0)
 	return l
 func _need(id: String, l: Array, deep: int) -> void:
 	var d = g.cards.get(id)
@@ -37,7 +47,12 @@ func _tokens(v, l: Array, deep: int) -> void:
 
 func _ready() -> void:
 	root = Node2D.new(); add_child(root); low = _layer(root); mid = _layer(root); hand_l = _layer(root); aim = Node2D.new(); aim.draw.connect(_draw_aim); root.add_child(aim); fx = _layer(root); top = CanvasLayer.new(); top.layer = 5; add_child(top)
-	_table(); get_viewport().size_changed.connect(_fit); _fit(); sync(); _mulligan()
+	_table(); get_viewport().size_changed.connect(_fit); _fit(); stage = Stage.new(); add_child(stage); stage.setup(self); sync()
+	for p in g.players: # a Colossus with a big move in this match: get it ready behind the loading picture
+		if (p.deck + p.hand + p.board).any(func(c): return Stage.knows(g.cards[c.id])): await stage.warm("samurai", [p.side])
+	ready_now.emit()
+	if practice: busy = false; sync()
+	else: _mulligan()
 func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
 func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5
 
@@ -205,7 +220,8 @@ func play() -> void:
 			"dmg": # everything that is hit at the same moment falls together
 				var all := [e]; var seen := {_key(e.ref): true}
 				while i < ev.size() and ev[i].type == "dmg" and not seen.has(_key(ev[i].ref)): seen[_key(ev[i].ref)] = true; all.append(ev[i]); i += 1
-				await _damage(all)
+				if film.is_empty(): await _damage(all)
+				else: await _film(all, ev, i)
 			"attack": await _lunge(e)
 			"heal":
 				if e.amt > 0:
@@ -245,7 +261,10 @@ func play() -> void:
 					_to(u, "scale", Vector2.ZERO, 0.25).tween_callback(u.queue_free)
 					await wait(0.25)
 			"secret": await _reveal(e.id, e.side, 1.0, A.L("TRAP!", "กับดัก!")); cast = {"from": SB.R(e.side), "d": g.cards[e.id]}
-			"titan": cast = {"from": {"side": e.side, "kind": "minion", "uid": e.uid}, "d": g.cards[e.id]}; await _banner(str(g.cards[e.id].titan[e.k].name), 0.7)
+			"titan":
+				var sk: Dictionary = g.cards[e.id].titan[e.k]; cast = {"from": {"side": e.side, "kind": "minion", "uid": e.uid}, "d": g.cards[e.id]}
+				if Stage.FILMS.has(sk.get("film", "")): film = {"film": sk.film, "side": e.side, "uid": e.uid, "name": sk.name}
+				await _banner(str(sk.name), 0.7 if film.is_empty() else 0.35)
 			"questdone": await _banner(A.L("QUEST COMPLETE", "เควสต์สำเร็จ"), 0.7)
 			"jobchange": await A.want([A.face(e.to), A.art_of(A.data.heroes[e.to].power)]); A.sound("fanfare_win", 0.7); _burst(hero[e.side].home, A.GOLD, 50); _face(e.side, e.to); _power(e.side); await _banner(A.L("JOB CHANGE: ", "เปลี่ยนอาชีพ: ") + str(A.data.heroes[e.to].name), 1.0)
 			"phase2": A.sound("quake", 1.0); shake = 0.9; await _banner(str(A.data.heroes[g.players[1].heroId].get("p2Name", "PHASE 2")), 1.1)
@@ -269,6 +288,13 @@ func play() -> void:
 			"reborn": _word(e.merged({"kind": "minion"}), A.L("Reborn", "คืนชีพ"), Color("ffd35a"))
 	sync()
 	if SB.T(g.over) and not over: over = true; await _finish()
+# the big move of this action: everything that is hit by it is hit at one moment of the move
+func _film(all: Array, ev: Array, i: int) -> void:
+	var f := film; film = {}; var dies := {}; var me: int = f.side
+	for k in range(i, ev.size()):
+		if ev[k].type == "die":
+			dies[ev[k].uid] = true
+	await stage.play(f.film, me, f.uid, dies, func(): cast = {}; _damage(all, true))
 func _key(r) -> String: return "h%d" % r.side if r.kind == "hero" else "m%d" % r.uid
 func _hp(r, n: int) -> void:
 	if r.kind == "hero": hero[r.side].hp.text = str(maxi(0, n))
@@ -277,7 +303,7 @@ func _state(r) -> void:
 	var m = _m(r.uid) if r.kind == "minion" else null
 	if m and units.has(r.uid):
 		units[r.uid].show_state(m)
-func _damage(all: Array) -> void:
+func _damage(all: Array, quiet := false) -> void:
 	if not cast.is_empty(): # a spell flies from whoever cast it
 		var d: Dictionary = cast.d; var c: Color = A.ELEM.get(d.get("elem", ""), Color("ffd9a0")); var from := pos(cast.from); var t := 0.0
 		for e in all: t = maxf(t, _bolt(from, pos(e.ref), c))
@@ -287,6 +313,7 @@ func _damage(all: Array) -> void:
 		var at := pos(e.ref); most = maxi(most, e.amt); _number(at, "-%d" % e.amt, Color("ffcf5a") if SB.T(e.get("weak")) else Color("ff5a48"), 1.0 + minf(0.6, e.amt * 0.05)); _hp(e.ref, e.hp); _burst(at, A.ELEM.get(cast.get("d", {}).get("elem", ""), Color("ffb06a")) if not cast.is_empty() else Color("ffd9a0"), 10 + mini(30, e.amt * 4))
 		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt)
 		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85, 0.0, 0.28); _knock(u, u.home, e.amt)
+	if quiet: return
 	A.sound("slam" if most >= 6 else "clash" if cast.is_empty() else "thud", clampf(0.55 + most * 0.06, 0.0, 1.1)); shake = maxf(shake, minf(1.0, most * 0.11)); await wait(0.24 if most < 6 else 0.36)
 func _knock(n: Node2D, home: Vector2, amt: int) -> void: var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized() * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func _lunge(e: Dictionary) -> void:
@@ -300,7 +327,9 @@ func _die(ev: Array, i: int) -> void:
 	while i < ev.size() and ev[i].type == "die":
 		var u: Unit = units.get(ev[i].uid); i += 1
 		if u == null: continue
-		units.erase(u.uid); u.dead = true; var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
+		units.erase(u.uid); u.dead = true
+		if u.has_meta("gone"): u.queue_free(); continue
+		var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
 		u.back.visible = false; u.over.visible = false; _burst(u.home, Color("ff8a3a"), 16)
 	await wait(0.34); _row(0); _row(1); await wait(0.1)
 func _played(e: Dictionary) -> void:
@@ -399,6 +428,9 @@ func _process(dt: float) -> void:
 		if left <= 0.0: _end_turn()
 	else: timer_bar.visible = false
 func _unhandled_input(e: InputEvent) -> void:
+	if stage and stage.on:
+		if e is InputEventMouseButton and e.pressed: stage.tap()
+		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed: _down(e.position - root.position)
 		else: _up(e.position - root.position)
