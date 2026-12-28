@@ -7,7 +7,9 @@ import { cardKeywords, kwOf } from '../../apps/web-client/src/classic/keywords.j
 import { keepWords, TERMS } from '../../apps/web-client/src/classic/cardText.js';
 setLangRaw('th');
 const cut = (t) => keepWords(t).replace(/<wbr>/g, '\u200b').replace(/<\/?nobr>/g, ''); // a line may end at a space or at a U+200B, never inside a word (A.wrap)
-const rows = (t) => t.replace(/(\S) (<b>[^<>:]{2,24}:<\/b>)/g, '$1<br>$2').replace(/(<b>[^<>:]{2,24}<\/b>) (?=<b>[^<>:]{2,24}<\/b>)/g, '$1, '); // "Combo:" begins a line of its own, keywords stand apart
+const rows = (t) => t.replace(/(<b>[^<>:]{2,24}<\/b>)[ \u2002](?=<b>[^<>:]{2,24}<\/b>)/g, '$1, ').replace(/(\S)[ \u2002](<b>[^<>:]{2,24}:<\/b>)/g, '$1<br>$2') // "Combo:" begins a line of its own, keywords stand apart
+  .replace(/\u2002/g, t.replace(/<[^>]+>/g, '').length < 80 ? '<br>' : ' ') // so does a new sentence, if there is room
+  .replace(/(\d(?:<\/b>)?) (?=แทน|(?:<b>)?(?:Crowns|Coins?)\b)/g, '$1\u00a0').replace(/(เกราะ|โจมตี|พลังเวท|ดาเมจ[ก-๙]*) (?=(?:<b>)?\+?\d)/g, '$1\u00a0'); // a number stays with its word
 const th = (o) => cut(rows(o.textTH || (o.text ? thCardText(o.text) : '')));
 const log = LOGR.flatMap(([rx, to]) => {
   if (typeof to === 'string') return [[rx.source, to]];
