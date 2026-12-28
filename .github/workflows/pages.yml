@@ -27,12 +27,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm sim:verify
       - run: pnpm test
-      - run: pnpm build:client
+      - name: Godot client for the web # the Godot game is what goes online
+        env:
+          V: 4.5-stable
+        run: |
+          pip install pillow
+          mkdir -p ~/g ~/.local/share/godot/export_templates/4.5.stable site
+          curl -fsSL -o ~/g/godot.zip "https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_linux.x86_64.zip"
+          curl -fsSL -o ~/g/t.zip "https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz"
+          unzip -q ~/g/godot.zip -d ~/g
+          unzip -qj ~/g/t.zip templates/version.txt templates/web_nothreads_release.zip -d ~/.local/share/godot/export_templates/4.5.stable
+          python3 tools/godot-engine/build_client.py --pics
+          cd apps/godot-client
+          ~/g/Godot_v${V}_linux.x86_64 --headless --path . --import || true
+          ~/g/Godot_v${V}_linux.x86_64 --headless --path . --export-release Web "$GITHUB_WORKSPACE/site/index.html" 2>&1 | tee ~/g/log.txt
+          ! grep -E "SCRIPT ERROR|Parse Error" ~/g/log.txt
+          cp -r pics "$GITHUB_WORKSPACE/site/pics"
+          test -s "$GITHUB_WORKSPACE/site/index.pck" && du -sh "$GITHUB_WORKSPACE/site"
       - uses: actions/configure-pages@v6
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: apps/web-client/dist
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v5

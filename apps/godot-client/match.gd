@@ -23,8 +23,8 @@ func start(me: String, foe: String, seed_ := 0, where := "") -> void:
 func set_table(id: String) -> void:
 	practice = true; g["active"] = 0; g["events"] = []; g["pending"] = null
 	for s in 2: g.players[s].board.clear(); g.players[s].maxMana = 10; g.players[s].mana = 10
-	if g.cards[id].type == "minion": var x = SB.makeMinion(g, id, 0); x["titanUsed"] = 3; x["sick"] = false; g.players[0].board.append(x)
-	else: g.players[0].hand.push_front(SB.mk(g, id)); g.players[0].board.append(SB.makeMinion(g, "sw_orc_warrior", 0))
+	if g.cards[id].type == "minion" and not Stage.CARDS.has(id): var x = SB.makeMinion(g, id, 0); x["titanUsed"] = 3; x["sick"] = false; g.players[0].board.append(x)
+	else: g.players[0].hand.push_front(SB.mk(g, id)); g.players[0].board.append(SB.makeMinion(g, "sw_orc_warrior", 0)); g.players[0]["memory"] = int(g.cards[id].get("memory", 0)); g.players[1]["memory"] = g.players[0].memory
 	for k in ["neu_ice_colossus", "sw_haunted_armor", "sw_crimson_knight", "neu_ghoul", "sw_orc_warrior"]: g.players[1].board.append(SB.makeMinion(g, k, 1))
 	g.players[1].deck.append(SB.mk(g, id)) # his own copy, for the return match
 # every picture this match can need at once: both decks, both Heroes, the board
@@ -223,6 +223,8 @@ func play() -> void:
 	busy = true; hot = {}; _ready_marks(); var ev: Array = g.events; g["events"] = []; cast = {}; var i := 0
 	while i < ev.size():
 		var e: Dictionary = ev[i]; i += 1
+		if not film.is_empty() and film.film in Stage.FROST and e.type in ["domain", "freeze", "dmg"]:
+			await _frost_film(ev, i - 1); e = ev[i - 1] if i <= ev.size() else {"type": ""}
 		match e.type:
 			"dmg": # everything that is hit at the same moment falls together
 				var all := [e]; var seen := {_key(e.ref): true}
@@ -259,6 +261,7 @@ func play() -> void:
 			"power": cast = {"from": SB.R(e.side), "d": SB.heroPower(g, e.side)}; A.sound("charge", 0.6); var pn: Node2D = hero[e.side].power; pn.scale = Vector2.ONE * 1.3; _to(pn, "scale", Vector2.ONE, 0.3, Tween.TRANS_BACK); await wait(0.2)
 			"summon":
 				var m = _m(e.uid)
+				if not film.is_empty() and film.uid < 0: film.uid = e.uid
 				if m == null: m = SB.makeMinion({"uid": e.uid, "cards": g.cards}, e.id, e.side); m["uid"] = e.uid
 				if not units.has(e.uid):
 					var a := A.art_of(g.cards[e.id])
@@ -309,13 +312,32 @@ func _film(all: Array, ev: Array, i: int) -> void:
 	for k in range(i, ev.size()):
 		if ev[k].type == "die":
 			dies[ev[k].uid] = true
+	if f.film in Stage.MANY: # every bolt on its own, also when it strikes the same one again
+		var k := i
+		while k < ev.size() and ev[k].type in ["dmg", "die"]:
+			if ev[k].type == "dmg": all.append(ev[k]); ev.remove_at(k)
+			else: k += 1
+		await stage.play(f.film, me, f.uid, dies, func(n: int): cast = {}; _damage([all[n]], true), all.map(func(e): return e.ref))
+		return
 	var rest := all.duplicate()
 	await stage.play(f.film, me, f.uid, dies, func(u, last := true):
 		cast = {}; var now := rest.filter(func(e): return u != null and e.ref.kind == "minion" and e.ref.uid == u.uid)
 		if last: now = rest.duplicate()
 		for e in now: rest.erase(e)
-		if now.size(): _damage(now, true))
+		if now.size(): _damage(now, true), all.map(func(e): return e.ref))
 	if rest.size(): _damage(rest, true)
+# a move that freezes: all that freezes or hurts in this action happens at its one moment
+func _frost_film(ev: Array, i: int) -> void:
+	var f := film; film = {}; var all := []; var ice := []; var dies := {}; var k := i
+	while k < ev.size() and not ev[k].type in ["play", "turn"]:
+		if ev[k].type == "die": dies[ev[k].uid] = true
+		if ev[k].type == "dmg": all.append(ev[k]); ev.remove_at(k)
+		elif ev[k].type == "freeze": ice.append(ev[k]); ev.remove_at(k)
+		else: k += 1
+	await stage.play(f.film, f.side, f.uid, dies, func(_u, _last := true):
+		cast = {}
+		for e in ice: _word(e.ref, A.L("Frozen", "แช่แข็ง"), Color("9fe0ff")); _state(e.ref)
+		if all.size(): _damage(all, true), all.map(func(e): return e.ref))
 func _key(r) -> String: return "h%d" % r.side if r.kind == "hero" else "m%d" % r.uid
 func _hp(r, n: int) -> void:
 	if r.kind == "hero": hero[r.side].hp.text = str(maxi(0, n))
@@ -394,7 +416,7 @@ func _played(e: Dictionary) -> void:
 		foe_hand_out()
 		await _reveal(e.id, 1, 0.95)
 	elif d.type != "minion": A.sound("card_brush", 0.9); await _reveal(e.id, 0, 0.3)
-	if Stage.CARDS.has(e.id): film = {"film": Stage.CARDS[e.id], "side": e.side, "uid": -1, "name": d.name}
+	if Stage.made_for(e.id): film = {"film": Stage.CARDS[e.id], "side": e.side, "uid": e.get("uid", -1), "name": d.name}
 	if d.type == "spell" or d.get("battlecry"): cast = {"from": SB.R(e.side), "d": d}
 func foe_hand_out() -> void:
 	if foe_hand.size():

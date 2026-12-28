@@ -1,18 +1,21 @@
 """Fills apps/godot-client from the parts that both clients share: the rules (js2gd.mjs), the card data, the card pictures.
    python3 tools/godot-engine/build_client.py          needs Pillow and node. The pictures go to pics/ (not in git) as small WebP files named .pic,
+   with --pics only the pictures: rules and data are in git (this is what the deploy does)
    because Godot must not import them: a phone unpacks only the ones a match needs, the web version fetches them one by one."""
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); OUT = ROOT + '/apps/godot-client'; PUB = ROOT + '/apps/web-client/public'; D = ROOT + '/packages/shared-data/src/'
-subprocess.run(['node', ROOT + '/tools/godot-engine/js2gd.mjs', OUT + '/rules/sb.gd'], check=True)
+PICS = '--pics' in sys.argv
+if not PICS: subprocess.run(['node', ROOT + '/tools/godot-engine/js2gd.mjs', OUT + '/rules/sb.gd'], check=True)
 j = lambda n: json.load(open(D + n, encoding='utf8')); h, q, m = j('heroes.json'), j('quests.json'), j('assets-manifest.json')
 key = lambda p: p[len('/assets/'):].rsplit('.', 1)[0]
 arts = {k: key(v) for k, v in m['CARD_ARTS'].items()}; faces = {k: key(v) for k, v in m['PORTRAITS'].items()}
-rar = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/packages/shared-data/src/index.js').then((m) => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.CARDS).map(([k, c]) => [k, m.getCardRarity(c)])))))"], check=True, capture_output=True, text=True).stdout)
-melee = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/apps/web-client/src/classic/melee.js').then((m) => console.log(JSON.stringify(m.MELEE)))"], check=True, capture_output=True, text=True).stdout) # what a minion strikes with, from its picture
-json.dump({'rarity': rar, 'melee': melee, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
-          open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+if not PICS:
+    rar = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/packages/shared-data/src/index.js').then((m) => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.CARDS).map(([k, c]) => [k, m.getCardRarity(c)])))))"], check=True, capture_output=True, text=True).stdout)
+    melee = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/apps/web-client/src/classic/melee.js').then((m) => console.log(JSON.stringify(m.MELEE)))"], check=True, capture_output=True, text=True).stdout) # what a minion strikes with, from its picture
+    json.dump({'rarity': rar, 'melee': melee, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
+              open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
 for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
     want[f'board_{b}'] = (2100, 86)

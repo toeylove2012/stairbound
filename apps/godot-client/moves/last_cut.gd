@@ -21,7 +21,6 @@ const Z := 0.16 # the block lies a little towards us, the Hero stays in sight
 var target := 1
 var slices := []
 var knife: Node3D
-var hero_px := Vector2(800, 174)
 
 func build() -> void:
 	length = 7.15; damage = 6; warm_at = [0.8, 1.2, 2.5, 3.13, 4.6, 4.9, 5.8]; hold_at = HOLD; wait = 2.4; _halves(); _tap_ring()

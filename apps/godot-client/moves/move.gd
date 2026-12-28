@@ -37,6 +37,7 @@ var wait := 2.6
 var held := 0.0
 var waiting := false
 var clicked := false
+var pics := [] # moments worth a look (for the test)
 var warm_at := [] # moments that use every shader once
 
 func setup(c: Camera3D, n: Texture2D, floor_shader: String) -> void:
@@ -49,7 +50,7 @@ func _halves() -> void:
 		var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1.80, 2.30); m.mesh = q; m.material_override = _mat("half", "half%d" % i); m.visible = false; m.extra_cull_margin = 20.0; (m.material_override as ShaderMaterial).render_priority = 2; add_child(m); halves.append(m)
 		_put("half%d" % i, "side", 1.0 if i % 2 else -1.0); _put("half%d" % i, "size", q.size); _put("half%d" % i, "rect", Vector4((i / 2) / 4.0, 0, 0.25, 1))
 func take(list: Array, pic: Texture2D) -> void:
-	victims = list; cards = pic
+	victims = list; cards = pic; _place(list)
 	for i in halves.size(): _put("half%d" % i, "pic", pic)
 # where a card lies on the table: exactly over its flat self, and how large it is there
 func _flat(px: Vector2) -> Transform3D:
@@ -89,6 +90,7 @@ func _flames(key: String, n: int, mode: int, f: Callable, on_pan := false) -> vo
 	var m := _mat("flame_body" if mode > 0 else "flame", key); m.set_shader_parameter("mode", mode); m.render_priority = mode
 	((mats["pan"] as Node) if on_pan else self as Node).add_child(_many(key, n, _quad(true), m, f))
 
+func _wicks(key: String, n: int, f: Callable) -> void: var m := _mat("wick", key); m.render_priority = 5; add_child(_many(key, n, _quad(true), m, f))
 func _embers(key: String, n: int, loop: bool) -> void:
 	var m := _mat("ember", key); m.set_shader_parameter("loop", loop); m.render_priority = 4
 	add_child(_many(key, n, _quad(false), m, func(_i: int, r: RandomNumberGenerator) -> Array:
@@ -125,4 +127,50 @@ func _once(at: float, id: String, f: Callable) -> void:
 func _put(k: String, n: String, v: Variant) -> void: (mats[k] as ShaderMaterial).set_shader_parameter(n, v)
 static func _e(a: float, b: float, x: float) -> float: return smoothstep(a, b, x)
 
-func rest() -> void: t = -1.0; visible = false; light = 0.0; dark = 0.0; carry = false; nudge = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]; back.set_shader_parameter("cut", false); back.set_shader_parameter("grey", 0.0); floor_mat.set_shader_parameter("dim", 0.0); floor_mat.set_shader_parameter("plate", 0.0); cam.fov = cam.get_meta("fov")
+# ---------- shared tools of the moves written from here on ----------
+var row_y := 364.0 # the stage line on which the enemies stand; rz: the same on the floor
+var hero_px := Vector2(800, 174)
+var from_px := Vector2(800, 640) # where it comes from: the minion that arrives, or the Hero who casts
+var side_ := 0 # who casts: 0 is below, 1 is above
+var rz := 0.0
+var cell := 1 # which part of the picture is the one target (3: the Hero)
+var shots := [] # where every single bolt goes, in stage pixels
+var bites := true # false: this time nobody is hurt, they are only frozen
+func toward() -> float: return 1.0 if side_ == 0 else -1.0 # from the enemies back to the caster, along z
+func holds_hero() -> bool: return cell == 3 and carry
+func _solid(key: String, k: Kit, parent: Node = null, kv := {}) -> MeshInstance3D:
+	var m := MeshInstance3D.new(); m.mesh = k.done(); m.material_override = mats[key] if mats.has(key) else _mat("solid", key); (parent if parent else self as Node).add_child(m)
+	for q in kv: _put(key, q, kv[q])
+	return m
+func _thing(file: String, key: String, mesh: Mesh, pri := 0) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = mesh; m.material_override = _mat(file, key); mats[key].render_priority = pri; m.extra_cull_margin = 50.0; add_child(m); mats[key + "_node"] = m; return m
+func _glow(key: String, pri := 5) -> MeshInstance3D: return _thing("ring", key, QuadMesh.new(), pri)
+func _shine(key: String, at: Vector3, size: float, tint: Vector3, amount: float) -> void: var n: Node3D = mats[key + "_node"]; n.visible = amount > 0.004; n.position = at; n.scale = Vector3.ONE * maxf(size, 0.001); _put(key, "tint", tint); _put(key, "amount", amount)
+func _line(key: String, segs := 1, pri := 6) -> MeshInstance3D: var q := PlaneMesh.new(); q.subdivide_width = segs - 1; return _thing("line", key, q, pri)
+func _draw_line(key: String, a: Vector3, b: Vector3, w: float, tint: Vector3, kv := {}) -> void:
+	(mats[key + "_node"] as Node3D).visible = w > 0.0005 and tint.length_squared() > 0.00001; _put(key, "a", a); _put(key, "b", b); _put(key, "w", w); _put(key, "tint", tint); _put(key, "t", t + held)
+	for q in kv: _put(key, q, kv[q])
+func _floor(kv: Dictionary) -> void:
+	for q in kv: floor_mat.set_shader_parameter(q, kv[q])
+func _all(keys: Array, kv: Dictionary) -> void:
+	for k in keys:
+		for q in kv: _put(k, q, kv[q])
+func _spark(key: String, born: float, at: Vector3, heat_: float, force: float, amount := 1.0) -> void:
+	var n: Node3D = mats[key + "_node"]; n.visible = t >= born and t < born + 2.4; n.position = at; _put(key, "t", t); _put(key, "born", born); _put(key, "heat", heat_); _put(key, "force", force); _put(key, "amount", amount)
+# the enemies' own cards while the move holds them. `f` gives for card i (its place F) where it is now; whatever has died there burns away
+func _cards(from: float, to: float, f: Callable, one := false) -> void:
+	carry = t >= from and t < to and victims.size() > 0
+	for i in 3:
+		var q: MeshInstance3D = halves[i * 2]; (halves[i * 2 + 1] as Node3D).visible = false; var there: bool = i < victims.size() and victims[i].there and (not one or i == 1)
+		q.visible = there and (carry or (victims[i].dies and t >= to and t < to + 0.75))
+		if q.visible: var F := _flat(victims[i].px); q.transform = f.call(i, F) if carry else F; _put("half%d" % (i * 2), "side", 0.0); _put("half%d" % (i * 2), "t", t + held); _put("half%d" % (i * 2), "burn", _e(to + 0.10, to + 0.72, t) * float(victims[i].dies))
+func _paint(i: int, kv: Dictionary) -> void:
+	for q in kv: _put("half%d" % (i * 2), q, kv[q])
+func _place(list: Array) -> void: # before the first picture: where they stand this time
+	rz = ground(Vector2(800, row_y)).z
+	if list.size() > 1 and list[1].there: rz = ground(list[1].px).z
+	_put("half2", "rect", Vector4(cell / 4.0, 0, 0.25, 1))
+static func _mix(a: Transform3D, b: Transform3D, u: float, h := 0.0) -> Transform3D: return Transform3D(Basis(a.basis.get_rotation_quaternion().slerp(b.basis.get_rotation_quaternion(), u)) * Basis.from_scale(a.basis.get_scale().lerp(b.basis.get_scale(), u)), a.origin.lerp(b.origin, u) + Vector3(0, h * 4.0 * u * (1.0 - u), 0))
+static func _back(u: float, k := 1.7) -> float: u = clampf(u, 0.0, 1.0) - 1.0; return u * u * ((k + 1.0) * u + k) + 1.0 # runs a little too far and comes back
+func _pull(a: float, b: float) -> float: return _e(a, a + 0.5, t) * (1.0 - _e(b, b + 0.4, t))
+
+func rest() -> void: t = -1.0; visible = false; light = 0.0; dark = 0.0; carry = false; nudge = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]; back.set_shader_parameter("cut", false); back.set_shader_parameter("kal", 0.0); back.set_shader_parameter("grey", 0.0); floor_mat.set_shader_parameter("dim", 0.0); floor_mat.set_shader_parameter("plate", 0.0); cam.fov = cam.get_meta("fov")
