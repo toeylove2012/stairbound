@@ -12,6 +12,8 @@ func _enter_tree() -> void:
 	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false)
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
+	for f in ResourceLoader.list_directory("res://sfx/"):
+		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for i in 18: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
 func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.save("user://settings.cfg")
 func L(en: String, thai: String) -> String: return thai if th else en
