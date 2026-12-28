@@ -131,7 +131,9 @@
   "ow_orc_veteran.png": "/assets/ow/orc_veteran.webp",
   "ow_ghoul.png": "/assets/ow/ghoul.webp",
   "ow_ice_colossus.png": "/assets/ow/ice_colossus.webp",
-  "ow_chimera.png": "/assets/ow/chimera.webp"
+  "ow_chimera.png": "/assets/ow/chimera.webp",
+  "ow_paper_charm_girl.png": "/assets/ow/paper_charm_girl_v2.webp",
+  "ow_paper_charm_boy.png": "/assets/ow/paper_charm_boy_v2.webp"
  },
  "keepOld": {},
  "only": {}

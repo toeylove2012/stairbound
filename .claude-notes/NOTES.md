@@ -100,3 +100,14 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - 28 Dec 18:34, the owner: "call it just พิษ; short, easy, explain it". DONE: Poisonous = พิษ everywhere; every keyword definition rewritten to one short thought (EN + TH, keywords.js / i18n_data.js), Thai names without the English in brackets. The Godot client explains the words of a card beside it (`CardFace.words_of / notes`): minion tapped, card read in the hand, press. Picture for checking: `-- --table=<card> --th --peek=m|h [--i=0]`.
   - The Alchemist's power said "Poison damage" though it kills nobody: now plain damage.
   - Thai cards: "Combo:", "Arrival:" ... begin a line of their own, keywords are separated by a comma; damage is always "ทำดาเมจ N".
+- 28 Dec 18:45, the owner: "remember Gemini at 19:00, and check well, play it too". PLAYED BY HAND (test/remote.gd: `-- --remote=/dir`, orders in /dir/do: tap, drag, wait, shot; a save of its own). Found although all tests were green, all fixed:
+  - Changing cards at the start: the chosen card was not marked (a lambda had caught the old, empty array). The 1x/2x/3x button did nothing at all (a lambda used a variable that got its value later): lasting test in godot-thai.test.mjs.
+  - A slanting drag from the left of the hand picked up the neighbour. Now a level movement reads along the hand, any other one means the card it began on.
+  - Nothing told why something was refused: `_say / _why / _why_not` in match.gd (not enough mana, Taunt first, asleep, frozen, not your turn ...).
+  - A Job Card named the new Hero Power but not what it does. Seven cards in the hand covered the name of the Hero Power.
+  - Card text with four lines ran under the plate with the kind of card (TEXT_H 146).
+- Gemini read all 400 Thai texts (36 remarks, nearly all right): Mimic and Grab and Run COPY, they do not steal; tokens are called by their English names as on the board; "ค่าร่าย" everywhere (never ค่ามานา); มินเนี่ยน...ทุกตัว.
+- Acid Flask Volley said "4+VIT/Armor" (VIT does not exist here): now "4-9, more to a tougher enemy", which is what the rule does.
+- Paper-Charm Girl/Boy redrawn as real folded paper (the only two chibi pictures left).
+- Music from Gemini: victory and defeat in (played once, not looped); boss theme too. Nobody has judged them by ear.
+- Before a release run the web phone check here: `ESBUILD=/opt/npm-tools/node_modules/esbuild/lib/main.js node apps/web-client/qa/build-test.mjs /tmp/site`, serve on 8811, `PLAYWRIGHT=<python playwright>/driver/package/index.mjs node apps/web-client/qa/mobile-qa.mjs`.

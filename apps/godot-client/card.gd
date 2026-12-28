@@ -4,7 +4,7 @@ extends Control
 const SIZE := Vector2(453, 720)
 const FRAME_V2 := ["merchant", "gunslinger", "striker", "ninja", "grave_conductor", "clockwright"] # tools/tint_frames.py
 const TEXT_W := 306.0
-const TEXT_H := 162.0
+const TEXT_H := 146.0
 const TRIBE_TH := {"Minion": "มินเนี่ยน", "Spell": "เวทมนตร์", "Secret": "กับดักลับ", "Weapon": "อาวุธ", "Location": "สถานที่", "Job Card": "การ์ดอาชีพ", "Job Quest": "เควสต์อาชีพ"}
 const GEMS := {"common": Color("e8eef4"), "rare": Color("2f8dff"), "epic": Color("b23df0"), "legend": Color("ff9c1a")}
 var id := ""; var uid := -1; var d := {}; var glow: Panel; var cost_l: Label; var _name := ""; var _fs := 34
@@ -23,7 +23,7 @@ func _build(inst: Dictionary) -> void:
 	while _fs > 18 and (A.fold(cut, tw, _fs).size() * (A.bold.get_height(_fs) - 1.0) > TEXT_H or cut.any(func(q): return q != null and q[2] * _fs > tw * 100.0)): _fs -= 1
 	var t := "\n".join(A.fold(cut, tw, _fs))
 	var r := RichTextLabel.new(); r.bbcode_enabled = true; r.scroll_active = false; r.fit_content = false; r.mouse_filter = MOUSE_FILTER_IGNORE; r.add_theme_font_override("normal_font", A.body); r.add_theme_font_override("bold_font", A.bold); r.add_theme_font_size_override("normal_font_size", _fs); r.add_theme_font_size_override("bold_font_size", _fs); r.add_theme_color_override("default_color", A.INK); r.add_theme_constant_override("line_separation", -1)
-	r.text = "[center]" + t.replace("[b]", "[b][color=#6e1606]").replace("[/b]", "[/color][/b]") + "[/center]"; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(226.5 - 190, 486); r.size = Vector2(380, 154); add_child(r)
+	r.text = "[center]" + t.replace("[b]", "[b][color=#6e1606]").replace("[/b]", "[/color][/b]") + "[/center]"; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(226.5 - 190, 483); r.size = Vector2(380, 154); add_child(r)
 	A.label(self, Vector2(226, 666), 28, kind(d), A.GOLD, 200)
 	_tex(load("res://art/badge_mana.webp"), Rect2(-18, -4, 104, 118)); cost_l = A.label(self, Vector2(34, 54), 62, str(int(d.get("cost", 0))), Color.WHITE, 130)
 	var a: int = d.get("atk", 0) + inst.get("bonusAtk", 0) + inst.get("atkBuff", 0); var h: int = d.get("hp", d.get("durability", 2)) + inst.get("bonusDur", 0) + inst.get("hpBuff", 0)

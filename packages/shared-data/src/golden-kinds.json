@@ -137,7 +137,6 @@
  "goat_king.webp": "mist",
  "horned_stalker.webp": "dust",
  "lady_of_foxfires.webp": "fire",
- "paper_charm_girl.webp": "dust",
  "porcelain_violinist.webp": "mist",
  "sir_aldous_lord_knight.webp": "mist",
  "snare_ghoul.webp": "ice",
@@ -202,7 +201,6 @@
  "loud_insult.webp": "blood",
  "marked_shot.webp": "dust",
  "medusa.webp": "venom",
- "paper_charm_boy.webp": "dust",
  "price_on_your_head.webp": "dust",
  "puddle_step.webp": "star",
  "quiet_focus.webp": "blood",
@@ -496,5 +494,7 @@
  "kobold_archer.webp": "fire",
  "orc_veteran.webp": "fire",
  "turn_back_the_clock.webp": "mist",
- "yesterday_restored.webp": "dust"
+ "yesterday_restored.webp": "dust",
+ "paper_charm_boy_v2.webp": "dust",
+ "paper_charm_girl_v2.webp": "dust"
 }

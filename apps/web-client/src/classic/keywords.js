@@ -68,7 +68,7 @@ const KW_TH_EXTRA = {
   pierce: ['ทะลวง', 'ทะลุเกราะและโล่คุ้มภัย'],
   frostTouch: ['สัมผัสน้ำแข็ง', 'มินเนี่ยนที่โดนดาเมจจากตัวนี้ ถูกแช่แข็ง'],
   passive: ['ติดตัว', 'ทำงานเองตลอดที่อยู่บนสนาม'],
-  mark: ['บันทึก', 'จำไว้ตลอดแมตช์: Cobalt + Ruby ทำให้ปริซึมแรงขึ้น, Dice + Slice ทำให้ฟลอมเบ้แรงขึ้น'],
+  mark: ['บันทึก', 'จำไว้ตลอดแมตช์: Cobalt + Ruby ทำให้ White Light Prism แรงขึ้น, Dice + Slice ทำให้ Flambe for Everyone แรงขึ้น'],
 };
 export const kwOf = (k, th = isTH()) => (th ? KW_TH_EXTRA[k] || TH_KEYWORDS[k] || KW_EN[k] : KW_EN[k]); // [name, definition]
 export const kwTip = (k, struck) => { const p = kwOf(k); return p ? `<div${struck ? ' class="kw-struck"' : ''}>${signImg(k)}<b>${p[0]}</b>: ${p[1]}</div>` : ''; };
