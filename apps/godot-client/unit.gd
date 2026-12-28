@@ -7,18 +7,43 @@ static func make(m: Dictionary, cards: Dictionary) -> Unit: var u := Unit.new();
 func _mat(n: Sprite2D, oval: bool) -> void:
 	if shader == null: shader = load("res://shaders/card.gdshader")
 	var m := ShaderMaterial.new(); m.shader = shader; m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("oval", oval); var t := n.texture.get_size(); var k := 0.94; m.set_shader_parameter("crop", Vector2(k * minf(1.0, t.y * 103.0 / 142.0 / t.x), k)); m.set_shader_parameter("mid", Vector2(0.5, 0.5)); n.material = m; mats.append(m)
+const K := 1.1 # how big a minion stands on the table; the frame is painted 134 x 168
+var body_: Node2D; var rings := {}; var charms: Node2D
+# the painted signs of the web game (assets/ui/state and charms), in the same order from back to front
+const RINGS := [["taunt", "taunt", Vector2(158, 184)], ["reborn", "reborn_veins", Vector2(170, 198)], ["stealth", "stealth", Vector2(158, 182)], ["elusive", "elusive", Vector2(158, 182)], ["bleed", "bleed", Vector2(158, 182)], ["shield", "shield", Vector2(158, 182)], ["frozen", "frozen", Vector2(158, 182)], ["silenced", "silenced", Vector2(158, 182)]]
 func _build(m: Dictionary) -> void:
-	back = Node2D.new(); back.draw.connect(_draw_back); add_child(back)
-	var sh := A.sprite(load("res://art/frame.webp"), Vector2(5, 9), Vector2(140, 175), self); sh.modulate = Color(0, 0, 0, 0.42)
-	_mat(A.sprite(A.pic(A.art_of(d)), Vector2(0, 2), Vector2(103, 142), self), true)
-	_mat(A.sprite(load("res://art/frame_legend.webp" if CardFace.rarity(d, id) == "legend" else "res://art/frame.webp"), Vector2.ZERO, Vector2(134, 168), self), false)
-	over = Node2D.new(); over.draw.connect(_draw_over); add_child(over)
-	if not SB.T(m.get("isLocation")): A.sprite(load("res://art/mf_atk.webp"), Vector2(-46, 64), Vector2(50, 50), self); atk_l = A.label(self, Vector2(-45, 62), 25, "", Color.WHITE, 90)
-	A.sprite(load("res://art/badge_dur.webp" if SB.T(m.get("isLocation")) else "res://art/mf_hp.webp"), Vector2(47, 64), Vector2(43, 48), self); hp_l = A.label(self, Vector2(47, 62), 25, "", Color.WHITE, 90); show_state(m)
+	var loc: bool = SB.T(m.get("isLocation")); body_ = Node2D.new(); body_.scale = Vector2.ONE * K; add_child(body_); back = Node2D.new(); back.draw.connect(_draw_back); body_.add_child(back)
+	var fr: Texture2D = load("res://art/location_frame.webp" if loc else "res://art/frame_legend.webp" if CardFace.rarity(d, id) == "legend" else "res://art/frame.webp")
+	var sh := A.sprite(fr, Vector2(5, 10), Vector2(138, 173), body_); sh.modulate = Color(0, 0, 0, 0.5); _ring("taunt", body_)
+	_mat(A.sprite(A.pic(A.art_of(d)), Vector2(0, 2 if not loc else 6), Vector2(103, 142) if not loc else Vector2(96, 138), body_), not loc); _mat(A.sprite(fr, Vector2.ZERO, Vector2(134, 168), body_), false)
+	if loc: mats[0].set_shader_parameter("oval", false); var sp := body_.get_child(-2) as Sprite2D; var t := sp.texture.get_size(); var w := t.y * 96.0 / 138.0; sp.region_enabled = true; sp.region_rect = Rect2((t.x - w) * 0.5, 0, w, t.y); sp.scale = Vector2(96.0 / w, 138.0 / t.y)
+	for k in RINGS:
+		if k[0] != "taunt":
+			_ring(k[0], body_)
+	over = Node2D.new(); over.draw.connect(_draw_over); body_.add_child(over); charms = Node2D.new(); body_.add_child(charms)
+	if not loc: A.sprite(load("res://art/mf_atk.webp"), Vector2(-47, 62), Vector2(56, 56), body_); atk_l = A.label(body_, Vector2(-46, 60), 29, "", Color.WHITE, 90)
+	A.sprite(load("res://art/badge_dur.webp" if loc else "res://art/mf_hp.webp"), Vector2(48, 60), Vector2(50, 56), body_); hp_l = A.label(body_, Vector2(48, 61), 29, "", Color.WHITE, 90); show_state(m)
+func _ring(k: String, p: Node) -> void:
+	for x in RINGS:
+		if x[0] == k: var s := A.sprite(load("res://art/state/%s.webp" % x[1]), Vector2(0, 2), x[2], p); s.visible = false; rings[k] = s
+func _charms(m: Dictionary) -> void: # what it does: at most two charms on the lower edge, the rest is a number
+	for c in charms.get_children(): c.queue_free()
+	if SB.T(m.get("silenced")) or SB.T(m.get("isLocation")): return
+	var l := []
+	for k in [["poison", "poison"], ["parry", "parry"], ["dodge", "dodge"], ["deflect", "deflect"], ["dr", "deathrattle"], ["lifesteal", "lifesteal"], ["cleave", "cleave"], ["block", "block"], ["thorns", "thorns"], ["freezeAttacker", "frostTouch"], ["spellDmg", "spellDmg"], ["spellGrow", "spellGrow"], ["overheal", "overheal"]]:
+		if SB.T(m.get(k[0])): l.append(k[1])
+	if SB.T(d.get("pierceAttack")): l.append("piercing")
+	for k in ["afterAttack", "endTurn", "adapt", "armorOnHit", "feast", "floodKeeper", "spellShuriken"]:
+		if SB.T(d.get(k)): l.append("passive"); break
+	var n := mini(2, l.size())
+	for i in n: A.sprite(load("res://art/charms/%s.webp" % l[i]), Vector2((i - (n - 1) * 0.5) * 30.0, 76), Vector2(36, 36), charms)
+	if l.size() > 2: A.label(charms, Vector2(0, 98), 15, "+%d" % (l.size() - 2), A.GOLD, 60)
 func show_state(m: Dictionary) -> void:
 	state = m.duplicate()
 	if atk_l: atk_l.text = str(int(m.atk)); atk_l.add_theme_color_override("font_color", Color("8dff7a") if m.atk > d.get("atk", 0) else Color.WHITE)
-	set_hp(m.durability if m.get("isLocation") else m.hp); modulate.a = 0.6 if SB.T(m.get("stealth")) else 1.0; back.queue_redraw(); over.queue_redraw()
+	set_hp(m.durability if m.get("isLocation") else m.hp); modulate.a = 0.8 if SB.T(m.get("stealth")) else 1.0; _charms(m)
+	for k in rings: rings[k].visible = SB.T(m.get(k))
+	back.queue_redraw(); over.queue_redraw()
 func set_hp(n: int) -> void: hp_l.text = str(n); hp_l.add_theme_color_override("font_color", Color("ff7766") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("8dff7a") if n > d.get("hp", n) else Color.WHITE)
 func par(k: String, v: Variant) -> void:
 	for m in mats: m.set_shader_parameter(k, v)
@@ -33,14 +58,6 @@ func _draw_back() -> void:
 	if ready_ or hot:
 		var c := Color("ff5a3c") if hot else Color("4dff5e")
 		for i in 6: _oval(back, 66 + i * 3.0, 83 + i * 3.0, Color(c, 0.75 - i * 0.12), 5.0)
-	if SB.T(state.get("taunt")): # Taunt: a stone shield behind the frame
-		var p := PackedVector2Array([Vector2(-76, -66), Vector2(-44, -92), Vector2(0, -98), Vector2(44, -92), Vector2(76, -66), Vector2(76, 30), Vector2(58, 72), Vector2(0, 108), Vector2(-58, 72), Vector2(-76, 30)]); back.draw_colored_polygon(Transform2D(0.0, Vector2(4, 8)) * p, Color(0, 0, 0, 0.35)); back.draw_polygon(p, PackedColorArray([Color("8c94a3"), Color("a9b1be"), Color("c3cad6"), Color("a9b1be"), Color("8c94a3"), Color("5d6472"), Color("4a505d"), Color("3b404b"), Color("4a505d"), Color("5d6472")])); p.append(p[0]); back.draw_polyline(p, Color("23262e"), 10.0, true); back.draw_polyline(p, Color("d9b468"), 4.0, true)
 func _draw_over() -> void:
-	if SB.T(state.get("frozen")): _oval(over, 52, 71, Color(0.35, 0.75, 1.0, 0.26)); _oval(over, 54, 73, Color(0.85, 0.97, 1.0, 0.9), 4.0)
-	if SB.T(state.get("shield")): _oval(over, 70, 88, Color(1.0, 0.88, 0.45, 0.26)); _oval(over, 70, 88, Color(1.0, 0.93, 0.6, 0.95), 3.5)
-	if SB.T(state.get("silenced")): _oval(over, 51, 70, Color(0.32, 0.2, 0.45, 0.42))
-	var marks := []
-	for k in [["dr", Color("9b6bff")], ["poison", Color("5fd13a")], ["lifesteal", Color("ff5b6e")], ["windfury", Color("9fe9ff")], ["reborn", Color("ffd35a")], ["elusive", Color("ff9ae0")], ["dodge", Color("dfe7f2")], ["parry", Color("ffb25a")], ["spellDmg", Color("5aa8ff")], ["bleed", Color("d1182b")]]:
-		if SB.T(state.get(k[0])): marks.append(k[1])
-	for i in marks.size(): var x := (i - (marks.size() - 1) * 0.5) * 17.0; over.draw_circle(Vector2(x, 74), 8.5, Color("2a1a0c")); over.draw_circle(Vector2(x, 74), 6.0, marks[i])
-	if SB.T(state.get("sick")) and not SB.T(state.get("charge")) and not SB.T(state.get("rush")) and not SB.T(state.get("isLocation")) and side == 0: over.draw_string(A.title, Vector2(14, -48), "z z", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, 0.85))
+	if SB.T(state.get("sick")) and not SB.T(state.get("charge")) and not SB.T(state.get("rush")) and not SB.T(state.get("isLocation")) and side == 0: # still asleep
+		for i in 3: over.draw_string_outline(A.title, Vector2(18 + i * 13, -48 - i * 13), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 20 + i * 5, 6, Color(0.1, 0.1, 0.25, 0.9)); over.draw_string(A.title, Vector2(18 + i * 13, -48 - i * 13), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 20 + i * 5, Color("dfe8ff"))

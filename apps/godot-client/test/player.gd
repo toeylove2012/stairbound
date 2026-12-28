@@ -52,8 +52,8 @@ func _hand(m: Match) -> void:
 	var g := m.g; var before: int = g.logSeq; var p: Dictionary = g.players[0]; var what := ""
 	for i in p.hand.size():
 		if SB.T(SB.canPlay(g, 0, i)):
-			var f: CardFace = m.hand[p.hand[i].uid]; var from := f.position + CardFace.SIZE * 0.5; from.y = minf(from.y, 880); from.x -= 40; var spec = SB.needsTarget(g, 0, i); what = "card " + p.hand[i].id
-			await _drag(m, from, m.pos(SB.validTargets(g, 0, spec, f.d.type == "spell")[0]) if spec else Vector2(800, 500)); break
+			var f: CardFace = m.hand[p.hand[i].uid]; var from := f.position + CardFace.SIZE * 0.5; from.y = minf(from.y, 880); from.x -= f.scale.x * 453 * 0.5 - 14; var spec = SB.needsTarget(g, 0, i); what = "card " + p.hand[i].id
+			await _drag(m, from, m.pos(SB.validTargets(g, 0, spec, f.d.type == "spell")[0]) if spec else Vector2(800, 540)); break
 	if what == "":
 		for u in m.order(0):
 			var x = m._m(u.uid)

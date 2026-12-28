@@ -6,6 +6,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): var q := a.trim_prefix("--").split("="); arg[q[0]] = q[1] if q.size() > 1 else "1"
 	me = arg.get("me", me); foe = arg.get("foe", foe)
 	if arg.has("shot"): _shots()
+	if arg.has("look"):
+		var k: Node = load("res://test/look.gd").new(); k.main = self; add_child(k); return
 	if arg.has("hands") or arg.has("soak"):
 		var t: Node = load("res://test/player.gd").new(); t.main = self; add_child(t); return
 	if arg.has("me") or arg.has("auto"): _go()

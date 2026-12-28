@@ -55,4 +55,6 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - Pictures: small WebP files called .pic so that Godot does not import them; made by build_client.py, not in git.
 - Font for Thai: Loma (GPL with font exception). Before a release change it for an OFL one (Noto Sans Thai or Sarabun).
 - NOT there yet: big moves inside a match (they still live on the branch godot-trial), golden cards, forge, collection, shop, packs, tower, deck building, tutorial, music, history, board toys, save. New signing key before a release.
+- 28 Dec 12:40, the owner: "fix the minions and how crowded the board is". CAUSE: the desktop boards were used (own Hero at y 586, 334 units left for two rows of 168). DECISION: the Godot client uses the phone boards everywhere (own Hero at 675, 423 units). Minions 10% bigger, painted signs of the web game (state/, charms/, location frame) instead of drawn shapes, hand small at the lower right and spread out by a tap, one mana crystal, no banner for the enemy's turn. Seven against seven fits (`-- --look` makes the pictures).
+  - Found by `--hands`: a spell could not be dropped on the own Hero, because everything below y 745 counted as "back into the hand". Now only the corner where the hand is.
 

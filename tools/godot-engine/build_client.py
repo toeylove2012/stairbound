@@ -14,8 +14,8 @@ json.dump({'rarity': rar, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'boss
           open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
 for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
-    want[f'board_{b}_pc'] = (2100, 86)
-    for s in ('me', 'foe'): want[f'ui/board/hero_{b}_pc_{s}'] = (999, 90)
+    want[f'board_{b}'] = (2100, 86)
+    for s in ('me', 'foe'): want[f'ui/board/hero_{b}_{s}'] = (999, 90)
 for k in 'swordsman magician archer acolyte thief merchant novice striker ninja gunslinger clockwright glasswright infernal_chef grave_conductor neutral overlord'.split(): want['frames/frame_' + k] = (999, 90)
 for k in ('ui/scene_hub', 'ui/scene_stair'): want[k] = (1600, 82)
 def one(it):
