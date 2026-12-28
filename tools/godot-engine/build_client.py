@@ -18,9 +18,8 @@ if not PICS:
     json.dump({'econ': econ, 'rarity': rar, 'melee': melee, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
               open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
-for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden'): want[f'board_{b}'] = (2100, 86)
+for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden', 'aldermere', 'the_long_stair', 'candlewick_court'): want[f'ui/load_{b}'], want[f'board_{b}_v2'] = (1800, 80), (2100, 86)
 for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
-    want[f'board_{b}'] = (2100, 86)
     for s in ('me', 'foe'): want[f'ui/board/hero_{b}_{s}'] = (999, 90)
 for k in 'swordsman magician archer acolyte thief merchant novice striker ninja gunslinger clockwright glasswright infernal_chef grave_conductor neutral overlord'.split(): want['frames/frame_' + k + ('_v2' if os.path.exists(f'{PUB}/assets/frames/frame_{k}_v2.webp') else '')] = (999, 90)
 for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge victory defeat stairwell'.split()]: want[k] = (1600, 82)

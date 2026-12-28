@@ -57,7 +57,9 @@ func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return A
 func _go() -> void:
 	A.sound("latch", 0.6); A.any(["clash_far_1", "clash_far_2", "clash_far_3"], 0.35); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto")
 	if table != "": m.set_table(table); table = ""
-	await A.want(["ui/scene_stair"]); _page("ui/scene_stair"); var l := A.label(ui, get_viewport().get_visible_rect().size * 0.5, 44, "%s  vs  %s" % [A.data.heroes[me].name, A.data.heroes[foe].name], A.GOLD, 1200); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = l.position + Vector2(350, 96); ui.add_child(bar)
+	var pic := "ui/load_" + m.board; await A.want([pic, A.face(me), A.face(foe)]); var r: Control = pages.room(pic) # the way to the place of the match, the two Heroes at its sides
+	for s in 2: var at := Vector2(330 if s == 0 else 1270, 430); pages.picture(A.face([me, foe][s]), Rect2(at - Vector2(150, 150), Vector2(300, 300)), r); pages.picture("res://art/kit/frame_portrait_sq.webp", Rect2(at - Vector2(172, 172), Vector2(344, 344)), r, false); pages.text(at + Vector2(0, 208), 32, str(A.data.heroes[[me, foe][s]].name).trim_prefix("Overlord "), A.GOLD, 480)
+	pages.text(Vector2(800, 430), 76, "VS", A.GOLD, 300); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = Vector2(550, 800); r.add_child(bar)
 	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); m.finished.connect(_end); m.quit.connect(_leave)
 func _end(won: int) -> void:
 	over = true

@@ -7,9 +7,18 @@ signal ready_now # everything is warm, the loading picture may go
 # the phone boards: the Heroes stand at the edge, the middle belongs to the minions
 const SLOTS := {"aldermere": [[726, 875, 93, 252], [724, 876, 675, 844]], "the_long_stair": [[723, 879, 74, 241], [724, 877, 671, 840]], "candlewick_court": [[727, 876, 65, 236], [724, 876, 689, 858]],
 	"ember_forge": [[722, 880, 78, 236], [721, 879, 676, 846]], "frost_lake": [[726, 874, 62, 222], [726, 874, 680, 848]], "market_roof": [[728, 872, 60, 222], [728, 872, 688, 856]], "night_garden": [[728, 872, 62, 220], [728, 872, 682, 850]]}
+# the stone ledge painted into every board: the corners of my well, his well and the socket of the button (tl, tr, br, bl)
+const LEDGE := {"aldermere": [[[1460, 517], [1556, 517], [1556, 650], [1460, 650]], [[1460, 210], [1560, 210], [1560, 338], [1460, 338]], [[1448, 392], [1568, 392], [1568, 465], [1448, 465]]],
+	"the_long_stair": [[[1488, 505], [1577, 505], [1596, 630], [1498, 628]], [[1446, 267], [1533, 267], [1551, 375], [1452, 375]], [[1452, 407], [1566, 407], [1576, 476], [1458, 474]]],
+	"candlewick_court": [[[1465, 505], [1575, 505], [1582, 650], [1470, 650]], [[1433, 214], [1528, 214], [1546, 350], [1440, 348]], [[1420, 388], [1582, 388], [1588, 466], [1426, 466]]],
+	"ember_forge": [[[1363, 525], [1462, 525], [1490, 645], [1388, 646]], [[1297, 292], [1397, 291], [1411, 391], [1320, 389]], [[1312, 422], [1440, 422], [1458, 482], [1330, 484]]],
+	"frost_lake": [[[1452, 512], [1544, 512], [1556, 650], [1458, 650]], [[1422, 243], [1517, 243], [1526, 364], [1430, 364]], [[1426, 403], [1548, 403], [1554, 472], [1430, 472]]],
+	"market_roof": [[[1455, 492], [1533, 492], [1552, 580], [1472, 580]], [[1414, 328], [1486, 328], [1500, 403], [1428, 403]], [[1430, 426], [1522, 426], [1532, 464], [1438, 464]]],
+	"night_garden": [[[1428, 502], [1526, 502], [1548, 636], [1445, 635]], [[1374, 278], [1464, 278], [1486, 388], [1392, 388]], [[1384, 414], [1502, 414], [1518, 472], [1396, 472]]]}
+var DECK := [Vector2(1506, 584), Vector2(1506, 270)] # the middle of the wells
 const STONE := {"ember_forge": Color(1.0, 0.8, 0.64), "frost_lake": Color(0.8, 0.9, 1.0), "market_roof": Color(1.0, 0.86, 0.68), "night_garden": Color(0.76, 0.9, 0.82)} # these boards use the arch of Aldermere, in their own stone
 static func kin(b: String) -> String: return "aldermere" if STONE.has(b) else b
-const ROW := [553.0, 364.0]; const DECK := [Vector2(1506, 584), Vector2(1506, 270)]; const POWER := [Vector2(944, 770), Vector2(944, 158)]; const TURN := 60.0; const MID := 458.0
+const ROW := [553.0, 364.0]; const POWER := [Vector2(944, 770), Vector2(944, 158)]; const TURN := 60.0; const MID := 458.0
 var practice := false # no mulligan: the table is already set
 var open_ := false; var ext := 0.0 # open_: the hand is spread out over the table; ext: how much wider than 16:9 the screen is, on each side
 var g := {}; var board := "aldermere"; var root: Node2D; var low: Node2D; var mid: Node2D; var hand_l: Node2D; var fx: Node2D; var top: CanvasLayer; var modal: Control
@@ -32,7 +41,7 @@ func set_table(id: String) -> void:
 	g.players[1].deck.append(SB.mk(g, id)) # his own copy, for the return match
 # every picture this match can need at once: both decks, both Heroes, the board
 func pics() -> Array:
-	var l := ["board_%s" % board, "ui/board/hero_%s_me" % kin(board), "ui/board/hero_%s_foe" % kin(board)]
+	var l := ["board_%s_v2" % board, "ui/board/hero_%s_me" % kin(board), "ui/board/hero_%s_foe" % kin(board)]
 	for p in g.players:
 		l.append(A.face(p.heroId)); l.append(A.art_of(A.data.heroes[p.heroId].power))
 		for c in p.deck + p.hand + p.board: _need(c.id, l, 0)
@@ -65,14 +74,17 @@ func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x -
 
 # ---------- the table ----------
 func _table() -> void:
-	A.sprite(A.pic("board_%s" % board), Vector2(800, 450), Vector2(2100, 900), low)
+	A.sprite(A.pic("board_%s_v2" % board), Vector2(800, 450), Vector2(2100, 900), low)
 	for s in 2:
-		A.sprite(load("res://art/deck_rest_%s.webp" % kin(board)), DECK[s] + Vector2(0, 22), Vector2(166, 162), low); hero[s]["pile"] = []
-		for i in 4: hero[s].pile.append(A.sprite(load(back(s)), DECK[s] + Vector2(0, 6 - i * 5), Vector2(74, 99), low))
-		hero[s]["count"] = A.label(low, DECK[s] + Vector2(0, 78), 21, "30"); _hero(s)
+		var q := _quad(s); DECK[s] = (q[0] + q[1] + q[2] + q[3]) * 0.25; hero[s]["pile"] = []; var tex: Texture2D = load(back(s)); var h: float = q[3].y - q[0].y; var wide: float = minf(q[1].x - q[0].x - 6.0, h * 0.748); var lean: Vector2 = (q[3] + q[2] - q[0] - q[1]) * 0.5
+		for i in 5: # a pile that lies in the well and leans with the stone
+			var p := Polygon2D.new(); var up := Vector2(0, 1.0 - i * 3.5); var m: Vector2 = DECK[s] + up; var e := Vector2(wide * 0.5, 0); p.polygon = PackedVector2Array([m - lean * 0.485 - e, m - lean * 0.485 + e, m + lean * 0.485 + e, m + lean * 0.485 - e]); var ts := tex.get_size(); p.uv = PackedVector2Array([Vector2.ZERO, Vector2(ts.x, 0), ts, Vector2(0, ts.y)]); p.texture = tex; p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.color = Color(0.55, 0.55, 0.6) if i < 4 else Color.WHITE; low.add_child(p); hero[s].pile.append(p)
+		hero[s]["count"] = A.label(low, (q[2] + q[3]) * 0.5 + Vector2(0, 11) if s == 0 else (q[0] + q[1]) * 0.5 - Vector2(0, 13), 21, "30"); _hero(s)
 	mana = Node2D.new(); mana.draw.connect(_draw_mana); mid.add_child(mana)
 	timer_bar = ColorRect.new(); timer_bar.color = Color("ffb347"); timer_bar.position = Vector2(500, MID - 2); timer_bar.size = Vector2(600, 5); timer_bar.visible = false; mid.add_child(timer_bar)
-	end_btn = A.button(mid, A.L("END TURN", "จบเทิร์น"), Vector2(166, 74), func(): _end_turn(), 24); end_btn.position = Vector2(1423, MID - 69)
+	end_btn = A.button(mid, A.L("END TURN", "จบเทิร์น"), Vector2(160, 66), func(): _end_turn(), 24); var so := _quad(2); var bw: float = maxf(162.0, so[1].x - so[0].x + 34.0); end_btn.size = Vector2(bw, bw / 2.35); end_btn.position = (so[0] + so[1] + so[2] + so[3]) * 0.25 - end_btn.size * 0.5
+	for q in [["normal", "button_turn_on", Color.WHITE], ["hover", "button_turn_on", Color(1.12, 1.12, 1.05)], ["pressed", "button_turn_on", Color(0.8, 0.8, 0.8)], ["disabled", "button_turn", Color.WHITE]]: end_btn.add_theme_stylebox_override(q[0], A.painted(q[1], 0.0, q[2]))
+	end_btn.add_theme_font_size_override("font_size", 21); end_btn.add_theme_color_override("font_disabled_color", Color("aab4c4"))
 	var r := get_viewport().get_visible_rect().size; var b := HBoxContainer.new(); b.add_theme_constant_override("separation", 10); b.position = Vector2(20, 16); top.add_child(b)
 	A.button(b, A.L("Leave", "ออก"), Vector2(104, 56), func(): quit.emit(), 21)
 	var sp: Button; sp = A.button(b, "%dx" % int(A.speed), Vector2(72, 56), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; sp.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 21); sp.name = "speed"
@@ -81,6 +93,7 @@ func _table() -> void:
 func back(s: int) -> String: # mine is the one I chose; everybody else has his own, always the same one
 	if s == 0: return Save.back_pic(Save.back())
 	var h: Dictionary = A.data.heroes[g.players[1].baseHeroId]; return Save.back_pic(["stair", "rose", "ember", "frost", "summit"][int(h.get("etSec", 4))] if h.get("boss") else Save.BACKS[A.data.heroes.keys().find(g.players[1].baseHeroId) % 6])
+func _quad(i: int) -> Array: return LEDGE[board][i].map(func(p): return Vector2(p[0], p[1]))
 func shape(w: float, h: float) -> PackedVector2Array:
 	var p := PackedVector2Array([Vector2(0, h)])
 	match board:
@@ -100,6 +113,9 @@ func _hero(s: int) -> void:
 	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-9, -78), Vector2(46, 50), n); h["armor"] = A.label(n, c + Vector2(-9, -79), 22, "0", Color.WHITE, 90)
 	h["weapon"] = _layer(low); h.weapon.position = Vector2(b.position.x - 78, b.get_center().y); h["ring"] = Node2D.new(); h.ring.draw.connect(_draw_ring.bind(s)); n.add_child(h.ring); n.move_child(h.ring, 0)
 	var pw := _layer(low); pw.position = POWER[s]; h["power"] = pw; h["info"] = A.label(low, Vector2(1190, 158) if s == 1 else Vector2(410, 868), 19, "", A.GOLD, 340); h.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if s == 1 else HORIZONTAL_ALIGNMENT_RIGHT; h["secrets"] = _layer(low); h.secrets.position = Vector2(b.position.x - 24, b.position.y + 14); _power(s)
+func _backing(l: Label) -> void: # words on a bright board lie on a small plate
+	if not l.has_node("p"): var p := Panel.new(); p.name = "p"; p.show_behind_parent = true; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_theme_stylebox_override("panel", A.pill()); l.add_child(p)
+	var n: Panel = l.get_node("p"); n.visible = l.text != ""; var fs: int = l.get_theme_font_size("font_size"); var w := A.title.get_string_size(l.text, 0, -1, fs).x + 44.0; n.size = Vector2(w, fs * 1.95); n.position = Vector2({HORIZONTAL_ALIGNMENT_LEFT: -22.0, HORIZONTAL_ALIGNMENT_RIGHT: l.size.x - w + 22.0}.get(l.horizontal_alignment, (l.size.x - w) * 0.5), (l.size.y - n.size.y) * 0.5)
 func _face(s: int, id: String) -> void: var t := A.pic(A.face(id)); var h: Dictionary = hero[s]; h["id"] = id; h.poly.texture = t; h.poly.uv = PackedVector2Array(Array(h.uv).map(func(v): return v * t.get_size()))
 func _power(s: int) -> void:
 	var n: Node2D = hero[s].power; var pw: Dictionary = SB.heroPower(g, s)
@@ -108,7 +124,7 @@ func _power(s: int) -> void:
 	for c in n.get_children(): c.queue_free()
 	var ring := Node2D.new(); ring.draw.connect(func(): var on: bool = s == 0 and not busy and SB.T(SB.powerUsable(g, 0)); (ring.draw_circle(Vector2.ZERO, 57, Color(0.3, 1, 0.4, 0.5)) if on else null); ring.draw_circle(Vector2.ZERO, 49, Color("6b4a1e")); ring.draw_circle(Vector2.ZERO, 46, Color("c99a4e"))); n.add_child(ring); hero[s]["pring"] = ring
 	var t := A.pic(A.art_of(pw)); var sp := A.sprite(t, Vector2.ZERO, Vector2(84, 84), n); var m := ShaderMaterial.new(); m.shader = load("res://shaders/card.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("crop", Vector2(0.96 * minf(1.0, float(t.get_height()) / t.get_width()), 0.96)); sp.material = m; hero[s]["psprite"] = sp
-	A.sprite(load("res://art/badge_mana.webp"), Vector2(0, -46), Vector2(34, 39), n); A.label(n, Vector2(0, -47), 21, str(int(pw.cost)), Color.WHITE, 60); A.label(n, Vector2(0 if str(pw.name).length() < 11 else 22, 58), 17, str(pw.name), Color("fff3d6"), 220)
+	A.sprite(load("res://art/badge_mana.webp"), Vector2(0, -46), Vector2(34, 39), n); A.label(n, Vector2(0, -47), 21, str(int(pw.cost)), Color.WHITE, 60); _backing(A.label(n, Vector2(0 if str(pw.name).length() < 11 else 22, 64), 16, str(pw.name), Color("fff3d6"), 220))
 func _draw_ring(s: int) -> void:
 	var b: Rect2 = hero[s].box; var hot_: bool = hot.get("kind") == "hero" and hot.get("side") == s; var on: bool = s == 0 and not busy and SB.T(SB.canHeroAttack(g, 0))
 	if hot_ or on: hero[s].ring.draw_rect(Rect2(-b.size * 0.5 - Vector2(34, 34), b.size + Vector2(68, 68)), Color("ff5a3c") if hot_ else Color("4dff5e"), false, 8.0)
@@ -122,7 +138,7 @@ func _draw_mana() -> void: # one crystal with a number, as on the phone version 
 func sync() -> void:
 	for s in 2:
 		var p: Dictionary = g.players[s]; var h: Dictionary = hero[s]; h.hp.text = str(maxi(0, p.hp)); h.hp.add_theme_color_override("font_color", Color("ff7766") if p.hp < p.maxHp else Color.WHITE); h.armor.text = str(int(p.armor)); h.armor.visible = p.armor > 0; h.armor_s.visible = p.armor > 0; h.count.text = str(p.deck.size())
-		for i in 4: h.pile[i].visible = p.deck.size() > i * 8
+		for i in 5: h.pile[4 - i].visible = p.deck.size() > i * 6
 		if h.id != p.heroId: _face(s, p.heroId)
 		_power(s); h.pring.queue_redraw(); h.psprite.modulate = Color(0.42, 0.42, 0.5) if p.powerUsed else Color.WHITE; h.ring.queue_redraw(); h.node.modulate = Color(0.65, 0.85, 1.25) if SB.T(p.frozen) else Color.WHITE
 		var inf := []; var q = p.get("quest")
@@ -130,7 +146,7 @@ func sync() -> void:
 		for k in [["crowns", "Crowns"], ["coins", "Coins"], ["memory", "Memory"], ["lenses", "Lenses"], ["spice", "Spice"], ["echoes", "Echoes"]]:
 			if p.get(k[0], 0): inf.append("%s %d" % [k[1], p[k[0]]])
 		if p.get("domain"): inf.append("Barrier %d" % p.domain.barrier)
-		h.info.text = "   ".join(PackedStringArray(inf)); _weapon(s); _secrets(s)
+		h.info.text = "   ".join(PackedStringArray(inf)); _backing(h.info); _weapon(s); _secrets(s)
 		var here := {}
 		for m in p.board:
 			here[m.uid] = true

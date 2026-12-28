@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cv3f1r1jeuc86"
-path="res://.godot/imported/deck_rest_aldermere.webp-8da30d5bf8c2bd82bdb28b0946169bd6.ctex"
+uid="uid://6r4fws8sqf6u"
+path="res://.godot/imported/button_turn.webp-a3836072d6c99395ee4cfd8183fb2ac2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/deck_rest_aldermere.webp"
-dest_files=["res://.godot/imported/deck_rest_aldermere.webp-8da30d5bf8c2bd82bdb28b0946169bd6.ctex"]
+source_file="res://art/kit/button_turn.webp"
+dest_files=["res://.godot/imported/button_turn.webp-a3836072d6c99395ee4cfd8183fb2ac2.ctex"]
 
 [params]
 

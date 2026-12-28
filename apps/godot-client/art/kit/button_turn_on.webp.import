@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1ibnfp0h5e6p"
-path="res://.godot/imported/deck_rest_the_long_stair.webp-7033a72f86ab76153cb7f9dec118cab9.ctex"
+uid="uid://bgcprkl3pujsc"
+path="res://.godot/imported/button_turn_on.webp-93c949a2dd40c9c031de142af9fc91be.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/deck_rest_the_long_stair.webp"
-dest_files=["res://.godot/imported/deck_rest_the_long_stair.webp-7033a72f86ab76153cb7f9dec118cab9.ctex"]
+source_file="res://art/kit/button_turn_on.webp"
+dest_files=["res://.godot/imported/button_turn_on.webp-93c949a2dd40c9c031de142af9fc91be.ctex"]
 
 [params]
 

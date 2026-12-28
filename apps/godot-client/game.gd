@@ -97,6 +97,8 @@ func box(bg: Color, edge: Color, w := 3, r := 14) -> StyleBoxFlat:
 # the painted boards of the menu kit, cut in nine: three sizes, so that the brass corners stay corners
 func wood(h: float, lit := false, tint := Color.WHITE) -> StyleBoxTexture:
 	var k := "_s" if h < 72 else "_m" if h < 108 else ""; var m: float = {"_s": 21.0, "_m": 35.0, "": 50.0}[k]; var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/button_wood%s%s.webp" % ["_on" if lit else "", k]); s.set_texture_margin_all(m); s.set_content_margin_all(8); s.modulate_color = tint; return s
+func painted(k: String, m := 0.0, tint := Color.WHITE) -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/%s.webp" % k); s.set_texture_margin_all(m); s.modulate_color = tint; return s
+func pill() -> StyleBoxTexture: var s := painted("pill_hud"); s.texture_margin_left = 28; s.texture_margin_right = 28; return s
 func leather() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/panel_dark.webp"); s.set_texture_margin_all(48); return s
 func button(p: Node, text: String, size: Vector2, f: Callable, font_size := 27) -> Button:
 	var b := Button.new(); b.text = text; b.custom_minimum_size = size; b.size = size; b.focus_mode = Control.FOCUS_NONE; b.add_theme_font_override("font", title); b.add_theme_font_size_override("font_size", font_size)

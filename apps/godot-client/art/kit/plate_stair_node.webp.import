@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx3o0vswcj1fi"
-path="res://.godot/imported/deck_rest_candlewick_court.webp-d5276ca6b6502813b4f20616a86cca95.ctex"
+uid="uid://cccln8kqsxgki"
+path="res://.godot/imported/plate_stair_node.webp-c11c9fbd3037e23dae6560e77a7c39e7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/deck_rest_candlewick_court.webp"
-dest_files=["res://.godot/imported/deck_rest_candlewick_court.webp-d5276ca6b6502813b4f20616a86cca95.ctex"]
+source_file="res://art/kit/plate_stair_node.webp"
+dest_files=["res://.godot/imported/plate_stair_node.webp-c11c9fbd3037e23dae6560e77a7c39e7.ctex"]
 
 [params]
 
