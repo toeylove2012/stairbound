@@ -103,7 +103,7 @@ export function mountWreck(X) {
       const lv = blowOf(amt, sweep), now = performance.now(); if (!lv || !Object.keys(spec).length || now - lastBlow < T(700)) return; if (lv > 1) lastBlow = now;
       if (lv === 1) { names().forEach((k) => rattle(k, 5)); return; }
       if (st.job) flee();
-      st.hit(lv).forEach((k, i) => setTimeout(() => { if (!spec[k]) return; const p = { x: spec[k].x, y: spec[k].y }; show(k, style); fx(p, style, spec[k].r / 70); rattle(k, 14); cue(spec[k].wreckSfx || 'quake', { vol: 0.6, gap: 0.05 }); if (k === 'fountain' && sfx.toy) sfx.toy('water'); }, T(90 + i * 160)));
+      st.hit(lv).forEach((k, i) => setTimeout(() => { if (!spec[k]) return; const p = { x: spec[k].x, y: spec[k].y }; show(k, style); fx(p, style, spec[k].r / 70); rattle(k, 14); cue(spec[k].wreckSfx || 'quake', { vol: 0.6, gap: 0.05 }); if (k === 'fountain' && sfx.toy) sfx.toy('water'); }, T(260 + i * 380))); // a moment after the blow, one after the other: a phone cannot draw the blow and all the ruins in the same frames
     },
     stare, turn() { const k = st.turn(); if (k) setTimeout(() => { if (st.job === k && box.isConnected) repair(k); }, T(1500)); },
     isSpotBroken: (spot) => { const k = propAt(board, spot); return !!k && st.broken(k); }, rattleSpot(spot) { const k = propAt(board, spot); if (k) rattle(k, 9); },

@@ -38,4 +38,10 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - 28 Dec 2026, 09:20: hero frames are painted in each board's own stone or gold (`tools/make_hero_frames.py` reads the openings from `heroSlot.js`; move a slot = run the script again, a test compares the sizes). The old pointed brass rim was judged 6/10: it lay on the board like a sticker. Tried: one rim for all boards; does not work, the three boards have three different shapes.
 - 28 Dec 2026: the real game runs as an Android app (`tools/android-wrap/`, 133 MB, WebView). Played one whole match in a browser that answers like the app does; not yet confirmed on a phone.
 - DECISION (owner, 28 Dec 2026): big moves must not be guessable ("skill, cut, boom"). The standard is written in GODOT_TRIAL.md on branch `godot-trial`; Ronin and Flambe follow it, the others are to be redone one by one.
+- 28 Dec 2026, 11:40, from the owner's own recording of the Android app (133 s, the game's FPS meter in the picture): it runs on his phone, mostly 60 FPS. Drops: Job Change 11-13, a prop breaking 6-17, right after a flame sweep 12, first second of a match 2.
+  - CAUSE: `#stageShade` had no `will-change`, so every dimming (`stageDim`, each heavy blow) became a new layer and the browser painted everything above it again: 425 raster tasks each time. With `will-change:opacity` 12. Keep it.
+  - The Job Change band moved its lines with background-position under a mask (painted every frame, 464 ms of raster); now a child moved by transform: 20 ms. The scene itself: 5 full-height lights and 2 turning squares -> one column and one ring (WebGL work 1522 -> about 600 ms in software GL). Its second banner said the same thing again: gone.
+  - Props break 260 ms after the blow and 380 ms apart, not in the same frames.
+  - Tried and thrown away: `will-change:scale` on #shaker during the camera push (more raster, not less).
+  - Measured here only; not yet confirmed on the phone. Left: the camera push (`scale` on #shaker) still paints about 57 times.
 

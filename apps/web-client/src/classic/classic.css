@@ -242,7 +242,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---------- VFX & Canvas Layer ---------- */
 #fx{position:absolute;inset:0;pointer-events:none;z-index:var(--z-fx)}
-#stageShade{position:absolute;left:-1600px;right:-1600px;top:-500px;bottom:-500px;opacity:0;pointer-events:none;background:radial-gradient(ellipse 1050px 640px at center,#04060cb0,#04060c)}
+#stageShade{position:absolute;left:-1600px;right:-1600px;top:-500px;bottom:-500px;opacity:0;pointer-events:none;background:radial-gradient(ellipse 1050px 640px at center,#04060cb0,#04060c);will-change:opacity} /* will-change stays: without it every dimming (each heavy blow) made the browser paint the whole board again, 425 tiles, 11 FPS on a phone (28 Dec 2026) */
 #vfxGL{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:var(--z-vfx)}
 #vfxCanvas{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:195}
 .float{position:absolute;transform:translate(-50%,-50%);font:900 40px 'SB Title',Georgia,'Noto Sans Thai',serif;color:#ff463a;-webkit-text-stroke:2px #2c0000;text-shadow:0 4px 10px #000;animation:floatUp 1.15s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap}
@@ -1878,7 +1878,7 @@ button{font-family:inherit;cursor:pointer}
 .cutin.foe .ci-fig{left:10%}
 @keyframes ciFig{0%{transform:translateX(30%) scale(1.12);filter:brightness(4) saturate(0)}20%{filter:brightness(1.4) saturate(1)}30%{transform:translateX(2.5%) scale(1.02);filter:none}100%{transform:translateX(-4%) scale(1)}}
 .cutin .ci-shade{position:absolute;inset:0;background:linear-gradient(90deg,#05060c 32%,#05060c00 58%,#05060c00 82%,#05060c 97%),linear-gradient(0deg,color-mix(in srgb,var(--ci) 34%,transparent),transparent 55%)}
-.cutin .ci-lines{position:absolute;inset:0;opacity:.5;background:repeating-linear-gradient(97deg,transparent 0 34px,color-mix(in srgb,var(--ci) 60%,transparent) 35px 36px,transparent 37px 71px);animation:ciLines var(--d) linear both;-webkit-mask:linear-gradient(90deg,#000,transparent 70%);mask:linear-gradient(90deg,#000,transparent 70%)}
+.cutin .ci-lines{position:absolute;inset:0;opacity:.5;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000,transparent 70%);mask:linear-gradient(90deg,#000,transparent 70%)}
 .cutin .ci-edge{position:absolute;left:-14%;right:-14%;height:4px;background:linear-gradient(90deg,transparent,var(--ci) 20%,#fff 50%,var(--ci) 80%,transparent);box-shadow:0 0 22px 3px var(--ci);animation:ciEdge var(--d) cubic-bezier(.1,.8,.2,1) both}
 .cutin .ci-edge.a{top:30.4%;rotate:var(--ea,-4deg)}.cutin .ci-edge.b{top:69.6%;rotate:var(--ea,-4deg);animation-direction:normal;--from:60%}
 .cutin .ci-txt{position:absolute;left:8%;top:50%;translate:0 -50%;max-width:46%;color:#fff;transform-origin:0 50%;animation:ciTxt var(--d) cubic-bezier(.1,.9,.2,1) both}
@@ -1891,7 +1891,8 @@ button{font-family:inherit;cursor:pointer}
 @keyframes ciInk{0%{opacity:0}10%,80%{opacity:.66}100%{opacity:0}}
 @keyframes ciBand{0%{transform:scaleY(0)}16%{transform:scaleY(1.06)}22%,82%{transform:scaleY(1);opacity:1}100%{transform:scaleY(.02);opacity:1}}
 @keyframes ciArt{0%{transform:translateX(16%) scale(1.25);filter:brightness(4) saturate(0)}20%{filter:brightness(1.4) saturate(1)}30%{transform:translateX(1.5%) scale(1.06);filter:none}100%{transform:translateX(-2.5%) scale(1.02)}}
-@keyframes ciLines{to{background-position:-420px 0}}
+.cutin .ci-lines::before{content:'';position:absolute;inset:0 -430px 0 0;background:repeating-linear-gradient(97deg,transparent 0 34px,color-mix(in srgb,var(--ci) 60%,transparent) 35px 36px,transparent 37px 71px);animation:ciLines var(--d) linear both}
+@keyframes ciLines{to{transform:translateX(-420px)}} /* moved, not painted again every frame (28 Dec 2026, a phone at 22 FPS) */
 @keyframes ciEdge{0%{transform:translateX(var(--from,-60%)) scaleX(.1);opacity:0}18%,82%{transform:none;opacity:1}100%{transform:scaleX(0);opacity:0}}
 @keyframes ciTxt{0%,8%{transform:translateX(-9%) skewX(-14deg);opacity:0}28%{transform:none;opacity:1}82%{transform:translateX(1.4%);opacity:1}100%{transform:translateX(9%);opacity:0}}
 .cutin.foe .ci-txt{animation-name:ciTxtR}
