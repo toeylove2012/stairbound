@@ -94,8 +94,13 @@ func label(p: Node, at: Vector2, size: int, text := "", color := Color.WHITE, wi
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.size = Vector2(width, size * 1.6); l.position = at - l.size * 0.5; l.pivot_offset = l.size * 0.5; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(l); return l
 func box(bg: Color, edge: Color, w := 3, r := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = edge; s.set_border_width_all(w); s.set_corner_radius_all(r); s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 7; s.set_content_margin_all(10); return s
+# the painted boards of the menu kit, cut in nine: three sizes, so that the brass corners stay corners
+func wood(h: float, lit := false, tint := Color.WHITE) -> StyleBoxTexture:
+	var k := "_s" if h < 72 else "_m" if h < 108 else ""; var m: float = {"_s": 21.0, "_m": 35.0, "": 50.0}[k]; var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/button_wood%s%s.webp" % ["_on" if lit else "", k]); s.set_texture_margin_all(m); s.set_content_margin_all(8); s.modulate_color = tint; return s
+func leather() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/panel_dark.webp"); s.set_texture_margin_all(48); return s
 func button(p: Node, text: String, size: Vector2, f: Callable, font_size := 27) -> Button:
 	var b := Button.new(); b.text = text; b.custom_minimum_size = size; b.size = size; b.focus_mode = Control.FOCUS_NONE; b.add_theme_font_override("font", title); b.add_theme_font_size_override("font_size", font_size)
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, GOLD)
-	b.add_theme_color_override("font_disabled_color", Color(0.75, 0.7, 0.62)); b.add_theme_stylebox_override("normal", box(Color("4a2c10"), Color("e2b765"))); b.add_theme_stylebox_override("hover", box(Color("5e3a17"), Color("ffd98a"))); b.add_theme_stylebox_override("pressed", box(Color("2f1b09"), Color("e2b765"))); b.add_theme_stylebox_override("disabled", box(Color("2a221c"), Color("7d6b50")))
+	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.52)); b.add_theme_constant_override("outline_size", int(font_size * 0.22)); b.add_theme_color_override("font_outline_color", Color(0.09, 0.04, 0.02))
+	for q in [["normal", false, Color.WHITE], ["hover", true, Color(0.92, 0.92, 0.92)], ["pressed", true, Color(1.15, 1.1, 1.0)], ["disabled", false, Color(0.5, 0.5, 0.55)]]: b.add_theme_stylebox_override(q[0], wood(size.y, q[1], q[2]))
 	b.pressed.connect(func(): sound("click", 0.7)); b.pressed.connect(f); p.add_child(b); return b

@@ -18,6 +18,7 @@ if not PICS:
     json.dump({'econ': econ, 'rarity': rar, 'melee': melee, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
               open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
+for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden'): want[f'board_{b}'] = (2100, 86)
 for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
     want[f'board_{b}'] = (2100, 86)
     for s in ('me', 'foe'): want[f'ui/board/hero_{b}_{s}'] = (999, 90)

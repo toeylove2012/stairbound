@@ -5,7 +5,10 @@ signal finished(winner: int)
 signal quit
 signal ready_now # everything is warm, the loading picture may go
 # the phone boards: the Heroes stand at the edge, the middle belongs to the minions
-const SLOTS := {"aldermere": [[726, 875, 93, 252], [724, 876, 675, 844]], "the_long_stair": [[723, 879, 74, 241], [724, 877, 671, 840]], "candlewick_court": [[727, 876, 65, 236], [724, 876, 689, 858]]}
+const SLOTS := {"aldermere": [[726, 875, 93, 252], [724, 876, 675, 844]], "the_long_stair": [[723, 879, 74, 241], [724, 877, 671, 840]], "candlewick_court": [[727, 876, 65, 236], [724, 876, 689, 858]],
+	"ember_forge": [[722, 880, 78, 236], [721, 879, 676, 846]], "frost_lake": [[726, 874, 62, 222], [726, 874, 680, 848]], "market_roof": [[728, 872, 60, 222], [728, 872, 688, 856]], "night_garden": [[728, 872, 62, 220], [728, 872, 682, 850]]}
+const STONE := {"ember_forge": Color(1.0, 0.8, 0.64), "frost_lake": Color(0.8, 0.9, 1.0), "market_roof": Color(1.0, 0.86, 0.68), "night_garden": Color(0.76, 0.9, 0.82)} # these boards use the arch of Aldermere, in their own stone
+static func kin(b: String) -> String: return "aldermere" if STONE.has(b) else b
 const ROW := [553.0, 364.0]; const DECK := [Vector2(1506, 584), Vector2(1506, 270)]; const POWER := [Vector2(944, 770), Vector2(944, 158)]; const TURN := 60.0; const MID := 458.0
 var practice := false # no mulligan: the table is already set
 var open_ := false; var ext := 0.0 # open_: the hand is spread out over the table; ext: how much wider than 16:9 the screen is, on each side
@@ -16,7 +19,7 @@ var stage: Stage; var film := {}
 var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
-	board = where if where != "" else ["aldermere", "the_long_stair", "candlewick_court"][randi() % 3]
+	board = where if where != "" else SLOTS.keys().pick_random()
 	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
 # the table for trying a big move: he stands there with his last skill open, the enemy has a full row
@@ -29,7 +32,7 @@ func set_table(id: String) -> void:
 	g.players[1].deck.append(SB.mk(g, id)) # his own copy, for the return match
 # every picture this match can need at once: both decks, both Heroes, the board
 func pics() -> Array:
-	var l := ["board_%s" % board, "ui/board/hero_%s_me" % board, "ui/board/hero_%s_foe" % board]
+	var l := ["board_%s" % board, "ui/board/hero_%s_me" % kin(board), "ui/board/hero_%s_foe" % kin(board)]
 	for p in g.players:
 		l.append(A.face(p.heroId)); l.append(A.art_of(A.data.heroes[p.heroId].power))
 		for c in p.deck + p.hand + p.board: _need(c.id, l, 0)
@@ -64,7 +67,7 @@ func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x -
 func _table() -> void:
 	A.sprite(A.pic("board_%s" % board), Vector2(800, 450), Vector2(2100, 900), low)
 	for s in 2:
-		A.sprite(load("res://art/deck_rest_%s.webp" % board), DECK[s] + Vector2(0, 22), Vector2(166, 162), low); hero[s]["pile"] = []
+		A.sprite(load("res://art/deck_rest_%s.webp" % kin(board)), DECK[s] + Vector2(0, 22), Vector2(166, 162), low); hero[s]["pile"] = []
 		for i in 4: hero[s].pile.append(A.sprite(load("res://art/cardback_stair.webp"), DECK[s] + Vector2(0, 6 - i * 5), Vector2(74, 99), low))
 		hero[s]["count"] = A.label(low, DECK[s] + Vector2(0, 78), 21, "30"); _hero(s)
 	mana = Node2D.new(); mana.draw.connect(_draw_mana); mid.add_child(mana)
@@ -89,7 +92,7 @@ func _hero(s: int) -> void:
 	var p := Polygon2D.new(); var pts := shape(b.size.x, b.size.y); var uv := PackedVector2Array(); h["poly"] = p
 	for v in pts: uv.append(Vector2(0.5, 0.45) + (v - b.size * 0.5) / b.size.x * 0.84)
 	h["uv"] = uv; p.polygon = pts; p.position = -b.size * 0.5; p.color = Color.WHITE; n.add_child(p); _face(s, g.players[s].heroId)
-	A.sprite(A.pic("ui/board/hero_%s_%s" % [board, "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n)
+	A.sprite(A.pic("ui/board/hero_%s_%s" % [kin(board), "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n).modulate = STONE.get(board, Color.WHITE)
 	var c := b.size * 0.5; A.sprite(load("res://art/mf_hp.webp"), c + Vector2(-9, -20), Vector2(50, 56), n); h["hp"] = A.label(n, c + Vector2(-9, -22), 25, "30", Color.WHITE, 90)
 	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-9, -78), Vector2(46, 50), n); h["armor"] = A.label(n, c + Vector2(-9, -79), 22, "0", Color.WHITE, 90)
 	h["weapon"] = _layer(low); h.weapon.position = Vector2(b.position.x - 78, b.get_center().y); h["ring"] = Node2D.new(); h.ring.draw.connect(_draw_ring.bind(s)); n.add_child(h.ring); n.move_child(h.ring, 0)

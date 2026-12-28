@@ -11,8 +11,12 @@ func room(k: String, dim := 1.0) -> Control:
 	main._clear(); main.ui = Control.new(); main.ui.set_anchors_preset(Control.PRESET_FULL_RECT); main.layer.add_child(main.ui)
 	bg = TextureRect.new(); bg.texture = A.pic(k); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; bg.set_anchors_preset(Control.PRESET_FULL_RECT); bg.modulate = Color(dim, dim, dim); main.ui.add_child(bg)
 	box = Control.new(); box.set_anchors_preset(Control.PRESET_CENTER); box.size = W; box.position = -W * 0.5; box.offset_left = -800; box.offset_top = -450; box.offset_right = 800; box.offset_bottom = 450; main.ui.add_child(box); return box
-func plate(r: Rect2, c := INKY, p: Node = box) -> Panel: var n := Panel.new(); n.add_theme_stylebox_override("panel", A.box(c, EDGE, 2, 12)); n.position = r.position; n.size = r.size; n.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(n); return n
+func plate(r: Rect2, c := INKY, p: Node = box) -> Panel: var n := Panel.new(); n.add_theme_stylebox_override("panel", A.leather() if r.size.x > 300 and r.size.y > 125 and c == INKY else A.box(c, EDGE, 2, 12)); n.position = r.position; n.size = r.size; n.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(n); return n
 func btn(r: Rect2, t: String, f: Callable, fs := 26, p: Node = box) -> Button: var b := A.button(p, t, r.size, f, fs); b.position = r.position; return b
+func sign_(ic: String, r: Rect2, t: String, f: Callable, fs := 26) -> Button: # a board with a painted sign on its left end
+	var b := btn(r, t, f, fs); var h := r.size.y * 0.78; picture("res://art/kit/icon_%s.webp" % ic, Rect2(r.size.y * 0.16, (r.size.y - h) * 0.5, h, h), b, false)
+	for k in ["normal", "hover", "pressed", "disabled"]: (b.get_theme_stylebox(k) as StyleBoxTexture).content_margin_left = h + 6
+	return b
 func picture(k: String, r: Rect2, p: Node = box, cover := true) -> TextureRect:
 	var t := TextureRect.new(); t.texture = A.pic(k) if not k.begins_with("res://") else load(k); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.position = r.position; t.size = r.size; t.clip_contents = cover; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(t); return t
 func text(at: Vector2, fs: int, t: String, c := A.GOLD, w := 600.0, p: Node = box) -> Label: return A.label(p, at, fs, t, c, w)
@@ -34,8 +38,8 @@ func touch(r: Rect2, tap: Callable, hold := Callable(), p: Node = box) -> Button
 	return b
 func purse() -> void:
 	var x := 1580.0
-	for q in [[A.L("Packs", "ซอง"), int(Save.s.packs), Color("bfe3ff")], [A.L("Dust", "ผง"), int(Save.s.dust), Color("c9b0ff")], [A.L("Gold", "ทอง"), int(Save.s.gold), Color("ffd35a")]]:
-		plate(Rect2(x - 156, 14, 156, 52)); text(Vector2(x - 78, 40), 23, "%s %d" % [q[0], q[1]], q[2], 150); x -= 166
+	for q in [["pack", int(Save.s.packs), Color("bfe3ff")], ["dust", int(Save.s.dust), Color("d6c2ff")], ["gold", int(Save.s.gold), Color("ffd98a")]]:
+		plate(Rect2(x - 136, 16, 136, 50)); picture("res://art/kit/icon_%s.webp" % q[0], Rect2(x - 146, 10, 60, 60), box, false); text(Vector2(x - 46, 41), 25, str(q[1]), q[2], 100); x -= 158
 func head(t: String, back: Callable) -> void: btn(Rect2(20, 12, 130, 58), A.L("Back", "กลับ"), back, 23); text(Vector2(420, 41), 36, t, A.GOLD, 520).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; purse()
 func say(t: String, c := Color.WHITE) -> void: # a word at the bottom, gone by itself
 	var l := text(Vector2(800, 800), 30, t, c, 1100); l.z_index = 50; l.modulate.a = 0.0; var w := l.create_tween(); w.tween_property(l, "modulate:a", 1.0, 0.1); w.tween_interval(1.3); w.tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
@@ -61,7 +65,7 @@ func library(d := {}) -> void:
 		var k: String = ks[i]; var r := Rect2(30 + i * 77, 84, 72, 72); var on := k == tab; plate(r, Color("2a1c12") if on else INKY)
 		if k == "neutral": text(r.get_center(), 17, name_of(k), A.GOLD, 72)
 		else: picture(A.face(k), r.grow(-5))
-		var o := Panel.new(); o.add_theme_stylebox_override("panel", A.box(Color(0, 0, 0, 0.0 if on else 0.22), Color("ffd98a") if on else EDGE, 4 if on else 1, 10)); o.position = r.position; o.size = r.size; o.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(o); touch(r, func(): A.sound("card_brush", 0.7); tab = k; leaf = 0; library(edit))
+		var o := Panel.new(); var ob := A.box(Color(0, 0, 0, 0.0 if on else 0.15), Color("ffd98a") if on else EDGE, 4 if on else 1, 10); ob.shadow_size = 0; o.add_theme_stylebox_override("panel", ob); o.position = r.position; o.size = r.size; o.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(o); touch(r, func(): A.sound("card_brush", 0.7); tab = k; leaf = 0; library(edit))
 	for i in ids.size():
 		var id: String = ids[i]; var at := Vector2(136 + (i % 5) * 229, 332 + (i / 5) * 334); var c := face(id, at, 196); var n := Save.owned(id)
 		if n == 0: c.modulate = Color(0.5, 0.5, 0.62)

@@ -34,9 +34,9 @@ func _heroes() -> Array: return A.data.heroes.keys().filter(func(k): return A.da
 var pages: Pages; var purpose := "" # purpose: what the match is for (Pages.goal)
 func _menu() -> void:
 	trying = false; await A.want(["ui/scene_hub"]); var b: Control = pages.room("ui/scene_hub", 0.72); A.music("menu"); pages.purse(); pages.picture("res://art/logo_stairbound.webp", Rect2(400, 70, 800, 210), b, false)
-	pages.btn(Rect2(560, 320, 480, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52); pages.btn(Rect2(560, 470, 480, 100), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
-	pages.btn(Rect2(560, 590, 232, 86), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 27); pages.btn(Rect2(808, 590, 232, 86), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
-	pages.btn(Rect2(560, 692, 232, 74), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.btn(Rect2(808, 692, 232, 74), A.L("Chronicle", "บันทึกแมตช์"), pages.chronicle, 23)
+	pages.sign_("sword", Rect2(540, 320, 520, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52); pages.sign_("stair", Rect2(540, 464, 520, 104), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
+	pages.sign_("library", Rect2(540, 582, 254, 90), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 27); pages.sign_("pack", Rect2(806, 582, 254, 90), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
+	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("book", Rect2(806, 686, 254, 78), A.L("Chronicle", "บันทึกแมตช์"), pages.chronicle, 23)
 	pages.btn(Rect2(20, 824, 150, 58), "ไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); _menu(), 22); pages.btn(Rect2(184, 824, 190, 58), A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music("menu"); _menu(), 20); pages.btn(Rect2(1390, 824, 190, 58), A.L("Save code", "โค้ดเซฟ"), pages.codes, 20)
 	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้อันล่าสุดที่ดีกลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.list(d); _go()
@@ -55,7 +55,7 @@ func _moves() -> void:
 	A.button(v, A.L("Back", "กลับ"), Vector2(220, 70), func(): trying = false; _menu(), 26).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return A.L(str(h.className), str(h.classNameTH)) if h.has("className") else str(h.name) # every class by its class name, also those whose Hero has a name of his own
 func _go() -> void:
-	A.sound("latch", 0.6); A.any(["clash_far_1", "clash_far_2", "clash_far_3"], 0.35); A.music("battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), "the_long_stair" if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto")
+	A.sound("latch", 0.6); A.any(["clash_far_1", "clash_far_2", "clash_far_3"], 0.35); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto")
 	if table != "": m.set_table(table); table = ""
 	await A.want(["ui/scene_stair"]); _page("ui/scene_stair"); var l := A.label(ui, get_viewport().get_visible_rect().size * 0.5, 44, "%s  vs  %s" % [A.data.heroes[me].name, A.data.heroes[foe].name], A.GOLD, 1200); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = l.position + Vector2(350, 96); ui.add_child(bar)
 	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); m.finished.connect(_end); m.quit.connect(_leave)
