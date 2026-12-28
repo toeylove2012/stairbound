@@ -18,7 +18,7 @@ var arm: Node3D
 func build() -> void:
 	length = 5.9; damage = 8; warm_at = [0.9, 1.7, 2.2, 3.2, 3.8, 5.1]; hold_at = HOLD; wait = 2.0; pics = [0.5, 0.95, 1.45, 1.85, 2.15, 2.9, 3.2, 3.32, 3.68, 4.1, 4.75, 5.05]; _halves(); _tap_ring()
 	fist = Node3D.new(); add_child(fist); var S := Color(0.10, 0.30, 0.86, 0.85); var k := Kit.new(); k.hand(1.0, S, Color(0, 0, 0, 0), 6); _solid("gem", k, fist)
-	var b := Kit.new(); b.at = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, 1.5)); b.lathe([Vector2(0.70, -0.4), Vector2(0.78, -0.3), Vector2(0.78, 0.0), Vector2(0.86, 0.06), Vector2(0.86, 0.22), Vector2(0.72, 0.28)], Kit.GOLD, 24); b.at = Transform3D.IDENTITY; b.path([Vector3(0, 0, 1.7), Vector3(0, 0, 9.5)], [0.62, 1.35], Color(0.36, 0.16, 0.07, 0.3), 12, 0.9)
+	var b := Kit.new(); b.at = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, 1.5)); b.lathe([Vector2(0.70, -0.4), Vector2(0.78, -0.3), Vector2(0.78, 0.0), Vector2(0.86, 0.06), Vector2(0.86, 0.22), Vector2(0.72, 0.28)], Kit.GOLD, 24); b.at = Transform3D.IDENTITY; b.path([Vector3(0, 0, 1.7), Vector3(0, 0, 9.5), Vector3(0, 0, 26.0)], [0.62, 1.30, 1.6], Color(0.36, 0.16, 0.07, 0.3), 12, 0.9)
 	for i in 14: b.at = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, 2.1 + 0.42 * i)); b.ring(Vector3.ZERO, 0.67 + 0.040 * i, 0.06, Color(0.62, 0.50, 0.36, 0.2), 20, 6)
 	_solid("wrist", b, fist)
 	for i in N:

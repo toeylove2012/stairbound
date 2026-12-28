@@ -38,7 +38,7 @@ func apply() -> void:
 	var fan := _e(TURN, TURN + 0.10, t) * (1.0 - _e(CUT, CUT + 0.05, t)); var open := _e(TURN + 0.04, TURN + 0.75, t); var beam := _e(BEAM, BEAM + 0.10, t) * float(t < CUT); var full := _e(BEAM + 0.1, HOLD, t) * float(t < CUT) * (0.55 + 0.45 * aura) + fan * 0.6
 	_put("glass", "t", c); _put("glass", "power", up * (0.75 + 0.35 * full) * (1.0 - 0.9 * _e(CUT, CUT + 0.05, t) * (1.0 - _e(HIT, HIT + 0.05, t)))); _put("glass", "inner", full * 0.22)
 	var S := ground(from_px); S.z += 0.6 * -f; var tip := E + Vector3(0, 0.1, 0); _draw_line("in", S + Vector3(0, 0.25, 0), tip, 0.34 + 0.20 * aura, Vector3(0.8, 0.9, 1.0) * 0.55, {"head": beam, "tail": 0.0, "core": 1.0, "smoke": 0.5}); (mats["in_node"] as Node3D).visible = beam > 0.0
-	_shine("heart", tip, 3.4 + 1.6 * aura + 1.4 * fan, Vector3(0.85, 0.93, 1.0), full * 0.55)
+	_shine("heart", tip, 3.4 + 1.6 * aura + 1.4 * fan, Vector3(0.85, 0.93, 1.0), full * 0.28)
 	# --- the enemies: grey, coloured by the ray that falls on them, then three of each
 	var part := _e(TURN + 0.35, CUT, t) * 0.55 + 0.10 * _e(CUT, HIT - 0.08, t); var shut := _e(HIT - 0.07, HIT, t); part *= 1.0 - shut; var gh := t > TURN + 0.28 and t < HIT + 0.05
 	_cards(0.30, HIT + 0.02, func(i: int, F: Transform3D) -> Transform3D: F.origin.y += 0.03 * sin(c * 2.0 + i) + 0.45 * _e(TURN, CUT, t) * (1.0 - shut); return F)

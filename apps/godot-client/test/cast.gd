@@ -19,6 +19,7 @@ func _ready() -> void:
 		if c.type == "minion": g.players[side].board = g.players[side].board.slice(0, 3)
 		if main.arg.has("mem"): g.players[side]["memory"] = int(main.arg.mem)
 		print("PLAY ", SB.playCard(g, side, 0, (SB.R(1 - side) if tg < 0 else SB.MR(g.players[1 - side].board[tg])) if need else null))
+	print("FILM ", Engine.get_frames_drawn())
 	m.play(); await m.stage.visibility_changed
 	var mv := m.stage.move; var i := 1
 	var list: Array = mv.pics if mv.pics.size() else [0.7, 1.7, 2.75, 3.3, 4.3, 4.9, 5.3, 5.7, 6.2] if id == "lord_nameless_ronin" else [1.2, 1.75, 2.45, 3.4, 4.2, 5.35, 6.1, 6.6, 6.97, 7.2] if id == "chf_flambe_for_everyone" else [0.9, 1.25, 2.2, 2.9, 3.4, 4.45, 4.9, 5.5, 5.8, 6.4]
@@ -29,5 +30,5 @@ func _ready() -> void:
 			if mv.waiting and mv.held > 1.1: m.stage.tap()
 		await _shot("a%d" % i); i += 1
 	while m.stage.on: await get_tree().process_frame
-	await get_tree().create_timer(1.6).timeout; m.busy = true; await _shot("a%d" % i); var c: Node = load("res://test/player.gd").new(); c.main = main; c._check(m); print("CAST differences ", c.bad, " parent ", m.root.get_parent() == m, " fx ", m.fx.get_parent() == m.root); get_tree().quit()
+	await get_tree().create_timer(1.6).timeout; m.busy = true; await _shot("a%d" % i); var c: Node = load("res://test/player.gd").new(); c.main = main; c._check(m); print("FILMEND ", Engine.get_frames_drawn()); print("CAST differences ", c.bad, " parent ", m.root.get_parent() == m, " fx ", m.fx.get_parent() == m.root); get_tree().quit()
 func _shot(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [main.arg.get("out", "."), n], 0.9)
