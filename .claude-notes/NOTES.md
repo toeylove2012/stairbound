@@ -96,3 +96,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - DECISION: class names stay English in Thai mode, all of them (four were Thai, ten English).
   - Tap on "Quest 2/4" shows the quest card.
 - Boss theme `music/boss.mp3` (Gemini, 28 Dec) is in; nobody has judged it by ear yet.
+- Run 6 (28 Dec 18:16) was stopped by mobile-qa: an English quest card had 5 lines. After any change of card text in English run `node apps/web-client/qa/mobile-qa.mjs`, npm test does not see it.

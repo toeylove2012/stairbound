@@ -378,7 +378,7 @@
     "cost": 1,
     "questId": "q_trial_of_the_assassin",
     "artKey": "art_trial_of_the_assassin",
-    "text": "<b>Job Quest:</b> Hit enemy Hero or kill minions 2 times.<br><b>Reward:</b> Evolve to <b>Assassin</b>.",
+    "text": "<b>Job Quest:</b> Hit Hero or kill minions 2 times.<br><b>Reward:</b> Evolve to <b>Assassin</b>.",
     "art": {
       "icon": "quest",
       "c1": "#c098ff",
