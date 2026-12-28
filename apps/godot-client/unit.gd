@@ -17,9 +17,12 @@ func _build(m: Dictionary) -> void:
 	var sh := A.sprite(fr, Vector2(5, 10), Vector2(138, 173), body_); sh.modulate = Color(0, 0, 0, 0.5); _ring("taunt", body_)
 	_mat(A.sprite(A.pic(A.art_of(d)), Vector2(0, 2 if not loc else 6), Vector2(103, 142) if not loc else Vector2(96, 138), body_), not loc); _mat(A.sprite(fr, Vector2.ZERO, Vector2(134, 168), body_), false)
 	if loc: mats[0].set_shader_parameter("oval", false); var sp := body_.get_child(-2) as Sprite2D; var t := sp.texture.get_size(); var w := t.y * 96.0 / 138.0; sp.region_enabled = true; sp.region_rect = Rect2((t.x - w) * 0.5, 0, w, t.y); sp.scale = Vector2(96.0 / w, 138.0 / t.y)
+	var el = SB.elementOf(d)
+	if A.ELEM.has(el): var li := Node2D.new(); li.draw.connect(_draw_element.bind(li, A.ELEM[el])); body_.add_child(li)
 	for k in RINGS:
 		if k[0] != "taunt":
 			_ring(k[0], body_)
+	if A.ELEM.has(el): A.sprite(load("res://art/mf_el_%s.webp" % el), Vector2(-45, -56), Vector2(46, 46), body_) # the same sign as on its card
 	over = Node2D.new(); over.draw.connect(_draw_over); body_.add_child(over); charms = Node2D.new(); body_.add_child(charms)
 	if not loc: A.sprite(load("res://art/mf_atk.webp"), Vector2(-47, 62), Vector2(56, 56), body_); atk_l = A.label(body_, Vector2(-46, 60), 29, "", Color.WHITE, 90)
 	A.sprite(load("res://art/badge_dur.webp" if loc else "res://art/mf_hp.webp"), Vector2(48, 60), Vector2(50, 56), body_); hp_l = A.label(body_, Vector2(48, 61), 29, "", Color.WHITE, 90); show_state(m)
@@ -54,6 +57,8 @@ func _oval(c: Node2D, rx: float, ry: float, col: Color, w := 0.0, at := Vector2.
 	for i in 41: p.append(at + Vector2(cos(TAU * i / 40.0) * rx, sin(TAU * i / 40.0) * ry))
 	if w > 0.0: c.draw_polyline(p, col, w, true)
 	else: p.remove_at(40); c.draw_colored_polygon(p, col)
+func _draw_element(c: Node2D, col: Color) -> void: # its element shines along the inside of the frame
+	for i in 9: _oval(c, 51.5 - i * 1.7, 70.5 - i * 1.7, Color(col, 0.66 * pow(1.0 - i / 9.0, 1.5)), 2.6, Vector2(0, 1))
 func _draw_back() -> void:
 	if ready_ or hot:
 		var c := Color("ff5a3c") if hot else Color("4dff5e")

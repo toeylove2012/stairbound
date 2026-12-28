@@ -30,7 +30,7 @@ func _build(inst: Dictionary) -> void:
 	if d.type in ["minion", "weapon"]: _tex(load("res://art/badge_atk.webp"), Rect2(-32, 590, 132, 132)); _n(A.label(self, Vector2(36, 652), 58, str(a), Color.WHITE, 130), a, d.get("atk", 0))
 	if d.type == "minion": _tex(load("res://art/mf_hp.webp"), Rect2(362, 588, 122, 136)); _n(A.label(self, Vector2(423, 664), 58, str(h), Color.WHITE, 130), h, d.get("hp", 0))
 	elif d.type in ["weapon", "location"]: _tex(load("res://art/badge_dur.webp"), Rect2(362, 590, 124, 132)); A.label(self, Vector2(424, 658), 58, str(h), Color.WHITE, 130)
-	var e = d.get("elem", d.get("elemIcon")); if e == null: e = (d.effect if d.get("effect") else d.get("battlecry") if d.get("battlecry") else {}).get("elem") # what it hits with is what the sign says
+	var e = sign_of(d)
 	if A.ELEM.has(e): _tex(load("res://art/mf_el_%s.webp" % e), Rect2(376, 6, 92, 92))
 	_name = str(d.name).replace("&amp;", "&") if int(inst.get("refine", 0)) == 0 else "+%d %s" % [inst.refine, d.name]
 	var over := Control.new(); over.size = SIZE; over.mouse_filter = MOUSE_FILTER_IGNORE; over.draw.connect(_draw_name.bind(over)); add_child(over)
@@ -55,6 +55,8 @@ static func kind(x: Dictionary) -> String:
 func set_cost(now: int) -> void: var was: int = d.get("cost", 0); cost_l.text = str(now); cost_l.add_theme_color_override("font_color", Color("8dff7a") if now < was else Color("ff8a78") if now > was else Color.WHITE)
 # ---------- what the words on the card mean: one line each, beside it ----------
 const LIVE := ["taunt", "shield", "charge", "rush", "lifesteal", "cleave", "thorns", "block", "dodge", "parry", "deflect", "poison", "stealth", "windfury", "reborn", "elusive", "frozen", "bleed"]
+static func sign_of(d: Dictionary) -> Variant: # its element; what it hits with is what the sign says
+	var e = d.get("elem", d.get("elemIcon")); return e if e != null else (d.effect if d.get("effect") else d.get("battlecry") if d.get("battlecry") else {}).get("elem")
 static func words_of(k: String, m = null) -> Array: # k: a card or the name of a Hero Power; m: the minion as it stands there now
 	var l: Array = (A.data.thai.kws.get(k, []) as Array).duplicate()
 	if m != null:
@@ -66,7 +68,8 @@ static func words_of(k: String, m = null) -> Array: # k: a card or the name of a
 static func notes(l: Array, x: Dictionary, w := 380.0) -> Control:
 	var c := Control.new(); c.mouse_filter = MOUSE_FILTER_IGNORE; var bg := Panel.new(); bg.mouse_filter = MOUSE_FILTER_IGNORE; bg.add_theme_stylebox_override("panel", A.leather()); c.add_child(bg); var y := 26.0
 	for k in l.slice(0, 6):
-		var q: Array = A.data.thai.kw[k]; var v = x.get(k); var t: String = q[3] if A.th else q[1]
+		var q: Array = A.data.thai.kw[k]; var v = x.get(k)
+		var t: String = q[3] if A.th else q[1]
 		if (v is int or v is float) and int(v) > 0: t = RegEx.create_from_string("\\bX\\b").sub(t, str(int(v)), true)
 		for part in [[q[2] if A.th else q[0], A.title, 25, A.GOLD], [A.wrap(t, w - 58.0, 23, A.body), A.body, 23, Color("fff8ea")]]:
 			var n := Label.new(); n.text = part[0]; n.add_theme_font_override("font", part[1]); n.add_theme_font_size_override("font_size", part[2]); n.add_theme_color_override("font_color", part[3]); n.add_theme_constant_override("line_spacing", 0); n.mouse_filter = MOUSE_FILTER_IGNORE; n.position = Vector2(29, y); c.add_child(n); y += (str(part[0]).count("\n") + 1) * maxf((part[1] as Font).get_height(part[2]), A.bold.get_height(part[2]))

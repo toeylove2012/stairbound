@@ -116,13 +116,20 @@ func _hero(s: int) -> void:
 	h["uv"] = uv; p.polygon = pts; p.position = -b.size * 0.5; p.color = Color.WHITE; n.add_child(p); _face(s, g.players[s].heroId)
 	A.sprite(A.pic("ui/board/hero_%s_%s" % [kin(board), "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n).modulate = STONE.get(board, Color.WHITE)
 	var c := b.size * 0.5; A.sprite(load("res://art/mf_hp.webp"), c + Vector2(-9, -20), Vector2(50, 56), n); h["hp"] = A.label(n, c + Vector2(-9, -22), 25, "30", Color.WHITE, 90)
+	h["elem"] = _layer(n); h.elem.position = Vector2(-c.x + 9, -c.y + 9); _sign(s)
 	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-9, -78), Vector2(46, 50), n); h["armor"] = A.label(n, c + Vector2(-9, -79), 22, "0", Color.WHITE, 90)
 	h["weapon"] = _layer(low); h.weapon.position = Vector2(b.position.x - 78, b.get_center().y); h["ring"] = Node2D.new(); h.ring.draw.connect(_draw_ring.bind(s)); n.add_child(h.ring); n.move_child(h.ring, 0)
 	var pw := _layer(low); pw.position = POWER[s]; h["power"] = pw; h["info"] = A.label(low, Vector2(1190, 158) if s == 1 else Vector2(410, 866), 22, "", A.GOLD, 340); h.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if s == 1 else HORIZONTAL_ALIGNMENT_RIGHT; h["secrets"] = _layer(low); h.secrets.position = Vector2(b.position.x - 24, b.position.y + 14); _power(s)
 func _backing(l: Label) -> void: # words on a bright board lie on a small plate
 	if not l.has_node("p"): var p := Panel.new(); p.name = "p"; p.show_behind_parent = true; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_theme_stylebox_override("panel", A.pill()); l.add_child(p)
 	var n: Panel = l.get_node("p"); n.visible = l.text != ""; var fs: int = l.get_theme_font_size("font_size"); var w := A.title.get_string_size(l.text, 0, -1, fs).x + 44.0; n.size = Vector2(w, fs * 1.95); n.position = Vector2({HORIZONTAL_ALIGNMENT_LEFT: -22.0, HORIZONTAL_ALIGNMENT_RIGHT: l.size.x - w + 22.0}.get(l.horizontal_alignment, (l.size.x - w) * 0.5), (l.size.y - n.size.y) * 0.5)
-func _face(s: int, id: String) -> void: var t := A.pic(A.face(id)); var h: Dictionary = hero[s]; h["id"] = id; h.poly.texture = t; h.poly.uv = PackedVector2Array(Array(h.uv).map(func(v): return v * t.get_size()))
+func _face(s: int, id: String) -> void:
+	var t := A.pic(A.face(id)); var h: Dictionary = hero[s]; h["id"] = id; h.poly.texture = t; h.poly.uv = PackedVector2Array(Array(h.uv).map(func(v): return v * t.get_size()))
+	if h.has("elem"): _sign(s)
+func _sign(s: int) -> void: # bosses have an element too
+	for q in hero[s].elem.get_children(): q.queue_free()
+	var el = A.data.heroes[hero[s].id].get("elem")
+	if A.ELEM.has(el): A.sprite(load("res://art/mf_el_%s.webp" % el), Vector2.ZERO, Vector2(52, 52), hero[s].elem)
 func _power(s: int) -> void:
 	var n: Node2D = hero[s].power; var pw: Dictionary = SB.heroPower(g, s)
 	if hero[s].get("pw") == pw.name: return
@@ -631,7 +638,10 @@ func _move(p: Vector2) -> void:
 		else: f.scale = Vector2.ONE * 0.36; _place(f, p); _row(0, _slot(p.x) if f.d.type in ["minion", "location"] else -1)
 	elif src.has("targets"): aim.visible = true; _hot(_pick(p, src.targets))
 func _hot(r: Dictionary) -> void:
-	if r != hot: hot = r; _ready_marks()
+	if r == hot: return
+	hot = r; _ready_marks(); adv = []
+	if r.is_empty() or not src.has("kind"): return
+	var a := {"type": src.kind, "target": r}; a.merge({"from": src.ref} if src.kind == "attack" else {"uid": src.uid} if src.kind == "loc" else {"hand": hi(src.card)} if src.kind == "play" else {}); adv = SB.previewAction(g, 0, a).adv
 func _in_hand(p: Vector2) -> bool: return p.y > 575.0 if open_ else p.y > 745.0 and p.x > 1000.0 # the own Hero stands as low as the hand, but not where it is
 func _slot(x: float) -> int: return units.values().filter(func(u): return u.side == 0 and u.position.x < x).size()
 func _up(p: Vector2) -> void:
@@ -708,8 +718,15 @@ func _fire(r: Dictionary) -> void:
 			if not do(func(): return SB.playCard(g, 0, i, r)):
 				_fan()
 func _cancel() -> void: src = {}; aim.visible = false; hot = {}; _ready_marks(); _fan(); _row(0)
+var adv := [] # who takes more damage because of the elements, if I let go now
+func _draw_adv(at: Vector2, x: Dictionary) -> void:
+	var mine: bool = x.ref.side == 0; var t := (A.L("Element disadvantage", "แพ้ธาตุ") if mine else A.L("Element advantage", "ชนะธาตุ")) + "  %d > %d" % [x.base, x.amt]; var w := A.title.get_string_size(t, 0, -1, 26).x; var c := Color("ff8a70") if mine else Color("ffe07a"); var q := Vector2(clampf(at.x, w * 0.5 + 60.0, 1540.0 - w * 0.5), maxf(40.0, at.y - 128.0))
+	var b := StyleBoxFlat.new(); b.bg_color = Color(0.09, 0.05, 0.03, 0.94); b.border_color = c; b.set_border_width_all(2); b.set_corner_radius_all(12); aim.draw_style_box(b, Rect2(q - Vector2(w * 0.5 + 40, 24), Vector2(w + 80, 48))); aim.draw_string(A.title, q + Vector2(-w * 0.5, 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, c)
+	for i in 2: aim.draw_texture_rect(load("res://art/mf_el_%s.webp" % [x.ae, x.te][i]), Rect2(q + Vector2((-w * 0.5 - 42) if i == 0 else (w * 0.5 + 4), -19), Vector2(38, 38)), false)
 func _draw_aim() -> void:
 	if not src.has("at"): return
+	if not hot.is_empty():
+		for x in adv: _draw_adv(pos(x.ref), x)
 	var a: Vector2 = src.at; var b := root.get_local_mouse_position(); var c := Color("ff5a3c") if not hot.is_empty() else Color("ffd27a"); var n := maxi(5, int(a.distance_to(b) / 26.0)); var last := a
 	for i in range(1, n): var t := i / float(n); var q := a.lerp(b, t) + Vector2(0, -90.0 * sin(t * PI)); var u := (q - last).normalized(); last = q; var v := u.orthogonal() * 9.0; aim.draw_colored_polygon(PackedVector2Array([q - u * 7.0 + v, q + u * 7.0, q - u * 7.0 - v]), c)
 	aim.draw_arc(b, 26, 0, TAU, 32, c, 5.0, true); aim.draw_arc(b, 11, 0, TAU, 24, c, 4.0, true)
