@@ -47,24 +47,22 @@ func _table() -> void:
 	for y in [313.0, 572.0]:
 		_sprite(tex("rest"), Vector2(1506, y), Vector2(166, 162), root)
 		_sprite(tex("back"), Vector2(1506, y - 22), Vector2(74, 99), root)
-	for side in 2:
-		var top := 586.0 if side == 0 else 97.0; var h := 170.0 if side == 0 else 155.0; var hid := side == 0; var p := Polygon2D.new(); var pts := PackedVector2Array(); var uv := PackedVector2Array()
-		var pic := tex("hero_me" if hid else "hero_foe"); var c := Vector2(0.48, 0.40) if hid else Vector2(0.52, 0.42); var ww := 0.70
-		var arch := [Vector2(0, 1), Vector2(0, 0.50)]
-		for i in range(1, 12):
-			var a := PI - PI * i / 12.0
-			arch.append(Vector2(0.5 + 0.5 * cos(a), 0.50 - 0.50 * pow(sin(a), 0.85)))
-		arch.append(Vector2(1, 0.50)); arch.append(Vector2(1, 1))
-		for q in arch:
-			pts.append(Vector2(725 + q.x * 150, top + q.y * h))
-			uv.append(Vector2(c.x + (q.x - 0.5) * ww, c.y + (q.y - 0.42) * ww * h / 150.0) * 512.0)
-		p.polygon = pts; p.uv = uv; p.texture = pic; root.add_child(p); var rim := Line2D.new(); rim.points = pts; rim.closed = true; rim.width = 7; rim.default_color = Color("d9ab4c"); rim.joint_mode = Line2D.LINE_JOINT_ROUND; rim.antialiased = true; root.add_child(rim); var rim2 := rim.duplicate(); rim2.width = 2; rim2.default_color = Color("fff0b8"); root.add_child(rim2)
-		_sprite(tex("hp"), Vector2(866, top + h - 18), Vector2(50, 56), root); var l := _num(root, Vector2(866, top + h - 20), 25); hero.append({"hp": 30, "label": l, "pos": Vector2(800, top + h * 0.5)})
+	for side in 2: # the heroes stand in the board's own stone (tools/make_hero_frames.py of the web game: same openings, same round arch)
+		var box := Rect2(724, 586, 152, 170) if side == 0 else Rect2(726, 97, 149, 155); var h := box.size.y; var pic := tex("hero_me" if side == 0 else "hero_foe"); var c := Vector2(0.48, 0.42) if side == 0 else Vector2(0.52, 0.44); var ww := 0.82
+		var p := Polygon2D.new(); var pts := PackedVector2Array([Vector2(0, h)]); var uv := PackedVector2Array()
+		for i in 25: pts.append(Vector2(box.size.x * (0.5 - 0.5 * cos(PI * i / 24.0)), 70.0 - 70.0 * sin(PI * i / 24.0)))
+		pts.append(Vector2(box.size.x, h))
+		for q in pts: uv.append((c + (q - box.size * 0.5) / box.size.x * ww) * 512.0)
+		p.polygon = pts; p.uv = uv; p.texture = pic; p.position = box.position; root.add_child(p); _sprite(tex("hero_aldermere_pc_me" if side == 0 else "hero_aldermere_pc_foe"), box.get_center(), box.size + Vector2(68, 68), root)
+		_sprite(tex("hp"), Vector2(box.end.x - 9, box.end.y - 20), Vector2(50, 56), root); var l := _num(root, Vector2(box.end.x - 9, box.end.y - 22), 25); hero.append({"hp": 30, "label": l, "pos": box.get_center()})
 	floor_ = ColorRect.new(); floor_.position = Vector2(-400, -100); floor_.size = Vector2(2400, 1100); floor_.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(floor_)
 	for k in ["flambe", "judgement"]:
 		var m: BigMove = load("res://%s.gd" % k).new(); add_child(m); moves[k] = m
 		if k == "judgement": m.back = back_mat
-		m.setup(cam, noise, "floor" if k == "flambe" else "pool"); m.hit.connect(_move_hit); m.done.connect(_move_done); m.cue.connect(sound); m.land.connect(_jump); m.shake.connect(func(p: float): shake_ = maxf(shake_, p))
+		m.setup(cam, noise, "floor" if k == "flambe" else "pool"); m.hit.connect(_move_hit); m.hit_one.connect(func(i: int):
+			for x in minions:
+				if x.side == 1 and x.slot == i and not x.dead: _hurt(x, move.damage))
+		m.done.connect(_move_done); m.cue.connect(sound); m.land.connect(_jump); m.shake.connect(func(p: float): shake_ = maxf(shake_, p))
 	_use("judgement")
 	aim = Line2D.new(); aim.width = 9; aim.default_color = Color("ff5a3c"); aim.visible = false; aim.antialiased = true
 
@@ -95,7 +93,7 @@ func _par(m: Dictionary, k: String, v: Variant) -> void:
 
 # ---------- fighting ----------
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and lock and move.has_method("tap"): move.tap()
+	if e is InputEventMouseButton and e.pressed and lock: move.tap()
 	if not (e is InputEventMouseButton) or lock: return
 	var p: Vector2 = e.position - root.position; var m := _at(p)
 	if e.pressed:
@@ -179,6 +177,7 @@ func _move_done() -> void:
 var film := false
 var first := "judgement"
 var hold_ := 0.0
+var film_wait := 1.5
 var ten := PackedFloat32Array()
 func _stats(a: PackedFloat32Array) -> Array:
 	if a.is_empty(): return [0.0, 0.0, 0.0]
@@ -232,7 +231,7 @@ func _process(dt: float) -> void:
 	shake_t += dt; shake_ = maxf(0.0, shake_ - dt * 2.6 * maxf(shake_, 0.35)); var o := Vector2(sin(shake_t * 61.0), cos(shake_t * 47.0)) * 9.0 * shake_ * shake_; root.position = (get_viewport().get_visible_rect().size - Vector2(W, H)) * 0.5 + o; cam.h_offset = -o.x / 112.0; cam.v_offset = o.y / 112.0
 	for m in minions:
 		if m.side == 1: m.node.visible = not (move.carry and move.t >= 0.0) and not (m.dead and move.halves.size() > 0 and move.t >= 0.0) and not m.get("taken", false)
-	if runs_left > 0 and move.has_method("tap") and move.held > 0.5: move.tap()
+	if runs_left > 0 and move.held > 0.5: move.tap()
 	if move.t >= 0.0:
 		for m in minions:
 			_par(m, "lightup", move.tint_ * move.light * (1.0 if m.side == 1 else 0.55))
@@ -264,7 +263,7 @@ func _warm() -> void:
 # ---------- for the workshop ----------
 func _shoot() -> void:
 	fps_label.visible = false; _use(first)
-	if first == "judgement": move.held = hold_
+	move.held = hold_
 	_take()
 	for i in 4: await get_tree().process_frame
 	for s in shots:
@@ -279,6 +278,6 @@ func _shoot() -> void:
 func _film() -> void: # an attack, then the move; the player's tap is played by a clock
 	fps_label.visible = false; _use(first); await get_tree().create_timer(0.7).timeout; cast()
 	while move.t >= 0.0:
-		if move.has_method("tap") and move.held > 1.5: move.tap()
+		if move.held > film_wait: move.tap()
 		await get_tree().process_frame
 	await get_tree().create_timer(0.8).timeout; get_tree().quit()

@@ -21,9 +21,6 @@ const AIR := 1.05 # how high the enemies hang
 const SIZE := 1.42
 const WHO := [2, 9, 0, 2, 1, 2, 1] # which enemy each line goes through (9: the Hero)
 const LINES := [Vector2(0.57, 0.82), Vector2(-0.88, 0.47), Vector2(0.80, -0.60)] # how each card is cut (normal of the cut, y down)
-var held := 0.0 # seconds spent waiting for the player
-var waiting := false
-var clicked := false
 var man: Node3D
 var poses := {}
 var blade: MeshInstance3D
@@ -76,7 +73,7 @@ func build() -> void:
 	add_child(_many("swipe", 7, sq, _mat("swipe"), func(i: int, r: RandomNumberGenerator) -> Array:
 		var d := (pts[i + 1] - pts[i]).normalized(); var at: Vector3 = [A, B, D, H][WHO[i] if WHO[i] < 3 else 3] + Vector3(0, AIR, 0); return [at + cam.basis.z * 0.3, Color((starts[i] + 0.015) / 10.0, 1.0 if i % 2 else -1.0, r.randf(), 0), cam.basis * Basis(Vector3.BACK, atan2(-d.z, d.x) + 0.7 * (1.0 if i % 2 else -1.0)) * Basis(Vector3.RIGHT, 0.75)]))
 	mats["swipe"].render_priority = 6; _embers("splash", 190, false)
-	var ring := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE; ring.mesh = q; ring.material_override = _mat("tap"); ring.scale = Vector3.ONE * 1.5; ring.extra_cull_margin = 9.0; mats["tap"].render_priority = 9; add_child(ring); mats["tap_node"] = ring
+	_tap_ring(); hold_at = HOLD; wait = WAIT
 
 func _leaf() -> ArrayMesh: # five points, two halves
 	var P := [Vector2(0, -0.55), Vector2(0.10, -0.40), Vector2(0.52, -0.52), Vector2(0.44, -0.24), Vector2(0.98, -0.02), Vector2(0.62, 0.10), Vector2(0.78, 0.55), Vector2(0.36, 0.36), Vector2(0.24, 0.62), Vector2(0, 1.0)]
@@ -92,17 +89,6 @@ func _reed() -> ArrayMesh:
 		if i < 8: ix.append_array([i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2])
 	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_INDEX] = ix; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
 
-func play(v := 1.0) -> void: held = 0.0; clicked = false; waiting = false; super.play(v)
-func tap() -> void:
-	if waiting and held > 0.15: clicked = true
-func _process(dt: float) -> void:
-	waiting = t >= HOLD - 0.001 and not clicked and speed > 0.0
-	if waiting:
-		held += dt; t = HOLD
-		if held >= WAIT: clicked = true
-		apply(); return
-	super._process(dt)
-	if t > HOLD and not clicked and speed > 0.0: t = HOLD
 func rest() -> void: super.rest(); back.set_shader_parameter("cut", false)
 
 func apply() -> void:
@@ -170,7 +156,7 @@ func apply() -> void:
 	var lt := minf(t, GO) * 1.0 + 0.06 * maxf(0.0, minf(t, SLICE) - GO); _put("leaf", "lt", lt); _put("leaf", "amount", _e(0.3, 2.2, t)); _put("leaf", "man", at); _put("leaf", "orbit", aura if t < SLICE else _e(0.0, WAIT, held)); _put("leaf", "turn", held * 1.6 + held * held * 0.5); _put("leaf", "split", sl if sl > 0.0 else -1.0); _put("leaf", "gust", 0.5); _put("leaf", "fade", 1.0 - _e(SNAP, SNAP + 0.8, t)); (mats["leaf_node"] as Node3D).visible = t > 0.3
 	var one: Node3D = mats["one_node"]; var u := t / TOUCH; one.visible = t < TOUCH + 0.5; one.scale = Vector3.ONE * 0.42; one.position = Vector3(sin(u * 5.2) * 0.9 * (1.0 - u) if u < 1.0 else 0.0, maxf(0.03, 5.0 * (1.0 - u)), pts[0].z - 0.5 * maxf(0.0, 1.0 - u)); one.rotation = Vector3(-PI * 0.5 + (1.0 - minf(u, 1.0)) * 2.4 * cos(u * 6.0), 0.6, (1.0 - minf(u, 1.0)) * 3.0)
 	_put("reed", "t", clock if t < GO else GO + held); _put("reed", "grow", _e(TOUCH + 0.5, STOP, t) * (1.0 - gone)); _put("reed", "wind", 1.0 if t < GO else 0.6 + aura); _put("reed", "cut", sl if sl > 0.0 else -1.0); _put("reed", "light", 0.7 + aura); (mats["reed_node"] as Node3D).visible = t > TOUCH + 0.5 and not (sl > 0.0 and sl < 0.12)
-	var ring: Node3D = mats["tap_node"]; ring.position = at + Vector3(0.15, 1.15, 0.5); ring.visible = waiting; _put("tap", "t", held); _put("tap", "on", _e(0.15, 0.5, held)); _put("tap", "full", held / WAIT)
+	_show_ring(at + Vector3(0.15, 1.15, 0.5))
 	# --- the table comes apart
 	var cutting := t >= SLICE and t < SNAP + 0.10; back.set_shader_parameter("cut", cutting)
 	if cutting:

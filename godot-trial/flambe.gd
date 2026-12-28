@@ -1,30 +1,38 @@
 extends BigMove
-# FLAMBE FOR EVERYONE. One object with a story: the chef's great copper pan. Three acts, 8.5 seconds:
-#   1 a stair of light is drawn on a stove plate (where it will hit)   2 the pan lands and tosses three times, hotter each time
-#   3 the pan catches fire, the fire rolls over everyone, and the pan itself bursts.
-# Everything is a function of `t`: the move can be stopped on any picture (tools: --shot).
-const LEN := 8.5
-const LAND := 1.95
-const TOSS := [2.45, 3.10, 3.75]
-const CATCH := 4.45
-const ROLL := 4.75
-const BURST := 5.85
+# FLAMBE FOR EVERYONE. The rule of this move: the enemies are the dish.
+#   the plate under them is a stove, and it is lit   the pan scoops them up, tosses them twice   the PLAYER flings them (tap): up, out of the picture
+#   nothing. a drop of sauce.   they come down burning, the whole pan takes fire   and they are served, one plate after another
+const LEN := 8.3
+const GAS := 0.50
+const SCOOP := 1.50
+const TOSS := [2.30, 3.02]
+const AIRTIME := 0.56
+const FLING := 3.95
+const BACK := 5.02
+const CATCH := 5.30
+const SERVE := 6.32
+const DOWN := [6.80, 6.94, 7.08]
+const LEAVE := 7.12
 var pan: Node3D
 var heat := 0.0
 
 func build() -> void:
-	length = LEN; warm_at = [1.2, 2.1, 2.7, 4.7, 5.4, 6.0]
+	length = LEN; damage = 5; warm_at = [0.9, 1.2, 1.8, 2.5, 5.2, 5.6, 6.0, 6.6]; hold_at = FLING - 0.02; wait = 1.8; _halves(); _tap_ring()
+	for i in 3: _put("half%d" % (i * 2), "side", 0.0)
 	floor_mat.set_shader_parameter("plate_n", load("res://art/plate.png")); floor_mat.set_shader_parameter("plate_p", load("res://art/plate_p.png"))
 	pan = Node3D.new(); add_child(pan); mats["pan"] = pan
 	var body := MeshInstance3D.new(); body.mesh = _pan_mesh(); body.material_override = _mat("copper"); pan.add_child(body); mats["whole"] = body
-	var sh := MeshInstance3D.new(); sh.mesh = _shard_mesh(); sh.material_override = mats["copper"]; pan.add_child(sh); mats["shards"] = sh
 	var iron := _mat("copper", "iron"); iron.set_shader_parameter("outer_c", Vector3(0.34, 0.33, 0.36)); iron.set_shader_parameter("inner_c", Vector3(0.2, 0.2, 0.22))
 	add_child(_many("post", 8, _post_mesh(), iron, func(i: int, _r: RandomNumberGenerator) -> Array: return [_lamp(i), Color(0, 0, 0, 0)]))
 	_flames("lamp", 24, 0, func(i: int, r: RandomNumberGenerator) -> Array:
 		var a := TAU * (i % 3) / 3.0 + 0.5
 		return [_lamp(i / 3) + Vector3(cos(a) * 0.05, 0.74, sin(a) * 0.05), Color(float(i / 3) / 9.0, 1.0, 0.62 + 0.2 * r.randf(), r.randf())])
 	_put("lamp", "lean_k", 0.0)
-	_smoke("fume", 9, true, 1.0); _smoke("cloud", 16, false, 1.5)
+	_smoke("fume", 9, true, 1.0); _smoke("cloud", 12, false, 1.5)
+	for i in 3:
+		var n := Node3D.new(); add_child(n); mats["tail%d_at" % i] = n
+		var tm := _mat("flame_body", "tail%d" % i); tm.set_shader_parameter("mode", 2); tm.render_priority = 3
+		n.add_child(_many("tail%d" % i, 4, _quad(true), tm, func(k: int, r: RandomNumberGenerator) -> Array: return [Vector3((k - 1.5) * 0.28, -0.1, 0), Color(k * 0.27 + i * 0.1, 0, 1.5 + 0.9 * r.randf(), r.randf())]))
 	var sauce := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(3.9, 3.9); sauce.mesh = q; sauce.position.y = 0.30; sauce.material_override = _mat("sauce"); pan.add_child(sauce); mats["sauce_node"] = sauce
 	_flames("burner", 64, 0, func(i: int, r: RandomNumberGenerator) -> Array:
 		var a := TAU * i / 64.0; var rad := 1.80 + 0.10 * (i % 2)
@@ -35,7 +43,7 @@ func build() -> void:
 	_flames("great", 9, 2, func(i: int, r: RandomNumberGenerator) -> Array:
 		var a := TAU * i / 8.0; var rad := 0.0 if i == 8 else 0.85
 		return [Vector3(cos(a) * rad, 0.30, sin(a) * rad * 0.8), Color(i * 0.137, 0.0, 4.4 if i == 8 else 2.5 + 0.8 * r.randf(), r.randf())], true)
-	_embers("rise", 130, true); _embers("land", 150, false); _embers("toss", 150, false); _embers("boom", 420, false)
+	_embers("rise", 130, true); _embers("land", 150, false); _embers("toss", 150, false); _embers("boom", 260, false)
 	for k in ["glow", "core"]:
 		var g := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(1, 1); g.mesh = qm; g.material_override = _mat("ring", k); g.position = Vector3(0, 0.9, 0); g.scale = Vector3.ONE * (13.0 if k == "glow" else 5.0); g.extra_cull_margin = 50.0; add_child(g)
 
@@ -81,48 +89,6 @@ func _handle(V: PackedVector3Array, N: PackedVector3Array, C: PackedColorArray, 
 				var g: float = TAU * u[0] / 20.0; var h: float = TAU * u[1] / 8.0; var o := dir * cos(g) + side * sin(g); q.append([eye + o * (0.27 + 0.08 * cos(h)) + up2 * 0.08 * sin(h), o * cos(h) + up2 * sin(h)])
 			for k in [0, 1, 2, 0, 2, 3]: V.append(q[k][0]); N.append(q[k][1]); C.append(Color(0.35, 0, 0)); X.append_array([eye.x, eye.y, eye.z, 0.77])
 
-# The broken pan: every piece has an outside, an inside, thickness and torn edges. It takes the place of the whole pan on the frame it bursts.
-func _shard_mesh() -> ArrayMesh:
-	var OUT := [Vector2(0, 0), Vector2(1.0, 0), Vector2(1.75, 0), Vector2(2.02, 0.07), Vector2(2.20, 0.32), Vector2(2.38, 0.74), Vector2(2.52, 0.93)]
-	var INN := [Vector2(0, 0.10), Vector2(1.0, 0.10), Vector2(1.70, 0.11), Vector2(1.94, 0.17), Vector2(2.10, 0.38), Vector2(2.28, 0.76), Vector2(2.43, 0.95)]
-	var V := PackedVector3Array(); var N := PackedVector3Array(); var C := PackedColorArray(); var X := PackedFloat32Array(); var rows := [[0.0, 1.5, 5], [1.5, 3.2, 9], [3.2, 6.0, 13]]; var NU := 5; var NA := 7
-	var at := func(P: Array, u: float, th: float) -> Vector3:
-		var i0 := clampi(int(u), 0, 5); var q: Vector2 = (P[i0] as Vector2).lerp(P[i0 + 1], u - i0); return Vector3(cos(th) * q.x, q.y, sin(th) * q.x)
-	for ri in rows.size():
-		var u0: float = rows[ri][0]; var u1: float = rows[ri][1]; var n: int = rows[ri][2]
-		for s in n:
-			var side_at := func(k: int, u: float) -> float:
-				var z := fposmod(k, n)
-				return TAU * (k + 0.55 * (fposmod(sin(z * 12.9 + ri * 7.7) * 437.5, 1.0) - 0.5)) / n + (0.10 * sin(u * 5.3 + z * 2.1) + 0.05 * sin(u * 13.0 + z * 4.7)) * (2.4 / n * 3.0)
-			var grid := []; var sd := fposmod(sin((s + 1) * 45.16 + ri * 19.19) * 9631.7, 1.0)
-			for j in NU + 1:
-				var line := []
-				for i in NA + 1:
-					var w := float(i) / NA; var um := lerpf(u0, u1, float(j) / NU); var th := lerpf(side_at.call(s, um), side_at.call(s + 1, um), w); var jag := 0.13 * sin(th * 9.0 + ri) + 0.07 * sin(th * 23.0)
-					var u := clampf(lerpf(u0 + (jag if ri > 0 else 0.0), u1 + (jag if ri < 2 else 0.0), float(j) / NU), 0.0, 5.999); line.append([at.call(OUT, u, th), at.call(INN, u, th)])
-				grid.append(line)
-			var mid := Vector3.ZERO
-			for l in grid:
-				for q in l: mid += (q[0] + q[1]) * 0.5
-			mid /= (NU + 1) * (NA + 1)
-			var tri := func(a: Vector3, b: Vector3, c: Vector3, want: Vector3, col: Color) -> void:
-				var nn := (b - a).cross(c - a).normalized()
-				if nn.dot(want) < 0.0: nn = -nn
-				for p: Vector3 in [a, b, c]:
-					var w := smoothstep(1.75, 2.15, Vector2(p.x, p.z).length()); var o := Vector3(p.x, 0, p.z).normalized(); var m := (Vector3.DOWN * (1.0 - w) + (o * 0.92 - Vector3.UP * 0.38) * w).normalized()
-					V.append(p); N.append(nn if col.g > 0.5 else (m if col.r < 0.5 else -m)); C.append(col); X.append_array([mid.x, mid.y, mid.z, sd])
-			for j in NU:
-				for i in NA:
-					for f in 2:
-						var a: Vector3 = grid[j][i][f]; var b: Vector3 = grid[j][i + 1][f]; var c: Vector3 = grid[j + 1][i + 1][f]; var d: Vector3 = grid[j + 1][i][f]; var want := (Vector3(0, 1, 0) - Vector3(a.x, 0, a.z).normalized() * 0.8 * float(ri > 1)) * (1.0 if f == 1 else -1.0); var col := Color(float(f), 0, 0); tri.call(a, b, c, want, col); tri.call(a, c, d, want, col)
-			var ed := []
-			for i in NA: ed.append([grid[0][i], grid[0][i + 1]]); ed.append([grid[NU][i], grid[NU][i + 1]])
-			for j in NU: ed.append([grid[j][0], grid[j + 1][0]]); ed.append([grid[j][NA], grid[j + 1][NA]])
-			for q in ed:
-				var a: Vector3 = q[0][0]; var b: Vector3 = q[1][0]; var c: Vector3 = q[1][1]; var d: Vector3 = q[0][1]; var want: Vector3 = (a + c) * 0.5 - mid; tri.call(a, b, c, want, Color(0, 1, 0)); tri.call(a, c, d, want, Color(0, 1, 0))
-	_handle(V, N, C, X)
-	return _mesh(V, N, C, X)
-
 # a small iron lamp post, turned on the same lathe
 func _post_mesh() -> ArrayMesh:
 	var P := [Vector2(0.0, 0.0), Vector2(0.20, 0.0), Vector2(0.20, 0.07), Vector2(0.12, 0.12), Vector2(0.065, 0.20), Vector2(0.055, 0.50), Vector2(0.10, 0.56), Vector2(0.055, 0.61), Vector2(0.15, 0.74), Vector2(0.17, 0.80), Vector2(0.12, 0.80), Vector2(0.0, 0.70)]
@@ -135,68 +101,105 @@ func _post_mesh() -> ArrayMesh:
 				var q: Vector2 = P[k[0]]; var th: float = k[1]; V.append(Vector3(cos(th) * q.x, q.y, sin(th) * q.x)); N.append(Vector3(cos(th) * d.y, -d.x, sin(th) * d.y)); C.append(Color(0, 0, 0)); X.append_array([0, 0, 0, 0])
 	return _mesh(V, N, C, X)
 
+func _seat(i: int) -> Transform3D: # lying in the pan
+	var a: float = [2.5, 0.35, -1.75][i]; return pan.transform * Transform3D(Basis(Vector3.UP, [0.5, -0.4, 0.15][i]) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 0.90), Vector3(cos(a) * 0.88, 0.66 + 0.07 * i, sin(a) * 0.80))
+static func _fly(a: Transform3D, b: Transform3D, u: float, h: float, turns: float) -> Transform3D:
+	var p := a.origin.lerp(b.origin, u) + Vector3(0, h * 4.0 * u * (1.0 - u), 0); var q := a.basis.get_rotation_quaternion().slerp(b.basis.get_rotation_quaternion(), u); return Transform3D(Basis(Vector3.RIGHT, turns * TAU * u) * Basis(q) * Basis.from_scale(a.basis.get_scale().lerp(b.basis.get_scale(), u)), p)
+
 func apply() -> void:
-	# --- where the pan is
-	var y := 0.42; var tilt := Vector3.ZERO; var fall := clampf((t - 1.35) / (LAND - 1.35), 0.0, 1.0); y += 9.0 * (1.0 - fall * fall)
-	if t > LAND:
-		var b := t - LAND; y += absf(sin(b * 11.0)) * 0.22 * exp(-b * 7.0); tilt.z += sin(b * 21.0) * 0.05 * exp(-b * 6.0)
-	var jump := 0.0
+	var clock := t + held; var aura := _e(0.0, wait, held) * float(t < FLING); var out_ := 1.0 - _e(LEAVE + 0.25, LEN, t); dark = _e(0.0, 0.5, t) * out_
+	# --- the pan: it comes along its handle, under them; a small dip and a flick of the wrist does the rest
+	var dir := Vector3(0.50, 0.0, 0.866); var come := clampf((t - SCOOP) / 0.34, 0.0, 1.0); var pos := dir * 10.0 * pow(1.0 - come, 2.2) + Vector3(0, 0.42, 0); var tilt := Vector3.ZERO
+	if t > SCOOP + 0.34:
+		var b := t - SCOOP - 0.34; tilt.x -= 0.16 * exp(-b * 7.0) * cos(b * 17.0); pos -= dir * 0.35 * exp(-b * 8.0) * sin(b * 20.0)
+	for q in [[TOSS[0], 1.0], [TOSS[1], 1.25], [FLING, 1.45], [SERVE, 1.15]]:
+		var b: float = t - q[0]; var f: float = q[1]
+		if b > -0.22 and b < 0.0:
+			var k := _e(-0.22, -0.03, b); pos += Vector3(0, -0.10, 0) * k * f + dir * 0.40 * k * f; tilt.x += 0.13 * k * f
+		if b >= 0.0: pos += (dir * 0.40 * (1.0 - _e(0.0, 0.10, b)) - dir * 0.45 * sin(minf(b / 0.42, 1.0) * PI) + Vector3(0, 0.55 * sin(minf(b / 0.36, 1.0) * PI), 0)) * f; tilt.x += (0.13 * (1.0 - _e(0.0, 0.06, b)) - 0.42 * sin(minf(b / 0.40, 1.0) * PI)) * f
+	for q in [TOSS[0] + AIRTIME, TOSS[1] + AIRTIME, CATCH]:
+		var b: float = t - q
+		if b > 0.0: pos.y -= 0.24 * exp(-b * 9.0) * cos(b * 24.0) * sin(minf(b * 40.0, 1.57))
+	pos += Vector3(sin(clock * 61.0), 0, cos(clock * 53.0)) * 0.022 * aura; pos.y += 0.10 * aura
+	pos += dir * 4.3 * _e(SERVE + 0.10, SERVE + 0.42, t)
+	var burn := _e(CATCH, CATCH + 0.10, t) * (1.0 - _e(SERVE - 0.05, SERVE + 0.35, t)); pos += Vector3(sin(t * 47.0), cos(t * 41.0), 0) * 0.02 * burn
+	var go := maxf(0.0, t - LEAVE); pos += Vector3(0, 0.35 * sin(minf(go / 0.18, 1.0) * PI), 0) + dir * 26.0 * maxf(0.0, go - 0.24) * maxf(0.0, go - 0.24) + Vector3(0, 3.0 * maxf(0.0, go - 0.24), 0); var spin := TAU * _e(0.0, 0.40, go)
+	pan.position = pos; pan.basis = Basis(Vector3.UP, spin) * Basis.from_euler(tilt); pan.visible = t > SCOOP and go < 0.95
+	# --- the dish
+	carry = t >= GAS + 0.25 and t < DOWN[2] and victims.size() > 0
 	for i in 3:
-		var u: float = (t - TOSS[i]) / 0.46
-		if u > -0.35 and u < 0.0: y += 0.0; tilt.x += 0.10 * sin((u + 0.35) / 0.35 * PI * 0.5)
-		if u >= 0.0 and u < 1.0:
-			jump = 4.0 * u * (1.0 - u); y += jump * (0.75 + 0.28 * i); tilt.x += 0.10 * (1.0 - u) - 0.42 * sin(u * PI) * (0.8 + 0.2 * i); tilt.z += sin(u * TAU) * 0.06
-	var c := clampf((t - CATCH) / 0.5, 0.0, 1.0)
-	if t > CATCH and t < BURST + 2.0:
-		y += 0.30 * _e(0.0, 1.0, c) + sin(t * 40.0) * 0.015 * c; tilt.x += 0.05 * c
-	pan.position = Vector3(0, y, 0); pan.rotation = tilt; pan.visible = t > 1.3
-	heat = 0.10 * _e(LAND, LAND + 0.3, t) + 0.16 * _e(TOSS[0], TOSS[0] + 0.5, t) + 0.20 * _e(TOSS[1], TOSS[1] + 0.5, t) + 0.24 * _e(TOSS[2], TOSS[2] + 0.5, t) + 0.30 * _e(CATCH, CATCH + 0.5, t)
-	var out_ := 1.0 - _e(7.6, LEN, t); var br := maxf(0.0, t - BURST)
-	dark = _e(0.0, 0.6, t) * out_
-	# --- floor
-	var shock := 9.0
-	for s in [LAND, TOSS[0] + 0.46, TOSS[1] + 0.46, TOSS[2] + 0.46, CATCH, BURST]:
+		var q: MeshInstance3D = halves[i * 2]; (halves[i * 2 + 1] as Node3D).visible = false; var tail: Node3D = mats["tail%d_at" % i]; var tl := 0.0; var toast := 0.12 * _e(TOSS[0], TOSS[0] + 0.5, t) + 0.18 * _e(TOSS[1], TOSS[1] + 0.5, t) + 0.6 * _e(BACK, CATCH + 0.4, t)
+		q.visible = i < victims.size() and victims[i].there and (carry or (victims[i].dies and t >= DOWN[2] and t < DOWN[i] + 0.75)); tail.visible = false
+		if not q.visible: continue
+		var F := _flat(victims[i].px); var X := F; var seat := _seat(i); var into: float = SCOOP + 0.10 + 0.05 * (2 - i); var key := "half%d" % (i * 2)
+		if t < into: # hot feet
+			var a := (t - GAS - 0.35 - 0.06 * i) * 6.5
+			if a > 0.0:
+				var hop := absf(sin(a * PI * 0.5)); X.origin += Vector3(0.05 * sin(a * PI), hop * 0.34 * _e(0.0, 2.0, a), 0); X.basis = Basis(cam.basis.z, 0.13 * sin(a * PI * 0.5 + i)) * X.basis
+		elif t < into + 0.46: X = _fly(F, seat, (t - into) / 0.46, 1.25, -1.0)
+		elif t < FLING:
+			X = seat
+			for k in 2:
+				var u: float = (t - TOSS[k] - 0.05 - 0.02 * i) / (AIRTIME - 0.05)
+				if u > 0.0 and u < 1.0: X = _fly(seat, seat, u, 1.9 + 0.7 * k + 0.35 * i, -(1.0 + k)); X.basis = Basis(Vector3.UP, sin(u * PI) * (0.6 if i % 2 else -0.6)) * X.basis; X.origin += Vector3([-0.5, 0.0, 0.6][i], 0, 0) * sin(u * PI)
+		elif t < BACK: # gone
+			var u := t - FLING - 0.05; X = seat; X.origin += Vector3([-2.0, 0.1, 2.2][i] * u, maxf(0.0, u) * 21.0, -1.2 * u); X.basis = Basis(Vector3.RIGHT, -u * 17.0) * X.basis; q.visible = u < 0.7
+		elif t < SERVE + 0.06: # and back
+			var u := clampf((t - BACK - 0.03 * i) / (CATCH - BACK - 0.02), 0.0, 1.0); var v := 1.0 - u; X = seat; X.origin += Vector3([-1.0, 0.2, 1.2][i] * v, 7.5 * v * (1.0 + 0.4 * v), -0.5 * v); X.basis = Basis(Vector3.RIGHT, -v * 6.0) * X.basis; tl = float(u > 0.0 and u < 1.0) * 1.0
+			if t > CATCH: X.origin.y += 0.16 + 0.06 * sin(t * 37.0 + i * 2.0)
+		else:
+			var a: float = SERVE + 0.06 + 0.05 * i; var u := clampf((t - a) / (DOWN[i] - a), 0.0, 1.0); X = _fly(seat, F, u, 1.7, -1.0); tl = 0.5 * (1.0 - u)
+		q.transform = X; tail.position = X.origin; tail.visible = tl > 0.02; _put("tail%d" % i, "t", clock); _put("tail%d" % i, "heat", 1.0); _put("tail%d" % i, "power", tl)
+		_put(key, "lit", 0.6 * _e(GAS, SCOOP, t)); _put(key, "sun", tint_ * 0.8); _put(key, "toast", toast); _put(key, "t", clock); _put(key, "burn", _e(DOWN[i] + 0.12, DOWN[i] + 0.75, t) * float(victims[i].dies))
+	# --- heat, floor
+	heat = 0.10 * _e(SCOOP, SCOOP + 0.4, t) + 0.16 * _e(TOSS[0], TOSS[0] + 0.5, t) + 0.20 * _e(TOSS[1], TOSS[1] + 0.5, t) + 0.10 * aura; heat = heat * (1.0 - 0.75 * _e(FLING + 0.25, FLING + 0.7, t) * (1.0 - _e(BACK, CATCH, t))) + (0.62) * _e(CATCH - 0.03, CATCH + 0.10, t); heat = clampf(heat, 0.0, 1.0)
+	var y := pan.position.y; var shock := 9.0
+	for s in [SCOOP + 0.34, TOSS[0] + AIRTIME, TOSS[1] + AIRTIME, CATCH, DOWN[0], DOWN[1], DOWN[2]]:
 		if t >= s: shock = 1.6 + (t - s) * 7.5
-	for kv in [["t", t], ["dim", _e(0.0, 0.55, t) * out_], ["plate", _e(0.12, 0.6, t) * out_], ["trace", _e(0.0, 1.0, (t - 0.35) / 1.15)], ["heat", heat], ["shadow", (1.0 - clampf((y - 0.42) / 7.0, 0.0, 1.0)) * float(t > 1.35) * (1.0 - _e(0.0, 0.25, br))], ["shock", shock], ["ash", _e(BURST, BURST + 0.4, t)]]: floor_mat.set_shader_parameter(kv[0], kv[1])
-	# --- fire
-	var burner := _e(0.0, 1.0, (t - 0.95) / 0.45)
-	for k in ["burner", "wave", "great", "lamp"]: _put(k, "t", t); _put(k, "heat", heat)
-	_put("burner", "lit", burner); (mats["burner_node"] as Node3D).visible = t > 0.95 and t < BURST + 0.15; (mats["burner_node"] as Node3D).scale = Vector3(1, 1 + 0.5 * jump, 1)
+	var here := _e(3.0, 0.0, Vector2(pan.position.x, pan.position.z).length()) * float(pan.visible)
+	for kv in [["t", clock], ["dim", _e(0.0, 0.5, t) * out_], ["plate", _e(0.08, 0.5, t) * out_], ["trace", _e(0.0, 1.0, (t - 0.18) / 1.0)], ["heat", heat], ["shadow", here * clampf(1.15 - y * 0.35, 0.0, 1.0)], ["shock", shock], ["ash", 0.0]]: floor_mat.set_shader_parameter(kv[0], kv[1])
+	# --- fire: quiet blue while the pan is empty, then one great flame
+	var burner := _e(0.0, 1.0, (t - GAS) / 0.45) * (1.0 - _e(SERVE + 0.05, SERVE + 0.40, t)); var low := _e(FLING + 0.1, FLING + 0.5, t) * (1.0 - _e(BACK, CATCH, t))
+	for k in ["burner", "wave", "great", "lamp"]: _put(k, "t", clock); _put(k, "heat", heat)
+	_put("burner", "lit", burner); (mats["burner_node"] as Node3D).visible = burner > 0.0; (mats["burner_node"] as Node3D).scale = Vector3(1, (1.0 - 0.6 * low) * (1.0 + 0.5 * aura), 1)
 	var power := 0.0
-	for i in 3:
-		var u: float = (t - TOSS[i] - 0.10) / 0.62
-		if u > 0.0 and u < 1.0: power = sin(u * PI) * (0.20 + 0.10 * i)
-	power = maxf(power, _e(CATCH, CATCH + 0.35, t) * (1.0 - _e(BURST - 0.05, BURST + 0.45, t)) * (1.05 + 0.08 * sin(t * 23.0))); _put("great", "power", power); (mats["great_node"] as Node3D).visible = power > 0.01
-	var front := (t - ROLL) / 0.95; _put("wave", "front", front * 1.05); (mats["wave_node"] as Node3D).visible = front > 0.0 and front < 1.8
-	_put("rise", "t", t); _put("rise", "heat", _e(0.1, 0.45, heat)); _put("rise", "amount", (0.25 + 0.75 * heat) * burner * out_); (mats["rise_node"] as Node3D).visible = t > 1.0
+	for i in 2:
+		var u: float = (t - TOSS[i] - 0.06) / 0.62
+		if u > 0.0 and u < 1.0: power = sin(u * PI) * (0.26 + 0.14 * i)
+	power = maxf(power, 0.32 * aura); power = maxf(power, burn * (1.18 + 0.07 * sin(t * 23.0)) * (1.0 + 0.25 * exp(-maxf(0.0, t - CATCH) * 5.0))); _put("great", "power", power); (mats["great_node"] as Node3D).visible = power > 0.01
+	var front := (t - CATCH - 0.10) / 0.95; _put("wave", "front", front * 1.05); (mats["wave_node"] as Node3D).visible = front > 0.0 and front < 1.8
+	_put("rise", "t", clock); _put("rise", "heat", _e(0.1, 0.45, heat)); _put("rise", "amount", (0.25 + 0.75 * heat) * burner * out_ * (1.0 - low)); (mats["rise_node"] as Node3D).visible = t > SCOOP
 	var tb := -9.0
-	for s in TOSS:
+	for s in TOSS + [FLING]:
 		if t >= s + 0.05: tb = s + 0.05
-	for kv in [["land", LAND, 0.75, 0.45], ["toss", tb, 0.85, 0.75 + heat * 0.6], ["boom", BURST, 1.0, 1.75]]: _put(kv[0], "t", t); _put(kv[0], "born", kv[1]); _put(kv[0], "heat", kv[2]); _put(kv[0], "force", kv[3]); (mats[kv[0] + "_node"] as Node3D).visible = kv[1] > 0.0 and t >= kv[1] and t < kv[1] + 2.4
+	var dn := -9.0
+	for s in DOWN:
+		if t >= s: dn = s
+	for kv in [["land", SCOOP + 0.3, 0.6, 0.45], ["toss", dn if dn > 0.0 else tb, 0.85, 0.6 if dn > 0.0 else 0.75 + heat * 0.6], ["boom", CATCH, 1.0, 1.5]]: _put(kv[0], "t", t); _put(kv[0], "born", kv[1]); _put(kv[0], "heat", kv[2]); _put(kv[0], "force", kv[3]); (mats[kv[0] + "_node"] as Node3D).visible = kv[1] > 0.0 and t >= kv[1] and t < kv[1] + 2.4
 	# --- metal
-	_put("copper", "t", t); _put("copper", "heat", (_e(0.5, 1.0, heat) * 0.62 + 0.38 * _e(5.1, BURST, t)) * (1.0 - _e(0.0, 0.45, br))); _put("copper", "crack", _e(4.95, BURST, t) * (1.0 - _e(0.05, 0.7, br))); _put("copper", "burst", br); _put("copper", "under", Vector3(0.10, 0.42, 1.0).lerp(Vector3(1.0, 0.36, 0.06), _e(0.30, 0.52, heat))); _put("copper", "under_power", burner * (0.9 + heat) * exp(-maxf(0.0, y - 0.5) * 0.8) * float(br <= 0.0)); _put("copper", "inner_fire", clampf(power, 0.0, 1.0) * 0.9 * float(br <= 0.0))
-	(mats["whole"] as Node3D).visible = br <= 0.0; (mats["shards"] as Node3D).visible = br > 0.0; _put("copper", "floor_y", 0.06 - y); _put("copper", "eaten", _e(1.35, 2.25, br))
-	_put("sauce", "t", t * (1.0 + heat)); _put("sauce", "heat", clampf(heat * 0.9 + power * 0.4, 0.0, 1.0)); (mats["sauce_node"] as Node3D).visible = br <= 0.0
-	# --- light
-	var fl := exp(-absf(t - LAND) * 9.0) * float(t >= LAND) * 0.35 + exp(-br * 3.0) * float(br > 0.0) * 1.0; light = clampf((burner * 0.10 + power * 0.85 + clampf(1.0 - absf(front - 0.7) * 1.1, 0.0, 1.0) * 0.5) * out_ + fl, 0.0, 1.4)
-	var tint := Vector3(0.16, 0.42, 1.0).lerp(Vector3(1.0, 0.44, 0.12), _e(0.30, 0.52, heat)); tint_ = Vector3(0.25, 0.45, 1.0).lerp(Vector3(1.0, 0.52, 0.18), _e(0.30, 0.52, heat)); _put("glow", "tint", tint); _put("glow", "amount", light * 0.42 * out_); _put("core", "tint", tint.lerp(Vector3(1, 0.8, 0.55), 0.45)); _put("core", "amount", (fl * 0.9 + power * 0.30))
-	# --- lamps, smoke, and the light that falls on the plate
-	var gas := _e(0.0, 1.0, (t - 0.55) / 0.5) * out_; _put("lamp", "lit", gas * _e(0.55, 1.0, out_)); _put("iron", "t", t); _put("iron", "eaten", 1.0 - _e(0.35, 0.95, t) * _e(0.25, 1.0, out_)); _put("copper", "fire", tint * 0.9); _put("iron", "under", tint); _put("iron", "under_power", light * 1.4)
-	for k in ["post", "lamp"]:
-		(mats[k + "_node"] as Node3D).visible = t > 0.35 and out_ > 0.02
-		(mats[k + "_node"] as Node3D).position.y = 0.0
-	var fire := tint * (burner * 0.22 * float(br <= 0.0) + power * 0.95 + clampf(1.0 - absf(front - 0.75) * 1.2, 0.0, 1.0) * 0.55 + fl * 1.3 + exp(-br * 0.55) * float(br > 0.0) * 0.62) * out_
-	for kv in [["fire", fire], ["fire_pos", Vector3(0, 0.55 + 1.3 * clampf(power, 0.0, 1.0) + 0.6 * exp(-br * 2.0) * float(br > 0.0), 0.0)], ["gas", gas]]: floor_mat.set_shader_parameter(kv[0], kv[1])
-	_put("fume", "t", t); _put("fume", "fire", fire); _put("fume", "dens", 0.42 * out_); _put("fume", "amount", _e(TOSS[0], CATCH, t) * (1.0 - _e(BURST + 0.6, BURST + 1.4, t))); (mats["fume_node"] as Node3D).visible = t > TOSS[0] and not lite
-	_put("cloud", "t", t); _put("cloud", "born", BURST - 0.02); _put("cloud", "fire", fire); _put("cloud", "dens", 0.66 * out_); (mats["cloud_node"] as Node3D).visible = br > 0.0 and br < 2.4 and not lite
-	# --- camera: still, but the great flame pushes it back and every blow shakes it
-	cam.fov = cam.get_meta("fov") * (1.0 - 0.035 * _e(1.6, 4.4, t) * (1.0 - _e(BURST, BURST + 0.5, t)))
+	var warm := _e(0.30, 0.52, heat); var under := Vector3(0.10, 0.42, 1.0).lerp(Vector3(1.0, 0.36, 0.06), warm)
+	_put("copper", "t", clock); _put("copper", "heat", _e(0.5, 1.0, heat) * 0.55); _put("copper", "under", under); _put("copper", "under_power", burner * here * (0.9 + heat) * (1.0 - 0.6 * low) * exp(-maxf(0.0, y - 0.5) * 0.8)); _put("copper", "inner_fire", clampf(power, 0.0, 1.0) * 0.9)
+	_put("sauce", "t", clock * (1.0 + heat)); _put("sauce", "heat", clampf(heat * 0.9 + power * 0.4, 0.0, 1.0))
+	# --- light: the one bright moment is the catch
+	var fl := exp(-maxf(0.0, t - CATCH) * 5.0) * float(t >= CATCH) * 1.1; light = clampf((burner * 0.10 + power * 0.75 + clampf(1.0 - absf(front - 0.7) * 1.1, 0.0, 1.0) * 0.4) * out_ + fl * 0.6, 0.0, 1.3)
+	var tint := Vector3(0.16, 0.42, 1.0).lerp(Vector3(1.0, 0.44, 0.12), warm); tint_ = Vector3(0.25, 0.45, 1.0).lerp(Vector3(1.0, 0.52, 0.18), warm); _put("glow", "tint", tint); _put("glow", "amount", light * 0.42 * out_); _put("core", "tint", tint.lerp(Vector3(1, 0.8, 0.55), 0.45)); _put("core", "amount", fl * 0.9 + power * 0.26)
+	var gas := _e(0.0, 1.0, (t - 0.30) / 0.5) * out_; _put("lamp", "lit", gas * _e(0.55, 1.0, out_) * (1.0 - 0.5 * low)); _put("iron", "t", t); _put("iron", "under", tint); _put("iron", "under_power", light * 1.4); _put("iron", "eaten", 1.0 - _e(0.12, 0.60, t) * _e(0.25, 1.0, out_))
+	for k in ["post", "lamp"]: (mats[k + "_node"] as Node3D).visible = t > 0.12 and out_ > 0.02
+	var fire := tint * (burner * (0.30 + 0.25 * float(t < SCOOP)) * (1.0 - 0.6 * low) + power * 0.95 + clampf(1.0 - absf(front - 0.75) * 1.2, 0.0, 1.0) * 0.5 + fl * 1.1) * out_
+	for kv in [["fire", fire], ["fire_pos", Vector3(0, 0.55 + 1.3 * clampf(power, 0.0, 1.0), 0.0)], ["gas", gas]]: floor_mat.set_shader_parameter(kv[0], kv[1])
+	_put("fume", "t", clock); _put("fume", "fire", fire); _put("fume", "dens", 0.42 * out_); _put("fume", "amount", maxf(_e(TOSS[0], TOSS[1], t) * 0.6 * (1.0 - low), 0.0)); (mats["fume_node"] as Node3D).visible = t > TOSS[0] and out_ > 0.02 and not lite
+	_put("cloud", "t", t); _put("cloud", "born", SERVE); _put("cloud", "fire", fire * 0.6); _put("cloud", "dens", 0.50 * out_); (mats["cloud_node"] as Node3D).visible = t > SERVE and t < SERVE + 2.0 and not lite
+	_show_ring(pan.position + Vector3(1.55, 0.95, 2.7))
+	cam.fov = cam.get_meta("fov") * (1.0 - 0.03 * _e(SCOOP, TOSS[1], t) * (1.0 - _e(FLING, FLING + 0.25, t)) - 0.03 * aura + 0.05 * _e(FLING, FLING + 0.3, t) * (1.0 - _e(BACK, CATCH, t)) - 0.05 * exp(-maxf(0.0, t - CATCH) * 3.0) * float(t > CATCH))
 	# --- once
-	_once(0.05, "a", func(): cue.emit("hush", 0.7, 0.8))
-	for i in 3: _once(0.45 + i * 0.22, "k%d" % i, func(): cue.emit("click", 0.9, 0.9 + i * 0.12))
-	_once(0.98, "gas", func(): cue.emit("charge", 0.7, 1.1)); _once(1.45, "fall", func(): cue.emit("swish_heavy", 0.9, 0.7))
-	_once(LAND, "land", func(): cue.emit("slam", 1.0, 0.95); cue.emit("bell_toll", 0.55, 1.7); shake.emit(1.0))
-	for i in 3:
-		_once(TOSS[i], "t%d" % i, func(): cue.emit("swish_heavy", 0.8, 1.0 + 0.12 * i)); _once(TOSS[i] + 0.12, "f%d" % i, func(): cue.emit("fire_burst", 0.55 + 0.15 * i, 1.25 - 0.12 * i)); _once(TOSS[i] + 0.46, "c%d" % i, func(): cue.emit("thud", 0.9, 1.0); cue.emit("clash", 0.4, 0.8 + 0.1 * i); shake.emit(0.45 + 0.12 * i))
-	_once(CATCH, "roar", func(): cue.emit("film_furnace_roar", 1.0, 1.0); shake.emit(0.8)); _once(ROLL + 0.42, "hit", func(): cue.emit("fire_burst", 1.0, 0.8); shake.emit(1.1))
-	_once(BURST + 0.12, "blow", func(): hit.emit()); _once(BURST, "burst", func(): cue.emit("metal_break", 1.0, 0.8); cue.emit("quake", 1.0, 1.0); shake.emit(1.5)); _once(BURST + 0.45, "coins", func(): cue.emit("coin_ring", 0.5, 0.7))
+	_once(0.02, "a", func(): cue.emit("hush", 0.6, 0.8))
+	for i in 3: _once(0.22 + i * 0.09, "k%d" % i, func(): cue.emit("click", 0.8, 0.9 + i * 0.12))
+	_once(GAS, "gas", func(): cue.emit("charge", 0.6, 1.2)); _once(SCOOP - 0.02, "in", func(): cue.emit("swish_heavy", 1.0, 0.85)); _once(SCOOP + 0.32, "land", func(): cue.emit("clash", 0.7, 0.7); cue.emit("thud", 1.0, 0.8); shake.emit(0.8))
+	for i in 3: _once(GAS + 0.6 + i * 0.13, "hot%d" % i, func(): cue.emit("card_brush", 0.5, 1.4 + i * 0.1))
+	for i in 2:
+		_once(TOSS[i], "t%d" % i, func(): cue.emit("swish_heavy", 0.8, 1.05 + 0.12 * i)); _once(TOSS[i] + 0.10, "f%d" % i, func(): cue.emit("fire_burst", 0.45 + 0.15 * i, 1.3 - 0.12 * i)); _once(TOSS[i] + AIRTIME, "c%d" % i, func(): cue.emit("thud", 0.9, 1.0); cue.emit("clash", 0.35, 0.8 + 0.1 * i); shake.emit(0.45))
+	_once(FLING - 0.03, "hum", func(): cue.emit("cast_hum", 0.45, 0.8)); _once(FLING, "fling", func(): cue.emit("swish_heavy", 1.0, 0.7); cue.emit("gale", 0.8, 1.3); shake.emit(0.5)); _once(FLING + 0.74, "drip", func(): cue.emit("glint", 0.35, 1.5))
+	_once(BACK - 0.02, "down", func(): cue.emit("swish_heavy", 0.7, 0.55)); _once(CATCH, "roar", func(): cue.emit("film_furnace_roar", 1.0, 1.0); cue.emit("fire_burst", 1.0, 0.75); cue.emit("quake", 0.8, 1.1); shake.emit(1.4))
+	_once(SERVE, "serve", func(): cue.emit("swish_heavy", 0.9, 1.1))
+	for i in 3: _once(DOWN[i], "d%d" % i, func(): cue.emit("slam", 0.8, 1.05 + 0.12 * i); shake.emit(0.8); land.emit(); hit_one.emit(i))
+	_once(LEAVE + 0.02, "ting", func(): cue.emit("clash", 0.4, 1.5)); _once(LEAVE + 0.24, "bye", func(): cue.emit("swish_heavy", 0.6, 1.2))

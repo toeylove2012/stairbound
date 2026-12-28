@@ -1,6 +1,7 @@
 class_name BigMove extends Node3D
 # What every big move shares. A move is a plan in time: apply() puts everything where it is at `t`, so it can be stopped on any picture.
 signal hit
+signal hit_one(slot: int) # the blow lands on one enemy only
 signal done
 signal cue(name: String, volume: float, pitch: float)
 signal shake(power: float)
@@ -25,6 +26,12 @@ var victims := [] # the enemies as real cards: { px, dies }, their pictures are 
 var cards: Texture2D
 var carry := false # true while the move holds them; the board hides its own then
 var halves := []
+# the player's own gesture: the move stops at `hold_at` until he taps, or by itself after `wait` seconds
+var hold_at := -1.0
+var wait := 2.6
+var held := 0.0
+var waiting := false
+var clicked := false
 var warm_at := [] # moments that use every shader once
 
 func setup(c: Camera3D, n: Texture2D, floor_shader: String) -> void:
@@ -87,12 +94,24 @@ func _mesh(V: PackedVector3Array, N: PackedVector3Array, C: PackedColorArray, X:
 	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_CUSTOM0] = X
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); m.custom_aabb = AABB(Vector3(-14, -6, -14), Vector3(28, 24, 28)); return m
 
-func play(v := 1.0) -> void: t = 0.0; speed = v; fired.clear(); visible = true; apply()
+func play(v := 1.0) -> void: t = 0.0; held = 0.0; clicked = hold_at < 0.0; waiting = false; speed = v; fired.clear(); visible = true; apply()
+func tap() -> void:
+	if waiting and held > 0.15: clicked = true
 func _process(dt: float) -> void:
 	if t < 0.0: return
-	t += dt * speed; apply()
+	waiting = not clicked and t >= hold_at - 0.001 and speed > 0.0
+	if waiting:
+		held += dt; t = hold_at; clicked = held >= wait
+	else:
+		t += dt * speed
+		if not clicked and speed > 0.0: t = minf(t, hold_at)
+	apply()
 	if t >= length:
 		rest(); done.emit()
+
+func _tap_ring() -> void:
+	var ring := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE; ring.mesh = q; ring.material_override = _mat("tap"); ring.scale = Vector3.ONE * 1.5; ring.extra_cull_margin = 9.0; mats["tap"].render_priority = 9; add_child(ring); mats["tap_node"] = ring
+func _show_ring(at: Vector3) -> void: var ring: Node3D = mats["tap_node"]; ring.position = at; ring.visible = waiting; _put("tap", "t", held); _put("tap", "on", _e(0.15, 0.5, held)); _put("tap", "full", held / wait)
 
 func _once(at: float, id: String, f: Callable) -> void:
 	if t < at or fired.has(id) or muted: return
