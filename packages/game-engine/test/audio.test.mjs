@@ -60,7 +60,7 @@ test('high-resolution art: every file listed in HD exists', () => {
 test('painted cards: every picture a skin names exists, and no two cards share a name with an Overlord', () => {
   const root = new URL('../../../apps/web-client/', import.meta.url), src = fs.readFileSync(new URL('src/classic/cardSkin.js', root), 'utf8');
   const classes = [...src.match(/const CLASSES = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]); assert.deepEqual([...new Set(Object.values(CARDS).map((d) => d.cardClass || 'neutral'))].filter((k) => k !== 'neutral' && !classes.includes(k)), []);
-  const files = [...classes, 'neutral', 'overlord', 'golden'].map((k) => `assets/frames/frame_${k}.webp`).concat(['mana', 'atk', 'hp', 'dur'].map((k) => `assets/frames/badge_${k}.webp`), 'assets/fonts/bitter-card.woff',
+  const v2 = [...src.match(/const V2 = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]), files = [...classes, 'neutral', 'overlord', 'golden'].map((k) => `assets/frames/frame_${k}${v2.includes(k) ? '_v2' : ''}.webp`).concat(['mana', 'atk', 'hp', 'dur'].map((k) => `assets/frames/badge_${k}.webp`), 'assets/fonts/bitter-card.woff',
     [...src.matchAll(/still: '\/([^']+)', film: '\/([^']+)'/g)].flatMap((m) => [m[1], m[2] + '.webm', m[2] + '.mp4']));
   assert.ok(files.length >= 20); assert.deepEqual(files.filter((f) => !fs.existsSync(new URL('public/' + f, root))), []);
   const overlord = Object.entries(CARDS).filter(([k]) => k.startsWith('overlord_card_')); assert.deepEqual(overlord.filter(([k, d]) => Object.entries(CARDS).some(([j, e]) => j !== k && e.name === d.name)).map(([k]) => k), []);

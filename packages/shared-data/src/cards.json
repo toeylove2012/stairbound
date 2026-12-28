@@ -6021,7 +6021,7 @@
     "atk": 3,
     "hp": 3,
     "tribe": "Formless",
-    "elem": "fire",
+    "elem": "water",
     "memory": 1,
     "battlecry": {
       "kind": "clock",

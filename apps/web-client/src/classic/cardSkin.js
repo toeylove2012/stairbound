@@ -28,7 +28,8 @@ function setup(asset) {
   s.innerHTML = '<svg width="0" height="0"><path id="sbNameArc2" d="M16,120.6 Q69,107.8 122,120.6" fill="none"/></svg>'; document.body.appendChild(s);
 }
 export const loadSkin = setup; // the menus use the same font and pictures
-export const frameUrl = (asset, k) => asset(`/assets/frames/frame_${k}.webp`);
+const V2 = ['merchant', 'gunslinger', 'striker', 'ninja', 'grave_conductor', 'clockwright']; // these six got a colour of their own (tools/tint_frames.py)
+export const frameUrl = (asset, k) => asset(`/assets/frames/frame_${k}${V2.includes(k) ? '_v2' : ''}.webp`);
 // what every card is made of; pinned at start-up, so no card ever waits for its frame
 export const skinImages = (asset) => [...['golden', 'neutral', ...CLASSES, 'overlord'].map((k) => frameUrl(asset, k)), ...['badge_mana', 'badge_atk', 'badge_dur', 'badge_armor_plain', 'mf_hp'].map((n) => asset(`/assets/frames/${n}.webp`))];
 // <img decoding="sync">, not CSS backgrounds: the browser paints a big background a few frames after the card itself. `golden` is a class on the card, so both frames are there

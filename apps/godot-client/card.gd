@@ -2,20 +2,22 @@ class_name CardFace
 extends Control
 # One card as it is held in the hand: 453 x 720 units (the size of the painted frame). Scale the node, never the parts.
 const SIZE := Vector2(453, 720)
+const FRAME_V2 := ["merchant", "gunslinger", "striker", "ninja", "grave_conductor", "clockwright"] # tools/tint_frames.py
 const TEXT_W := 306.0
 const TEXT_H := 150.0
 const TRIBE_TH := {"Minion": "มินเนี่ยน", "Spell": "เวทมนตร์", "Secret": "กับดักลับ", "Weapon": "อาวุธ", "Location": "สถานที่", "Job Card": "การ์ดอาชีพ", "Job Quest": "เควสต์อาชีพ"}
 const GEMS := {"common": Color("e8eef4"), "rare": Color("2f8dff"), "epic": Color("b23df0"), "legend": Color("ff9c1a")}
 var id := ""; var uid := -1; var d := {}; var glow: Panel; var cost_l: Label; var _name := ""; var _fs := 34
 static func make(card: String, cards: Dictionary, inst := {}) -> CardFace: var c := CardFace.new(); c.id = card; c.d = cards[card]; c.uid = inst.get("uid", -1); c._build(inst); return c
-static func pics(x: Dictionary) -> Array: return [A.art_of(x), "frames/frame_" + skin(x)]
+static func pics(x: Dictionary) -> Array: return [A.art_of(x), frame(x)]
+static func frame(x: Dictionary) -> String: var k := skin(x); return "frames/frame_%s%s" % [k, "_v2" if k in FRAME_V2 else ""]
 static func skin(x: Dictionary) -> String: return "overlord" if x.get("overlordDrop") or x.get("overlordPower") else str(x.get("cardClass", "neutral")) if A.data.heroes.has(x.get("cardClass", "")) else "neutral"
 func _tex(t: Texture2D, r: Rect2, cover := false) -> TextureRect:
 	var n := TextureRect.new(); n.texture = t; n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; n.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; n.position = r.position; n.size = r.size; n.clip_contents = cover; n.mouse_filter = MOUSE_FILTER_IGNORE; n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; add_child(n); return n
 func _build(inst: Dictionary) -> void:
 	size = SIZE; pivot_offset = SIZE * 0.5; mouse_filter = MOUSE_FILTER_IGNORE
 	glow = Panel.new(); var g := StyleBoxFlat.new(); g.bg_color = Color(0.3, 1.0, 0.35, 0.0); g.set_corner_radius_all(30); g.shadow_color = Color(0.25, 1.0, 0.35, 0.85); g.shadow_size = 26; glow.add_theme_stylebox_override("panel", g); glow.position = Vector2(14, 34); glow.size = Vector2(425, 660); glow.mouse_filter = MOUSE_FILTER_IGNORE; glow.visible = false; add_child(glow)
-	_tex(A.pic(A.art_of(d)), Rect2(38, 50, 377, 356), true); _tex(A.pic("frames/frame_" + skin(d)), Rect2(Vector2.ZERO, SIZE))
+	_tex(A.pic(A.art_of(d)), Rect2(38, 50, 377, 356), true); _tex(A.pic(frame(d)), Rect2(Vector2.ZERO, SIZE))
 	var gem := Panel.new(); var s := StyleBoxFlat.new(); s.bg_color = GEMS.get(rarity(d, id), Color.WHITE); s.set_corner_radius_all(20); s.border_color = Color("e8c476"); s.set_border_width_all(5); s.shadow_size = 5; s.shadow_color = Color(0, 0, 0, 0.7); gem.add_theme_stylebox_override("panel", s); gem.size = Vector2(34, 34); gem.position = Vector2(209, 446); gem.mouse_filter = MOUSE_FILTER_IGNORE; add_child(gem)
 	var t := A.text_of(d); var plain := RegEx.create_from_string("\\[.*?\\]").sub(t, "", true); _fs = 33 # as large as fits between the ornaments, the plate below and the two badges
 	while _fs > 18 and A.bold.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_CENTER, TEXT_W, _fs).y > TEXT_H: _fs -= 1

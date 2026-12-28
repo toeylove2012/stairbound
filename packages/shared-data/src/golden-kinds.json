@@ -107,14 +107,12 @@
  "art_ninja.webp": "petal",
  "art_poisoned_knife.webp": "venom",
  "art_cannon_unit_six.webp": "fire",
- "art_four_element_vortex.webp": "fire",
  "art_resurrection.webp": "holy",
  "art_smoke_double.webp": "mist",
  "art_glittering_frost.webp": "ice",
  "art_valkyrie_of_dawn.webp": "holy",
  "art_snare_wire.webp": "wind",
  "art_star_flurry.webp": "fire",
- "art_eightfold_slash.webp": "fire",
  "art_yesterday_restored.webp": "dust",
  "art_borrowed_heartbeat.webp": "holy",
  "art_forking_paths.webp": "star",
@@ -496,5 +494,7 @@
  "shell_fortress.webp": "star",
  "spear_of_judgement.webp": "holy",
  "volcano_pulse.webp": "fire",
- "widows_blessing.webp": "petal"
+ "widows_blessing.webp": "petal",
+ "eightfold_slash.webp": "fire",
+ "four_element_vortex.webp": "fire"
 }
