@@ -146,6 +146,8 @@ func _loc_ready(m: Dictionary) -> bool:
 func _weapon(s: int) -> void:
 	var w = g.players[s].get("weapon"); var n: Node2D = hero[s].weapon; var k := "" if w == null else "%s %d %d" % [w.id, w.atk, w.durability]
 	if hero[s].get("wk") == k: return
+	if w != null and str(hero[s].get("wk", "")).get_slice(" ", 0) != str(w.id) and busy: A.sound("steel_scrape" if A.steel(w.id) else "latch", 0.8)
+	if w != null: hero[s]["last_w"] = {"id": w.id, "atk": w.atk}
 	hero[s]["wk"] = k
 	for c in n.get_children(): c.queue_free()
 	if w == null: return
@@ -172,7 +174,7 @@ func _spawn(m: Dictionary, show_: bool) -> Unit:
 	for k in g.players[m.side].board.size():
 		if g.players[m.side].board[k].uid == m.uid: i = k
 	u.home = Vector2(800 + (i - 3) * 100.0 if i >= 0 else 1200.0, ROW[m.side] + 0.1); u.position = u.home; _row(m.side)
-	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("thud", 0.8); _dust(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)))
+	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("shock_debris" if u.d.get("titan") else "thud", 0.8); _dust(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)))
 	return u
 
 # ---------- the hand ----------
@@ -212,6 +214,7 @@ func pos(r) -> Vector2:
 	if r.kind == "hero": return hero[r.side].home
 	return units[r.uid].home if units.has(r.uid) else Vector2(800, ROW[r.get("side", 0)])
 var cast := {}
+var swing := {} # the blow that is being struck: { steel, foe, atk }
 func play() -> void:
 	busy = true; hot = {}; _ready_marks(); var ev: Array = g.events; g["events"] = []; cast = {}; var i := 0
 	while i < ev.size():
@@ -223,6 +226,11 @@ func play() -> void:
 				if film.is_empty(): await _damage(all)
 				else: await _film(all, ev, i)
 			"attack": await _lunge(e)
+			"duel": await _duel(e)
+			"duelround": swing = {"duel": true}; await _round(e)
+			"duelend":
+				for u in units.values(): u.z_index = 0
+				_row(0); _row(1); await wait(0.2)
 			"heal":
 				if e.amt > 0:
 					_number(pos(e.ref), "+%d" % e.amt, Color("8dff7a"))
@@ -276,8 +284,8 @@ func play() -> void:
 			"freeze": _word(e.ref, A.L("Frozen", "แช่แข็ง"), Color("9fe0ff")); A.sound("glint", 0.7, 0.8); _state(e.ref)
 			"pop": _word({"kind": "minion", "uid": e.uid, "side": 0}, A.L("Ward", "โล่แตก"), Color("ffe58a")); A.sound("metal_break", 0.6, 1.4); _state({"kind": "minion", "uid": e.uid}); await wait(0.15)
 			"dodge": _word(e.merged({"kind": "minion"}), A.L("Dodge", "หลบ"), Color("dfe7f2")); A.sound("swish_quick", 0.7)
-			"parry": _word(e.merged({"kind": "minion"}), A.L("Parry", "ปัดป้อง"), Color("ffb25a")); A.sound("clash", 0.8, 1.3)
-			"deflect": _word(e.merged({"kind": "minion"}), A.L("Deflect", "สะท้อน"), Color("ffb25a")); A.sound("cut_ring", 0.8)
+			"parry": _word(e.merged({"kind": "minion"}), A.L("Parry", "ปัดป้อง"), Color("ffb25a")); A.sound("clash_parry", 1.0)
+			"deflect": _word(e.merged({"kind": "minion"}), A.L("Deflect", "สะท้อน"), Color("ffb25a")); A.sound("clash_parry", 0.8, 1.25)
 			"silence": _word(e.ref, A.L("Silence", "ใบ้"), Color("c79bff")); A.sound("hush", 0.8); _state(e.ref)
 			"poison": _word(e.ref, A.L("Poison", "พิษ"), Color("7be04a"))
 			"block": _word(e.merged({"kind": "minion"}), "-%d" % e.by, Color("c9ced8"))
@@ -314,14 +322,47 @@ func _damage(all: Array, quiet := false) -> void:
 		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt)
 		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85, 0.0, 0.28); _knock(u, u.home, e.amt)
 	if quiet: return
-	A.sound("slam" if most >= 6 else "clash" if cast.is_empty() else "thud", clampf(0.55 + most * 0.06, 0.0, 1.1)); shake = maxf(shake, minf(1.0, most * 0.11)); await wait(0.24 if most < 6 else 0.36)
+	_impact(most, all); shake = maxf(shake, minf(1.0, most * 0.11)); await wait(0.24 if most < 6 else 0.36)
+func _impact(most: int, all: Array) -> void:
+	var v := clampf(0.5 + most * 0.06, 0.0, 1.0); var s := swing; swing = {}; var last: bool = all.any(func(e): return e.ref.kind == "hero" and e.hp <= 0)
+	if last: A.sound("clash_finish" if s.get("steel") else "slam", 1.0); A.sound("shock_debris", 0.8); return # the blow that ends the match
+	if s.has("duel"): return
+	if s.get("steel") and s.get("foe"): A.any(A.CLASH, 0.55 + 0.05 * mini(6, most)) # steel on steel
+	if most >= 8: A.sound("blade_ground" if s.get("steel") else "shock_debris", 0.9)
+	elif most >= 6: A.sound("slam", v)
+	else: A.sound("thud", v)
 func _knock(n: Node2D, home: Vector2, amt: int) -> void: var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized() * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func _lunge(e: Dictionary) -> void:
 	cast = {}; var n: Node2D = hero[e.from.side].node if e.from.kind == "hero" else units.get(e.from.uid)
 	if n == null: return
-	var home := pos(e.from); var to := pos(e.to); var dir := (to - home).normalized(); n.z_index = 20; A.sound("swish_heavy", 0.6)
+	var home := pos(e.from)
+	var to := pos(e.to)
+	var dir := (to - home).normalized()
+	n.z_index = 20
+	var u: Unit = units.get(e.from.uid) if e.from.kind == "minion" else null
+	var t: Unit = units.get(e.to.uid) if e.to.kind == "minion" else null
+	var wp = g.players[e.from.side].get("weapon")
+	if wp == null and hero[e.from.side].has("last_w"):
+		wp = hero[e.from.side].last_w
+	swing = {"steel": A.steel(u.id) if u else wp != null and A.steel(wp.id), "foe": t != null and A.steel(t.id) and t.state.get("atk", 0) > 0, "atk": int(u.state.get("atk", 1)) if u else int(wp.atk) if wp else 1}
+	if swing.steel: get_tree().create_timer(0.12).timeout.connect(_slash.bind(int(swing.atk), u != null and SB.T(u.state.get("windfury")), u != null and SB.T(u.state.get("cleave"))))
+	else: A.sound("swish_heavy", 0.6)
 	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
 	var b := create_tween(); b.tween_interval(0.08); b.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); b.parallel().tween_property(n, "scale", Vector2.ONE, 0.3); b.tween_callback(func(): n.z_index = 0)
+func _slash(atk: int, twice: bool, wide: bool) -> void: # steel sounds like the weight behind it
+	if twice: A.sound("slash_rapid", 0.8, 1.15)
+	elif wide or atk >= 7: A.sound("slash_cleave", 0.95)
+	elif atk >= 5: A.any(["slash_impact", "slash_ring"], 0.9)
+	elif atk >= 4: A.any(["slash_metal", "slash_crisp"], 0.8)
+	else: A.any(A.LIGHT, 0.7, 1.06)
+func _duel(e: Dictionary) -> void: # the two step out and stand eye to eye
+	var a: Unit = units.get(e.a.uid); var b: Unit = units.get(e.b.uid)
+	if a == null or b == null: return
+	A.sound("steel_scrape", 0.8); a.z_index = 20; b.z_index = 20; var y := 453.0; a.home = Vector2(712, y); b.home = Vector2(888, y); _to(a, "position", a.home, 0.3, Tween.TRANS_BACK); _to(b, "position", b.home, 0.3, Tween.TRANS_BACK); await wait(0.42)
+func _round(_e: Dictionary) -> void:
+	for u in units.values():
+		if u.z_index == 20: var w := create_tween(); w.tween_property(u, "position:x", 800.0 + (u.home.x - 800.0) * 0.72, 0.07).set_ease(Tween.EASE_IN); w.tween_property(u, "position:x", u.home.x, 0.16).set_ease(Tween.EASE_OUT)
+	A.any(A.DUEL, 0.8, randf_range(0.95, 1.1)); await wait(0.07)
 func _die(ev: Array, i: int) -> void:
 	A.sound("crunch", 0.7)
 	while i < ev.size() and ev[i].type == "die":

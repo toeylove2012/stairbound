@@ -11,7 +11,8 @@ func _enter_tree() -> void:
 	var c := ConfigFile.new()
 	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false)
 	else: th = OS.get_locale_language() == "th"
-	for i in 14: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
+	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
+	for i in 18: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
 func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.save("user://settings.cfg")
 func L(en: String, thai: String) -> String: return thai if th else en
 
@@ -67,7 +68,12 @@ func clean(t: String) -> String: return t.replace("&amp;", "&").replace("<b>", "
 func sound(n: String, v := 1.0, pitch := 1.0) -> void:
 	if not _sounds.has(n): _sounds[n] = load("res://sfx/%s.mp3" % n)
 	for p in _players:
-		if not p.playing: p.stream = _sounds[n]; p.volume_db = linear_to_db(v) - 4.0; p.pitch_scale = pitch * randf_range(0.97, 1.03); p.play(); return
+		if not p.playing: p.stream = _sounds[n]; p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * randf_range(0.97, 1.03); p.play(); return
+
+func any(l: Array, v := 1.0, pitch := 1.0) -> void: sound(l[randi() % l.size()], v, pitch)
+const LIGHT := ["slash_quick", "slash_crisp", "slash_short", "slash_sharp"]; const CLASH := ["clash_1", "clash_2", "clash_3", "clash_4", "clash_5", "clash_6", "clash_heavy"]; const DUEL := ["duel_1", "duel_2", "duel_3", "duel_4"]
+# does this card strike with steel? (the web game's table of what each picture holds)
+func steel(id: String) -> bool: return data.melee.get(id.trim_suffix("_forged"), "") in ["cut", "thrust"]
 
 # ---------- drawing ----------
 func sprite(t: Texture2D, at: Vector2, size: Vector2, p: Node) -> Sprite2D:

@@ -171,6 +171,6 @@ func apply() -> void:
 	_once(TOUCH, "touch", func(): cue.emit("sub_drop", 0.45, 1.0))
 	for i in 2: _once(STEPS[i], "s%d" % i, func(): cue.emit("thud", 0.45, 1.25 + 0.05 * i); cue.emit("card_brush", 0.4, 0.8))
 	_once(STOP - 0.05, "lift", func(): cue.emit("sub_drop", 0.7, 0.7); shake.emit(0.35)); _once(STOP + 0.12, "draw", func(): cue.emit("glint", 0.6, 1.15)); _once(GO - 0.10, "iai", func(): cue.emit("film_iai", 0.8, 1.0))
-	for i in 7: _once(starts[i], "d%d" % i, func(): cue.emit("ronin_dash" if i % 2 == 0 else "swish_quick", 0.9 if i % 2 == 0 else 0.25, (0.94 + 0.035 * i) if i % 2 == 0 else 1.2); shake.emit(0.30))
+	for i in 7: _once(starts[i], "d%d" % i, func(): cue.emit("ronin_dash" if i % 2 == 0 else "slash_short", 0.9 if i % 2 == 0 else 0.5, (0.94 + 0.035 * i) if i % 2 == 0 else 1.1 + 0.04 * i); shake.emit(0.30))
 	_once(SHEATH, "sheath", func(): cue.emit("sheath", 0.6, 0.85)); _once(HOLD - 0.32, "slide", func(): cue.emit("ronin_slide", 0.8, 1.0)); _once(HOLD - 0.02, "hum", func(): cue.emit("cast_hum", 0.45, 0.6)); _once(CLICK, "click", func(): cue.emit("ronin_click", 1.15, 1.0))
 	_once(SLICE, "slice", func(): cue.emit("ronin_tear", 1.1, 1.0); cue.emit("cut_ring", 0.35, 0.85); shake.emit(0.35)); _once(SNAP + 0.02, "blow", func(): hit.emit()); _once(SNAP, "snap", func(): cue.emit("slam", 1.0, 0.9); cue.emit("quake", 0.7, 1.2); shake.emit(1.3); land.emit())

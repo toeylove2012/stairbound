@@ -8,6 +8,8 @@ func _ready() -> void:
 	if arg.has("shot"): _shots()
 	if arg.has("cast"):
 		var q: Node = load("res://test/cast.gd").new(); q.main = self; add_child(q); return
+	if arg.has("blows"):
+		var q2: Node = load("res://test/blows.gd").new(); q2.main = self; add_child(q2); return
 	if arg.has("look"):
 		var k: Node = load("res://test/look.gd").new(); k.main = self; add_child(k); return
 	if arg.has("hands") or arg.has("soak"):
@@ -42,7 +44,7 @@ func _picked(k: String, mine: bool, mark: Callable) -> void:
 	else: foe = k
 	mark.call()
 func _go() -> void:
-	A.sound("latch", 0.6); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), arg.get("board", "")); m.auto = arg.has("auto")
+	A.sound("latch", 0.6); A.any(["clash_far_1", "clash_far_2", "clash_far_3"], 0.35); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), arg.get("board", "")); m.auto = arg.has("auto")
 	if table != "": m.set_table(table); table = ""
 	await A.want(["ui/scene_stair"]); _page("ui/scene_stair"); var l := A.label(ui, get_viewport().get_visible_rect().size * 0.5, 44, "%s  vs  %s" % [A.data.heroes[me].name, A.data.heroes[foe].name], A.GOLD, 1200); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = l.position + Vector2(350, 96); ui.add_child(bar)
 	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); m.finished.connect(func(_w): over = true; _leave()); m.quit.connect(_leave)
