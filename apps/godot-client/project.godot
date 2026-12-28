@@ -11,6 +11,7 @@ boot_splash/show_image=false
 
 [autoload]
 A="*res://game.gd"
+Save="*res://save.gd"
 
 [display]
 window/size/viewport_width=1600

@@ -15,9 +15,9 @@ var end_btn: Button; var auto_btn: Button; var mana: Node2D; var timer_bar: Colo
 var stage: Stage; var film := {}
 var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
-func start(me: String, foe: String, seed_ := 0, where := "") -> void:
+func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
 	board = where if where != "" else ["aldermere", "the_long_stair", "candlewick_court"][randi() % 3]
-	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2})
+	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
 # the table for trying a big move: he stands there with his last skill open, the enemy has a full row
 func set_table(id: String) -> void:
@@ -384,7 +384,7 @@ func _lunge(e: Dictionary) -> void:
 	if swing.steel: get_tree().create_timer(0.12).timeout.connect(_slash.bind(int(swing.atk), u != null and SB.T(u.state.get("windfury")), u != null and SB.T(u.state.get("cleave"))))
 	else: A.sound("swing_air", 0.5)
 	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
-	var b := create_tween(); b.tween_interval(0.08); b.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); b.parallel().tween_property(n, "scale", Vector2.ONE, 0.3); b.tween_callback(func(): n.z_index = 0)
+	var b: Tween = n.create_tween(); b.tween_interval(0.08); b.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); b.parallel().tween_property(n, "scale", Vector2.ONE, 0.3); b.tween_callback(func(): n.z_index = 0)
 func _slash(atk: int, twice: bool, wide: bool) -> void: # steel sounds like the weight behind it
 	if twice: A.sound("slash_rapid", 0.8, 1.15)
 	elif wide or atk >= 7: A.sound("slash_cleave", 0.95)

@@ -14,14 +14,16 @@ arts = {k: key(v) for k, v in m['CARD_ARTS'].items()}; faces = {k: key(v) for k,
 if not PICS:
     rar = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/packages/shared-data/src/index.js').then((m) => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.CARDS).map(([k, c]) => [k, m.getCardRarity(c)])))))"], check=True, capture_output=True, text=True).stdout)
     melee = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/apps/web-client/src/classic/melee.js').then((m) => console.log(JSON.stringify(m.MELEE)))"], check=True, capture_output=True, text=True).stdout) # what a minion strikes with, from its picture
-    json.dump({'rarity': rar, 'melee': melee, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
+    econ = json.loads(subprocess.run(['node', '--input-type=module', '-e', "Promise.all([import('" + ROOT + "/packages/shared-data/src/economy.js'), import('" + ROOT + "/packages/game-engine/src/rules.js')]).then(([e, r]) => console.log(JSON.stringify({ pack: e.PACK_COST_GOLD, three: e.THREE_WIN_GOLD, daily: e.DAILY_WIN_GOLD_CAP, drop: e.OVERLORD_DROP_RATE, golden: e.OVERLORD_GOLDEN_RATE, pity: e.PITY_TIMERS, foil: e.GOLDEN_FOIL_RATES, dust: e.ARCANE_DUST, rest_days: r.GAME_RULES.TOWER_RUN_COOLDOWN_DAYS })))"], check=True, capture_output=True, text=True).stdout)
+    json.dump({'econ': econ, 'rarity': rar, 'melee': melee, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
               open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
 for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
     want[f'board_{b}'] = (2100, 86)
     for s in ('me', 'foe'): want[f'ui/board/hero_{b}_{s}'] = (999, 90)
 for k in 'swordsman magician archer acolyte thief merchant novice striker ninja gunslinger clockwright glasswright infernal_chef grave_conductor neutral overlord'.split(): want['frames/frame_' + k + ('_v2' if os.path.exists(f'{PUB}/assets/frames/frame_{k}_v2.webp') else '')] = (999, 90)
-for k in ('ui/scene_hub', 'ui/scene_stair'): want[k] = (1600, 82)
+for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge chronicle victory defeat stairwell'.split()]: want[k] = (1600, 82)
+want['pack_moonstair'] = (700, 86)
 def one(it):
     k, (size, quality) = it; src, dst = f'{PUB}/assets/{k}.webp', f'{OUT}/pics/{k}.pic'
     if not os.path.exists(src): return k

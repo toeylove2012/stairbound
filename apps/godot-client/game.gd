@@ -9,13 +9,13 @@ func _enter_tree() -> void:
 	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
 	title = load("res://art/bitter-card.woff"); body = load("res://art/Loma.otf"); bold = load("res://art/Loma-Bold.otf"); title.fallbacks = [bold]
 	var c := ConfigFile.new()
-	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false)
+	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true)
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
 	for f in ResourceLoader.list_directory("res://sfx/"):
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for i in 18: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
-func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.save("user://settings.cfg")
+func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.save("user://settings.cfg")
 func L(en: String, thai: String) -> String: return thai if th else en
 
 # ---------- pictures ----------
@@ -72,6 +72,15 @@ func sound(n: String, v := 1.0, pitch := 1.0) -> void:
 	for p in _players:
 		if not p.playing: p.stream = _sounds[n]; p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * randf_range(0.97, 1.03); p.play(); return
 
+var tune := true; var _now := ""; var _band: AudioStreamPlayer
+# one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
+func music(n: String) -> void:
+	if not tune: n = ""
+	if n == _now: return
+	_now = n
+	if _band: var old := _band; var w := create_tween(); w.tween_property(old, "volume_db", -50.0, 0.9); w.tween_callback(old.queue_free); _band = null
+	if n == "" or not ResourceLoader.exists("res://music/%s.mp3" % n): return
+	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = true; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(); create_tween().tween_property(_band, "volume_db", -15.0, 1.6)
 func any(l: Array, v := 1.0, pitch := 1.0) -> void: sound(l[randi() % l.size()], v, pitch)
 const LIGHT := ["slash_quick", "slash_crisp", "slash_short", "slash_sharp"]; const CLASH := ["clash_1", "clash_2", "clash_3", "clash_4", "clash_5", "clash_6", "clash_heavy"]; const DUEL := ["duel_1", "duel_2", "duel_3", "duel_4"]
 # does this card strike with steel? (the web game's table of what each picture holds)

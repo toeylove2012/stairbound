@@ -93,7 +93,7 @@ func play(film: String, side: int, who, dies: Dictionary, blow: Callable, refs :
 	if not is_inside_tree(): return
 	_shut()
 	for u in row: # whoever the move has cut apart does not burn a second time
-		if dies.has(u.uid) and slots.values().has(u): u.visible = false; u.set_meta("gone", true)
+		if is_instance_valid(u) and dies.has(u.uid) and slots.values().has(u): u.visible = false; u.set_meta("gone", true)
 	m._row(vs)
 # `blow` takes who is hit now: one of them, or null for all who are left
 func _connect(film: String, blow: Callable) -> void:
