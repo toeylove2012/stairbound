@@ -1,0 +1,13 @@
+shader_type canvas_item;
+// A lake at night. Every step sends a ring over it, until somebody says stop.
+#include "res://ground.gdshaderinc"
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap; uniform float t = 0.0; uniform float dim = 0.0; uniform vec3 steps[4]; uniform float flood = 0.0; uniform vec2 src = vec2(0.0); uniform float ice = -1.0; uniform vec2 eye = vec2(0.0); uniform float crack = 0.0; uniform float still = 0.0;
+void fragment() {
+	vec2 g = ground(UV * vec2(2400.0, 1100.0) - vec2(400.0, 100.0)); float ds = length(g - src), n0 = texture(noise, g * 0.11).r, wet = smoothstep(0.0, 0.8, flood * 20.0 - ds + (n0 - 0.5) * 2.0); vec2 w = vec2(0.0);
+	for (int i = 0; i < 4; i++) { float a = steps[i].z; if (a <= 0.0) continue; vec2 d = g - steps[i].xy; float r = length(d), front = a * 3.4; w += d / max(r, 0.05) * sin((r - front) * 7.0) * exp(-abs(r - front) * 0.95) * step(r, front + 0.4) * exp(-a * 0.30) * 1.1; }
+	w += (texture(noise, g * vec2(0.10, 0.22) + vec2(t * 0.02, t * 0.013)).rg - 0.5) * 0.9 + (texture(noise, g * vec2(0.3, 0.6) - vec2(t * 0.03, 0.0)).gr - 0.5) * 0.25; vec3 n = texture(noise, g * 0.10 + w * 0.05).rgb;
+	vec3 c = mix(vec3(0.010, 0.030, 0.062), vec3(0.030, 0.105, 0.165), smoothstep(0.25, 0.8, n.g + w.y * 0.35)); float glint = smoothstep(0.42, 0.75, w.y * 0.8 + w.x * 0.25 + n.g * 0.30); c += vec3(0.42, 0.72, 0.92) * glint * 0.45; float moon = exp(-pow(length((g - vec2(-3.6, src.y * 0.2 - 1.5)) + w * 0.7) * 1.3, 2.0)); c += vec3(0.75, 0.90, 1.0) * moon * 0.55;
+	float ri = length(g - eye), fz = smoothstep(0.35, -0.15, ri + (texture(noise, g * 0.5).r - 0.5) * 1.4 - ice) * step(0.0, ice); vec3 m = texture(noise, g * 0.34).rgb, m2 = texture(noise, g * 1.1).rgb; float vein = smoothstep(0.045, 0.0, abs(m.g - 0.5) + abs(m2.g - 0.5) * 0.25), snow = smoothstep(0.55, 0.85, m.g * 0.7 + m2.r * 0.4); vec3 ic = mix(vec3(0.10, 0.25, 0.37), vec3(0.32, 0.56, 0.70), m.r * 0.5 + n.g * 0.5 + w.y * 0.25) + vec3(0.75, 0.92, 1.0) * (vein * 0.35 + snow * 0.22 + glint * 0.35); c = mix(c, ic, fz); c += vec3(0.8, 0.96, 1.0) * exp(-pow((ri - ice) * 2.6, 2.0)) * step(0.0, ice) * smoothstep(12.0, 3.0, ice) * 0.9;
+	float k = 0.0; for (int i = 0; i < 2; i++) { float q = TAU / (i == 0 ? 11.0 : 7.0), b = atan(g.y - eye.y, g.x - eye.x) + float(i) * 0.4 + (texture(noise, vec2(ri * 0.13, float(i) * 0.3)).r - 0.5) * 0.9, id = floor(b / q), len = crack * (3.0 + 5.0 * fract(sin(id * 57.3 + float(i)) * 911.3)); k = max(k, smoothstep(0.07 * (1.0 - ri / max(len, 0.01)) + 0.008, 0.0, abs((b / q - id - 0.5) * q) * ri) * step(ri, len)); } c = mix(c, vec3(0.90, 0.98, 1.0), k * 0.9);
+	COLOR = vec4(c, dim * 0.95 * wet);
+}

@@ -38,7 +38,7 @@ func _dish(i: int) -> Vector3: return Vector3(X3[i], 0, rz + 0.05)
 func _lie(i: int) -> Transform3D: return Transform3D(Basis(Vector3.UP, [0.10, -0.05, -0.12][i]) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 1.18), _dish(i) + Vector3(0, 0.24, 0))
 
 func apply() -> void:
-	var c := t + held; var aura := _e(0.0, wait, held) * float(t < LIFT); var out_ := 1.0 - _e(LEAVE, 6.95, t); var on := _e(0.0, 0.45, t) * out_; dark = 0.85 * on; light = 0.0; var pulled := maxf(0.0, t - PULL); var yank := 60.0 * pulled * pulled; var fall := clampf((t - PULL - 0.36) / (HIT - PULL - 0.36), 0.0, 1.0)
+	var c := t + held; var aura := _e(0.0, wait, held) * float(t < LIFT); var out_ := 1.0 - _e(LEAVE, 6.95, t); var on := _e(0.0, 0.45, t) * out_; dark = 0.85 * on; light = 0.0; alone = _pull(CLOTH, HIT - 0.35); var pulled := maxf(0.0, t - PULL); var yank := 60.0 * pulled * pulled; var fall := clampf((t - PULL - 0.36) / (HIT - PULL - 0.36), 0.0, 1.0)
 	var lamps := []; var spots := []; var hush_ := 1.0 - 0.55 * _e(COVER[2] + 0.2, CHEW[0], t) * (1.0 - _e(LIFT, LIFT + 0.15, t)); var draught := exp(-pulled * 2.5) * float(pulled > 0.0)
 	for i in 4:
 		var n: Node3D = mats["can%d" % i]; var up := _back((t - 0.10 - 0.08 * i) / 0.4, 1.2); n.visible = t > 0.10 + 0.08 * i and out_ > 0.02; n.position = Vector3(CAN[i], -1.7 * (1.0 - up), rz - 2.25); lamps.append(Vector4(CAN[i], rz - 2.0, 0, on * _e(0.3 + 0.1 * i, 0.55 + 0.1 * i, t) * 0.55 * hush_ * (1.0 - 0.5 * draught) * (1.0 + 0.3 * aura)))

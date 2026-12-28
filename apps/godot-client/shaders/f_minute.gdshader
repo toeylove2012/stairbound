@@ -1,0 +1,13 @@
+shader_type canvas_item;
+// The face of a tower clock, lit from behind. The enemy stands where the twelve should be.
+#include "res://ground.gdshaderinc"
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap; uniform float t = 0.0; uniform float dim = 0.0; uniform vec2 mid = vec2(0.0); uniform float R = 3.3; uniform float dir = 1.0; uniform float draw = 0.0; uniform float hand = 0.0; uniform float tick = 0.0; uniform float stop = 0.0; uniform float front = -1.0; uniform float lit = 1.0;
+float bd(float x, float w) { return smoothstep(w, w * 0.35, abs(x)); }
+void fragment() {
+	vec2 g = ground(UV * vec2(2400.0, 1100.0) - vec2(400.0, 100.0)), q = (g - mid) * vec2(1.0, dir); float r = length(q), a = atan(q.x, -q.y) / TAU; vec3 n = texture(noise, g * 0.15).rgb, m = texture(noise, g * 0.62).rgb; vec3 wood = mix(vec3(0.055, 0.032, 0.024), vec3(0.135, 0.082, 0.055), texture(noise, g * vec2(0.06, 0.55)).g) * (0.6 + 0.5 * m.g); float pl = abs(fract(g.y * 0.9) - 0.5); wood *= smoothstep(0.5, 0.47, pl);
+	float K = R + 1.05, on = smoothstep(0.0, 0.05, draw * (K + 0.6) - r), face = smoothstep(K, K - 0.03, r) * on; vec3 gl = mix(vec3(0.30, 0.225, 0.13), vec3(0.62, 0.49, 0.30), n.g * 0.5 + 0.3 * m.r) * (0.38 + 0.85 * exp(-r * r * 0.075)) * lit * (1.0 + 0.35 * tick); vec3 brass = vec3(0.72, 0.46, 0.17) * (0.45 + 0.7 * m.g); vec3 dark = vec3(0.045, 0.028, 0.030);
+	float s = a * 60.0, f = fract(s + 0.5) - 0.5, id = mod(floor(s + 0.5) + 60.0, 60.0), five = step(mod(id, 5.0), 0.5), w = TAU * r / 60.0; float bar = bd(f * w, mix(0.022, 0.060, five)) * step(R - mix(0.02, 0.16, five) + 0.28, r) * step(r, R + 0.62); bar += bd(r - R - 0.66, 0.022) + bd(r - R - 0.24, 0.018) + bd(r - 1.15, 0.03) + bd(r - 1.02, 0.015);
+	float spoke = bd((fract(a * 6.0 + 0.5) - 0.5) / 6.0 * TAU * r, 0.05) * step(1.15, r) * step(r, R + 0.24), rose = bd(r - 1.15 - 1.55 * abs(sin(a * TAU * 3.0)), 0.045) * step(1.15, r); gl = mix(gl, dark, clamp(bar + (spoke + rose) * 0.75, 0.0, 1.0) * 0.88);
+	float da = abs(fract(a - hand + 0.5) - 0.5) * TAU * r; gl *= 1.0 - 0.50 * smoothstep(0.22, 0.02, abs(da - 0.10)) * step(r, R) ; vec3 c = mix(wood * (0.35 + 1.1 * exp(-max(0.0, r - K) * 0.8) * lit), gl, face); float rim = bd(r - K, 0.14) * on; c = mix(c, brass * (0.7 + 0.8 * smoothstep(0.10, -0.10, r - K) * lit), rim); c += vec3(1.0, 0.72, 0.32) * exp(-abs(r - K) * 3.5) * step(K, r) * 0.14 * lit * on;
+	float lu = dot(c, vec3(0.35, 0.5, 0.15)); c = mix(c, vec3(lu) * vec3(0.80, 0.90, 1.10) * 0.85, stop); float sh = exp(-pow((r - front) * 1.9, 2.0)) * step(0.0, front) * smoothstep(9.0, 2.0, front); c += mix(vec3(1.0, 0.75, 0.4), vec3(0.7, 0.85, 1.0), stop) * sh * 0.5; COLOR = vec4(c, dim * 0.97);
+}

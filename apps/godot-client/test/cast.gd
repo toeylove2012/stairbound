@@ -9,14 +9,14 @@ func _ready() -> void:
 		g["active"] = 1; var mine: Array = g.players[0].board; g.players[0].board = g.players[1].board; g.players[1].board = mine
 		for s in 2:
 			for x in g.players[s].board: x["side"] = s
-	g.players[1 - side].board.resize(mini(n, g.players[1 - side].board.size()))
+	g.players[1 - side].board = g.players[1 - side].board.slice(0, n)
 	for u in m.units.keys(): m.units[u].queue_free(); m.units.erase(u)
 	m.sync(); await get_tree().create_timer(0.8).timeout; await _shot("a0"); m.busy = true
 	if id == "lord_nameless_ronin": SB.useTitan(g, side, g.players[side].board[0].uid, 2)
 	else:
 		if side == 1: g.players[1].hand.push_front(SB.mk(g, id))
 		var c: Dictionary = g.cards[id]; var need: bool = SB.T(c.get("target")) or SB.T((c.get("battlecry") if c.get("battlecry") else {}).get("target")); var tg := int(main.arg.get("target", "1"))
-		if c.type == "minion": g.players[side].board.resize(3)
+		if c.type == "minion": g.players[side].board = g.players[side].board.slice(0, 3)
 		if main.arg.has("mem"): g.players[side]["memory"] = int(main.arg.mem)
 		print("PLAY ", SB.playCard(g, side, 0, (SB.R(1 - side) if tg < 0 else SB.MR(g.players[1 - side].board[tg])) if need else null))
 	m.play(); await m.stage.visibility_changed

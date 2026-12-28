@@ -1,0 +1,11 @@
+shader_type canvas_item;
+// Black rock over fire: the crust breaks, and in the middle it is gone.
+#include "res://ground.gdshaderinc"
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap; uniform float t = 0.0; uniform float dim = 0.0; uniform vec2 who = vec2(0.0); uniform float crack = 0.0; uniform float hole = 0.0; uniform float heat = 0.0; uniform float front = -1.0; uniform float seal = 0.0;
+void fragment() {
+	vec2 g = ground(UV * vec2(2400.0, 1100.0) - vec2(400.0, 100.0)), q = g - who; float r = length(q * vec2(0.80, 1.0)), a = atan(q.y, q.x); vec3 n = texture(noise, g * 0.13).rgb, m = texture(noise, g * 0.46 + 0.3).rgb;
+	vec2 p = g * 0.85 + (n.rg - 0.5) * 1.6, ip = floor(p); float d1 = 9.0, d2 = 9.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)), h = fract(sin(vec2(dot(ip + o, vec2(127.1, 311.7)), dot(ip + o, vec2(269.5, 183.3)))) * 43758.5); float d = length(o + h * 0.85 - fract(p)); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+	float e = d2 - d1, open = crack * smoothstep(crack * 8.5 + 0.3, crack * 8.5 - 3.0, r) * (1.0 - seal); vec3 c = mix(vec3(0.030, 0.022, 0.024), vec3(0.092, 0.066, 0.060), m.g * 0.6 + n.g * 0.4) * (0.75 + 0.5 * smoothstep(0.0, 0.35, e)); vec3 lava = mix(vec3(0.75, 0.07, 0.01), vec3(1.0, 0.55, 0.12), smoothstep(0.30, 0.72, texture(noise, g * 0.35 + vec2(t * 0.03, -t * 0.05)).g + 0.2 * sin(t * 2.0 + r)));
+	float w = 0.015 + 0.085 * open * smoothstep(9.0, 1.5, r); c += lava * smoothstep(w, w * 0.25, e) * open * (0.35 + 0.75 * smoothstep(8.0, 1.0, r)) * (1.0 + heat * 0.7) + vec3(1.0, 0.22, 0.03) * exp(-e * 7.0) * open * 0.22 * (1.0 + heat); float R = 2.7 * hole + (n.r - 0.5) * 1.1 * hole + (m.b - 0.5) * 0.3 * hole, h = smoothstep(R, R - 0.10, r) * step(0.01, hole); c = mix(c, lava * (0.45 + 0.7 * smoothstep(0.0, R, r)) * (0.8 + heat * 0.5), h); c += vec3(1.0, 0.75, 0.35) * smoothstep(0.16, 0.0, abs(r - R)) * step(0.01, hole) * hole * 0.9;
+	c += vec3(1.0, 0.30, 0.05) * heat * exp(-r * 0.35) * 0.30; float s = exp(-pow((r - front) * 1.8, 2.0)) * step(0.0, front) * smoothstep(9.0, 2.0, front); c += vec3(1.0, 0.55, 0.2) * s * (0.5 + 0.7 * m.g); COLOR = vec4(c, dim * 0.95);
+}

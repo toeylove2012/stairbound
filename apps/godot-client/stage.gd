@@ -13,6 +13,7 @@ const FROST := ["kaleido", "lake"] # these freeze; they play even if nobody is h
 const SLOT_X := [642.0, 800.0, 958.0]
 var m: Match; var cam: Camera3D; var view: SubViewport; var back: ShaderMaterial; var env: Environment; var floor_: ColorRect; var snap: SubViewport; var move: BigMove; var made := {}; var on := false; var slots := {}; var caster: Unit; var res := 1.0; var who_ := 0 # the side that casts
 var vs := 1 # the side that is hit
+var amt := 3 # the damage of the first blow
 var aim_hero := false # the one target is the Hero himself
 static func films(id: String, d: Dictionary) -> Array: # the big moves a card can show
 	var l: Array = (d.get("titan") if d.get("titan") else []).map(func(x): return x.get("film", "")).filter(func(x): return FILMS.has(x))
@@ -52,7 +53,7 @@ func _shut() -> void:
 func _seat(row: Array, target = null, gap := 330.0) -> void:
 	slots.clear()
 	if target: # one is taken: he keeps the middle place, the others step to both sides of the block
-		var k := row.find(target); slots[1] = target; var sides := [row.slice(0, k), row.slice(k + 1)]
+		var k := row.find(target); slots[1] = target; target.home.x = 800.0; m._to(target, "position", target.home, 0.22); var sides := [row.slice(0, k), row.slice(k + 1)]
 		for s in 2:
 			var g_: Array = sides[s]; var w := minf(130.0, 330.0 / maxf(1, g_.size()))
 			for i in g_.size(): var q := (g_.size() - 1 - i) if s == 0 else i; g_[i].home.x = 800.0 + (-1.0 if s == 0 else 1.0) * (gap + q * w); m._to(g_[i], "position", g_[i].home, 0.3)
@@ -77,7 +78,7 @@ func play(film: String, side: int, who, dies: Dictionary, blow: Callable, refs :
 		aim_hero = refs[0].kind == "hero"
 		one = null if aim_hero else m.units.get(refs[0].uid)
 		vs = refs[0].side if aim_hero else (one.side if one else 1 - side)
-	move = _get_move(film, side); caster = m.units.get(who); var row := m.order(vs); move.cell = 3 if aim_hero else 1; move.bites = refs.size() > 0
+	move = _get_move(film, side); caster = m.units.get(who); var row := m.order(vs); move.cell = 3 if aim_hero else 1; move.bites = refs.size() > 0; move.amt = amt
 	if film == "lastcut":
 		for u in row:
 			if dies.has(u.uid):
@@ -117,6 +118,8 @@ func _process(_dt: float) -> void:
 		if is_instance_valid(slots[s]):
 			slots[s].visible = not (move.t >= 0.0 and move.holds(s))
 	m.hero[vs].node.visible = not (move.t >= 0.0 and move.has_method("holds_hero") and move.holds_hero())
+	for u in m.units.values():
+		if u.side == vs and not slots.values().has(u): u.modulate.a = 1.0 - move.alone if move.t >= 0.0 else 1.0
 	for u in m.units.values(): u.par("lightup", move.tint_ * move.light * (1.0 if u.side == 1 else 0.55)); u.par("dark", move.dark)
 	m.hand_l.modulate = Color.WHITE.lerp(Color(0.34, 0.26, 0.3), move.dark if move.t >= 0.0 else 0.0)
 	if caster and is_instance_valid(caster): caster.modulate = Color.WHITE.lerp(Color(0.35, 0.28, 0.32), move.dark if move.away and move.t >= 0.0 else 0.0)

@@ -135,6 +135,8 @@ var side_ := 0 # who casts: 0 is below, 1 is above
 var rz := 0.0
 var cell := 1 # which part of the picture is the one target (3: the Hero)
 var shots := [] # where every single bolt goes, in stage pixels
+var alone := 0.0 # how far the others in that row have stepped out of the picture
+var amt := 3 # the damage of the first blow
 var bites := true # false: this time nobody is hurt, they are only frozen
 func toward() -> float: return 1.0 if side_ == 0 else -1.0 # from the enemies back to the caster, along z
 func holds_hero() -> bool: return cell == 3 and carry
@@ -173,4 +175,4 @@ static func _mix(a: Transform3D, b: Transform3D, u: float, h := 0.0) -> Transfor
 static func _back(u: float, k := 1.7) -> float: u = clampf(u, 0.0, 1.0) - 1.0; return u * u * ((k + 1.0) * u + k) + 1.0 # runs a little too far and comes back
 func _pull(a: float, b: float) -> float: return _e(a, a + 0.5, t) * (1.0 - _e(b, b + 0.4, t))
 
-func rest() -> void: t = -1.0; visible = false; light = 0.0; dark = 0.0; carry = false; nudge = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]; back.set_shader_parameter("cut", false); back.set_shader_parameter("kal", 0.0); back.set_shader_parameter("grey", 0.0); floor_mat.set_shader_parameter("dim", 0.0); floor_mat.set_shader_parameter("plate", 0.0); cam.fov = cam.get_meta("fov")
+func rest() -> void: t = -1.0; alone = 0.0; visible = false; light = 0.0; dark = 0.0; carry = false; nudge = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]; back.set_shader_parameter("cut", false); back.set_shader_parameter("kal", 0.0); back.set_shader_parameter("grey", 0.0); floor_mat.set_shader_parameter("dim", 0.0); floor_mat.set_shader_parameter("plate", 0.0); cam.fov = cam.get_meta("fov")

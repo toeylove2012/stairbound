@@ -320,6 +320,7 @@ func _film(all: Array, ev: Array, i: int) -> void:
 		await stage.play(f.film, me, f.uid, dies, func(n: int): cast = {}; _damage([all[n]], true), all.map(func(e): return e.ref))
 		return
 	var rest := all.duplicate()
+	stage.amt = all[0].amt
 	await stage.play(f.film, me, f.uid, dies, func(u, last := true):
 		cast = {}; var now := rest.filter(func(e): return u != null and e.ref.kind == "minion" and e.ref.uid == u.uid)
 		if last: now = rest.duplicate()

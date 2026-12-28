@@ -64,3 +64,18 @@ func ball(m: Vector3, r: Vector3, col: Color, k := 14) -> Kit:
 func done(reach := 14.0) -> ArrayMesh:
 	var a: Array = []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = V; a[Mesh.ARRAY_NORMAL] = N; a[Mesh.ARRAY_COLOR] = C; a[Mesh.ARRAY_CUSTOM0] = X
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); m.custom_aabb = AABB(Vector3.ONE * -reach, Vector3.ONE * reach * 2.0); return m
+# a hand, palm down, fingers towards -z, thumb on the +x side; `curl` 0 open .. 1 a fist. One finger is a chain of three bones.
+static func bones(f: int, curl: float) -> Array:
+	var x: float = [-0.62, -0.21, 0.21, 0.62][f]; var l: float = [0.78, 0.95, 1.0, 0.88][f]; var p := Vector3(x, 0.10, -0.80); var a := -0.12 + 1.45 * curl; var P := [p]
+	for i in 3: p += Vector3(x * 0.10 * (1.0 - curl), -sin(a), -cos(a)) * l * [0.62, 0.46, 0.34][i]; P.append(p); a += [1.65, 1.15, 0.0][i] * curl + 0.18 * (1.0 - curl)
+	return P
+func hand(curl: float, col: Color, claw := Color(0, 0, 0, 0), facets := 6) -> Kit:
+	path([Vector3(0, 0.0, 1.9), Vector3(0, 0.02, 0.9), Vector3(0, 0.0, 0.45)], [0.62, 0.50, 0.58], col, facets + 2, 0.75); path([Vector3(0, 0, 0.55), Vector3(0, 0.02, 0.15), Vector3(0, 0.05, -0.35), Vector3(0, 0.08, -0.86)], [0.62, 0.86, 0.93, 0.84], col, facets + 2, 0.46)
+	for f in 4:
+		var P := bones(f, curl); path([P[0] + Vector3(0, 0, 0.12), P[1]], [0.235, 0.215], col, facets); path([P[1], P[2]], [0.222, 0.19], col, facets)
+		if claw.a > 0.0: path([P[2], P[3]], [0.20, 0.15], col, facets); path([P[3], P[3] + (P[3] - P[2]).normalized() * 0.42], [0.13, 0.005], claw, facets)
+		else: path([P[2], P[3]], [0.20, 0.16], col, facets)
+		for i in 3: ball(P[i], Vector3.ONE * [0.255, 0.235, 0.205][i], col, facets + 2)
+	var q := Vector3(0.74, -0.05, -0.10); var r := Vector3(1.12 - 0.25 * curl, -0.12 - 0.16 * curl, -0.62 - 0.22 * curl); var s_ := Vector3(1.24 - 0.92 * curl, -0.16 - 0.52 * curl, -1.12 + 0.05 * curl); path([Vector3(0.40, 0, 0.25), q, r], [0.30, 0.29, 0.235], col, facets); path([r, s_], [0.23, 0.165], col, facets); ball(r, Vector3.ONE * 0.25, col, facets + 2)
+	if claw.a > 0.0: path([s_, s_ + (s_ - r).normalized() * 0.40], [0.14, 0.005], claw, facets)
+	return self
