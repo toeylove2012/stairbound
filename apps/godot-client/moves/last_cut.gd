@@ -48,7 +48,7 @@ func _cleaver() -> ArrayMesh: # the edge lies on y = 0, the flat looks to +z
 		for z in [1.0, -1.0]:
 			quad.call(Vector3(a, lo.call(a), 0), Vector3(b, lo.call(b), 0), Vector3(b, 0.32, 0.034 * z), Vector3(a, maxf(0.32, lo.call(a)), 0.034 * z), Vector3(0, -0.10, z).normalized(), S); quad.call(Vector3(a, maxf(0.32, lo.call(a)), 0.034 * z), Vector3(b, 0.32, 0.034 * z), Vector3(b, hi.call(b), 0.045 * z), Vector3(a, hi.call(a), 0.045 * z), Vector3(0, 0, z), S)
 		quad.call(Vector3(a, hi.call(a), 0.045), Vector3(b, hi.call(b), 0.045), Vector3(b, hi.call(b), -0.045), Vector3(a, hi.call(a), -0.045), Vector3.UP, S)
-	var h := Ronin.new(); h.tube(Vector3(1.62, 1.62, 0), Vector3(1.98, 1.62, 0), 0.19, 0.15, Color(0.5, 0, 0), 14, 0.55); h.tube(Vector3(1.96, 1.62, 0), Vector3(2.9, 1.60, 0), 0.16, 0.21, Color(1, 0, 0), 14, 0.62); h.tube(Vector3(2.9, 1.60, 0), Vector3(3.75, 1.52, 0), 0.21, 0.17, Color(1, 0, 0), 14, 0.62); h.tube(Vector3(3.74, 1.52, 0), Vector3(3.92, 1.50, 0), 0.19, 0.13, Color(0.5, 0, 0), 14, 0.7)
+	var h := Solids.new(); h.tube(Vector3(1.62, 1.62, 0), Vector3(1.98, 1.62, 0), 0.19, 0.15, Color(0.5, 0, 0), 14, 0.55); h.tube(Vector3(1.96, 1.62, 0), Vector3(2.9, 1.60, 0), 0.16, 0.21, Color(1, 0, 0), 14, 0.62); h.tube(Vector3(2.9, 1.60, 0), Vector3(3.75, 1.52, 0), 0.21, 0.17, Color(1, 0, 0), 14, 0.62); h.tube(Vector3(3.74, 1.52, 0), Vector3(3.92, 1.50, 0), 0.19, 0.13, Color(0.5, 0, 0), 14, 0.7)
 	for x in [2.25, 2.85, 3.45]: h.tube(Vector3(x, 1.60, 0.05), Vector3(x, 1.60, 0.155), 0.055, 0.050, Color(0.5, 0, 0), 10)
 	V.append_array(h.V); N_.append_array(h.N); C.append_array(h.C); X.append_array(h.X); return _mesh(V, N_, C, X)
 

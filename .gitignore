@@ -8,3 +8,4 @@ dist/
 .wrangler/
 coverage/
 apps/balance-cli/report.txt
+__pycache__/

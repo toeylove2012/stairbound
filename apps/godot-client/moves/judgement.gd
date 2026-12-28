@@ -15,8 +15,15 @@ const CLICK := 4.47
 const SLICE := 4.72
 const SNAP := 5.62
 const WAIT := 2.6
-const MOUTH := Vector3(0.16, 0.93, 0.27)
-const AX := Vector3(0.80, -0.20, -0.566)
+const POSES := { # see moves/wanderer.gd: feet and wrists where they shall be, bends in radians
+	"stand": {"hip": 0.93, "head": 0.12, "lf": Vector3(0.13, 0, 0.05), "rf": Vector3(-0.15, 0, -0.04), "rh": Vector3(-0.35, 0.90, 0.04), "hold": 1.0},
+	"walk_a": {"hip": 0.895, "lean": 0.07, "head": 0.12, "twist": 0.12, "lf": Vector3(0.11, 0, 0.28), "rf": Vector3(-0.11, 0.05, -0.28), "rtoe": 0.55, "rh": Vector3(-0.33, 0.92, 0.16), "hold": 1.0},
+	"walk_b": {"hip": 0.895, "lean": 0.07, "head": 0.12, "twist": -0.12, "lf": Vector3(0.11, 0.05, -0.28), "ltoe": 0.55, "rf": Vector3(-0.11, 0, 0.28), "rh": Vector3(-0.35, 0.92, -0.10), "hold": 1.0},
+	"draw": {"hip": 0.68, "back": -0.06, "lean": 0.62, "head": 0.10, "twist": 0.45, "turn": 0.10, "lf": Vector3(0.24, 0, -0.42), "ltoe": 0.45, "rf": Vector3(-0.17, 0, 0.40), "hold": 1.0, "grab": 1.0, "saya": 0.35},
+	"dash": {"hip": 0.60, "lean": 0.98, "head": 0.35, "twist": -0.55, "lf": Vector3(0.13, 0.10, -0.80), "ltoe": 1.1, "rf": Vector3(-0.15, 0, 0.42), "rh": Vector3(-0.62, 0.92, -0.10), "hold": 1.0, "saya": 0.3, "out": 1.0, "s": 0.88, "dir": Vector3(-0.72, 0.10, -0.69)},
+	"after": {"hip": 0.80, "lean": 0.14, "head": 0.26, "tilt": 0.08, "twist": -0.30, "lf": Vector3(0.24, 0, 0.24), "rf": Vector3(-0.25, 0, -0.22), "rtoe": 0.25, "rh": Vector3(-0.60, 1.02, 0.24), "hold": 1.0, "saya": 0.5, "out": 1.0, "s": 0.88, "dir": Vector3(-0.80, -0.34, 0.50)},
+	"pull": {"hip": 0.90, "lean": 0.05, "head": 0.26, "tilt": 0.10, "twist": -0.22, "lf": Vector3(0.18, 0, 0.14), "rf": Vector3(-0.17, 0, -0.10), "hold": 1.0, "grab": 1.0, "saya": 1.0, "s": 0.88},
+	"home": {"hip": 0.92, "lean": 0.03, "head": 0.28, "tilt": 0.10, "twist": 0.16, "lf": Vector3(0.16, 0, 0.10), "rf": Vector3(-0.15, 0, -0.07), "hold": 1.0, "grab": 1.0, "saya": 0.8}}
 const AIR := 1.05 # how high the enemies hang
 const SIZE := 1.42
 const WHO := [2, 9, 0, 2, 1, 2, 1] # which enemy each line goes through (9: the Hero)
@@ -25,32 +32,19 @@ const LINES := [Vector2(0.57, 0.82), Vector2(-0.88, 0.47), Vector2(0.80, -0.60)]
 var row := 350.0; var hero_y := 190.0; var mid_y := 425.0; var from_y := 545.0; var from_x := 800.0; var face := PI
 var clean := false # the owner chose this one: a blade for each of the seven lines; true: one sound at a time
 var man: Node3D
-var poses := {}
 var blade: MeshInstance3D
 var pts: Array[Vector3] = []
 var starts: Array[float] = []
 
 func build() -> void:
 	length = 6.6; damage = 4; hits_hero = true; away = true; _halves(); warm_at = [0.5, 1.2, 2.1, 2.7, 3.1, 4.0, 4.8, 5.0]
-	man = Node3D.new(); man.scale = Vector3.ONE * SIZE; add_child(man); var m := _mat("ronin", "man"); var gm := _mat("ronin", "ghost"); gm.set_shader_parameter("ghost", 1.0); gm.set_shader_parameter("sway", 0.0); gm.set_shader_parameter("wind", Vector3(0, 0.25, -0.75))
-	var F := {
-		"walk_a": {"hip": 0.80, "lean": 0.05, "head": 0.22, "feet": [Vector3(0.10, 0, 0.24), Vector3(-0.10, 0.03, -0.24)], "hands": [Vector3(0.27, 0.86, 0.13), Vector3(-0.31, 0.72, -0.10)], "in": true},
-		"walk_b": {"hip": 0.82, "lean": 0.05, "head": 0.22, "feet": [Vector3(0.10, 0, -0.22), Vector3(-0.10, 0.0, 0.25)], "hands": [Vector3(0.27, 0.86, 0.13), Vector3(-0.32, 0.74, 0.14)], "in": true},
-		"stand": {"hip": 0.83, "lean": 0.0, "head": 0.30, "feet": [Vector3(0.12, 0, 0.03), Vector3(-0.12, 0, -0.03)], "hands": [Vector3(0.27, 0.86, 0.13), Vector3(-0.31, 0.72, 0.03)], "in": true},
-		"draw": {"hip": 0.60, "lean": 0.62, "head": 0.18, "feet": [Vector3(0.20, 0, -0.34), Vector3(-0.16, 0, 0.36)], "hands": [Vector3(0.26, 0.78, 0.30), Vector3(0.08, 0.80, 0.50)], "in": true, "back": -0.1},
-		"dash": {"hip": 0.52, "lean": 1.05, "head": 0.55, "feet": [Vector3(0.12, 0.05, -0.85), Vector3(-0.14, 0.0, 0.42)], "hands": [Vector3(0.28, 0.62, -0.05), Vector3(-0.50, 0.66, 0.10)], "in": false, "at": Vector3(-0.52, 0.66, 0.08), "dir": Vector3(-0.72, 0.05, -0.69)},
-		"after": {"hip": 0.70, "lean": 0.16, "head": 0.46, "tilt": 0.10, "feet": [Vector3(0.24, 0, 0.20), Vector3(-0.22, 0, -0.18)], "hands": [Vector3(0.27, 0.80, 0.12), Vector3(-0.52, 0.72, 0.16)], "in": false, "at": Vector3(-0.54, 0.72, 0.18), "dir": Vector3(-0.80, -0.22, 0.56)},
-		"home": {"hip": 0.80, "lean": 0.04, "head": 0.52, "tilt": 0.12, "feet": [Vector3(0.16, 0, 0.10), Vector3(-0.14, 0, -0.08)], "hands": [Vector3(0.24, 0.88, 0.22), Vector3(-0.08, 1.00, 0.42)], "in": false},
-		"pull": {"hip": 0.79, "lean": 0.08, "head": 0.50, "tilt": 0.08, "feet": [Vector3(0.18, 0, 0.12), Vector3(-0.16, 0, -0.10)], "hands": [Vector3(0.24, 0.88, 0.22), Vector3(-0.70, 1.13, 0.66)], "in": false}}
-	for k in F:
-		var o: Dictionary = F[k]; var f := Ronin.new().body(o); f.tube(MOUTH, MOUTH + AX * 1.16, 0.040, 0.030, Color(0.10, 0.03, 0.035, 0.0), 8, 0.7) # the scabbard at his left side
-		if o.get("in", false): f.blade(MOUTH - AX * 0.03, AX, Vector3.UP, 1.1, true)
-		elif o.has("at"): f.blade(o.at, (o.dir as Vector3).normalized(), Vector3.UP, 1.28)
-		var n := MeshInstance3D.new(); n.mesh = f.done(); n.material_override = m; man.add_child(n); poses[k] = n
-	var b := Ronin.new(); b.blade(Vector3.ZERO, Vector3(0, 0, -1), Vector3.UP, 1.18); blade = MeshInstance3D.new(); blade.mesh = b.done(); blade.material_override = _mat("ronin", "blade"); blade.basis = Basis.looking_at(AX, Vector3.UP); man.add_child(blade)
+	man = Node3D.new(); man.scale = Vector3.ONE * SIZE; add_child(man); var m := _mat("wanderer", "man"); var gm := _mat("wanderer", "ghost"); gm.set_shader_parameter("ghost", 1.0); gm.set_shader_parameter("sway", 0.0); gm.set_shader_parameter("wind", Vector3(0, 0.25, -0.75))
+	var b := MeshInstance3D.new(); b.mesh = load("res://art/ronin/body.res"); b.material_override = m; man.add_child(b); blade = MeshInstance3D.new(); blade.mesh = load("res://art/ronin/sword.res"); blade.material_override = _mat("wanderer", "blade"); man.add_child(blade)
+	for q in [m, gm, mats["blade"]]: Wanderer.paint(q)
+	gm.set_shader_parameter("bone", Wanderer.rows(Wanderer.bones(Wanderer.pose(POSES.dash))))
 	# the way: seven straight lines, each through an enemy, the end of one the start of the next
 	var A := ground(Vector2(642, row)); var B := ground(Vector2(800, row)); var D := ground(Vector2(958, row)); var H := ground(Vector2(800, hero_y)); var p := ground(Vector2(800, mid_y)); pts = [p]
-	for e in [[D, 2.0], [H, 2.3], [A, 3.0], [D, 1.7], [B, 3.4], [D, 1.5], [B, 2.9]]:
+	for e in [[D, 2.0], [H, 2.3], [A, 3.0], [D, 1.7], [B, 3.4], [D, 1.5], [B, 3.15]]:
 		var d := ((e[0] as Vector3) - p).normalized(); p = (e[0] as Vector3) + d * float(e[1]); pts.append(p)
 	var s := GO
 	for i in 7:
@@ -62,7 +56,7 @@ func build() -> void:
 	add_child(_many("cut", 7, strip, _mat("cut"), func(i: int, r: RandomNumberGenerator) -> Array:
 		var a := pts[i]; var c := pts[i + 1]; var d := (c - a).normalized(); var l := a.distance_to(c) + 0.9
 		return [(a + c) * 0.5 + Vector3(0, AIR, 0), Color(starts[i] / 10.0, i / 7.0, r.randf(), 0), Basis(d * l, Vector3.UP, d.cross(Vector3.UP))]))
-	add_child(_many("ghosts", 7, (poses["dash"] as MeshInstance3D).mesh, gm, func(i: int, _r: RandomNumberGenerator) -> Array:
+	add_child(_many("ghosts", 7, load("res://art/ronin/body_low.res"), gm, func(i: int, _r: RandomNumberGenerator) -> Array:
 		var d := (pts[i + 1] - pts[i]).normalized(); return [pts[i].lerp(pts[i + 1], 0.62) + Vector3(0, AIR * 0.45, 0), Color(starts[i] + 0.045, 0, 0, 0), Basis(Vector3.RIGHT, -0.22) * Basis.looking_at(-d, Vector3.UP).scaled(Vector3.ONE * SIZE)]))
 	(mats["ghost"] as ShaderMaterial).render_priority = 1; mats["cut"].render_priority = 5
 	var leaf := _leaf(); var lm := _mat("leaf")
@@ -92,35 +86,32 @@ func _reed() -> ArrayMesh:
 	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_INDEX] = ix; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
 
 
+func _pose(k: Array, at: float) -> Dictionary: # [time, pose] one after the other
+	for i in range(1, k.size()):
+		if at < k[i][0]: return Wanderer.mix(Wanderer.pose(POSES[k[i - 1][1]]), Wanderer.pose(POSES[k[i][1]]), _e(k[i - 1][0], k[i][0], at))
+	return Wanderer.pose(POSES[k[-1][1]])
 func apply() -> void:
 	var clock := t + held; var aura := _e(0.0, WAIT, held) if t < SLICE else _e(0.0, WAIT, held) * (1.0 - _e(SLICE, SLICE + 0.5, t)); var gone := _e(SNAP - 0.05, SNAP + 0.55, t); var sl := t - SLICE
 	dark = _e(TOUCH, TOUCH + 0.7, t) * (1.0 - _e(SNAP, SNAP + 0.7, t)); light = 0.10 * dark + 0.12 * aura; tint_ = Vector3(1.0, 0.42, 0.22)
-	# --- him
-	var at := pts[0]; var pose := "stand"; var yaw := face; var stretch := 1.0; var start := ground(Vector2(from_x, from_y)); var lift := 0.0
-	if t < STOP:
+	# --- him: from pose to pose without a jump; he is a function of the time alone
+	var at := pts[0]; var yaw := face; var stretch := 1.0; var start := ground(Vector2(from_x, from_y)); var lift := 0.0; var done := starts[6] + 0.10; var way := atan2((pts[1] - pts[0]).x, (pts[1] - pts[0]).z); var tip := -0.50; var o := {}; var inn := pow(_e(SHEATH + 0.20, HOLD - 0.05, t), 0.8) * 0.93 + 0.07 * _e(CLICK - 0.05, CLICK, t)
+	if t < GO:
 		var k := 0.0
-		for i in 2: k += _e(STEPS[i] - 0.34, STEPS[i], t) / 2.0
-		at = start.lerp(pts[0], k); pose = "stand"
-		for i in 2:
-			if t > STEPS[i] - 0.30 and t < STEPS[i] + 0.10: pose = "walk_a" if i % 2 == 0 else "walk_b"; lift = sin(clampf((t - STEPS[i] + 0.30) / 0.30, 0.0, 1.0) * PI) * 0.035
-	elif t < GO: pose = "stand" if t < STOP + 0.12 else "draw"; yaw = atan2((pts[1] - pts[0]).x, (pts[1] - pts[0]).z) if pose == "draw" else face
-	elif t < POSE:
-		pose = "dash"
+		for i in 2: k += _e(STEPS[i] - 0.34, STEPS[i], t) / 2.0; lift += sin(clampf((t - STEPS[i] + 0.34) / 0.34, 0.0, 1.0) * PI) * 0.030
+		at = start.lerp(pts[0], k); var d := _e(STOP, GO - 0.10, t); yaw = lerp_angle(face, way, d); o = _pose([[OUT - 0.1, "stand"], [STEPS[0] - 0.06, "walk_a"], [STEPS[1] - 0.08, "walk_b"], [STOP + 0.04, "stand"], [GO - 0.08, "draw"]], t)
+	elif t < done:
 		for i in 7:
 			if t >= starts[i]:
 				var u := clampf((t - starts[i]) / 0.075, 0.0, 1.0); at = pts[i].lerp(pts[i + 1], u); lift = AIR * 0.45 * minf(1.0, (t - GO) / 0.10) * (1.0 - float(i == 6) * u * u); yaw = atan2((pts[i + 1] - pts[i]).x, (pts[i + 1] - pts[i]).z); stretch = 1.0 + 0.35 * sin(u * PI)
-		if t > starts[6] + 0.10: pose = "after"; yaw = -0.42; stretch = 1.0
-	else: at = pts[7]; yaw = -0.42 + 0.12 * _e(SHEATH, SHEATH + 0.4, t); pose = "after" if t < SHEATH else ("pull" if t < SHEATH + 0.33 else "home")
-	man.position = at + Vector3(0, lift, 0); var jolt := exp(-maxf(0.0, t - CLICK) * 9.0) * float(t >= CLICK); man.basis = Basis(Vector3.RIGHT, (-0.50 if pose != "dash" else -0.22) + 0.07 * jolt) * Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(SIZE, SIZE, SIZE * stretch)); man.visible = t > OUT - 0.25 and gone < 1.0
-	for k in poses: (poses[k] as MeshInstance3D).visible = k == pose
-	if pose == "home": (poses["home"] as MeshInstance3D).visible = t < CLICK
-	(poses["stand"] as MeshInstance3D).visible = pose == "stand" or (pose == "home" and t >= CLICK)
-	# the blade goes home: slowly, the last finger's breadth waits for the player
-	var inn := pow(_e(SHEATH + 0.05, HOLD - 0.05, t), 0.8) * 0.88 + 0.12 * _e(CLICK - 0.05, CLICK, t); blade.visible = pose in ["home", "pull"] and t < CLICK; blade.position = MOUTH - AX * (0.02 + 1.18 * (1.0 - inn))
+		tip = -0.22; o = _pose([[GO, "draw"], [GO + 0.04, "dash"]], t)
+	else: at = pts[7]; yaw = 0.10 + 0.32 * _e(SHEATH, SHEATH + 0.4, t); o = _pose([[done, "dash"], [done + 0.10, "after"], [SHEATH - 0.05, "after"], [SHEATH + 0.22, "pull"], [HOLD - 0.05, "home"], [CLICK + 0.12, "home"], [CLICK + 0.75, "stand"]], t); tip = lerpf(-0.22, -0.50, _e(done, done + 0.1, t))
+	if t > SHEATH + 0.22: o.s = 0.88 * (1.0 - inn)
+	var jolt := exp(-maxf(0.0, t - CLICK) * 9.0) * float(t >= CLICK); var breath := sin(clock * 2.2) * 0.006; o.hip += breath; o.lean += breath + 0.06 * jolt; var bs := Wanderer.bones(o); man.position = at + Vector3(0, lift, 0); man.basis = Basis(Vector3.RIGHT, tip) * Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(SIZE, SIZE, SIZE * stretch)); man.visible = t > OUT - 0.25 and gone < 1.0; _put("man", "bone", Wanderer.rows(bs)); blade.transform = Wanderer.sword(bs, o)
 	var air := Vector3(0.12, 0.05, -0.20) if t < GO else (Vector3(0, 0.35, -0.95) if t < POSE - 0.1 else Vector3(-1.15, 0.42, -0.25) * (1.0 - 0.35 * _e(POSE, HOLD, t)))
 	air += Vector3(0.1, 0.5, 0.35) * jolt; var stood := 1.0 - 0.85 * _e(POSE + 0.1, POSE + 0.4, t) + 0.9 * aura
 	for k in ["man", "blade"]: _put(k, "t", clock); _put(k, "wind", air + Vector3(0, 0.35, 0.1) * aura); _put(k, "sway", stood); _put(k, "aura", aura); _put(k, "gone", maxf(1.0 - _e(OUT - 0.25, OUT + 0.30, t), gone)); _put(k, "sun_k", 0.5 + 0.5 * _e(OUT, OUT + 0.8, t))
-	_put("man", "stark", (1.0 - _e(0.05, 0.22, sl)) * float(sl >= 0.0)); _put("blade", "glint", 1.25 * fposmod(t - SHEATH, 0.8) / 0.55 if t < HOLD else -1.0)
+	for k in ["man", "blade"]: _put(k, "stark", (1.0 - _e(0.05, 0.22, sl)) * float(sl >= 0.0))
+	_put("blade", "bare", 9.0 if o.out > 0.0 else o.s); _put("blade", "glint", fposmod(t - SHEATH, 0.8) / 0.55 if t > POSE and t < HOLD else -1.0)
 	_put("ghost", "t", t); (mats["ghosts_node"] as Node3D).visible = t > GO and t < CLICK
 	# --- the enemies: they lose their weight, he goes through them, they do not know it yet; at the click each is two things, then the table has them back
 	carry = t >= STOP - 0.10 and t < SNAP and victims.size() > 0

@@ -12,6 +12,7 @@ func _ready() -> void:
 			if arg.peek == "m": m._peek({"kind": "minion", "uid": m.units.keys()[0]})
 			else: m.open_ = true; m.src = {"read": m.g.players[0].hand[int(arg.get("i", "0"))].uid}; m._fan())
 	if arg.has("small"): var z: Node = load("res://test/legible.gd").new(); z.main = self; add_child(z)
+	if arg.has("ronin") or arg.has("bake_ronin"): var v: Node = load("res://test/ronin.gd").new(); v.main = self; add_child(v); return
 	if arg.has("economy"):
 		var e: Node = load("res://test/economy.gd").new(); e.main = self; add_child(e); return
 	if arg.has("cast"):
