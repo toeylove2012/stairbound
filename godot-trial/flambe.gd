@@ -1,34 +1,21 @@
-extends Node3D
+extends BigMove
 # FLAMBE FOR EVERYONE. One object with a story: the chef's great copper pan. Three acts, 8.5 seconds:
 #   1 a stair of light is drawn on a stove plate (where it will hit)   2 the pan lands and tosses three times, hotter each time
 #   3 the pan catches fire, the fire rolls over everyone, and the pan itself bursts.
 # Everything is a function of `t`: the move can be stopped on any picture (tools: --shot).
-signal hit
-signal done
-signal cue(name: String, volume: float, pitch: float)
-signal shake(power: float)
 const LEN := 8.5
 const LAND := 1.95
 const TOSS := [2.45, 3.10, 3.75]
 const CATCH := 4.45
 const ROLL := 4.75
 const BURST := 5.85
-var t := -1.0
-var speed := 1.0
-var floor_mat: ShaderMaterial
-var noise: Texture2D
 var pan: Node3D
-var mats := {}
-var fired := {}
-var muted := false
-var lite := false # without smoke: to see on a phone what the smoke costs
-var cam: Camera3D
-var light := 0.0 # how much the fire lights the table (read by the board)
 var heat := 0.0
 
-func setup(c: Camera3D, fm: ShaderMaterial, n: Texture2D) -> void:
-	cam = c; floor_mat = fm; noise = n
-	pan = Node3D.new(); add_child(pan)
+func build() -> void:
+	length = LEN; warm_at = [1.2, 2.1, 2.7, 4.7, 5.4, 6.0]
+	floor_mat.set_shader_parameter("plate_n", load("res://art/plate.png")); floor_mat.set_shader_parameter("plate_p", load("res://art/plate_p.png"))
+	pan = Node3D.new(); add_child(pan); mats["pan"] = pan
 	var body := MeshInstance3D.new(); body.mesh = _pan_mesh(); body.material_override = _mat("copper"); pan.add_child(body); mats["whole"] = body
 	var sh := MeshInstance3D.new(); sh.mesh = _shard_mesh(); sh.material_override = mats["copper"]; pan.add_child(sh); mats["shards"] = sh
 	var iron := _mat("copper", "iron"); iron.set_shader_parameter("outer_c", Vector3(0.34, 0.33, 0.36)); iron.set_shader_parameter("inner_c", Vector3(0.2, 0.2, 0.22))
@@ -37,58 +24,22 @@ func setup(c: Camera3D, fm: ShaderMaterial, n: Texture2D) -> void:
 		var a := TAU * (i % 3) / 3.0 + 0.5
 		return [_lamp(i / 3) + Vector3(cos(a) * 0.05, 0.74, sin(a) * 0.05), Color(float(i / 3) / 9.0, 1.0, 0.62 + 0.2 * r.randf(), r.randf())])
 	_put("lamp", "lean_k", 0.0)
-	_smoke("fume", 14, true, 1.1); _smoke("cloud", 26, false, 1.6)
+	_smoke("fume", 9, true, 1.0); _smoke("cloud", 16, false, 1.5)
 	var sauce := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(3.9, 3.9); sauce.mesh = q; sauce.position.y = 0.30; sauce.material_override = _mat("sauce"); pan.add_child(sauce); mats["sauce_node"] = sauce
 	_flames("burner", 64, 0, func(i: int, r: RandomNumberGenerator) -> Array:
 		var a := TAU * i / 64.0; var rad := 1.80 + 0.10 * (i % 2)
 		return [Vector3(cos(a) * rad, 0.02, sin(a) * rad), Color(fposmod(a / TAU + 0.5, 1.0), rad / 4.0, 1.05 + 0.40 * r.randf(), r.randf())])
-	_flames("wave", 260, 1, func(_i: int, r: RandomNumberGenerator) -> Array:
+	_flames("wave", 170, 1, func(_i: int, r: RandomNumberGenerator) -> Array:
 		var a := r.randf() * TAU; var k := sqrt(r.randf()); var p := Vector3(cos(a) * k * 4.9, 0.0, sin(a) * k * 2.7 - 0.25)
-		return [p, Color(r.randf(), k, 1.5 + 1.3 * r.randf(), r.randf())])
+		return [p, Color(r.randf(), k, 1.8 + 1.4 * r.randf(), r.randf())])
 	_flames("great", 9, 2, func(i: int, r: RandomNumberGenerator) -> Array:
 		var a := TAU * i / 8.0; var rad := 0.0 if i == 8 else 0.85
 		return [Vector3(cos(a) * rad, 0.30, sin(a) * rad * 0.8), Color(i * 0.137, 0.0, 4.4 if i == 8 else 2.5 + 0.8 * r.randf(), r.randf())], true)
 	_embers("rise", 130, true); _embers("land", 150, false); _embers("toss", 150, false); _embers("boom", 420, false)
 	for k in ["glow", "core"]:
 		var g := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(1, 1); g.mesh = qm; g.material_override = _mat("ring", k); g.position = Vector3(0, 0.9, 0); g.scale = Vector3.ONE * (13.0 if k == "glow" else 5.0); g.extra_cull_margin = 50.0; add_child(g)
-	visible = false
-
-func _mat(file: String, key := "") -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % file); m.set_shader_parameter("noise", noise); mats[file if key == "" else key] = m; return m
-
-func _many(key: String, n: int, mesh: Mesh, m: ShaderMaterial, f: Callable, seed_ := 7) -> MultiMeshInstance3D:
-	var r := RandomNumberGenerator.new(); r.seed = seed_ + n
-	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = mesh; mm.instance_count = n
-	var all := []
-	for i in n: all.append(f.call(i, r))
-	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0].z < b[0].z) # the camera never moves: far ones first, once
-	for i in n:
-		var o: Array = all[i]; mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, o[0])); mm.set_instance_custom_data(i, o[1])
-	var k := MultiMeshInstance3D.new(); k.multimesh = mm; k.material_override = m; k.custom_aabb = AABB(Vector3(-12, -4, -12), Vector3(24, 20, 24)); mats[key + "_node"] = k; return k
-
-func _quad(from_floor: bool) -> ArrayMesh: # x -0.5..0.5, y 0..1 (a tongue) or -0.5..0.5 (a spark)
-	var y0 := 0.0 if from_floor else -0.5; var a := []; a.resize(Mesh.ARRAY_MAX)
-	a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-0.5, y0, 0), Vector3(0.5, y0, 0), Vector3(0.5, y0 + 1, 0), Vector3(-0.5, y0 + 1, 0)])
-	a[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]); a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
-	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
 
 func _lamp(i: int) -> Vector3: var a := TAU * (i + 0.5) / 8.0; return Vector3(cos(a) * 4.13, 0.05, sin(a) * 4.13)
-func _smoke(key: String, n: int, loop: bool, rad: float) -> void:
-	var m := _mat("smoke", key); m.set_shader_parameter("loop", loop); m.render_priority = 3
-	add_child(_many(key, n, _quad(false), m, func(_i: int, r: RandomNumberGenerator) -> Array:
-		var a := r.randf() * TAU
-		return [Vector3(cos(a) * rad * r.randf(), 1.1 if loop else 0.5, sin(a) * rad * r.randf()), Color(r.randf(), a / TAU, r.randf(), r.randf())]))
-
-func _flames(key: String, n: int, mode: int, f: Callable, on_pan := false) -> void:
-	var m := _mat("flame_body" if mode > 0 else "flame", key); m.set_shader_parameter("mode", mode); m.render_priority = mode
-	(pan if on_pan else self as Node).add_child(_many(key, n, _quad(true), m, f))
-
-func _embers(key: String, n: int, loop: bool) -> void:
-	var m := _mat("ember", key); m.set_shader_parameter("loop", loop); m.render_priority = 4
-	add_child(_many(key, n, _quad(false), m, func(_i: int, r: RandomNumberGenerator) -> Array:
-		var a := r.randf() * TAU; var rad := (1.0 + r.randf() * 1.6) if loop else r.randf() * 1.9
-		return [Vector3(cos(a) * rad, 0.25, sin(a) * rad), Color(r.randf(), a / TAU, r.randf(), r.randf())]))
-
 # The pan is turned on a lathe, then cut into shards that all sit exactly in their place until it bursts: one mesh, one draw call.
 func _pan_mesh() -> ArrayMesh:
 	var P := [[0.0, 0.0, 0], [0.9, 0.0, 0], [1.75, 0.0, 0], [2.02, 0.07, 0], [2.20, 0.32, 0], [2.38, 0.74, 0], [2.50, 0.86, 0], [2.52, 0.92, 0], [2.42, 0.93, 1], [2.28, 0.76, 1], [2.10, 0.38, 1], [1.94, 0.15, 1], [1.70, 0.09, 1], [0.9, 0.08, 1], [0.0, 0.08, 1]]
@@ -172,10 +123,6 @@ func _shard_mesh() -> ArrayMesh:
 	_handle(V, N, C, X)
 	return _mesh(V, N, C, X)
 
-func _mesh(V: PackedVector3Array, N: PackedVector3Array, C: PackedColorArray, X: PackedFloat32Array) -> ArrayMesh:
-	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_CUSTOM0] = X
-	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); m.custom_aabb = AABB(Vector3(-14, -6, -14), Vector3(28, 24, 28)); return m
-
 # a small iron lamp post, turned on the same lathe
 func _post_mesh() -> ArrayMesh:
 	var P := [Vector2(0.0, 0.0), Vector2(0.20, 0.0), Vector2(0.20, 0.07), Vector2(0.12, 0.12), Vector2(0.065, 0.20), Vector2(0.055, 0.50), Vector2(0.10, 0.56), Vector2(0.055, 0.61), Vector2(0.15, 0.74), Vector2(0.17, 0.80), Vector2(0.12, 0.80), Vector2(0.0, 0.70)]
@@ -187,20 +134,6 @@ func _post_mesh() -> ArrayMesh:
 			for k in [[j, a], [j + 1, a], [j + 1, b], [j, a], [j + 1, b], [j, b]]:
 				var q: Vector2 = P[k[0]]; var th: float = k[1]; V.append(Vector3(cos(th) * q.x, q.y, sin(th) * q.x)); N.append(Vector3(cos(th) * d.y, -d.x, sin(th) * d.y)); C.append(Color(0, 0, 0)); X.append_array([0, 0, 0, 0])
 	return _mesh(V, N, C, X)
-
-func play(v := 1.0) -> void: t = 0.0; speed = v; fired.clear(); visible = true; apply()
-func _process(dt: float) -> void:
-	if t < 0.0: return
-	t += dt * speed; apply()
-	if t >= LEN:
-		t = -1.0; visible = false; light = 0.0; floor_mat.set_shader_parameter("dim", 0.0); floor_mat.set_shader_parameter("plate", 0.0); done.emit()
-
-func _once(at: float, id: String, f: Callable) -> void:
-	if t < at or fired.has(id) or muted: return
-	fired[id] = true
-	if t < at + 0.5: f.call()
-func _put(k: String, n: String, v: Variant) -> void: (mats[k] as ShaderMaterial).set_shader_parameter(n, v)
-static func _e(a: float, b: float, x: float) -> float: return smoothstep(a, b, x)
 
 func apply() -> void:
 	# --- where the pan is
@@ -219,6 +152,7 @@ func apply() -> void:
 	pan.position = Vector3(0, y, 0); pan.rotation = tilt; pan.visible = t > 1.3
 	heat = 0.10 * _e(LAND, LAND + 0.3, t) + 0.16 * _e(TOSS[0], TOSS[0] + 0.5, t) + 0.20 * _e(TOSS[1], TOSS[1] + 0.5, t) + 0.24 * _e(TOSS[2], TOSS[2] + 0.5, t) + 0.30 * _e(CATCH, CATCH + 0.5, t)
 	var out_ := 1.0 - _e(7.6, LEN, t); var br := maxf(0.0, t - BURST)
+	dark = _e(0.0, 0.6, t) * out_
 	# --- floor
 	var shock := 9.0
 	for s in [LAND, TOSS[0] + 0.46, TOSS[1] + 0.46, TOSS[2] + 0.46, CATCH, BURST]:
@@ -245,7 +179,7 @@ func apply() -> void:
 	_put("sauce", "t", t * (1.0 + heat)); _put("sauce", "heat", clampf(heat * 0.9 + power * 0.4, 0.0, 1.0)); (mats["sauce_node"] as Node3D).visible = br <= 0.0
 	# --- light
 	var fl := exp(-absf(t - LAND) * 9.0) * float(t >= LAND) * 0.35 + exp(-br * 3.0) * float(br > 0.0) * 1.0; light = clampf((burner * 0.10 + power * 0.85 + clampf(1.0 - absf(front - 0.7) * 1.1, 0.0, 1.0) * 0.5) * out_ + fl, 0.0, 1.4)
-	var tint := Vector3(0.16, 0.42, 1.0).lerp(Vector3(1.0, 0.44, 0.12), _e(0.30, 0.52, heat)); _put("glow", "tint", tint); _put("glow", "amount", light * 0.42 * out_); _put("core", "tint", tint.lerp(Vector3(1, 0.8, 0.55), 0.45)); _put("core", "amount", (fl * 0.9 + power * 0.30))
+	var tint := Vector3(0.16, 0.42, 1.0).lerp(Vector3(1.0, 0.44, 0.12), _e(0.30, 0.52, heat)); tint_ = Vector3(0.25, 0.45, 1.0).lerp(Vector3(1.0, 0.52, 0.18), _e(0.30, 0.52, heat)); _put("glow", "tint", tint); _put("glow", "amount", light * 0.42 * out_); _put("core", "tint", tint.lerp(Vector3(1, 0.8, 0.55), 0.45)); _put("core", "amount", (fl * 0.9 + power * 0.30))
 	# --- lamps, smoke, and the light that falls on the plate
 	var gas := _e(0.0, 1.0, (t - 0.55) / 0.5) * out_; _put("lamp", "lit", gas * _e(0.55, 1.0, out_)); _put("iron", "t", t); _put("iron", "eaten", 1.0 - _e(0.35, 0.95, t) * _e(0.25, 1.0, out_)); _put("copper", "fire", tint * 0.9); _put("iron", "under", tint); _put("iron", "under_power", light * 1.4)
 	for k in ["post", "lamp"]:
