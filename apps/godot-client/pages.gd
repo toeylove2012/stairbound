@@ -129,6 +129,8 @@ func _ask(t: String, yes: Callable) -> void:
 func press(id: String) -> void:
 	await want(["ui/room_forge"], [id]); Save.s.newCards.erase(id); room("ui/room_forge", 0.8); var d: Dictionary = A.data.cards[id]; var n := Save.owned(id); head(A.L("The press", "แท่นพิมพ์"), func(): library(edit))
 	var c := face(id, Vector2(800, 450), 440); c.modulate = Color.WHITE if n else Color(0.5, 0.5, 0.66); var e = Save.s.collection.get(id); var info := "%s · %s\n%s" % [name_of(str(d.get("cardClass", "neutral"))), {"common": A.L("Common", "ธรรมดา"), "rare": A.L("Rare", "หายาก"), "epic": A.L("Epic", "มหากาพย์"), "legend": A.L("Legendary", "ตำนาน")}[Save.rarity(id)], A.L("You own %d of %d", "มี %d จาก %d ใบ") % [n, Save.cap(id)]]
+	var ws := CardFace.words_of(id)
+	if ws.size(): var nt := CardFace.notes(ws, d, 440.0); box.add_child(nt); nt.position = Vector2(1100, 272)
 	if e and e.golden: info += "\n" + A.L("%d golden", "ใบทอง %d ใบ") % e.golden
 	plate(Rect2(1100, 130, 440, 130)); lines(Rect2(1114, 142, 412, 116), 24, info); plate(Rect2(60, 130, 440, 130)); lines(Rect2(80, 142, 400, 116), 21, A.L("Dust comes from cards you no longer need. Cards of the ready-made decks are never ground.", "ผงได้จากการบดการ์ดที่ไม่ใช้ การ์ดในเด็คสำเร็จรูปบดไม่ได้"))
 	var g := btn(Rect2(90, 640, 380, 110), A.L("GRIND  +%d", "บดเป็นผง  +%d") % (Save.worth(id) if n else 0), _grind.bind(id, c), 30); g.disabled = not Save.can_grind(id)

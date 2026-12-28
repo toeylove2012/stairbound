@@ -7,6 +7,10 @@ func _ready() -> void:
 	me = arg.get("me", me); foe = arg.get("foe", foe)
 	if arg.has("shot"): _shots()
 	if arg.has("th"): A.th = true
+	if arg.has("peek"): # reads a minion (--peek=m) or the first card in the hand (--peek=h), for a picture
+		get_tree().create_timer(float(arg.get("after", "5"))).timeout.connect(func():
+			if arg.peek == "m": m._peek({"kind": "minion", "uid": m.units.keys()[0]})
+			else: m.open_ = true; m.src = {"read": m.g.players[0].hand[int(arg.get("i", "0"))].uid}; m._fan())
 	if arg.has("small"): var z: Node = load("res://test/legible.gd").new(); z.main = self; add_child(z)
 	if arg.has("economy"):
 		var e: Node = load("res://test/economy.gd").new(); e.main = self; add_child(e); return

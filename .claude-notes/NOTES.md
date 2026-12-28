@@ -97,3 +97,6 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - Tap on "Quest 2/4" shows the quest card.
 - Boss theme `music/boss.mp3` (Gemini, 28 Dec) is in; nobody has judged it by ear yet.
 - Run 6 (28 Dec 18:16) was stopped by mobile-qa: an English quest card had 5 lines. After any change of card text in English run `node apps/web-client/qa/mobile-qa.mjs`, npm test does not see it.
+- 28 Dec 18:34, the owner: "call it just พิษ; short, easy, explain it". DONE: Poisonous = พิษ everywhere; every keyword definition rewritten to one short thought (EN + TH, keywords.js / i18n_data.js), Thai names without the English in brackets. The Godot client explains the words of a card beside it (`CardFace.words_of / notes`): minion tapped, card read in the hand, press. Picture for checking: `-- --table=<card> --th --peek=m|h [--i=0]`.
+  - The Alchemist's power said "Poison damage" though it kills nobody: now plain damage.
+  - Thai cards: "Combo:", "Arrival:" ... begin a line of their own, keywords are separated by a comma; damage is always "ทำดาเมจ N".

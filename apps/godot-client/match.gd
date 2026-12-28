@@ -25,7 +25,7 @@ var g := {}; var board := "aldermere"; var root: Node2D; var low: Node2D; var mi
 var units := {}; var hand := {}; var foe_hand: Array[Sprite2D] = []; var hero := [{}, {}]; var busy := true; var auto := false; var over := false
 var end_btn: Button; var auto_btn: Button; var mana: Node2D; var timer_bar: ColorRect; var left := TURN; var shake := 0.0; var clock := 0.0
 var stage: Stage; var film := {}; var log_: CombatLog; var log_btn: Button
-var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
+var tip: Control; var tip_of = null; var tip_x := 0.0; var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
 	board = where if where != "" else SLOTS.keys().pick_random()
@@ -236,7 +236,18 @@ func _fan() -> void: # small at the lower right; a tap spreads it out
 		if f == null or held.get("uid") == l[i].uid and src.has("card"): continue
 		var x := i - (n - 1) * 0.5; var up: bool = open_ and src.get("read") == l[i].uid; f.z_index = 30 if up else i
 		var at := Vector2(clampf(cx + x * w, 200, 1400), 596) if up else Vector2(cx + x * w, (722 + x * x * 2.0) if open_ else (878 + x * x * 1.2))
+		if up: tip_x = at.x
 		_to(f, "position", at - CardFace.SIZE * 0.5, 0.18); _to(f, "rotation", 0.0 if up else x * (0.02 if open_ else 0.035), 0.18); _to(f, "scale", Vector2.ONE * (0.8 if up else 0.5 if open_ else 0.3), 0.18)
+	_tip()
+func _tip() -> void: # the card I am reading: its words are explained beside it
+	var u = src.get("read") if open_ and not src.has("card") and not src.has("targets") else null
+	if u == tip_of: return
+	tip_of = u
+	if tip: tip.queue_free(); tip = null
+	if u == null or not hand.has(u): return
+	var ws := CardFace.words_of(hand[u].id)
+	if ws.is_empty(): return
+	tip = CardFace.notes(ws, hand[u].d); tip.z_index = 40; hand_l.add_child(tip); var x: float = tip_x; tip.position = Vector2(x + 196.0 if x < 1000.0 else x - 196.0 - tip.size.x, 320); tip.modulate.a = 0.0; _to(tip, "modulate:a", 1.0, 0.15)
 func _foe_fan(n: int) -> void:
 	while foe_hand.size() < n: var s := A.sprite(load(back(1)), DECK[1], Vector2(62, 83), mid); foe_hand.append(s)
 	while foe_hand.size() > n: foe_hand.pop_back().queue_free()
@@ -689,6 +700,8 @@ func _peek(h: Dictionary) -> void:
 	else: return
 	peek = Node2D.new(); fx.add_child(peek); var me := peek; await A.want(CardFace.pics(d))
 	if me != peek: return
+	var ws := CardFace.words_of(units[h.uid].id, _m(h.uid)) if h.kind == "minion" else CardFace.words_of(str(d.name))
+	if ws.size(): var nt := CardFace.notes(ws, _m(h.uid) if h.kind == "minion" and _m(h.uid) != null else d); peek.add_child(nt); nt.position = Vector2(_side() + 188.0, 150)
 	var c := CardFace.make("x", {"x": d}); peek.add_child(c); _place(c, Vector2(_side(), 420)); c.scale = Vector2.ONE * 0.78
 	if h.kind == "minion":
 		var m = _m(h.uid)

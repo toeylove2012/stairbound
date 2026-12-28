@@ -1162,7 +1162,7 @@
       "power": {
         "name": "Acid Splash",
         "cost": 2,
-        "text": "Deal 2 Poison dmg &amp; gain +2 Crowns.",
+        "text": "Deal 2 damage &amp; gain +2 Crowns.",
         "target": "any",
         "artKey": "pow_alchemist",
         "effect": {

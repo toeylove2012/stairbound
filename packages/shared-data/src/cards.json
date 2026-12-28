@@ -5084,7 +5084,7 @@
       "amount": 2
     },
     "text": "<b>Ward</b>. <b>Arrival:</b> Deal <b>2 damage</b> to all enemy minions.",
-    "textTH": "<b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ทำ <b>2 ดาเมจ</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
+    "textTH": "<b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ทำดาเมจ <b>2</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
   },
   "lord_captain_drownbeard": {
     "id": "lord_captain_drownbeard",
@@ -5183,7 +5183,7 @@
       "amount": 2
     },
     "text": "<b>Taunt</b>. <b>Arrival:</b> Deal <b>2 damage</b> to all enemy minions.",
-    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ทำ <b>2 ดาเมจ</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
+    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ทำดาเมจ <b>2</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
   },
   "lord_nameless_ronin": {
     "id": "lord_nameless_ronin",
@@ -5210,7 +5210,7 @@
           "amount": 3
         },
         "text": "Destroy the enemy Hero's <b>Armor</b>, then deal <b>3 damage</b> to it.",
-        "textTH": "ทำลาย<b>เกราะ</b>ทั้งหมดของฮีโร่ศัตรู แล้วทำ <b>3 ดาเมจ</b>"
+        "textTH": "ทำลาย<b>เกราะ</b>ทั้งหมดของฮีโร่ศัตรู แล้วทำดาเมจ <b>3</b>"
       },
       {
         "name": "Second Draw",
@@ -5235,7 +5235,7 @@
           "amount": 4
         },
         "text": "Deal <b>4 damage</b> to ALL enemies.",
-        "textTH": "ทำ <b>4 ดาเมจ</b> ใส่ศัตรูทั้งหมด"
+        "textTH": "ทำดาเมจ <b>4</b> ใส่ศัตรูทั้งหมด"
       }
     ],
     "text": "<b>Colossus</b>.",
@@ -5313,7 +5313,7 @@
       "amount": 2
     },
     "text": "<b>Spell Damage +2</b>. <b>Arrival:</b> Deal <b>2 damage</b> to all enemy minions and <b>Freeze</b> them.",
-    "textTH": "<b>พลังเวท +2</b> <b>ลงสนาม:</b> ทำ <b>2 ดาเมจ</b> ใส่มินเนี่ยนศัตรูทั้งหมดและ<b>แช่แข็ง</b>"
+    "textTH": "<b>พลังเวท +2</b> <b>ลงสนาม:</b> ทำดาเมจ <b>2</b> ใส่มินเนี่ยนศัตรูทั้งหมด และ<b>แช่แข็ง</b>"
   },
   "lord_doppelganger": {
     "id": "lord_doppelganger",
@@ -5410,7 +5410,7 @@
       "amount": 3
     },
     "text": "<b>Arrival:</b> Deal <b>3 damage</b> to all enemy minions.",
-    "textTH": "<b>ลงสนาม:</b> ทำ <b>3 ดาเมจ</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ <b>3</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
   },
   "lord_baphomet": {
     "id": "lord_baphomet",
@@ -5455,7 +5455,7 @@
       "amount": 2
     },
     "text": "<b>Spell Damage +3</b>. <b>Arrival:</b> Deal <b>2 damage</b> to all enemy minions.",
-    "textTH": "<b>พลังเวท +3</b> <b>ลงสนาม:</b> ทำ <b>2 ดาเมจ</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
+    "textTH": "<b>พลังเวท +3</b> <b>ลงสนาม:</b> ทำดาเมจ <b>2</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
   },
   "lord_ifrit": {
     "id": "lord_ifrit",
@@ -5479,7 +5479,7 @@
       "amount": 3
     },
     "text": "<b>Rush</b>. <b>Arrival:</b> Deal <b>3 damage</b> to all enemy minions.",
-    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ทำ <b>3 ดาเมจ</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
+    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ทำดาเมจ <b>3</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
   },
   "lord_valkyrie_of_dawn": {
     "id": "lord_valkyrie_of_dawn",
@@ -5556,7 +5556,7 @@
       "hits": 4
     },
     "text": "<b>Spell Damage +3</b>. <b>Arrival:</b> Deal <b>2 damage</b> to a random enemy <b>4</b> times.",
-    "textTH": "<b>พลังเวท +3</b> <b>ลงสนาม:</b> ทำ <b>2 ดาเมจ</b> ใส่ศัตรูแบบสุ่ม <b>4 ครั้ง</b>"
+    "textTH": "<b>พลังเวท +3</b> <b>ลงสนาม:</b> ทำดาเมจ <b>2</b> ใส่ศัตรูแบบสุ่ม <b>4 ครั้ง</b>"
   },
   "lord_blade_of_nightfall": {
     "id": "lord_blade_of_nightfall",
@@ -5581,7 +5581,7 @@
       "amount": 4
     },
     "text": "<b>Rush</b>. <b>Lifesteal</b>. <b>Arrival:</b> Deal <b>4 damage</b> to all enemy minions.",
-    "textTH": "<b>จู่โจม</b> <b>ดูดเลือด</b> <b>ลงสนาม:</b> ทำ <b>4 ดาเมจ</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
+    "textTH": "<b>จู่โจม</b> <b>ดูดเลือด</b> <b>ลงสนาม:</b> ทำดาเมจ <b>4</b> ใส่มินเนี่ยนศัตรูทั้งหมด"
   },
   "clk_sundial_vendor": {
     "id": "clk_sundial_vendor",
@@ -7667,7 +7667,7 @@
     "rarity": "epic",
     "cardClass": "grave_conductor",
     "text": "Deal 3 damage to all enemy minions and <b>Freeze</b> them. Gain 2 <b>Echoes</b>.",
-    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูทั้งหมดและ<b>แช่แข็ง</b> รับ<b>เสียงสะท้อน</b> 2",
+    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูทั้งหมด และ<b>แช่แข็ง</b> รับ<b>เสียงสะท้อน</b> 2",
     "art": {
       "icon": "sprite",
       "c1": "#a855f7",
