@@ -1,0 +1,27 @@
+"""Fills apps/godot-client from the parts that both clients share: the rules (js2gd.mjs), the card data, the card pictures.
+   python3 tools/godot-engine/build_client.py          needs Pillow and node. The pictures go to pics/ (not in git) as small WebP files named .pic,
+   because Godot must not import them: a phone unpacks only the ones a match needs, the web version fetches them one by one."""
+import json, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); OUT = ROOT + '/apps/godot-client'; PUB = ROOT + '/apps/web-client/public'; D = ROOT + '/packages/shared-data/src/'
+subprocess.run(['node', ROOT + '/tools/godot-engine/js2gd.mjs', OUT + '/rules/sb.gd'], check=True)
+j = lambda n: json.load(open(D + n, encoding='utf8')); h, q, m = j('heroes.json'), j('quests.json'), j('assets-manifest.json')
+key = lambda p: p[len('/assets/'):].rsplit('.', 1)[0]
+arts = {k: key(v) for k, v in m['CARD_ARTS'].items()}; faces = {k: key(v) for k, v in m['PORTRAITS'].items()}
+rar = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import('" + ROOT + "/packages/shared-data/src/index.js').then((m) => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.CARDS).map(([k, c]) => [k, m.getCardRarity(c)])))))"], check=True, capture_output=True, text=True).stdout)
+json.dump({'rarity': rar, 'cards': j('cards.json'), 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
+          open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
+for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
+    want[f'board_{b}_pc'] = (2100, 86)
+    for s in ('me', 'foe'): want[f'ui/board/hero_{b}_pc_{s}'] = (999, 90)
+for k in 'swordsman magician archer acolyte thief merchant novice striker ninja gunslinger clockwright glasswright infernal_chef grave_conductor neutral overlord'.split(): want['frames/frame_' + k] = (999, 90)
+for k in ('ui/scene_hub', 'ui/scene_stair'): want[k] = (1600, 82)
+def one(it):
+    k, (size, quality) = it; src, dst = f'{PUB}/assets/{k}.webp', f'{OUT}/pics/{k}.pic'
+    if not os.path.exists(src): return k
+    if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src): return None
+    os.makedirs(os.path.dirname(dst), exist_ok=True); im = Image.open(src); im = im.convert('RGBA' if im.mode in ('RGBA', 'P', 'LA') else 'RGB'); im.thumbnail((size, size), Image.LANCZOS); im.save(dst, 'WEBP', quality=quality, method=4)
+with ThreadPoolExecutor(2) as ex: miss = [x for x in ex.map(one, want.items()) if x]
+n = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT + '/pics') for f in fs); print(len(want), 'pictures', n // 1000000, 'MB', 'missing:', miss[:8])

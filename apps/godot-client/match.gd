@@ -1,0 +1,593 @@
+class_name Match
+extends Node2D
+# One duel. The rules (SB, made from the JavaScript engine) change the state `g` at once and leave a list of events; this scene plays that list and then compares itself with the state (`sync`).
+signal finished(winner: int)
+signal quit
+const SLOTS := {"aldermere": [[726, 875, 97, 252], [724, 876, 586, 756]], "the_long_stair": [[722, 880, 79, 242], [724, 876, 584, 751]], "candlewick_court": [[727, 877, 69, 236], [724, 876, 588, 758]]}
+const ROW := [507.0, 343.0]; const DECK := [Vector2(1506, 550), Vector2(1506, 291)]; const POWER := [Vector2(935, 678), Vector2(935, 176)]; const TURN := 60.0
+var g := {}; var board := "aldermere"; var root: Node2D; var low: Node2D; var mid: Node2D; var hand_l: Node2D; var fx: Node2D; var top: CanvasLayer; var modal: Control
+var units := {}; var hand := {}; var foe_hand: Array[Sprite2D] = []; var hero := [{}, {}]; var busy := true; var auto := false; var over := false
+var end_btn: Button; var auto_btn: Button; var mana: Node2D; var timer_bar: ColorRect; var left := TURN; var shake := 0.0; var clock := 0.0
+var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
+
+func start(me: String, foe: String, seed_ := 0, where := "") -> void:
+	board = where if where != "" else ["aldermere", "the_long_stair", "candlewick_court"][randi() % 3]
+	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2})
+	g["human1"] = false
+# every picture this match can need at once: both decks, both Heroes, the board
+func pics() -> Array:
+	var l := ["board_%s_pc" % board, "ui/board/hero_%s_pc_me" % board, "ui/board/hero_%s_pc_foe" % board]
+	for p in g.players:
+		l.append(A.face(p.heroId)); l.append(A.art_of(A.data.heroes[p.heroId].power))
+		for c in p.deck + p.hand: _need(c.id, l, 0)
+	return l
+func _need(id: String, l: Array, deep: int) -> void:
+	var d = g.cards.get(id)
+	if d == null: return
+	l.append_array(CardFace.pics(d))
+	if deep < 2: _tokens(d, l, deep)
+func _tokens(v, l: Array, deep: int) -> void:
+	if v is Dictionary:
+		for k in v: _tokens(v[k], l, deep)
+	elif v is Array:
+		for x in v: _tokens(x, l, deep)
+	elif v is String and g.cards.has(v): _need(v, l, deep + 1)
+
+func _ready() -> void:
+	root = Node2D.new(); add_child(root); low = _layer(root); mid = _layer(root); hand_l = _layer(root); aim = Node2D.new(); aim.draw.connect(_draw_aim); root.add_child(aim); fx = _layer(root); top = CanvasLayer.new(); top.layer = 5; add_child(top)
+	_table(); get_viewport().size_changed.connect(_fit); _fit(); sync(); _mulligan()
+func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
+func _fit() -> void: root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5
+
+# ---------- the table ----------
+func _table() -> void:
+	A.sprite(A.pic("board_%s_pc" % board), Vector2(800, 450), Vector2(2100, 900), low)
+	for s in 2:
+		A.sprite(load("res://art/rest.webp"), DECK[s] + Vector2(0, 22), Vector2(166, 162), low); hero[s]["pile"] = []
+		for i in 4: hero[s].pile.append(A.sprite(load("res://art/cardback_stair.webp"), DECK[s] + Vector2(0, 6 - i * 5), Vector2(74, 99), low))
+		hero[s]["count"] = A.label(low, DECK[s] + Vector2(0, 88), 21, "30"); _hero(s)
+	mana = Node2D.new(); mana.draw.connect(_draw_mana); mid.add_child(mana)
+	timer_bar = ColorRect.new(); timer_bar.color = Color("ffb347"); timer_bar.position = Vector2(500, 421); timer_bar.size = Vector2(600, 5); timer_bar.visible = false; mid.add_child(timer_bar)
+	end_btn = A.button(mid, A.L("END TURN", "จบเทิร์น"), Vector2(166, 74), func(): _end_turn(), 25); end_btn.position = Vector2(1292, 390)
+	var r := get_viewport().get_visible_rect().size; var b := HBoxContainer.new(); b.add_theme_constant_override("separation", 10); b.position = Vector2(20, 16); top.add_child(b)
+	A.button(b, A.L("Leave", "ออก"), Vector2(104, 56), func(): quit.emit(), 21)
+	var sp: Button; sp = A.button(b, "%dx" % int(A.speed), Vector2(72, 56), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; sp.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 21); sp.name = "speed"
+	auto_btn = A.button(b, "AUTO", Vector2(104, 56), func(): auto = not auto; auto_btn.modulate = Color("8dff7a") if auto else Color.WHITE; _auto(), 21)
+	if auto: auto_btn.modulate = Color("8dff7a")
+func shape(w: float, h: float) -> PackedVector2Array:
+	var p := PackedVector2Array([Vector2(0, h)])
+	match board:
+		"the_long_stair": p.append_array([Vector2(0, 36), Vector2(36, 0), Vector2(w - 36, 0), Vector2(w, 36)])
+		"candlewick_court":
+			for i in 17: var t := i / 16.0; p.append(Vector2(w * t, 20.0 - 80.0 * t * (1.0 - t)))
+		_:
+			for i in 25: p.append(Vector2(w * (0.5 - 0.5 * cos(PI * i / 24.0)), 70.0 - 70.0 * sin(PI * i / 24.0)))
+	p.append(Vector2(w, h)); return p
+func _hero(s: int) -> void:
+	var q: Array = SLOTS[board][1 - s]; var b := Rect2(q[0], q[2], q[1] - q[0], q[3] - q[2]); var n := Node2D.new(); n.position = b.get_center(); low.add_child(n); var h: Dictionary = hero[s]; h["node"] = n; h["home"] = n.position; h["box"] = b
+	var p := Polygon2D.new(); var pts := shape(b.size.x, b.size.y); var uv := PackedVector2Array(); h["poly"] = p
+	for v in pts: uv.append(Vector2(0.5, 0.45) + (v - b.size * 0.5) / b.size.x * 0.84)
+	h["uv"] = uv; p.polygon = pts; p.position = -b.size * 0.5; p.color = Color.WHITE; n.add_child(p); _face(s, g.players[s].heroId)
+	A.sprite(A.pic("ui/board/hero_%s_pc_%s" % [board, "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n)
+	var c := b.size * 0.5; A.sprite(load("res://art/mf_hp.webp"), c + Vector2(-9, -20), Vector2(50, 56), n); h["hp"] = A.label(n, c + Vector2(-9, -22), 25, "30", Color.WHITE, 90)
+	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-9, -78), Vector2(46, 50), n); h["armor"] = A.label(n, c + Vector2(-9, -79), 22, "0", Color.WHITE, 90)
+	h["weapon"] = _layer(low); h.weapon.position = Vector2(b.position.x - 78, b.get_center().y); h["ring"] = Node2D.new(); h.ring.draw.connect(_draw_ring.bind(s)); n.add_child(h.ring); n.move_child(h.ring, 0)
+	var pw := _layer(low); pw.position = POWER[s]; h["power"] = pw; h["info"] = A.label(low, Vector2(1170, POWER[s].y), 19, "", A.GOLD, 340); h.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; h["secrets"] = _layer(low); h.secrets.position = Vector2(b.get_center().x, b.position.y - 4); _power(s)
+func _face(s: int, id: String) -> void: var t := A.pic(A.face(id)); var h: Dictionary = hero[s]; h["id"] = id; h.poly.texture = t; h.poly.uv = PackedVector2Array(Array(h.uv).map(func(v): return v * t.get_size()))
+func _power(s: int) -> void:
+	var n: Node2D = hero[s].power; var pw: Dictionary = SB.heroPower(g, s)
+	if hero[s].get("pw") == pw.name: return
+	hero[s]["pw"] = pw.name
+	for c in n.get_children(): c.queue_free()
+	var ring := Node2D.new(); ring.draw.connect(func(): var on: bool = s == 0 and not busy and SB.T(SB.powerUsable(g, 0)); (ring.draw_circle(Vector2.ZERO, 57, Color(0.3, 1, 0.4, 0.5)) if on else null); ring.draw_circle(Vector2.ZERO, 49, Color("6b4a1e")); ring.draw_circle(Vector2.ZERO, 46, Color("c99a4e"))); n.add_child(ring); hero[s]["pring"] = ring
+	var t := A.pic(A.art_of(pw)); var sp := A.sprite(t, Vector2.ZERO, Vector2(84, 84), n); var m := ShaderMaterial.new(); m.shader = load("res://shaders/card.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("crop", Vector2(0.96 * minf(1.0, float(t.get_height()) / t.get_width()), 0.96)); sp.material = m; hero[s]["psprite"] = sp
+	A.sprite(load("res://art/badge_mana.webp"), Vector2(0, -46), Vector2(34, 39), n); A.label(n, Vector2(0, -47), 21, str(int(pw.cost)), Color.WHITE, 60); A.label(n, Vector2(0 if str(pw.name).length() < 11 else 22, 58), 17, str(pw.name), Color("fff3d6"), 220)
+func _draw_ring(s: int) -> void:
+	var b: Rect2 = hero[s].box; var hot_: bool = hot.get("kind") == "hero" and hot.get("side") == s; var on: bool = s == 0 and not busy and SB.T(SB.canHeroAttack(g, 0))
+	if hot_ or on: hero[s].ring.draw_rect(Rect2(-b.size * 0.5 - Vector2(34, 34), b.size + Vector2(68, 68)), Color("ff5a3c") if hot_ else Color("4dff5e"), false, 8.0)
+func _draw_mana() -> void:
+	for s in 2:
+		var p: Dictionary = g.players[s]; var at := Vector2(1330, 862) if s == 0 else Vector2(1064, 46); var t := load("res://art/badge_mana.webp") as Texture2D; var u := 30.0 if s == 0 else 20.0
+		mana.draw_string_outline(A.title, at + Vector2(-86, 11), "%d/%d" % [p.mana, p.maxMana], HORIZONTAL_ALIGNMENT_RIGHT, 80, 34 if s == 0 else 25, 9, Color(0.05, 0.04, 0.1)); mana.draw_string(A.title, at + Vector2(-86, 11), "%d/%d" % [p.mana, p.maxMana], HORIZONTAL_ALIGNMENT_RIGHT, 80, 34 if s == 0 else 25, Color("cfe8ff"))
+		for i in p.maxMana: mana.draw_texture_rect(t, Rect2(at + Vector2(6 + i * u * 0.86, -u * 0.55), Vector2(u * 0.9, u * 1.06)), false, Color.WHITE if i < p.mana else Color(0.28, 0.32, 0.45, 0.9))
+
+# ---------- the scene follows the state ----------
+func sync() -> void:
+	for s in 2:
+		var p: Dictionary = g.players[s]; var h: Dictionary = hero[s]; h.hp.text = str(maxi(0, p.hp)); h.hp.add_theme_color_override("font_color", Color("ff7766") if p.hp < p.maxHp else Color.WHITE); h.armor.text = str(int(p.armor)); h.armor.visible = p.armor > 0; h.armor_s.visible = p.armor > 0; h.count.text = str(p.deck.size())
+		for i in 4: h.pile[i].visible = p.deck.size() > i * 8
+		if h.id != p.heroId: _face(s, p.heroId)
+		_power(s); h.pring.queue_redraw(); h.psprite.modulate = Color(0.42, 0.42, 0.5) if p.powerUsed else Color.WHITE; h.ring.queue_redraw(); h.node.modulate = Color(0.65, 0.85, 1.25) if SB.T(p.frozen) else Color.WHITE
+		var inf := []; var q = p.get("quest")
+		if q: inf.append("%s %d/%d" % [A.L("Quest", "เควสต์"), q.progress, g.quests[q.id].goal])
+		for k in [["crowns", "Crowns"], ["coins", "Coins"], ["memory", "Memory"], ["lenses", "Lenses"], ["spice", "Spice"], ["echoes", "Echoes"]]:
+			if p.get(k[0], 0): inf.append("%s %d" % [k[1], p[k[0]]])
+		if p.get("domain"): inf.append("Barrier %d" % p.domain.barrier)
+		h.info.text = "   ".join(PackedStringArray(inf)); _weapon(s); _secrets(s)
+		var here := {}
+		for m in p.board:
+			here[m.uid] = true
+			if not units.has(m.uid): _spawn(m, false)
+			units[m.uid].show_state(m); units[m.uid].side = s
+		for u in units.keys():
+			if units[u].side == s and not here.has(u): units[u].queue_free(); units.erase(u)
+		_row(s)
+	_sync_hand(); mana.queue_redraw(); _ready_marks()
+func _ready_marks() -> void:
+	var mine: bool = not busy and g.active == 0 and not over
+	for u in units.values():
+		var m = _m(u.uid); u.set_ready(mine and u.side == 0 and m != null and (SB.T(SB.minionCanAttack(g, m)) or SB.T(SB.titanReady(g, m)) or _loc_ready(m)), hot.get("uid") == u.uid)
+	for i in g.players[0].hand.size():
+		var c = g.players[0].hand[i]
+		if hand.has(c.uid): hand[c.uid].glow.visible = mine and SB.T(SB.canPlay(g, 0, i)); hand[c.uid].set_cost(SB.effectiveCost(g, 0, c))
+	end_btn.disabled = not mine; end_btn.text = A.L("END TURN", "จบเทิร์น") if g.active == 0 else A.L("ENEMY TURN", "ศัตรู")
+	for s in 2: hero[s].pring.queue_redraw(); hero[s].ring.queue_redraw()
+func _m(uid) -> Variant: var f = SB.findMinion(g, uid); return f.m if f else null
+func _loc_ready(m: Dictionary) -> bool:
+	if not SB.T(m.get("isLocation")) or m.durability <= 0 or m.cooldown != 0: return false
+	var spec = SB.locationTargetSpec(g, m); return spec == null or SB.validTargets(g, 0, spec).size() > 0
+func _weapon(s: int) -> void:
+	var w = g.players[s].get("weapon"); var n: Node2D = hero[s].weapon; var k := "" if w == null else "%s %d %d" % [w.id, w.atk, w.durability]
+	if hero[s].get("wk") == k: return
+	hero[s]["wk"] = k
+	for c in n.get_children(): c.queue_free()
+	if w == null: return
+	var disc := Node2D.new(); disc.draw.connect(func(): disc.draw_circle(Vector2.ZERO, 50, Color("3c4048")); disc.draw_circle(Vector2.ZERO, 47, Color("b9c0cc"))); n.add_child(disc)
+	var t := A.pic(A.art_of(g.cards[w.id])); var sp := A.sprite(t, Vector2.ZERO, Vector2(86, 86), n); var m := ShaderMaterial.new(); m.shader = load("res://shaders/card.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("crop", Vector2(0.96 * minf(1.0, float(t.get_height()) / t.get_width()), 0.96)); sp.material = m
+	A.sprite(load("res://art/mf_atk.webp"), Vector2(-32, 34), Vector2(42, 42), n); A.label(n, Vector2(-31, 32), 22, str(int(w.atk)), Color.WHITE, 60); A.sprite(load("res://art/badge_dur.webp"), Vector2(33, 34), Vector2(38, 42), n); A.label(n, Vector2(33, 32), 22, str(int(w.durability)), Color.WHITE, 60)
+func _secrets(s: int) -> void:
+	var n: Node2D = hero[s].secrets; var l: Array = g.players[s].secrets
+	if n.get_child_count() == l.size() * 1: return
+	for c in n.get_children(): c.free()
+	for i in l.size(): A.label(n, Vector2((i - (l.size() - 1) * 0.5) * 34, 0), 26, "?", Color("8dffc0"), 40)
+func order(s: int) -> Array: # as the rules have it; whoever already fell but is still seen keeps its place
+	var l := units.values().filter(func(u): return u.side == s); var ids: Array = g.players[s].board.map(func(m): return m.uid)
+	l.sort_custom(func(a, b): var i := ids.find(a.uid); var j := ids.find(b.uid); return i < j if i >= 0 and j >= 0 else a.home.x < b.home.x); return l
+func _row(s: int, gap := -1) -> void:
+	var l := order(s); var n := l.size() + (1 if gap >= 0 else 0); var w := minf(150.0, 900.0 / maxf(1, n)); var k := 0
+	for i in l.size():
+		if k == gap: k += 1
+		var at := Vector2(800 + (k - (n - 1) * 0.5) * w, ROW[s]); k += 1
+		if l[i].home != at: l[i].home = at; _to(l[i], "position", at, 0.18)
+func _to(n: Object, p: String, v: Variant, t: float, tr := Tween.TRANS_QUAD, ea := Tween.EASE_OUT) -> Tween: var w := create_tween(); w.tween_property(n, p, v, t).set_trans(tr).set_ease(ea); return w
+func _spawn(m: Dictionary, show_: bool) -> Unit:
+	var u := Unit.make(m, g.cards); units[m.uid] = u; mid.add_child(u); var i := -1
+	for k in g.players[m.side].board.size():
+		if g.players[m.side].board[k].uid == m.uid: i = k
+	u.home = Vector2(800 + (i - 3) * 100.0 if i >= 0 else 1200.0, ROW[m.side] + 0.1); u.position = u.home; _row(m.side)
+	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("thud", 0.8); _dust(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)))
+	return u
+
+# ---------- the hand ----------
+func _sync_hand() -> void:
+	var l: Array = g.players[0].hand; var here := {}
+	for c in l:
+		here[c.uid] = true
+		if hand.has(c.uid) and (hand[c.uid].id != c.id or hand[c.uid].get_meta("r", 0) != c.get("refine", 0)): hand[c.uid].queue_free(); hand.erase(c.uid)
+		if not hand.has(c.uid): _add_card(c)
+	for u in hand.keys():
+		if not here.has(u): hand[u].queue_free(); hand.erase(u)
+	_fan(); _foe_fan(g.players[1].hand.size())
+func _add_card(c: Dictionary) -> void:
+	var f := CardFace.make(c.id, g.cards, c); f.set_meta("r", c.get("refine", 0)); hand_l.add_child(f); hand[c.uid] = f; f.scale = Vector2.ONE * 0.16; _place(f, DECK[0])
+	if not A._pics.has(A.art_of(f.d)): _late(c)
+func _late(c: Dictionary) -> void: # a card nobody could foresee: its picture arrives a moment later
+	await A.want(CardFace.pics(g.cards[c.id]))
+	if hand.has(c.uid): hand[c.uid].queue_free(); hand.erase(c.uid); _sync_hand()
+func _place(f: CardFace, center: Vector2) -> void: f.position = center - CardFace.SIZE * 0.5
+func _fan() -> void:
+	var l: Array = g.players[0].hand; var n := l.size(); var w := minf(128.0, 760.0 / maxf(1, n))
+	for i in n:
+		var f: CardFace = hand.get(l[i].uid)
+		if f == null or held.get("uid") == l[i].uid: continue
+		var x := i - (n - 1) * 0.5; var up: bool = src.get("read") == l[i].uid; f.z_index = 30 if up else i
+		var at := Vector2(800 + x * w, 893 + x * x * 3.0) if not up else Vector2(clampf(800 + x * w, 200, 1400), 660); _to(f, "position", at - CardFace.SIZE * 0.5, 0.2); _to(f, "rotation", 0.0 if up else x * 0.035, 0.2); _to(f, "scale", Vector2.ONE * (0.64 if up else 0.4), 0.2)
+func _foe_fan(n: int) -> void:
+	while foe_hand.size() < n: var s := A.sprite(load("res://art/cardback_stair.webp"), DECK[1], Vector2(80, 107), mid); foe_hand.append(s)
+	while foe_hand.size() > n: foe_hand.pop_back().queue_free()
+	for i in n: var x := i - (n - 1) * 0.5; _to(foe_hand[i], "position", Vector2(800 + x * minf(48.0, 330.0 / n), 6 - x * x * 1.6), 0.2); foe_hand[i].rotation = -x * 0.05
+
+# ---------- playing the events ----------
+func wait(t: float) -> void: await get_tree().create_timer(t).timeout
+func pos(r) -> Vector2:
+	if r == null: return Vector2(800, 425)
+	if r.kind == "hero": return hero[r.side].home
+	return units[r.uid].home if units.has(r.uid) else Vector2(800, ROW[r.get("side", 0)])
+var cast := {}
+func play() -> void:
+	busy = true; hot = {}; _ready_marks(); var ev: Array = g.events; g["events"] = []; cast = {}; var i := 0
+	while i < ev.size():
+		var e: Dictionary = ev[i]; i += 1
+		match e.type:
+			"dmg": # everything that is hit at the same moment falls together
+				var all := [e]; var seen := {_key(e.ref): true}
+				while i < ev.size() and ev[i].type == "dmg" and not seen.has(_key(ev[i].ref)): seen[_key(ev[i].ref)] = true; all.append(ev[i]); i += 1
+				await _damage(all)
+			"attack": await _lunge(e)
+			"heal":
+				if e.amt > 0:
+					_number(pos(e.ref), "+%d" % e.amt, Color("8dff7a"))
+					_burst(pos(e.ref), Color("8dff7a"), 14)
+					_hp(e.ref, e.hp)
+					A.sound("glint", 0.6, 1.1)
+					await wait(0.22)
+			"turn": left = TURN; _foe_fan(g.players[1].hand.size()); await _banner(A.L("YOUR TURN", "ตาคุณ") if e.side == 0 else A.L("ENEMY TURN", "ตาศัตรู"), 0.55)
+			"draw":
+				A.sound("card_brush", 0.7)
+				if e.side == 0:
+					for c in g.players[0].hand:
+						if c.uid == e.get("uid") and not hand.has(c.uid): _add_card(c); _fan(); await wait(0.26)
+				else: _foe_fan(mini(10, foe_hand.size() + 1)); await wait(0.1)
+			"play": await _played(e)
+			"cast": await _reveal(e.id, e.side, 0.6); cast = {"from": e.from, "d": g.cards[e.id]}
+			"power": cast = {"from": SB.R(e.side), "d": SB.heroPower(g, e.side)}; A.sound("charge", 0.6); var pn: Node2D = hero[e.side].power; pn.scale = Vector2.ONE * 1.3; _to(pn, "scale", Vector2.ONE, 0.3, Tween.TRANS_BACK); await wait(0.2)
+			"summon":
+				var m = _m(e.uid)
+				if m == null: m = SB.makeMinion({"uid": e.uid, "cards": g.cards}, e.id, e.side); m["uid"] = e.uid
+				if not units.has(e.uid):
+					var a := A.art_of(g.cards[e.id])
+					if not A._pics.has(a): await A.want([a])
+					_spawn(m, true); await wait(0.24)
+			"die":
+				await _die(ev, i - 1)
+				while i < ev.size() and ev[i].type == "die":
+					i += 1
+			"exile":
+				if units.has(e.uid):
+					var u: Unit = units[e.uid]
+					units.erase(e.uid)
+					_burst(u.home, Color("cfe0ff"), 20)
+					_to(u, "scale", Vector2.ZERO, 0.25).tween_callback(u.queue_free)
+					await wait(0.25)
+			"secret": await _reveal(e.id, e.side, 1.0, A.L("TRAP!", "กับดัก!")); cast = {"from": SB.R(e.side), "d": g.cards[e.id]}
+			"titan": cast = {"from": {"side": e.side, "kind": "minion", "uid": e.uid}, "d": g.cards[e.id]}; await _banner(str(g.cards[e.id].titan[e.k].name), 0.7)
+			"questdone": await _banner(A.L("QUEST COMPLETE", "เควสต์สำเร็จ"), 0.7)
+			"jobchange": await A.want([A.face(e.to), A.art_of(A.data.heroes[e.to].power)]); A.sound("fanfare_win", 0.7); _burst(hero[e.side].home, A.GOLD, 50); _face(e.side, e.to); _power(e.side); await _banner(A.L("JOB CHANGE: ", "เปลี่ยนอาชีพ: ") + str(A.data.heroes[e.to].name), 1.0)
+			"phase2": A.sound("quake", 1.0); shake = 0.9; await _banner(str(A.data.heroes[g.players[1].heroId].get("p2Name", "PHASE 2")), 1.1)
+			"domain":
+				if e.on:
+					A.sound("bell_toll", 0.8)
+					shake = 0.5
+					await _banner(str(g.cards[SB.DOMAIN_CARD[e.id]].name), 1.0)
+			"freeze": _word(e.ref, A.L("Frozen", "แช่แข็ง"), Color("9fe0ff")); A.sound("glint", 0.7, 0.8); _state(e.ref)
+			"pop": _word({"kind": "minion", "uid": e.uid, "side": 0}, A.L("Ward", "โล่แตก"), Color("ffe58a")); A.sound("metal_break", 0.6, 1.4); _state({"kind": "minion", "uid": e.uid}); await wait(0.15)
+			"dodge": _word(e.merged({"kind": "minion"}), A.L("Dodge", "หลบ"), Color("dfe7f2")); A.sound("swish_quick", 0.7)
+			"parry": _word(e.merged({"kind": "minion"}), A.L("Parry", "ปัดป้อง"), Color("ffb25a")); A.sound("clash", 0.8, 1.3)
+			"deflect": _word(e.merged({"kind": "minion"}), A.L("Deflect", "สะท้อน"), Color("ffb25a")); A.sound("cut_ring", 0.8)
+			"silence": _word(e.ref, A.L("Silence", "ใบ้"), Color("c79bff")); A.sound("hush", 0.8); _state(e.ref)
+			"poison": _word(e.ref, A.L("Poison", "พิษ"), Color("7be04a"))
+			"block": _word(e.merged({"kind": "minion"}), "-%d" % e.by, Color("c9ced8"))
+			"bleedhit": _burst(pos(e.merged({"kind": "minion"})), Color("d1182b"), 18)
+			"burn": await _reveal(e.id, e.side, 0.6, A.L("Hand is full", "มือเต็ม"))
+			"fatigue": await _banner(A.L("Out of cards: %d damage", "เด็คหมด: %d ดาเมจ") % e.dmg, 0.6)
+			"weaponbreak": A.sound("metal_break", 0.8)
+			"reborn": _word(e.merged({"kind": "minion"}), A.L("Reborn", "คืนชีพ"), Color("ffd35a"))
+	sync()
+	if SB.T(g.over) and not over: over = true; await _finish()
+func _key(r) -> String: return "h%d" % r.side if r.kind == "hero" else "m%d" % r.uid
+func _hp(r, n: int) -> void:
+	if r.kind == "hero": hero[r.side].hp.text = str(maxi(0, n))
+	elif units.has(r.uid): units[r.uid].set_hp(n)
+func _state(r) -> void:
+	var m = _m(r.uid) if r.kind == "minion" else null
+	if m and units.has(r.uid):
+		units[r.uid].show_state(m)
+func _damage(all: Array) -> void:
+	if not cast.is_empty(): # a spell flies from whoever cast it
+		var d: Dictionary = cast.d; var c: Color = A.ELEM.get(d.get("elem", ""), Color("ffd9a0")); var from := pos(cast.from); var t := 0.0
+		for e in all: t = maxf(t, _bolt(from, pos(e.ref), c))
+		A.sound("fire_burst" if d.get("elem") == "fire" else "wind_cut", 0.6); await wait(t)
+	var most := 0
+	for e in all:
+		var at := pos(e.ref); most = maxi(most, e.amt); _number(at, "-%d" % e.amt, Color("ffcf5a") if SB.T(e.get("weak")) else Color("ff5a48"), 1.0 + minf(0.6, e.amt * 0.05)); _hp(e.ref, e.hp); _burst(at, A.ELEM.get(cast.get("d", {}).get("elem", ""), Color("ffb06a")) if not cast.is_empty() else Color("ffd9a0"), 10 + mini(30, e.amt * 4))
+		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt)
+		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85, 0.0, 0.28); _knock(u, u.home, e.amt)
+	A.sound("slam" if most >= 6 else "clash" if cast.is_empty() else "thud", clampf(0.55 + most * 0.06, 0.0, 1.1)); shake = maxf(shake, minf(1.0, most * 0.11)); await wait(0.24 if most < 6 else 0.36)
+func _knock(n: Node2D, home: Vector2, amt: int) -> void: var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized() * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+func _lunge(e: Dictionary) -> void:
+	cast = {}; var n: Node2D = hero[e.from.side].node if e.from.kind == "hero" else units.get(e.from.uid)
+	if n == null: return
+	var home := pos(e.from); var to := pos(e.to); var dir := (to - home).normalized(); n.z_index = 20; A.sound("swish_heavy", 0.6)
+	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
+	var b := create_tween(); b.tween_interval(0.08); b.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); b.parallel().tween_property(n, "scale", Vector2.ONE, 0.3); b.tween_callback(func(): n.z_index = 0)
+func _die(ev: Array, i: int) -> void:
+	A.sound("crunch", 0.7)
+	while i < ev.size() and ev[i].type == "die":
+		var u: Unit = units.get(ev[i].uid); i += 1
+		if u == null: continue
+		units.erase(u.uid); u.dead = true; var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
+		u.back.visible = false; u.over.visible = false; _burst(u.home, Color("ff8a3a"), 16)
+	await wait(0.34); _row(0); _row(1); await wait(0.1)
+func _played(e: Dictionary) -> void:
+	cast = {}
+	if e.get("id") == null: await _reveal("", e.side, 0.7, A.L("Secret", "กับดักลับ")); return
+	var d: Dictionary = g.cards[e.id]
+	if e.side == 1:
+		foe_hand_out()
+		await _reveal(e.id, 1, 0.95)
+	elif d.type != "minion": A.sound("card_brush", 0.9); await _reveal(e.id, 0, 0.3)
+	if d.type == "spell" or d.get("battlecry"): cast = {"from": SB.R(e.side), "d": d}
+func foe_hand_out() -> void:
+	if foe_hand.size():
+		foe_hand.pop_back().queue_free()
+func _reveal(id: String, side: int, t: float, note := "") -> void: # the card is shown to both players
+	var at := Vector2(330, 420); var n: Node; A.sound("card_brush", 0.9)
+	if id == "": n = A.sprite(load("res://art/cardback_stair.webp"), at, Vector2(190, 254), fx)
+	else:
+		await A.want(CardFace.pics(g.cards[id])); n = CardFace.make(id, g.cards); fx.add_child(n); _place(n, at); n.scale = Vector2.ONE * 0.5
+	if note != "": var l := A.label(fx, at + Vector2(0, -232), 30, note, A.GOLD); get_tree().create_timer(t + 0.1).timeout.connect(l.queue_free)
+	n.modulate.a = 0.0; _to(n, "modulate:a", 1.0, 0.1); var y: float = n.position.y; n.position.y = y + (-160 if side == 1 else 160); _to(n, "position:y", y, 0.18, Tween.TRANS_BACK); await wait(t + 0.15); _to(n, "modulate:a", 0.0, 0.18).tween_callback(n.queue_free)
+
+# ---------- effects ----------
+func _number(at: Vector2, t: String, c: Color, k := 1.0) -> void:
+	var l := A.label(fx, at, 58, t, c); l.scale = Vector2.ONE * 2.1 * k; var w := create_tween(); w.tween_property(l, "scale", Vector2.ONE * k, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(0.5); w.tween_property(l, "position:y", l.position.y - 36, 0.3); w.parallel().tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
+func _word(r, t: String, c: Color) -> void: var l := A.label(fx, pos(r) + Vector2(0, -30), 30, t, c); var w := create_tween(); w.tween_property(l, "position:y", l.position.y - 44, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.tween_property(l, "modulate:a", 0.0, 0.2); w.tween_callback(l.queue_free)
+static var _dot: GradientTexture2D
+func dot() -> Texture2D:
+	if _dot == null: _dot = GradientTexture2D.new(); _dot.fill = GradientTexture2D.FILL_RADIAL; _dot.fill_from = Vector2(0.5, 0.5); _dot.fill_to = Vector2(0.5, 0.0); _dot.width = 64; _dot.height = 64; var gr := Gradient.new(); gr.offsets = PackedFloat32Array([0.0, 0.3, 1.0]); gr.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)]); _dot.gradient = gr
+	return _dot
+static var _add: CanvasItemMaterial
+func add_mat() -> Material:
+	if _add == null: _add = CanvasItemMaterial.new(); _add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return _add
+func _burst(at: Vector2, c: Color, n: int) -> void:
+	var p := CPUParticles2D.new(); p.texture = dot(); p.material = add_mat(); p.position = at; p.one_shot = true; p.explosiveness = 1.0; p.amount = n; p.lifetime = 0.5; p.spread = 180; p.initial_velocity_min = 120; p.initial_velocity_max = 420; p.damping_min = 300; p.damping_max = 500; p.gravity = Vector2(0, 260); p.scale_amount_min = 0.08; p.scale_amount_max = 0.3; p.color = c; fx.add_child(p); p.emitting = true
+	var s := Sprite2D.new(); s.texture = dot(); s.material = add_mat(); s.position = at; s.modulate = c; s.scale = Vector2.ONE * 1.5; fx.add_child(s); var w := create_tween(); w.tween_property(s, "scale", Vector2.ONE * 4.2, 0.2).set_ease(Tween.EASE_OUT); w.parallel().tween_property(s, "modulate:a", 0.0, 0.2); w.tween_callback(s.queue_free); get_tree().create_timer(0.8).timeout.connect(p.queue_free)
+func _dust(at: Vector2) -> void: var p := CPUParticles2D.new(); p.texture = dot(); p.position = at + Vector2(0, 70); p.one_shot = true; p.explosiveness = 1.0; p.amount = 18; p.lifetime = 0.55; p.direction = Vector2(0, -1); p.spread = 88; p.initial_velocity_min = 60; p.initial_velocity_max = 190; p.damping_min = 200; p.damping_max = 300; p.gravity = Vector2.ZERO; p.scale_amount_min = 0.3; p.scale_amount_max = 0.8; p.color = Color(0.85, 0.78, 0.66, 0.35); low.add_child(p); p.emitting = true; get_tree().create_timer(0.8).timeout.connect(p.queue_free)
+func _bolt(a: Vector2, b: Vector2, c: Color) -> float:
+	var t := clampf(a.distance_to(b) / 2400.0, 0.14, 0.32); var n := Node2D.new(); n.position = a; fx.add_child(n)
+	for k in [[2.6, c], [1.1, Color.WHITE]]: var s := Sprite2D.new(); s.texture = dot(); s.material = add_mat(); s.modulate = k[1]; s.scale = Vector2(k[0] * 1.5, k[0] * 0.8); s.rotation = (b - a).angle(); n.add_child(s)
+	var p := CPUParticles2D.new(); p.texture = dot(); p.material = add_mat(); p.amount = 26; p.lifetime = 0.35; p.local_coords = false; p.spread = 180; p.initial_velocity_max = 50; p.gravity = Vector2.ZERO; p.scale_amount_min = 0.15; p.scale_amount_max = 0.5; p.color = Color(c, 0.8); n.add_child(p)
+	var w := create_tween(); w.tween_property(n, "position", b, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); w.tween_callback(func(): p.emitting = false; n.get_child(0).visible = false; n.get_child(1).visible = false); w.tween_interval(0.4); w.tween_callback(n.queue_free); return t
+func _banner(t: String, hold: float) -> void:
+	var b := Node2D.new(); b.position = Vector2(800, 425); fx.add_child(b); var r := ColorRect.new(); r.color = Color(0.05, 0.03, 0.08, 0.78); r.size = Vector2(2400, 96); r.position = Vector2(-1200, -48); b.add_child(r)
+	for y in [-48, 45]: var l := ColorRect.new(); l.color = Color("e2b765"); l.size = Vector2(2400, 3); l.position = Vector2(-1200, y); b.add_child(l)
+	A.label(b, Vector2.ZERO, 50, t, A.GOLD, 1500); b.scale.y = 0.0; A.sound("latch", 0.6); await _to(b, "scale:y", 1.0, 0.12, Tween.TRANS_BACK).finished; await wait(hold); _to(b, "scale:y", 0.0, 0.1).tween_callback(b.queue_free)
+
+# ---------- turns ----------
+func think(f: Callable) -> Variant: # on a phone the bot thinks beside the picture; the web version has one thread only
+	if OS.has_feature("web") or not OS.has_feature("threads"): await get_tree().process_frame; return f.call()
+	var out := [null]; var t := WorkerThreadPool.add_task(func(): out[0] = f.call())
+	while not WorkerThreadPool.is_task_completed(t): await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(t); return out[0]
+func after() -> void: # after anything that happened: play it, then whoever is next
+	await play()
+	if not is_inside_tree() or over: return
+	if g.active == 1: await _foe_turn()
+	elif g.get("pending") and not auto: _choice()
+	else: busy = false; sync(); _auto()
+func _foe_turn() -> void:
+	busy = true; var guard := 60
+	while not over and g.active == 1 and guard > 0:
+		guard -= 1; var did = await think(func(): return SB.aiStep(g, 1))
+		if not is_inside_tree(): return
+		await play()
+		if not SB.T(did): break
+		await wait(0.18)
+	if over or not is_inside_tree(): return
+	if g.active == 1: SB.endTurn(g)
+	await after()
+func _auto() -> void:
+	if not auto or busy or over or g.active != 0: return
+	busy = true; _cancel(); var did = await think(func(): return SB.aiStep(g, 0))
+	if not is_inside_tree(): return
+	if not SB.T(did) and not g.get("pending"): SB.endTurn(g)
+	await wait(0.12); await after()
+func _end_turn() -> void:
+	if busy or g.active != 0 or over: return
+	_cancel(); busy = true; SB.endTurn(g); after()
+func do(f: Callable) -> bool: # an action of the player
+	if busy: return false
+	if not SB.T(f.call()): A.sound("latch", 0.5, 0.7); return false
+	busy = true; after(); return true
+func _finish() -> void:
+	A.sound("fanfare_win" if g.winner == 0 else "bell_toll", 1.0); var l: int = 0 if g.winner == 1 else 1
+	if g.winner >= 0: var n: Node2D = hero[l].node; _burst(hero[l].home, Color("ff8a3a"), 80); shake = 1.0; _to(n, "modulate", Color(0.2, 0.15, 0.2), 0.5); A.sound("slam", 1.0)
+	await wait(0.9); await _banner(A.L("VICTORY", "ชนะ!") if g.winner == 0 else A.L("DEFEAT", "แพ้") if g.winner == 1 else A.L("DRAW", "เสมอ"), 1.6); finished.emit(g.winner)
+
+# ---------- fingers ----------
+func _process(dt: float) -> void:
+	clock += dt; shake = maxf(0.0, shake - dt * 2.8 * maxf(shake, 0.3)); _fit(); root.position += Vector2(sin(clock * 61.0), cos(clock * 47.0)) * 11.0 * shake * shake
+	if aim.visible: aim.queue_redraw()
+	if not busy and g.active == 0 and not over and modal == null:
+		left -= dt / Engine.time_scale; timer_bar.visible = left < 20.0; timer_bar.size.x = 600.0 * clampf(left / 20.0, 0.0, 1.0)
+		if left <= 0.0: _end_turn()
+	else: timer_bar.visible = false
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed: _down(e.position - root.position)
+		else: _up(e.position - root.position)
+	elif e is InputEventMouseMotion and not held.is_empty(): _move(e.position - root.position)
+func ref_at(p: Vector2) -> Dictionary:
+	for u in units.values():
+		if Rect2(u.position - Vector2(68, 86), Vector2(136, 172)).has_point(p): return {"side": u.side, "kind": "minion", "uid": u.uid}
+	for s in 2:
+		if (hero[s].box as Rect2).grow(16).has_point(p): return {"side": s, "kind": "hero"}
+	return {}
+func card_at(p: Vector2) -> int:
+	var l: Array = g.players[0].hand
+	if src.get("read") != null and hand.has(src.read) and Rect2(hand[src.read].position + CardFace.SIZE * 0.5 - Vector2(145, 230), Vector2(290, 460)).has_point(p): return src.read
+	for i in range(l.size() - 1, -1, -1):
+		var f: CardFace = hand.get(l[i].uid)
+		if f and Rect2(f.position + CardFace.SIZE * 0.5 - Vector2(91, 144), Vector2(182, 290)).has_point(p): return l[i].uid
+	return -1
+func hi(uid) -> int:
+	for i in g.players[0].hand.size():
+		if g.players[0].hand[i].uid == uid: return i
+	return -1
+func _down(p: Vector2) -> void:
+	press_at = p; moved = false; _close_peek(); var mine: bool = not busy and g.active == 0 and not over
+	if not src.is_empty() and src.has("targets"): # second tap: the target
+		var r := _pick(p, src.targets)
+		if not r.is_empty(): _fire(r); return
+	var was = src.get("read"); _cancel(); var c := card_at(p)
+	if c >= 0: held = {"kind": "card", "uid": c, "again": was == c}; src = {"read": c}; _fan(); A.sound("card_brush", 0.4, 1.3); return
+	if p.distance_to(POWER[0]) < 54: 
+		held = {"kind": "power"}
+		if mine and SB.T(SB.powerUsable(g, 0)): _arm({"kind": "power", "at": POWER[0]}, SB.heroPower(g, 0).get("target"))
+		return
+	if p.distance_to(POWER[1]) < 54: held = {"kind": "power1"}; return
+	var r := ref_at(p)
+	if r.is_empty(): return
+	held = r.duplicate(); held["unit"] = true
+	if not mine or r.side != 0: return
+	if r.kind == "hero":
+		if SB.T(SB.canHeroAttack(g, 0)):
+			_aim_with({"kind": "attack", "ref": SB.R(0), "at": hero[0].home}, SB.attackTargets(g, 0))
+	else:
+		var m = _m(r.uid)
+		if SB.T(SB.titanReady(g, m)): held["titan"] = true
+		elif _loc_ready(m): _arm({"kind": "loc", "uid": r.uid, "at": units[r.uid].home}, SB.locationTargetSpec(g, m))
+		elif SB.T(SB.minionCanAttack(g, m)): _aim_with({"kind": "attack", "ref": r, "at": units[r.uid].home}, SB.minionTargets(g, m))
+func _arm(s: Dictionary, spec) -> void:
+	if spec: _aim_with(s, SB.validTargets(g, 0, spec, s.kind == "power"))
+	else: src = s
+func _aim_with(s: Dictionary, t: Array) -> void: src = s; src["targets"] = t
+func _pick(p: Vector2, t: Array) -> Dictionary:
+	var r := ref_at(p)
+	for x in t:
+		if SB.T(SB.sameRef(x, r)): return x
+	return {}
+func _move(p: Vector2) -> void:
+	if not moved and p.distance_to(press_at) < 16: return
+	moved = true
+	if held.kind == "card":
+		var f: CardFace = hand.get(held.uid); var i := hi(held.uid)
+		if f == null or i < 0: return
+		var out: bool = p.y < 735 and not busy and g.active == 0 and SB.T(SB.canPlay(g, 0, i))
+		if out and not src.has("card"):
+			src = {"card": held.uid}; var spec = SB.needsTarget(g, 0, i)
+			if spec: _aim_with({"card": held.uid, "kind": "play", "at": hero[0].home + Vector2(0, -60)}, SB.validTargets(g, 0, spec, f.d.type == "spell"))
+		if not out:
+			if src.has("card"): src = {"read": held.uid}; aim.visible = false; _hot({}); _row(0)
+			if p.distance_to(press_at) > 60: # sliding along the hand reads the next card
+				var c := card_at(p) if p.y > 740 else -1
+				if c >= 0 and c != held.uid and p.y > 770 and absf(p.y - press_at.y) < 70: held.uid = c; src = {"read": c}; press_at = p
+			_fan(); return
+		f.z_index = 40; f.rotation = 0.0
+		if src.has("targets"): f.scale = Vector2.ONE * 0.4; _place(f, Vector2(560, 700)); aim.visible = true; _hot(_pick(p, src.targets))
+		else: f.scale = Vector2.ONE * 0.36; _place(f, p); _row(0, _slot(p.x) if f.d.type in ["minion", "location"] else -1)
+	elif src.has("targets"): aim.visible = true; _hot(_pick(p, src.targets))
+func _hot(r: Dictionary) -> void:
+	if r != hot: hot = r; _ready_marks()
+func _slot(x: float) -> int: return units.values().filter(func(u): return u.side == 0 and u.position.x < x).size()
+func _up(p: Vector2) -> void:
+	var h := held; held = {}
+	if h.is_empty(): return
+	if h.kind == "card":
+		if src.has("targets"):
+			var r := _pick(p, src.targets)
+			if not r.is_empty():
+				_fire(r)
+				return
+		elif src.has("card") and moved:
+			var i := hi(h.uid)
+			var at := _slot(p.x)
+			src = {}
+			if do(func(): return SB.playCard(g, 0, i, null, at)):
+				return
+		if moved or h.again: _cancel()
+		_fan(); _row(0); return
+	if h.get("titan") and not moved: _titan(h.uid); return
+	if src.has("targets") and moved:
+		var r := _pick(p, src.targets)
+		if not r.is_empty(): _fire(r)
+		else: _cancel()
+		return
+	if h.kind == "power" and not moved and src.get("kind") == "power" and not src.has("targets"):
+		src = {}
+		if do(func(): return SB.usePower(g, 0, null)):
+			return
+	if src.get("kind") == "loc" and not src.has("targets") and not moved:
+		var uid = src.uid
+		src = {}
+		if do(func(): return SB.activateLocation(g, 0, uid, null)):
+			return
+	if not moved:
+		_peek(h)
+		if src.has("targets"):
+			aim.visible = false
+func _fire(r: Dictionary) -> void:
+	var s := src; src = {}; held = {}; aim.visible = false; hot = {}
+	match s.kind:
+		"attack": do(func(): return SB.attack(g, 0, s.ref, r))
+		"power": do(func(): return SB.usePower(g, 0, r))
+		"loc": do(func(): return SB.activateLocation(g, 0, s.uid, r))
+		"play":
+			var i := hi(s.card)
+			if not do(func(): return SB.playCard(g, 0, i, r)):
+				_fan()
+func _cancel() -> void: src = {}; aim.visible = false; hot = {}; _ready_marks(); _fan(); _row(0)
+func _draw_aim() -> void:
+	if not src.has("at"): return
+	var a: Vector2 = src.at; var b := root.get_local_mouse_position(); var c := Color("ff5a3c") if not hot.is_empty() else Color("ffd27a"); var n := maxi(5, int(a.distance_to(b) / 26.0)); var last := a
+	for i in range(1, n): var t := i / float(n); var q := a.lerp(b, t) + Vector2(0, -90.0 * sin(t * PI)); var u := (q - last).normalized(); last = q; var v := u.orthogonal() * 9.0; aim.draw_colored_polygon(PackedVector2Array([q - u * 7.0 + v, q + u * 7.0, q - u * 7.0 - v]), c)
+	aim.draw_arc(b, 26, 0, TAU, 32, c, 5.0, true); aim.draw_arc(b, 11, 0, TAU, 24, c, 4.0, true)
+# a tap on anything: its card
+func _close_peek() -> void:
+	if peek:
+		peek.queue_free()
+		peek = null
+func _peek(h: Dictionary) -> void:
+	var d: Dictionary
+	if h.kind == "power" or h.kind == "power1": d = (SB.heroPower(g, 0 if h.kind == "power" else 1) as Dictionary).merged({"type": "spell", "rarity": "common", "cardClass": g.players[0 if h.kind == "power" else 1].baseHeroId})
+	elif h.kind == "minion" and units.has(h.uid): d = units[h.uid].d
+	else: return
+	peek = Node2D.new(); fx.add_child(peek); var me := peek; await A.want(CardFace.pics(d))
+	if me != peek: return
+	var c := CardFace.make("x", {"x": d}); peek.add_child(c); _place(c, Vector2(330, 420)); c.scale = Vector2.ONE * 0.6
+	if h.kind == "minion":
+		var m = _m(h.uid)
+		var y := 0
+		for x in (m.get("ench") if m and m.get("ench") else []):
+			A.label(peek, Vector2(330, 660 + y), 20, "%s  %+d/%+d" % [g.cards.get(x.n, {"name": x.n}).name if x.n != "*hand" else A.L("Buffed in hand", "บัฟในมือ"), x.a, x.h], Color("c8ffb8"), 500)
+			y += 26
+
+# ---------- choices ----------
+func _dialog(title: String, sub := "") -> VBoxContainer:
+	modal = ColorRect.new(); modal.color = Color(0.02, 0.02, 0.06, 0.74); modal.set_anchors_preset(Control.PRESET_FULL_RECT); top.add_child(modal); var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.set_anchors_preset(Control.PRESET_FULL_RECT); v.add_theme_constant_override("separation", 18); modal.add_child(v)
+	var l := A.label(v, Vector2.ZERO, 46, title, A.GOLD, 1000); l.custom_minimum_size = Vector2(0, 62)
+	if sub != "": var q := A.label(v, Vector2.ZERO, 23, sub, Color("d8d4ea"), 1000); q.custom_minimum_size = Vector2(0, 32)
+	return v
+func _close() -> void:
+	if modal:
+		modal.queue_free()
+		modal = null
+func _cards_row(v: Node, list: Array, k: float, f: Callable) -> Array:
+	var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 34); v.add_child(r); var out := []
+	for i in list.size():
+		var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_NONE; b.custom_minimum_size = CardFace.SIZE * k
+		for s in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		var c := CardFace.make(list[i].id, g.cards, list[i]); c.pivot_offset = Vector2.ZERO; c.scale = Vector2.ONE * k; b.add_child(c); r.add_child(b); b.pressed.connect(f.bind(i)); out.append(c)
+	return out
+func _mulligan() -> void:
+	busy = true; hand_l.visible = false; var h: Array = g.players[0].hand; var out := {}; var v := _dialog(A.L("Mulligan", "เปลี่ยนการ์ด"), A.L("Tap the cards you want to replace", "แตะใบที่อยากเปลี่ยน")); var faces := []; var x := {}
+	faces = _cards_row(v, h, 0.6, func(i: int):
+		if not SB.T(SB.mulliganable(g, h[i])): return
+		if out.has(i): out.erase(i)
+		else: out[i] = true
+		faces[i].modulate = Color(0.42, 0.4, 0.5) if out.has(i) else Color.WHITE; A.sound("card_brush", 0.6); x.b.text = A.L("Replace %d", "เปลี่ยน %d ใบ") % out.size() if out.size() else A.L("Keep hand", "เก็บไว้ทั้งหมด"))
+	var ok := func():
+		_close(); hand_l.visible = true; SB.mulligan(g, 0, out.keys()); SB.mulligan(g, 1, _foe_mulligan()); g["events"] = [{"type": "turn", "side": g.active}]; after()
+	var c := CenterContainer.new(); v.add_child(c); x["b"] = A.button(c, A.L("Keep hand", "เก็บไว้ทั้งหมด"), Vector2(260, 74), ok)
+	if auto: await wait(0.4); ok.call()
+func _foe_mulligan() -> Array: # the bot throws back what it cannot play early
+	var r := []; var h: Array = g.players[1].hand
+	for i in h.size():
+		if g.cards[h[i].id].cost > 3 and SB.T(SB.mulliganable(g, h[i])): r.append(i)
+	return r
+func _choice() -> void:
+	busy = true; var pd: Dictionary = g.pending; var ids: Array = []
+	match pd.type:
+		"discover": ids = pd.choices
+		"predict": ids = pd.ids
+		"branch": ids = pd.choices.map(func(b): return "job_" + b.evolveTo)
+	var need := []
+	for i in ids: need.append_array(CardFace.pics(g.cards[i]))
+	await A.want(need); var v := _dialog(A.L(str(pd.get("title", {"predict": "Predict", "branch": "Choose your path"}.get(pd.type, ""))), str(pd.get("titleTH", {"predict": "ทำนาย", "branch": "เลือกสายอาชีพ", "discover": "เลือกการ์ด"}.get(pd.type, "")))), A.L("Choose one", "เลือก 1 ใบ"))
+	_cards_row(v, ids.map(func(i): return {"id": i}), 0.66, func(i: int): _close(); SB.resolvePending(g, pd.choices[i] if pd.type == "discover" else i); after())
+func _titan(uid) -> void:
+	var m = _m(uid); var list: Array = SB.titanSkills(g, m); var v := _dialog(str(m.name), A.L("One skill each turn", "ใช้ได้เทิร์นละ 1 สกิล")); var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 24); v.add_child(r)
+	for k in list.size():
+		var t: String = str(list[k].name) + "\n" + RegEx.create_from_string("\\[.*?\\]").sub(A.text_of(list[k]), "", true); var b := A.button(r, t, Vector2(330, 190), func(): _close(); do(func(): return SB.useTitan(g, 0, uid, k)), 23); b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.disabled = not SB.T(SB.titanReady(g, m, k))
+	var c := CenterContainer.new(); v.add_child(c); A.button(c, A.L("Back", "กลับ"), Vector2(160, 62), func(): _close(), 22)

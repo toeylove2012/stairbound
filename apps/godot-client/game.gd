@@ -1,0 +1,83 @@
+extends Node
+# Autoload "A": data, pictures, sounds, language and the small drawing helpers every screen uses.
+var data := {}; var th := false; var speed := 1.0; var title: Font; var body: Font; var bold: Font
+var _pics := {}; var _sounds := {}; var _players: Array[AudioStreamPlayer] = []
+const INK := Color("2b1a0a"); const GOLD := Color("ffe2a0"); const DARK := Color(0.04, 0.05, 0.1)
+const ELEM := {"fire": Color("ff7a2a"), "water": Color("58b8ff"), "wind": Color("7df0a0"), "holy": Color("ffe58a"), "shadow": Color("b06bff")}
+
+func _enter_tree() -> void:
+	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
+	title = load("res://art/bitter-card.woff"); body = load("res://art/Loma.otf"); bold = load("res://art/Loma-Bold.otf"); title.fallbacks = [bold]
+	var c := ConfigFile.new()
+	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false)
+	else: th = OS.get_locale_language() == "th"
+	for i in 14: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
+func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.save("user://settings.cfg")
+func L(en: String, thai: String) -> String: return thai if th else en
+
+# ---------- pictures ----------
+# Every picture is a small WebP file called .pic (tools/godot-engine/build_client.py). In the app they lie inside the package, on the web next to the page.
+var base := ""
+func pic(k: String) -> Texture2D: return _pics.get(k, _blank())
+var _blank_: Texture2D
+func _blank() -> Texture2D:
+	if _blank_ == null: var i := Image.create(4, 4, false, Image.FORMAT_RGBA8); i.fill(Color(0.1, 0.08, 0.12)); _blank_ = ImageTexture.create_from_image(i)
+	return _blank_
+func want(keys: Array, step := Callable()) -> void: # load what is missing; a few per frame, so that the screen keeps moving
+	var n := 0; var todo := {}
+	for k in keys:
+		if k != "" and not _pics.has(k): todo[k] = true
+	if OS.has_feature("web"):
+		if base == "": base = str(JavaScriptBridge.eval("new URL('pics/', location.href).href"))
+		var left := [todo.size()]; var queue := todo.keys()
+		for w in mini(6, queue.size()): _lane(queue, left)
+		while left[0] > 0:
+			if step.is_valid(): step.call(1.0 - left[0] / float(todo.size()))
+			await get_tree().process_frame
+		return
+	for k in todo:
+		_put(k, FileAccess.get_file_as_bytes("res://pics/%s.pic" % k)); n += 1
+		if n % 3 == 0:
+			if step.is_valid(): step.call(n / float(todo.size()))
+			await get_tree().process_frame
+func _lane(queue: Array, left: Array) -> void:
+	var r := HTTPRequest.new(); add_child(r)
+	while queue.size():
+		var k: String = queue.pop_back()
+		if r.request(base + k + ".pic") == OK:
+			var a: Array = await r.request_completed
+			if a[1] == 200: _put(k, a[3])
+		left[0] -= 1
+	r.queue_free()
+func _put(k: String, b: PackedByteArray) -> void:
+	if b.is_empty(): push_warning("no picture " + k); return
+	var i := Image.new()
+	if i.load_webp_from_buffer(b) == OK: i.generate_mipmaps(); _pics[k] = ImageTexture.create_from_image(i)
+func art_of(d: Dictionary) -> String:
+	for k in [d.get("heroKey"), d.get("artKey")]:
+		if k and data.arts.has(k): return data.arts[k]
+		if k and data.faces.has(k): return data.faces[k]
+	return data.arts["knight"]
+func face(hero: String) -> String: return data.faces.get(hero, data.faces["swordsman"])
+func text_of(d: Dictionary) -> String: return clean(d.get("textTH", d.get("text", "")) if th else d.get("text", ""))
+func clean(t: String) -> String: return t.replace("&amp;", "&").replace("<b>", "[b]").replace("</b>", "[/b]").replace("<br>", "\n").replace("<i>", "").replace("</i>", "")
+
+# ---------- sound ----------
+func sound(n: String, v := 1.0, pitch := 1.0) -> void:
+	if not _sounds.has(n): _sounds[n] = load("res://sfx/%s.mp3" % n)
+	for p in _players:
+		if not p.playing: p.stream = _sounds[n]; p.volume_db = linear_to_db(v) - 4.0; p.pitch_scale = pitch * randf_range(0.97, 1.03); p.play(); return
+
+# ---------- drawing ----------
+func sprite(t: Texture2D, at: Vector2, size: Vector2, p: Node) -> Sprite2D:
+	var s := Sprite2D.new(); s.texture = t; s.position = at; s.scale = size / t.get_size(); s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(s); return s
+func label(p: Node, at: Vector2, size: int, text := "", color := Color.WHITE, width := 400.0) -> Label:
+	var l := Label.new(); l.text = text; l.add_theme_font_override("font", title); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", color); l.add_theme_color_override("font_outline_color", Color(0.07, 0.03, 0.02)); l.add_theme_constant_override("outline_size", int(size * 0.34))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.size = Vector2(width, size * 1.6); l.position = at - l.size * 0.5; l.pivot_offset = l.size * 0.5; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(l); return l
+func box(bg: Color, edge: Color, w := 3, r := 14) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = edge; s.set_border_width_all(w); s.set_corner_radius_all(r); s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 7; s.set_content_margin_all(10); return s
+func button(p: Node, text: String, size: Vector2, f: Callable, font_size := 27) -> Button:
+	var b := Button.new(); b.text = text; b.custom_minimum_size = size; b.size = size; b.focus_mode = Control.FOCUS_NONE; b.add_theme_font_override("font", title); b.add_theme_font_size_override("font_size", font_size)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, GOLD)
+	b.add_theme_color_override("font_disabled_color", Color(0.75, 0.7, 0.62)); b.add_theme_stylebox_override("normal", box(Color("4a2c10"), Color("e2b765"))); b.add_theme_stylebox_override("hover", box(Color("5e3a17"), Color("ffd98a"))); b.add_theme_stylebox_override("pressed", box(Color("2f1b09"), Color("e2b765"))); b.add_theme_stylebox_override("disabled", box(Color("2a221c"), Color("7d6b50")))
+	b.pressed.connect(func(): sound("click", 0.7)); b.pressed.connect(f); p.add_child(b); return b

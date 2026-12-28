@@ -45,3 +45,14 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - Tried and thrown away: `will-change:scale` on #shaker during the camera push (more raster, not less).
   - Measured here only; not yet confirmed on the phone. Left: the camera push (`scale` on #shaker) still paints about 57 times.
 
+## Godot client (from 28 Dec 2026, the owner: "move the whole game to Godot, and it must also play on the web")
+- DECISION: one Godot 4.5 project, `apps/godot-client`, for Android and the web. The web client stays as it is until the Godot one can do everything.
+- DECISION: the rules are NOT written a second time. `tools/godot-engine/js2gd.mjs` turns packages/game-engine (JavaScript) into `rules/sb.gd`. JavaScript stays the only source: tests, sims and balance hold for both. After any change of rules or cards: `python3 tools/godot-engine/build_client.py`.
+- PROOF: `trace.mjs` plays matches in JavaScript and writes a fingerprint of the state after every action, `play.gd` plays the same in GDScript. 483 matches, about 64,000 actions, all the same (400 random play, 83 by the bots). Bot: at most 0.78 s for one action here (JavaScript is about 20 times faster).
+- Found on the way: a Callable does not keep its object alive (the random source is a lambda now); GDScript lambdas copy what they catch (the converter boxes shared variables); a `return` inside a loop inside forEach must stay a function.
+- Screen test: `godot --headless --path apps/godot-client -- --soak=14` (bot against bot, compares the screen with the rules after every turn) and `--hands=6` (a real pointer drags). 14 + 9 matches, over 200 drags: no difference, none refused.
+- Web: 38 MB wasm (9.3 MB gzipped) + 3 MB + pictures one by one from pics/ (20 MB for all 524). One thread: the bot thinks on the main thread there, on Android beside the picture.
+- Pictures: small WebP files called .pic so that Godot does not import them; made by build_client.py, not in git.
+- Font for Thai: Loma (GPL with font exception). Before a release change it for an OFL one (Noto Sans Thai or Sarabun).
+- NOT there yet: big moves inside a match (they still live on the branch godot-trial), golden cards, forge, collection, shop, packs, tower, deck building, tutorial, music, history, board toys, save. New signing key before a release.
+
