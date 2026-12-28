@@ -66,6 +66,27 @@ func face(hero: String) -> String: return data.faces.get(hero, data.faces["sword
 func text_of(d: Dictionary) -> String: return clean(d.get("textTH", d.get("text", "")) if th else d.get("text", ""))
 func clean(t: String) -> String: return t.replace("&amp;", "&").replace("<b>", "[b]").replace("</b>", "[/b]").replace("<br>", "\n").replace("<i>", "").replace("</i>", "")
 
+# Lines are broken by hand: the engine does not know our loan words and cuts them in half ("มิ|นเนี่ยน"). A line may end at a space or at a U+200B (tools/godot-engine/thai.mjs).
+var _tags: RegEx; var _bits: RegEx; var _terms: RegEx
+func pieces(t: String, f: Font) -> Array: # [[text, width at size 100, width without the space behind it] ...], null = a new line
+	if _tags == null: _tags = RegEx.create_from_string("\\[[^\\]]*\\]"); _bits = RegEx.create_from_string("[^ \u200b]*[ \u200b]?"); _terms = RegEx.create_from_string("(" + "|".join(PackedStringArray(data.thai.terms)) + ")")
+	if not "\u200b" in t: t = _terms.sub(t, "\u200b$1\u200b", true)
+	var out := []
+	for l in t.split("\n"):
+		if out.size(): out.append(null)
+		for m in _bits.search_all(l):
+			var s := m.get_string().replace("\u200b", "").replace("\u00a0", " ")
+			if s != "": var p := _tags.sub(s, "", true); out.append([s, f.get_string_size(p, 0, -1, 100).x, f.get_string_size(p.strip_edges(false), 0, -1, 100).x])
+	return out
+func fold(l: Array, w: float, fs: int) -> PackedStringArray:
+	var out := PackedStringArray([""]); var x := 0.0; var k := fs / 100.0
+	for q in l:
+		if q == null: out.append(""); x = 0.0; continue
+		if x > 0.0 and x + q[2] * k > w: out[-1] = out[-1].strip_edges(false); out.append(""); x = 0.0
+		out[-1] += q[0]; x += q[1] * k
+	return out
+func wrap(t: String, w: float, fs: int, f: Font = title) -> String: return "\n".join(fold(pieces(t, f), w, fs))
+
 # ---------- sound ----------
 func sound(n: String, v := 1.0, pitch := 1.0) -> void:
 	if not _sounds.has(n): _sounds[n] = load("res://sfx/%s.mp3" % n)

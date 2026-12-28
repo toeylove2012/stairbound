@@ -6,6 +6,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): var q := a.trim_prefix("--").split("="); arg[q[0]] = q[1] if q.size() > 1 else "1"
 	me = arg.get("me", me); foe = arg.get("foe", foe)
 	if arg.has("shot"): _shots()
+	if arg.has("th"): A.th = true
+	if arg.has("small"): var z: Node = load("res://test/legible.gd").new(); z.main = self; add_child(z)
 	if arg.has("economy"):
 		var e: Node = load("res://test/economy.gd").new(); e.main = self; add_child(e); return
 	if arg.has("cast"):
@@ -38,7 +40,7 @@ func _menu() -> void:
 	pages.sign_("library", Rect2(540, 582, 254, 90), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 27); pages.sign_("pack", Rect2(806, 582, 254, 90), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
 	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("key", Rect2(806, 686, 254, 78), A.L("Card back", "หลังการ์ด"), func(): pages.goal = "menu"; pages.backs(), 23)
 	pages.btn(Rect2(20, 824, 150, 58), "ไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); _menu(), 22); pages.btn(Rect2(184, 824, 190, 58), A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music("menu"); _menu(), 20); pages.btn(Rect2(1390, 824, 190, 58), A.L("Save code", "โค้ดเซฟ"), pages.codes, 20)
-	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้อันล่าสุดที่ดีกลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
+	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.list(d); _go()
 var mine := [] # my own thirty cards; empty = the class's ready-made deck
 # every big move on a practice table, to try and to check
@@ -53,14 +55,14 @@ func _moves() -> void:
 		var b := A.button(grid, "", Vector2(236, 214), func(): me = MOVES[k] if MOVES[k] != "" else me; mine = []; purpose = ""; foe = foe if foe in _heroes() else "magician"; table = k; _go()); var t := TextureRect.new(); t.texture = A.pic(A.art_of(A.data.cards[k])); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.position = Vector2(8, 8); t.size = Vector2(220, 152); t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 		A.label(b, Vector2(118, 186), 17, str(A.data.cards[k].name), Color.WHITE, 224)
 	A.button(v, A.L("Back", "กลับ"), Vector2(220, 70), func(): trying = false; _menu(), 26).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return A.L(str(h.className), str(h.classNameTH)) if h.has("className") else str(h.name) # every class by its class name, also those whose Hero has a name of his own
+func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return str(h.get("className", h.name)) # names are the same in both languages; every class by its class name, also those whose Hero has a name of his own
 func _go() -> void:
 	A.sound("latch", 0.6); A.any(["clash_far_1", "clash_far_2", "clash_far_3"], 0.35); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto")
 	if table != "": m.set_table(table); table = ""
 	var pic := "ui/load_" + m.board; await A.want([pic, A.face(me), A.face(foe)]); var r: Control = pages.room(pic) # the way to the place of the match, the two Heroes at its sides
 	for s in 2: var at := Vector2(330 if s == 0 else 1270, 430); pages.picture(A.face([me, foe][s]), Rect2(at - Vector2(150, 150), Vector2(300, 300)), r); pages.picture("res://art/kit/frame_portrait_sq.webp", Rect2(at - Vector2(172, 172), Vector2(344, 344)), r, false); pages.text(at + Vector2(0, 208), 32, str(A.data.heroes[[me, foe][s]].name).trim_prefix("Overlord "), A.GOLD, 480)
 	pages.text(Vector2(800, 430), 76, "VS", A.GOLD, 300); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = Vector2(550, 800); r.add_child(bar)
-	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); m.finished.connect(_end); m.quit.connect(_leave)
+	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); (m._log() if arg.has("log") else null); m.open_ = arg.has("open"); m.finished.connect(_end); m.quit.connect(_leave)
 func _end(won: int) -> void:
 	over = true
 	if trying or arg.has("soak") or arg.has("hands") or arg.has("auto"): _leave(); return

@@ -74,11 +74,17 @@ test('line breaks: no Thai word is cut in half, and the text itself is unchanged
 });
 test('card text: the Thai text has no half-translated English and no broken tags', () => {
   const names = new Set([...Object.values(CARDS), ...Object.values(HEROES)].flatMap((d) => `${d.name} ${(d.power && d.power.name) || ''}`.split(/[^A-Za-z']+/)));
-  const ok = /^(Crowns|Coins?|SKL|HP|Overlord|VIT|ATK|Mado|Boss|Lv|by)$/i, bad = [];
+  const ok = /^(Crowns|Coins?|SKL|HP|Overlord|VIT|ATK|Boss|Lv|by)$/i, bad = [];
   for (const [id, t] of thaiTexts()) {
     const left = (t.replace(/\([^)]*\)/g, ' ').replace(/<[^>]+>|&[a-z]+;/g, ' ').match(/[A-Za-z']{2,}/g) || []).filter((w) => !ok.test(w) && !names.has(w));
     if (left.length || (t.match(/<b>/g) || []).length !== (t.match(/<\/b>/g) || []).length) bad.push(`${id}: ${t}`);
   }
+  assert.deepEqual(bad, []);
+});
+
+test('a quest card and its quest name the number that the rules count to', () => { // 28 Dec 2026: two cards said 4 where 6 were needed, two quests the other way round
+  const Q = QUESTS, bad = [];
+  for (const [id, c] of Object.entries(CARDS)) { const q = Q[c.questId]; if (!q || c.type !== 'quest') continue; for (const t of [c.text, c.textTH, q.desc, q.descTH]) if (t && !(t.match(/\d+/g) || []).includes(String(q.goal))) bad.push(`${id} (${q.goal}): ${t}`); }
   assert.deepEqual(bad, []);
 });
 

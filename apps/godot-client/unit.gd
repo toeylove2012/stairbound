@@ -44,7 +44,7 @@ func show_state(m: Dictionary) -> void:
 	set_hp(m.durability if m.get("isLocation") else m.hp); modulate.a = 0.8 if SB.T(m.get("stealth")) else 1.0; _charms(m)
 	for k in rings: rings[k].visible = SB.T(m.get(k))
 	back.queue_redraw(); over.queue_redraw()
-func set_hp(n: int) -> void: hp_l.text = str(n); hp_l.add_theme_color_override("font_color", Color("ff7766") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("8dff7a") if n > d.get("hp", n) else Color.WHITE)
+func set_hp(n: int) -> void: hp_l.text = str(maxi(0, n)); hp_l.add_theme_color_override("font_color", Color("ff7766") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("8dff7a") if n > d.get("hp", n) else Color.WHITE)
 func par(k: String, v: Variant) -> void:
 	for m in mats: m.set_shader_parameter(k, v)
 func set_ready(on: bool, hot_ := false) -> void:

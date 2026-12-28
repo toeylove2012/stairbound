@@ -86,4 +86,13 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - Boards: SLOTS in match.gd; the four new ones use the arch of Aldermere tinted in their stone (STONE). Bosses: garden, forge, lake, Long Stair by section.
   - NOT there yet: golden cards on the screen, forge of +cards outside a match, tutorial, saved match (closing the app in a climb keeps the climb, the fight starts again), class wins/Golden Hero, toys, card backs.
   - DECIDED by the owner 28 Dec 17:41: NO match history / chronicle (room, button and data removed). Same for replays.
-  - 28 Dec 17:40 the owner does not like the place of the decks: "it does not fit the background". CAUSE: the octagon plates are a loose sprite on top of the painting. Being tried: a stone ledge with two card wells and a socket for the end-turn button painted INTO each of the seven boards (stairbound_boards3, guide in his chat with Gemini).
+  - 28 Dec 17:40 the owner does not like the place of the decks: "it does not fit the background". CAUSE: the octagon plates are a loose sprite on top of the painting. SOLVED: a stone ledge with two card wells and a socket for the end-turn button is painted INTO each of the seven boards (`board_*_v2`, corners in `LEDGE` in match.gd). His verdict on the look is still open.
+- 28 Dec 17:46, the owner: "check the writing: right, readable, combat log and so on". FOUND AND DONE:
+  - 205 cards, 87 Hero Powers, the tribes and the Job Cards were ENGLISH in Thai mode in the Godot client: their Thai is made while the web game runs (`thCardText`). `tools/godot-engine/thai.mjs` writes it out, build_client.py puts it into game.json; test godot-thai.test.mjs fails when it is missing or old.
+  - Four quest cards named another number than the rules count (Hunter and Sunfist 6, Minstrel and Soul Warden 4). Rules unchanged, texts corrected, lasting test in live-cards.test.mjs.
+  - Godot cut Thai loan words in half at the end of a line. Lines are broken by hand now: `A.wrap / A.fold / A.pieces` (game.gd) with the word list of the web's cardText.js (TERMS). Never use autowrap for Thai.
+  - Combat log in the match (log.gd, button "Log"): newest at the bottom, my turn green, enemy red, card names blue, losses red. It lives only as long as the match; nothing is saved.
+  - Letters: `-- --small=19 --rooms --th` (test/legible.gd) lists every text lower than 19 points at 1600x900. Smallest was 10, a phone shows less than half of that. Raised: card text up to 44 (was 33), kind of card 28, Hero Power 19, lists 21-24, opened card 0.8 (was 0.68), shown card 0.64 (was 0.5). Still small on purpose: card text on the library shelf (tap = large).
+  - DECISION: class names stay English in Thai mode, all of them (four were Thai, ten English).
+  - Tap on "Quest 2/4" shows the quest card.
+- Boss theme `music/boss.mp3` (Gemini, 28 Dec) is in; nobody has judged it by ear yet.

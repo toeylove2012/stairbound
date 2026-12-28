@@ -12,7 +12,7 @@ export function thCardText(raw){
   const rules = [
     // 0. Exact flavor & Steal / Token phrases
     [/Keen marksman\.?/gi, 'นักแม่นปืนสายตาคม'],
-    [/<b>Steal<\/b>\s*a copy of a card from enemy deck\.?/gi, '<b>ขโมย</b>การ์ด 1 ใบจากเด็คศัตรูขึ้นมือ'],
+    [/<b>Steal<\/b>\s*a copy of a card from (?:the )?enemy deck\.?/gi, '<b>ขโมย</b>การ์ด 1 ใบจากเด็คศัตรูขึ้นมือ'],
     [/<b>Steal<\/b>\s*(\d+)\s*copies of cards from the enemy deck\.?/gi, '<b>ขโมย</b>การ์ด $1 ใบจากเด็คศัตรูขึ้นมือ'],
     // 1. Structural prefixes & phase tags
     [/PHASE 2:/gi, 'เฟส 2:'],
@@ -29,7 +29,7 @@ export function thCardText(raw){
     [/<b>Shuriken:<\/b>/gi, '<b>ดาวกระจาย:</b>'],
     [/<b>Clone:<\/b>/gi, '<b>แยกร่าง:</b>'],
     [/<b>Trap:<\/b>/gi, '<b>กับดัก:</b>'],
-    [/<b>War Gear<\/b>\.?/gi, '<b>หุ่น Mado</b>.'],
+    [/<b>War Gear<\/b>\.?/gi, '<b>จักรกลศึก</b>.'],
     [/<b>Location \((\d+)\):<\/b>/gi, '<b>สถานที่ ($1):</b>'],
     // 2. Verb "Fire" & "Throw" BEFORE any element replacement!
     [/then fire\s*(?:<b>)?(\d+)\s*random\s*(\d+)-dmg\s*(arrows|bullets|shots)(?:<\/b>)?/gi, 'แล้วยิงสุ่มอีก <b>$1</b> นัด (นัดละ $2 ดาเมจ)'],
@@ -44,7 +44,7 @@ export function thCardText(raw){
     [/When an enemy minion attacks,/gi, 'เมื่อมินเนี่ยนศัตรูโจมตี'],
     [/When an enemy attacks your Hero,/gi, 'เมื่อศัตรูโจมตีฮีโร่คุณ'],
     [/When an enemy attacks,/gi, 'เมื่อศัตรูโจมตี'],
-    [/When enemy plays a minion,/gi, 'เมื่อศัตรูลงมินเนี่ยน'],
+    [/When (?:the )?enemy plays a minion,/gi, 'เมื่อศัตรูลงมินเนี่ยน'],
     [/Hidden enemy trap! Will trigger automatically when its condition is met\./gi, 'กับดักลับของศัตรู! จะทำงานอัตโนมัติเมื่อเข้าเงื่อนไข'],
     [/Play minions, attack, or buff (\d+) times/gi, 'ลงมินเนี่ยน โจมตี หรือบัฟครบ $1 ครั้ง'],
     [/Play minions or attack (\d+) times/gi, 'ลงมินเนี่ยนหรือโจมตีครบ $1 ครั้ง'],
@@ -52,8 +52,8 @@ export function thCardText(raw){
     [/Cast Spells or Ward (\d+) times/gi, 'ร่ายเวทหรือใช้โล่คุ้มภัยครบ $1 ครั้ง'],
     [/Attack with minions (\d+) times/gi, 'โจมตีด้วยมินเนี่ยนครบ $1 ครั้ง'],
     [/Attack or Buff (\d+) times/gi, 'โจมตีหรือบัฟครบ $1 ครั้ง'],
-    [/Hit Hero or kill minions (\d+) times/gi, 'ตีฮีโร่หรือสังหารมินเนี่ยนครบ $1 ครั้ง'],
-    [/Heal or Buff (\d+) times/gi, 'ฮีลหรือบัฟครบ $1 ครั้ง'],
+    [/Hit (?:enemy )?Hero or kill minions (\d+) times/gi, 'ตีฮีโร่หรือสังหารมินเนี่ยนครบ $1 ครั้ง'],
+    [/Heal or Buff (?:friendly targets )?(\d+) times/gi, 'ฟื้นฟูหรือบัฟฝั่งเราครบ $1 ครั้ง'],
     [/Play (\d+) Spells or Minions/gi, 'เล่นเวทหรือมินเนี่ยนครบ $1 ใบ'],
     [/Deal (\d+) damage to enemies/gi, 'ทำดาเมจศัตรูสะสม $1 หน่วย'],
     [/Cast (\d+) Spells/gi, 'ร่ายเวทครบ $1 ใบ'],
@@ -72,18 +72,17 @@ export function thCardText(raw){
     [/<b>Freeze<\/b>\s*(?:it|them)/gi, '<b>แช่แข็ง</b>เป้าหมาย'],
     [/<b>Silence<\/b>\s*all enemy minions/gi, '<b>ใบ้</b>มินเนี่ยนศัตรูทุกตัว'],
     [/<b>Silence<\/b>\s*a minion/gi, '<b>ใบ้</b>มินเนี่ยน 1 ตัว'],
-    [/Silence enemy minion/gi, 'ใบ้มินเนี่ยนศัตรู 1 ตัว'],
+    [/Silence (?:an )?enemy minion/gi, 'ใบ้มินเนี่ยนศัตรู 1 ตัว'],
     [/<b>Resurrect<\/b>\s*a random friendly minion that died/gi, '<b>ชุบชีวิต</b>มินเนี่ยนฝั่งเราที่ตายแบบสุ่ม 1 ตัว'],
     [/<b>Resurrect<\/b>\s*(\d+)\s*friendly minions/gi, '<b>ชุบชีวิต</b>มินเนี่ยนฝั่งเรา $1 ตัว'],
     [/<b>Resurrect<\/b>\s*a minion/gi, '<b>ชุบชีวิต</b>มินเนี่ยน 1 ตัว'],
-    [/Steal (\d+) copies of cards from the enemy deck/gi, 'ขโมยก็อปปี้การ์ด $1 ใบจากกองศัตรู'],
-    [/Steal a copy of a card from enemy deck/gi, 'ขโมยก็อปปี้การ์ด 1 ใบจากกองศัตรู'],
+    [/Steal (\d+) copies of cards from the enemy deck/gi, 'ขโมยสำเนาการ์ด $1 ใบจากเด็คศัตรู'],
+    [/Steal a copy of a card from (?:the )?enemy deck/gi, 'ขโมยสำเนาการ์ด 1 ใบจากเด็คศัตรู'],
     [/Summon an exact copy of a friendly minion/gi, 'อัญเชิญร่างแยกเหมือนเป๊ะของมินเนี่ยนฝั่งเรา 1 ตัว'],
     [/<b>Find<\/b>\s*a Minion from any class/gi, '<b>ค้นหา</b>มินเนี่ยนจากอาชีพใดก็ได้'],
     [/<b>Find<\/b>\s*a Spell from any class/gi, '<b>ค้นหา</b>เวทจากอาชีพใดก็ได้'],
     [/Add a 0-cost <b>Red Throwing Knife<\/b> to hand/gi, 'รับ <b>Red Throwing Knife</b> ค่าร่าย 0 ขึ้นมือ'],
-    [/add a 0-cost Kunai/gi, 'รับ Kunai ค่าร่าย 0 ขึ้นมือ'],
-    [/Add 0-cost Kunai/gi, 'รับ Kunai ค่าร่าย 0 ขึ้นมือ'],
+    [/add a 0-cost Red Throwing Knife/gi, 'รับ Red Throwing Knife ค่าร่าย 0 ขึ้นมือ'],
     [/Add random Spell/gi, 'สุ่มรับเวท 1 ใบ'],
     [/or add a random Spell/gi, 'หรือสุ่มรับเวท 1 ใบ'],
     [/Add (?:a |<b>)?(\d+)?\s*random (?:class )?Spells?(?:<\/b>)? from (?:another|other) class(?:es)?(?: to hand)?/gi, 'สุ่มรับเวทอาชีพอื่น $1 ใบขึ้นมือ'],
@@ -97,7 +96,7 @@ export function thCardText(raw){
     [/Give all other friendly <b>Undead<\/b> &amp; <b>Demons<\/b>/gi, 'มอบให้ <b>Undead</b> และ <b>Demon</b> ฝั่งเราตัวอื่นทั้งหมด'],
     [/give your minions\s*(\+\d+)\s*Atk/gi, 'มอบพลังโจมตี $1 ให้มินเนี่ยนของคุณทั้งหมด'],
     [/\(scales with Spell Damage\)/gi, '(แรงขึ้นตามพลังเวท)'],
-    [/\bheal Hero (\d+)/gi, 'ฮีลฮีโร่คุณ $1'],
+    [/\bheal (?:your )?Hero (\d+)/gi, 'ฟื้นฟูฮีโร่เรา $1'],
     [/Heal your Hero (\d+)/gi, 'ฮีลฮีโร่คุณ $1'],
     // 5. Damage & Heal patterns (handles <b>3 Holy</b> dmg, <b>2 Fire</b> dmg, Poison dmg, AoE, etc.)
     [/Restore\s*(?:<b>)?(\d+)\s*(?:Health|HP)(?:<\/b>)?\s*to your Hero/gi, 'ฟื้นฟูเลือดฮีโร่คุณ <b>$1</b>'],
@@ -189,8 +188,8 @@ export function thCardText(raw){
     [/give your minions\s*(?:<b>)?(\+\d+)\s*Atk(?:<\/b>)?/gi, 'มอบพลังโจมตี $1 ให้มินเนี่ยนของคุณทั้งหมด'],
     [/<b>Gains \+(\d+)\/\+(\d+)<\/b> whenever you cast a Spell/gi, '<b>รับ +$1/+$2</b> ทุกครั้งที่คุณร่ายเวท'],
     [/<b>Freezes<\/b> any minion it damages/gi, '<b>แช่แข็ง</b>มินเนี่ยนทุกตัวที่โดนดาเมจจากตัวนี้'],
-    [/<b>Steal (\d+) copies<\/b> of cards from the enemy deck/gi, '<b>ขโมยก็อปปี้การ์ด $1 ใบ</b>จากกองศัตรู'],
-    [/<b>Steal a copy<\/b> of a card from enemy deck/gi, '<b>ขโมยก็อปปี้การ์ด 1 ใบ</b>จากกองศัตรู'],
+    [/<b>Steal (\d+) copies<\/b> of cards from the enemy deck/gi, '<b>ขโมยสำเนาการ์ด $1 ใบ</b>จากเด็คศัตรู'],
+    [/<b>Steal a copy<\/b> of a card from (?:the )?enemy deck/gi, '<b>ขโมยสำเนาการ์ด 1 ใบ</b>จากเด็คศัตรู'],
     [/Add a <b>random Spell<\/b> from another class to hand/gi, 'สุ่มรับ<b>เวทอาชีพอื่น 1 ใบ</b>ขึ้นมือ'],
     [/Cast a <b>random Spell<\/b> from another class!?/gi, 'สุ่มร่าย<b>เวทอาชีพอื่น 1 ใบ</b>!'],
     [/Give all friendly <b>Insects &amp; Brutes<\/b>/gi, 'มอบให้ <b>Insect &amp; Brute</b> ฝั่งเราทั้งหมด'],
@@ -204,15 +203,14 @@ export function thCardText(raw){
     [/ทำดาเมจ (\d+)Fire (?:AoE )?ดาเมจ to all enemy minions/gi, 'ทำดาเมจไฟ <b>$1</b> ใส่มินเนี่ยนศัตรูทุกตัว'],
     [/ทำดาเมจ (\d+)Fire AoE ดาเมจ/gi, 'ทำดาเมจหมู่ไฟ <b>$1</b>'],
     [/Gains (?:<b>)?\+(\d+)\/\+(\d+)(?:<\/b>)? whenever you cast a (?:<b>)?Spell(?:<\/b>)?/gi, 'รับ <b>+$1/+$2</b> ทุกครั้งที่คุณร่ายเวท'],
-    [/Steal (?:<b>)?(\d+) copies(?:<\/b>)? of cards from the enemy deck/gi, 'ขโมยก็อปปี้การ์ด <b>$1 ใบ</b>จากกองศัตรู'],
-    [/Steal (?:a )?(?:<b>)?copy(?:<\/b>)? of a card from enemy deck/gi, 'ขโมยก็อปปี้การ์ด <b>1 ใบ</b>จากกองศัตรู'],
+    [/Steal (?:<b>)?(\d+) copies(?:<\/b>)? of cards from the enemy deck/gi, 'ขโมยสำเนาการ์ด <b>$1 ใบ</b>จากเด็คศัตรู'],
+    [/Steal (?:a )?(?:<b>)?copy(?:<\/b>)? of a card from (?:the )?enemy deck/gi, 'ขโมยสำเนาการ์ด <b>1 ใบ</b>จากเด็คศัตรู'],
     [/<b>แช่แข็ง<\/b>\s*minion/gi, '<b>แช่แข็ง</b>มินเนี่ยน'],
     [/\b1 ใบ\s*ใบ/g, '1 ใบ'],
     [/\s+(\d+)\s*ใบ/g, ' $1 ใบ'],
     [/\bRidgebird Chick\b/gi, 'ลูกนกสันเขา'],
     [/<b>พิษร้ายแรง<\/b>\s*Cloud/gi, 'หมอก<b>พิษร้ายแรง</b>'],
     [/\bRed Throwing Knife\b/gi, 'มีดซัดแดง'],
-    [/\bKunai\b/gi, 'คุไน'],
     [/\bMine Bomb\b/gi, 'ระเบิดกับดัก'],
     [/\bClones\b/gi, 'ร่างแยก'],
     [/\bClone\b/gi, 'ร่างแยก'],
@@ -231,8 +229,19 @@ export function thCardText(raw){
     [/\bDemi-Humans?\b/g, 'กึ่งมนุษย์'],
   ];
   for (const [rx, rep] of rules) t = t.replace(rx, rep);
+  for (const [rx, rep] of POLISH) t = t.replace(rx, rep);
   return t.replace(/\s{2,}/g, ' ').trim();
 }
+// the last step, on the finished Thai: words in Thai order, no English full stops, no gaps inside a phrase
+const KW = '(?:<b>)?(พุ่งชน|ยั่วยุ|พรางตัว|ตีเบิ้ล|โล่คุ้มภัย|พิษร้ายแรง)(?:<\\/b>)?', WHO = "((?:[A-Z][\\w']+ ?)+|วิญญาณ|ร่างแยก|หมอก|ลูกนกสันเขา|ระเบิดกับดัก)";
+const POLISH = [
+  [new RegExp(`อัญเชิญ (\\d+\\/\\d+) <b>((?:(?:พุ่งชน|ยั่วยุ|พรางตัว|ตีเบิ้ล|โล่คุ้มภัย) )?[A-Z][\\w' ]+)<\\/b>`, 'g'), 'อัญเชิญ $1 $2'],
+  [/อัญเชิญ (\d+\/\d+) หมอก(?:<b>)?พิษร้ายแรง(?:<\/b>)?/g, 'อัญเชิญหมอก $1 <b>พิษร้ายแรง</b>'], [/อัญเชิญ 2 ตัว: (\d+\/\d+) ร่างแยก/g, 'อัญเชิญร่างแยก $1 2 ตัว'],
+  [new RegExp(`อัญเชิญ (\\d+\\/\\d+) ${KW} ${WHO}`, 'g'), (m, n, k, w) => `อัญเชิญ ${w.trim()} ${n} <b>${k}</b>${/ $/.test(w) ? ' ' : ''}`.replace(/อัญเชิญ (?=[ก-๙])/, 'อัญเชิญ')], [new RegExp(`อัญเชิญ (\\d+\\/\\d+) ${WHO}`, 'g'), (m, n, w) => `อัญเชิญ ${w.trim()} ${n}${/ $/.test(w) ? ' ' : ''}`.replace(/อัญเชิญ (?=[ก-๙])/, 'อัญเชิญ')],
+  [/ทำดาเมจหมู่ (<b>)?(\d+)(<\/b>)? ดาเมจ(ไฟ|น้ำ|ลม|มืด|แสง)/g, 'ทำดาเมจ$4หมู่ $1$2$3'], [/อาชีพอื่น\s+ใบ/g, 'อาชีพอื่น 1 ใบ'], [/ฟื้นฟูเลือดฮีโร่คุณ/g, 'ฟื้นฟูฮีโร่เรา'], [/มอบให้ ((?:<b>)?[ก-๙]+(?:<\/b>)?) ฝั่งเรา/g, 'มอบให้$1ฝั่งเรา'], [/รับ (<b>)?มีดซัดแดง(<\/b>)? ค่าร่าย/g, 'รับ$1มีดซัดแดง$2ค่าร่าย'],
+  [/(^|[^\w/])\+(\d+) เกราะ/g, '$1รับเกราะ +$2'], [/\+(\d+) พลังโจมตี/g, 'พลังโจมตี +$1'], [/เพื่อรับ (?=ดาเมจ)/g, 'เพื่อทำ'], [/เพื่อ (?=ทำ)/g, 'เพื่อ'], [/(\d)(<\/b>)?(แทน|\()/g, '$1$2 $3'],
+  [/\s*&amp;\s*/g, ' และ'], [/และ (?=[ก-๙]|<b>[ก-๙])/g, 'และ'], [/และ(?=(?:<b>)?\+)/g, 'และ '], [/([^.])\.(?=\s|$|<br>|<\/b>)/g, '$1'],
+];
 export const TH_MSG_MAP = {
   'YOUR TURN': 'ตาของคุณ!',
   'ENEMY TURN': 'เทิร์นศัตรู',

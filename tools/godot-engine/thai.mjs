@@ -1,0 +1,23 @@
+// The Thai the web game makes on the fly (thCardText), written out for the Godot client: { cards: { id: text }, powers: { hero: text }, tribes, log: [[pattern, replacement]], logEnd }
+import { setLangRaw, thCardText, TRIBE_TH } from '../../apps/web-client/src/classic/i18n_data.js';
+import { LOGR, LOG_END } from '../../apps/web-client/src/classic/i18n.js';
+import { buildJobCards } from '../../packages/game-engine/src/index.js';
+import { CARDS, HEROES, QUESTS } from '../../packages/shared-data/src/index.js';
+import { keepWords, TERMS } from '../../apps/web-client/src/classic/cardText.js';
+setLangRaw('th');
+const cut = (t) => keepWords(t).replace(/<wbr>/g, '\u200b').replace(/<\/?nobr>/g, ''); // a line may end at a space or at a U+200B, never inside a word (A.wrap)
+const th = (o) => cut(o.textTH || (o.text ? thCardText(o.text) : ''));
+const log = LOGR.flatMap(([rx, to]) => {
+  if (typeof to === 'string') return [[rx.source, to]];
+  if (/ plays /.test(rx.source)) return [['^(.+) plays (.+?) \\(targeted\\) \\(COMBO!\\)\\.$', '$1 เล่น $2 (เลือกเป้า) (คอมโบ!)'], ['^(.+) plays (.+?) \\(targeted\\)\\.$', '$1 เล่น $2 (เลือกเป้า)'], ['^(.+) plays (.+?) \\(COMBO!\\)\\.$', '$1 เล่น $2 (คอมโบ!)'], ['^(.+) plays (.+?)\\.$', '$1 เล่น $2']];
+  if (/NEW QUEST/.test(rx.source)) return [[rx.source, 'เควสต์ใหม่: $1']];
+  throw new Error('no plain form for ' + rx.source);
+});
+console.log(JSON.stringify({
+  cards: Object.fromEntries(Object.entries(CARDS).filter(([, c]) => c.text).map(([k, c]) => [k, th(c)])),
+  powers: Object.fromEntries(Object.entries(HEROES).flatMap(([k, h]) => ['power', 'phase2Power', 'domainPower'].filter((p) => h[p] && h[p].text).map((p) => [`${k}.${p}`, th(h[p])]))),
+  jobs: Object.fromEntries(Object.entries(buildJobCards(HEROES, QUESTS)).filter(([, c]) => c.text).map(([k, c]) => [k, th(c)])),
+  quests: Object.fromEntries(Object.entries(QUESTS).map(([k, q]) => [k, cut(q.descTH || thCardText(q.desc || ''))])),
+  bosses: Object.fromEntries(Object.entries(HEROES).filter(([, h]) => h.p2DescTH).map(([k, h]) => [k, cut(h.p2DescTH)])),
+  terms: TERMS, tribes: TRIBE_TH, log, logEnd: LOG_END.map(([rx, to]) => [rx.source, to]),
+}));

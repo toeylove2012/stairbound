@@ -378,7 +378,7 @@
     "cost": 1,
     "questId": "q_trial_of_the_assassin",
     "artKey": "art_trial_of_the_assassin",
-    "text": "<b>Job Quest:</b> Hit Hero or kill minions 2 times.<br><b>Reward:</b> Evolve to <b>Assassin</b>.",
+    "text": "<b>Job Quest:</b> Hit enemy Hero or kill minions 2 times.<br><b>Reward:</b> Evolve to <b>Assassin</b>.",
     "art": {
       "icon": "quest",
       "c1": "#c098ff",
@@ -404,7 +404,7 @@
     "cost": 1,
     "questId": "q_trial_of_the_hunter",
     "artKey": "art_trial_of_the_hunter",
-    "text": "<b>Job Quest:</b> Cast Spells or attack 4 times.<br><b>Reward:</b> Evolve to <b>Hunter</b>.",
+    "text": "<b>Job Quest:</b> Cast Spells or attack 6 times.<br><b>Reward:</b> Evolve to <b>Hunter</b>.",
     "art": {
       "icon": "quest",
       "c1": "#9be88a",
@@ -431,7 +431,7 @@
     "cost": 1,
     "questId": "q_trial_of_the_priest",
     "artKey": "art_trial_of_the_priest",
-    "text": "<b>Job Quest:</b> Heal or Buff 3 times.<br><b>Reward:</b> Evolve to <b>Priest</b>.",
+    "text": "<b>Job Quest:</b> Heal or Buff friendly targets 3 times.<br><b>Reward:</b> Evolve to <b>Priest</b>.",
     "art": {
       "icon": "quest",
       "c1": "#fff2a8",
@@ -496,7 +496,7 @@
     "cost": 1,
     "questId": "q_book_of_sun_and_moon",
     "artKey": "art_book_of_sun_and_moon",
-    "text": "<b>Job Quest:</b> Attack with minions 4 times.<br><b>Reward:</b> Evolve to <b>Sunfist</b>.",
+    "text": "<b>Job Quest:</b> Attack with minions 6 times.<br><b>Reward:</b> Evolve to <b>Sunfist</b>.",
     "art": {
       "icon": "quest",
       "c1": "#ffd26a",
@@ -973,7 +973,7 @@
       "silenceFallback": true
     },
     "text": "Steal enemy Weapon. None? Deal 4 Shadow dmg and <b>Silence</b> a random enemy minion.",
-    "textTH": "ขโมยอาวุธศัตรู ถ้าไม่มี ทำดาเมจ 4 และ<b>ใบ้</b>มินเนี่ยนศัตรูแบบสุ่ม 1 ตัว",
+    "textTH": "ขโมยอาวุธศัตรู ถ้าไม่มี ทำดาเมจมืด 4 และ<b>ใบ้</b>มินเนี่ยนศัตรูแบบสุ่ม 1 ตัว",
     "art": {
       "icon": "dagger",
       "c1": "#e698ff",
@@ -2117,7 +2117,7 @@
       "kind": "steal",
       "n": 1
     },
-    "text": "<b>Arrival:</b> <b>Steal</b> a copy of a card from enemy deck.",
+    "text": "<b>Arrival:</b> <b>Steal</b> a copy of a card from the enemy deck.",
     "cardClass": "thief",
     "art": {
       "icon": "scroll",
@@ -2359,7 +2359,7 @@
       "amount": 2,
       "freeze": true
     },
-    "text": "<b>Trap:</b> Deal 2 dmg to enemy minion &amp; <b>Freeze</b> it.",
+    "text": "<b>Trap:</b> Deal 2 dmg to an enemy minion &amp; <b>Freeze</b> it.",
     "cardClass": "archer",
     "art": {
       "icon": "bramble",
@@ -2632,7 +2632,7 @@
     },
     "cost": 3,
     "artKey": "art_buried_charge",
-    "text": "<b>Secret Trap:</b> When enemy plays a minion, deal <b>4 dmg</b> to it.",
+    "text": "<b>Secret Trap:</b> When the enemy plays a minion, deal <b>4 dmg</b> to it.",
     "cardClass": "archer",
     "art": {
       "icon": "nova",
@@ -4106,7 +4106,7 @@
       "amount": 2,
       "addCard": "tok_red_throwing_knife"
     },
-    "text": "<b>Ninjutsu:</b> 2 AoE dmg &amp; add a 0-cost Kunai.",
+    "text": "<b>Ninjutsu:</b> 2 AoE dmg &amp; add a 0-cost Red Throwing Knife.",
     "cardClass": "ninja",
     "art": {
       "icon": "flame",
@@ -4403,7 +4403,7 @@
     },
     "cost": 2,
     "artKey": "art_mine_trap",
-    "text": "<b>Secret Trap:</b> When enemy plays a minion, deal <b>2 dmg</b> to it. Summon a 1/1 Mine Bomb.",
+    "text": "<b>Secret Trap:</b> When the enemy plays a minion, deal <b>2 dmg</b> to it. Summon a 1/1 Mine Bomb.",
     "cardClass": "gunslinger",
     "art": {
       "icon": "seed",
@@ -4833,7 +4833,7 @@
       "kind": "addCard",
       "card": "tok_red_throwing_knife"
     },
-    "text": "<b>Arrival:</b> Add 0-cost Kunai.",
+    "text": "<b>Arrival:</b> Add a 0-cost Red Throwing Knife.",
     "art": {
       "icon": "shuriken",
       "c1": "#a4c8ff",
@@ -5226,7 +5226,7 @@
         "textTH": "ได้รับ<b>ตีเบิ้ล</b>"
       },
       {
-        "name": "Final Judgement",
+        "name": "Final Judgment",
         "icon": "judgement",
         "last": true,
         "film": "samurai",
@@ -6150,7 +6150,7 @@
     "rarity": "epic",
     "cardClass": "clockwright",
     "text": "Revive your last 2 different dead minions (no <b>Last Breath</b>). <b>Memory (2)</b>: <b>Rush</b>.",
-    "textTH": "ชุบ 2 มินเนี่ยนต่างชนิดที่ตายล่าสุด (ไม่มี<b>เสียงสุดท้าย</b>) <b>ความทรงจำ (2)</b>: ได้<b>จู่โจม</b>",
+    "textTH": "ชุบมินเนี่ยนต่างชนิดที่ตายล่าสุด 2 ตัว (ไม่มี<b>เสียงสุดท้าย</b>) <b>ความทรงจำ (2)</b>: ได้<b>จู่โจม</b>",
     "art": {
       "icon": "clock",
       "c1": "#c0d0ff",
@@ -6446,7 +6446,7 @@
     "rarity": "common",
     "cardClass": "glasswright",
     "text": "Gain 4 Armor, <b>Tempered Glass</b> and 1 <b>Lens</b>.",
-    "textTH": "รับเกราะ 4 <b>กระจกนิรภัย</b> และ <b>เลนส์</b> 1",
+    "textTH": "รับเกราะ 4 <b>กระจกนิรภัย</b> และ<b>เลนส์</b> 1",
     "art": {
       "icon": "sunshield",
       "c1": "#9ff4ff",
@@ -6467,7 +6467,7 @@
     "rarity": "rare",
     "cardClass": "glasswright",
     "text": "Deal 2 damage to an enemy. <b>Combo</b>, or if you attacked this turn: Deal 4 and gain 1 <b>Lens</b>.",
-    "textTH": "ดาเมจ 2 ใส่ศัตรู <b>คอมโบ</b> หรือโจมตีไปแล้วเทิร์นนี้: ดาเมจ 4 แทน และรับ <b>เลนส์</b> 1",
+    "textTH": "ดาเมจ 2 ใส่ศัตรู <b>คอมโบ</b> หรือโจมตีไปแล้วเทิร์นนี้: ดาเมจ 4 แทน และรับ<b>เลนส์</b> 1",
     "art": {
       "icon": "bolt",
       "c1": "#ff5a5a",
@@ -6560,7 +6560,7 @@
     "rarity": "common",
     "cardClass": "glasswright",
     "text": "Restore 6 Health to your Hero and unfreeze it. Spend 1 <b>Lens</b>: Draw a card.",
-    "textTH": "ฟื้นฟูฮีโร่เรา 6 และล้างแช่แข็ง ใช้ <b>เลนส์</b> 1: จั่วการ์ด 1 ใบ",
+    "textTH": "ฟื้นฟูฮีโร่เรา 6 และล้างแช่แข็ง ใช้<b>เลนส์</b> 1: จั่วการ์ด 1 ใบ",
     "art": {
       "icon": "heal",
       "c1": "#ffe9a0",
@@ -6703,7 +6703,7 @@
     "rarity": "legend",
     "cardClass": "glasswright",
     "text": "<b>Arrival:</b> Copy a random spell of the enemy's class. It costs (2) less.",
-    "textTH": "<b>ลงสนาม:</b> ก๊อปปี้เวทสุ่มจากคลาสของศัตรู 1 ใบ ลดค่ามานา (2)",
+    "textTH": "<b>ลงสนาม:</b> คัดลอกเวทสุ่มจากอาชีพศัตรู 1 ใบ ลดค่ามานา (2)",
     "art": {
       "icon": "blade",
       "c1": "#c0f4ff",
@@ -6776,7 +6776,7 @@
     "rarity": "legend",
     "cardClass": "glasswright",
     "text": "<b>Spectacle</b> 10: Enemy cards cost (1) more. <b>Freeze</b> their minions. +3 <b>Lenses</b>. Draw 2.",
-    "textTH": "<b>มหกรรม</b> 10: การ์ดศัตรูแพงขึ้น (1) <b>แช่แข็ง</b>มินเนี่ยนศัตรูทั้งหมด ได้ <b>เลนส์</b> 3 จั่ว 2 ใบ",
+    "textTH": "<b>มหกรรม</b> 10: การ์ดศัตรูแพงขึ้น (1) <b>แช่แข็ง</b>มินเนี่ยนศัตรูทั้งหมด ได้<b>เลนส์</b> 3 จั่ว 2 ใบ",
     "art": {
       "icon": "nova",
       "c1": "#c8f0ff",
@@ -6934,7 +6934,7 @@
     "rarity": "rare",
     "cardClass": "infernal_chef",
     "text": "Deal 3 damage to an enemy minion and <b>Bleed 1</b>. If it is damaged, deal 6 instead. Marks Slice.",
-    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูและ <b>เลือดออก 1</b> ถ้าบาดเจ็บอยู่ ดาเมจ 6 แทน (บันทึก Slice)",
+    "textTH": "ดาเมจ 3 ใส่มินเนี่ยนศัตรูและ<b>เลือดออก 1</b> ถ้าบาดเจ็บอยู่ ดาเมจ 6 แทน (บันทึก Slice)",
     "art": {
       "icon": "blade",
       "c1": "#ff9a90",
@@ -7398,7 +7398,7 @@
     "rarity": "common",
     "cardClass": "grave_conductor",
     "text": "Draw a card. Gain 1 <b>Echo</b>. Your 2nd Daily Rehearsal also restores 4 Health.",
-    "textTH": "จั่ว 1 ใบ รับ<b>เสียงสะท้อน</b> 1 ใบที่ 2 ที่ใช้ในแมตช์ ฟื้นฟูฮีโร่ 4 ด้วย",
+    "textTH": "จั่ว 1 ใบ รับ<b>เสียงสะท้อน</b> 1 ถ้าใช้ใบนี้เป็นครั้งที่ 2 ฟื้นฟูฮีโร่ 4 ด้วย",
     "art": {
       "icon": "scroll",
       "c1": "#38bdf8",
@@ -7462,7 +7462,7 @@
     "rarity": "common",
     "cardClass": "grave_conductor",
     "text": "Summon two 1/1 Bone Fiddlers with <b>Rush</b>. If an enemy minion died this turn: 2/2 Grave Cellists.",
-    "textTH": "อัญเชิญโครงกระดูกสีไวโอลิน 1/1 <b>จู่โจม</b> 2 ตัว ถ้ามินเนี่ยนศัตรูตายเทิร์นนี้ ได้นักเชลโล 2/2 แทน",
+    "textTH": "อัญเชิญโครงกระดูกสีไวโอลิน 1/1 <b>จู่โจม</b> 2 ตัว ถ้ามินเนี่ยนศัตรูตายเทิร์นนี้ ได้นักเชลโลสุสาน 2/2 แทน",
     "art": {
       "icon": "blade",
       "c1": "#a855f7",
@@ -7859,7 +7859,7 @@
     "rarity": "legend",
     "cardClass": "grave_conductor",
     "text": "Resurrect your 2 costliest minions. Your minions gain <b>Rush</b>. Deal 2 damage to all enemies.",
-    "textTH": "ชุบมินเนี่ยนเราที่แพงสุด 2 ตัว ทุกตัวได้<b>จู่โจม</b> ดาเมจ 2 ใส่ศัตรูทั้งหมด",
+    "textTH": "ชุบมินเนี่ยนเราที่แพงสุด 2 ตัว มินเนี่ยนเราทุกตัวได้<b>จู่โจม</b> ดาเมจ 2 ใส่ศัตรูทั้งหมด",
     "art": {
       "icon": "crown",
       "c1": "#a855f7",
@@ -8258,7 +8258,7 @@
     "tribe": "Demi-Human",
     "artKey": "art_molten_thread",
     "text": "<b>Arrival:</b> Deal 3 damage to the enemy Hero, or 1 to a minion and <b>Bleed 2</b>.",
-    "textTH": "<b>ลงสนาม:</b> ดาเมจ 3 ใส่ฮีโร่ศัตรู หรือดาเมจ 1 ใส่มินเนี่ยนและ <b>เลือดออก 2</b>",
+    "textTH": "<b>ลงสนาม:</b> ดาเมจ 3 ใส่ฮีโร่ศัตรู หรือดาเมจ 1 ใส่มินเนี่ยนและ<b>เลือดออก 2</b>",
     "battlecry": {
       "kind": "damage",
       "amount": 1,

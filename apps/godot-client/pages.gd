@@ -22,7 +22,7 @@ func sign_(ic: String, r: Rect2, t: String, f: Callable, fs := 26) -> Button: # 
 func picture(k: String, r: Rect2, p: Node = box, cover := true) -> TextureRect:
 	var t := TextureRect.new(); t.texture = A.pic(k) if not k.begins_with("res://") else load(k); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.position = r.position; t.size = r.size; t.clip_contents = cover; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(t); return t
 func text(at: Vector2, fs: int, t: String, c := A.GOLD, w := 600.0, p: Node = box) -> Label: return A.label(p, at, fs, t, c, w)
-func lines(r: Rect2, fs: int, t: String, c := Color("f3e6cd"), p: Node = box) -> Label: var l := A.label(p, Vector2.ZERO, fs, "", c, r.size.x); l.add_theme_constant_override("outline_size", 5); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.text = t; l.position = r.position; l.size = r.size; l.vertical_alignment = VERTICAL_ALIGNMENT_TOP; return l
+func lines(r: Rect2, fs: int, t: String, c := Color("f3e6cd"), p: Node = box) -> Label: var l := A.label(p, Vector2.ZERO, fs, "", c, r.size.x); l.add_theme_constant_override("outline_size", 5); l.text = A.wrap(t, r.size.x - 6, fs); l.position = r.position; l.size = r.size; l.vertical_alignment = VERTICAL_ALIGNMENT_TOP; return l
 # touch: a short press and a long one (right mouse button = long)
 func touch(r: Rect2, tap: Callable, hold := Callable(), p: Node = box) -> Button:
 	var b := Button.new(); b.flat = true; b.focus_mode = Control.FOCUS_NONE; b.position = r.position; b.size = r.size; b.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT; b.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(b)
@@ -62,7 +62,7 @@ func library(d := {}) -> void:
 	if d: tab = d.classId if not tab in [d.classId, "neutral"] else tab
 	elif tab == "": tab = "swordsman"
 	var ks: Array = [d.classId, "neutral"] if d else Save.classes() + ["neutral"]; var all := shelf(); var pages := maxi(1, ceili(all.size() / 10.0)); leaf = clampi(leaf, 0, pages - 1); var ids := all.slice(leaf * 10, leaf * 10 + 10)
-	await want(["ui/room_library"] + (Save.classes() as Array).map(func(k): return A.face(k)), ids); room("ui/room_library", 0.7); head(A.L("Library", "ห้องสมุด"), func(): (library if edit else main._menu).call())
+	await want(["ui/room_library"] + (Save.classes() as Array).map(func(k): return A.face(k)), ids); room("ui/room_library", 0.7); head(A.L("Library", "การ์ดและเด็ค"), func(): (library if edit else main._menu).call())
 	for i in ks.size(): # whose cards
 		var k: String = ks[i]; var r := Rect2(30 + i * 77, 84, 72, 72); var on := k == tab; plate(r, Color("2a1c12") if on else INKY)
 		picture("res://art/kit/%s.webp" % ("icon_stair" if k == "neutral" else "emblem_" + k), r.grow(-3), box, false)
@@ -70,13 +70,13 @@ func library(d := {}) -> void:
 	for i in ids.size():
 		var id: String = ids[i]; var at := Vector2(136 + (i % 5) * 229, 332 + (i / 5) * 334); var c := face(id, at, 196); var n := Save.owned(id)
 		if n == 0: c.modulate = Color(0.5, 0.5, 0.62)
-		var used := int(edit.cards.get(id, 0)) if edit else 0; plate(Rect2(at.x - 44, at.y + 140, 88, 32)); text(at + Vector2(0, 156), 19, "%d / %d" % [used, n] if edit else "x%d" % n, A.GOLD if n else RED, 86)
+		var used := int(edit.cards.get(id, 0)) if edit else 0; plate(Rect2(at.x - 44, at.y + 140, 88, 32)); text(at + Vector2(0, 156), 21, "%d / %d" % [used, n] if edit else "x%d" % n, A.GOLD if n else RED, 86)
 		if Save.s.newCards.has(id): text(at + Vector2(60, -150), 20, A.L("NEW", "ใหม่"), Color("8dff7a"), 90)
 		touch(Rect2(at - Vector2(100, 160), Vector2(200, 324)), _into.bind(id, c) if edit else press.bind(id), press.bind(id))
 	if ids.is_empty(): text(Vector2(594, 480), 28, A.L("Nothing on this shelf", "ชั้นนี้ว่าง"))
 	btn(Rect2(30, 836, 96, 56), "<", func(): _turn(-1, pages), 30); btn(Rect2(1062, 836, 96, 56), ">", func(): _turn(1, pages), 30); text(Vector2(200, 864), 21, "%d / %d" % [leaf + 1, pages], A.GOLD, 100)
 	for i in 9: # what it costs
-		var v := i - 1; var b := btn(Rect2(270 + i * 84, 838, 76, 52), A.L("All", "ทั้งหมด") if v < 0 else "7+" if v == 7 else str(v), func(): mana_ = v; leaf = 0; library(edit), 16 if v < 0 else 24); b.modulate = Color.WHITE if v == mana_ else Color(0.62, 0.6, 0.66)
+		var v := i - 1; var b := btn(Rect2(270 + i * 84, 838, 76, 52), A.L("All", "ทั้งหมด") if v < 0 else "7+" if v == 7 else str(v), func(): mana_ = v; leaf = 0; library(edit), 19 if v < 0 else 24); b.modulate = Color.WHITE if v == mana_ else Color(0.62, 0.6, 0.66)
 	if edit: _bench()
 	else: _booklets()
 func _turn(n: int, pages: int) -> void:
@@ -89,7 +89,7 @@ func _booklets() -> void:
 func _scroll(r: Rect2) -> ScrollContainer: var sc := ScrollContainer.new(); sc.position = r.position; sc.size = r.size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; box.add_child(sc); return sc
 func booklet(p: Node, d: Dictionary, w: float, f: Callable, on := false) -> Control: # a deck as a small bound book
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 74); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var ok := Save.playable(d); plate(Rect2(0, 0, w, 74), Color("4a2c10") if on else Color("22160f"), c); picture(A.face(d.classId), Rect2(6, 6, 62, 62), c)
-	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 21, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 16, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d)), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 21, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 19, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d)), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	touch(Rect2(0, 0, w, 74), func(): A.sound("card_brush", 0.7); f.call(), Callable(), c); return c
 func new_deck() -> void:
 	if Save.s.deckList.size() >= Save.MAX_DECKS: say(A.L("No room for another deck", "ที่เก็บเด็คเต็มแล้ว"), RED); return
@@ -112,11 +112,11 @@ func _bench() -> void:
 	plate(Rect2(1186, 84, 394, 806)); var n := Save.count(edit); picture(A.face(edit.classId), Rect2(1198, 94, 70, 70)); var nm := LineEdit.new(); nm.text = str(edit.name); nm.max_length = 24; nm.position = Vector2(1278, 96); nm.size = Vector2(290, 40); nm.add_theme_font_override("font", A.title); nm.add_theme_font_size_override("font_size", 21); box.add_child(nm); nm.text_changed.connect(func(t): edit["name"] = t if t.strip_edges() else name_of(edit.classId); _keep())
 	text(Vector2(1423, 152), 22, "%d / 30" % n, Color("8dff7a") if n == 30 else RED, 290); var curve := []; curve.resize(8); curve.fill(0)
 	for id in edit.cards: curve[mini(7, int(A.data.cards[id].get("cost", 0)))] += int(edit.cards[id])
-	for i in 8: var h: float = 46.0 * curve[i] / maxf(1.0, curve.max()); var b := ColorRect.new(); b.color = Color("5aa7ff"); b.position = Vector2(1208 + i * 45, 222 - h); b.size = Vector2(36, h); b.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(b); text(Vector2(1226 + i * 45, 236), 15, "7+" if i == 7 else str(i), A.GOLD, 40)
+	for i in 8: var h: float = 46.0 * curve[i] / maxf(1.0, curve.max()); var b := ColorRect.new(); b.color = Color("5aa7ff"); b.position = Vector2(1208 + i * 45, 222 - h); b.size = Vector2(36, h); b.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(b); text(Vector2(1226 + i * 45, 238), 18, "7+" if i == 7 else str(i), A.GOLD, 40)
 	var sc := _scroll(Rect2(1196, 252, 376, 548)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 3); sc.add_child(v); var ids: Array = edit.cards.keys(); ids.sort_custom(func(a, b): return [int(A.data.cards[a].get("cost", 0)), str(A.data.cards[a].name)] < [int(A.data.cards[b].get("cost", 0)), str(A.data.cards[b].name)])
 	for id in ids:
-		var r := Control.new(); r.custom_minimum_size = Vector2(372, 38); r.mouse_filter = Control.MOUSE_FILTER_PASS; v.add_child(r); plate(Rect2(0, 0, 372, 38), Color("22160f"), r); A.label(r, Vector2(22, 19), 20, str(int(A.data.cards[id].get("cost", 0))), Color("8fd0ff"), 40); var l := A.label(r, Vector2(190, 19), 18, str(A.data.cards[id].name).replace("&amp;", "&"), CardFace.GEMS.get(Save.rarity(id), Color.WHITE), 292); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.clip_text = true
-		A.label(r, Vector2(350, 19), 18, "x%d" % edit.cards[id], A.GOLD, 40); touch(Rect2(0, 0, 372, 38), _out.bind(id), press.bind(id), r)
+		var r := Control.new(); r.custom_minimum_size = Vector2(372, 38); r.mouse_filter = Control.MOUSE_FILTER_PASS; v.add_child(r); plate(Rect2(0, 0, 372, 38), Color("22160f"), r); A.label(r, Vector2(22, 19), 22, str(int(A.data.cards[id].get("cost", 0))), Color("8fd0ff"), 40); var l := A.label(r, Vector2(190, 19), 21, str(A.data.cards[id].name).replace("&amp;", "&"), CardFace.GEMS.get(Save.rarity(id), Color.WHITE), 292); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.clip_text = true
+		A.label(r, Vector2(350, 19), 20, "x%d" % edit.cards[id], A.GOLD, 40); touch(Rect2(0, 0, 372, 38), _out.bind(id), press.bind(id), r)
 	btn(Rect2(1196, 812, 120, 66), A.L("Delete", "ลบ"), func(): _ask(A.L("Delete this deck?", "ลบเด็คนี้?"), func(): Save.drop_deck(edit.id); library()), 20); btn(Rect2(1322, 812, 118, 66), A.L("Fill up", "เติมให้"), func(): Save.fill(edit); _keep(); A.sound("card_riffle", 0.8); library(edit), 20).disabled = n >= 30; btn(Rect2(1446, 812, 124, 66), A.L("Done", "เสร็จ"), func(): A.sound("seal_stamp", 0.8); library(), 22)
 func _out(id: String) -> void:
 	edit.cards[id] -= 1
@@ -130,7 +130,7 @@ func press(id: String) -> void:
 	await want(["ui/room_forge"], [id]); Save.s.newCards.erase(id); room("ui/room_forge", 0.8); var d: Dictionary = A.data.cards[id]; var n := Save.owned(id); head(A.L("The press", "แท่นพิมพ์"), func(): library(edit))
 	var c := face(id, Vector2(800, 450), 440); c.modulate = Color.WHITE if n else Color(0.5, 0.5, 0.66); var e = Save.s.collection.get(id); var info := "%s · %s\n%s" % [name_of(str(d.get("cardClass", "neutral"))), {"common": A.L("Common", "ธรรมดา"), "rare": A.L("Rare", "หายาก"), "epic": A.L("Epic", "มหากาพย์"), "legend": A.L("Legendary", "ตำนาน")}[Save.rarity(id)], A.L("You own %d of %d", "มี %d จาก %d ใบ") % [n, Save.cap(id)]]
 	if e and e.golden: info += "\n" + A.L("%d golden", "ใบทอง %d ใบ") % e.golden
-	plate(Rect2(1100, 130, 440, 130)); lines(Rect2(1114, 142, 412, 116), 22, info); plate(Rect2(60, 130, 440, 130)); lines(Rect2(74, 142, 412, 116), 20, A.L("Ink made from cards you no longer need. Cards of the ready-made decks are never ground.", "หมึกได้จากการบดการ์ดที่ไม่ใช้ การ์ดในเด็คสำเร็จรูปบดไม่ได้"))
+	plate(Rect2(1100, 130, 440, 130)); lines(Rect2(1114, 142, 412, 116), 24, info); plate(Rect2(60, 130, 440, 130)); lines(Rect2(80, 142, 400, 116), 21, A.L("Dust comes from cards you no longer need. Cards of the ready-made decks are never ground.", "ผงได้จากการบดการ์ดที่ไม่ใช้ การ์ดในเด็คสำเร็จรูปบดไม่ได้"))
 	var g := btn(Rect2(90, 640, 380, 110), A.L("GRIND  +%d", "บดเป็นผง  +%d") % (Save.worth(id) if n else 0), _grind.bind(id, c), 30); g.disabled = not Save.can_grind(id)
 	var m := lead(btn(Rect2(1130, 640, 380, 110), A.L("PRESS  -%d", "พิมพ์การ์ด  -%d") % Save.price(id), _make.bind(id, c), 30)); m.disabled = not Save.can_make(id)
 	var why := A.L("Only a boss drops this card", "ใบนี้ได้จากบอสเท่านั้น") if d.get("overlordDrop") else A.L("You own all copies", "มีครบแล้ว") if n >= Save.cap(id) else A.L("Not enough dust", "ผงไม่พอ") if m.disabled else ""
@@ -157,7 +157,7 @@ func stall() -> void:
 		var b := btn(Rect2(x - 135, 742, 270, 84), "%s · %d" % [A.L("%d pack", "%d ซอง") % n if n == 1 else A.L("%d packs", "%d ซอง") % n, cost * n], _buy.bind(n), 25); b.disabled = Save.s.gold < cost * n
 	var o := lead(btn(Rect2(1190, 734, 380, 110), A.L("OPEN A PACK (%d)", "เปิดซอง (%d)") % Save.s.packs, parcel, 30)); o.disabled = Save.s.packs < 1
 	plate(Rect2(1080, 90, 490, 200)); text(Vector2(1325, 118), 23, A.L("Today's errands", "ภารกิจวันนี้"))
-	for i in Save.s.quests.size(): var q: Dictionary = Save.s.quests[i]; var l := text(Vector2(1325, 160 + i * 42), 17, "%s  %d/%d  +%d" % [Save.quest_name(q), q.prog, q.goal, q.reward], Color("8dff7a") if q.done else Color("f3e6cd"), 460); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for i in Save.s.quests.size(): var q: Dictionary = Save.s.quests[i]; var l := text(Vector2(1325, 162 + i * 42), 22, "%s  %d/%d  +%d" % [Save.quest_name(q), q.prog, q.goal, q.reward], Color("8dff7a") if q.done else Color("f3e6cd"), 460); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 func _buy(n: int) -> void:
 	for i in n: Save.buy_pack()
 	A.sound("coin_ring", 1.0); stall()
@@ -203,7 +203,7 @@ func play(to := "") -> void:
 			var k: String = "" if i == 0 else ks[i - 1]; var r := Rect2(650 + (i % 8) * 116, 412 + (i / 8) * 150, 108, 140); var on: bool = k == main.foe or (k == "" and not main.foe in ks); plate(r, Color("4a2c10") if on else INKY)
 			if k: picture(A.face(k), Rect2(r.position + Vector2(6, 6), Vector2(96, 96)))
 			else: text(r.position + Vector2(54, 54), 60, "?", A.GOLD, 90)
-			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); text(r.position + Vector2(54, 121), 13 if nm.length() > 11 else 15, nm, Color.WHITE, 108); touch(r, func(): A.sound("click", 0.6); main.foe = k; play(goal))
+			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); var two := " " in nm; var nl := text(r.position + Vector2(54, 121), 16 if two else 18, nm.replace(" ", "\n"), Color.WHITE, 108); nl.add_theme_constant_override("line_spacing", -7); touch(r, func(): A.sound("click", 0.6); main.foe = k; play(goal))
 	else: var b: String = Save.next_floor() if to == "climb" else to; await A.want([A.face(b)]); picture(A.face(b), Rect2(960, 390, 300, 300)); text(Vector2(1110, 366), 28, "%s · %s" % [A.data.heroes[b].etFloorLabel, A.data.heroes[b].name], A.GOLD, 800)
 	lead(btn(Rect2(1180, 752, 390, 120), A.L("TO THE TABLE", "เริ่มเล่น") if to != "climb" or Save.climb().state == "active" else A.L("START CLIMBING", "เริ่มไต่บันได"), _sit, 34)).disabled = not ok
 	if not ok: text(Vector2(860, 812), 24, A.L("This deck is not complete", "เด็คนี้ยังไม่ครบ"), RED, 560)
@@ -212,7 +212,7 @@ func backs() -> void:
 	for i in Save.BACKS.size():
 		var k: String = Save.BACKS[i]; var ok := Save.back_open(k); var r := Rect2(180 + (i % 4) * 320 + (160 if i > 3 else 0), 90 + (i / 4) * 396, 262, 350); var p := picture(Save.back_pic(k), r, box, false); p.modulate = Color.WHITE if ok else Color(0.32, 0.32, 0.4)
 		if k == Save.back(): p.scale = Vector2.ONE * 1.04; p.position -= r.size * 0.02; text(Vector2(r.get_center().x, r.end.y + 12), 23, A.L("In use", "ใช้อยู่"), Color("8dff7a"), 260)
-		if not ok: picture("res://art/kit/icon_key.webp", Rect2(r.get_center() - Vector2(45, 80), Vector2(90, 90)), box, false); text(r.get_center() + Vector2(0, 50), 21, Save.back_how(k), A.GOLD, 256).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if not ok: picture("res://art/kit/icon_key.webp", Rect2(r.get_center() - Vector2(45, 80), Vector2(90, 90)), box, false); text(r.get_center() + Vector2(0, 50), 21, A.wrap(Save.back_how(k), 240, 21), A.GOLD, 256)
 		else: touch(r, func(): A.sound("card_slide", 0.8); Save.s["back"] = k; Save.write(); backs())
 func _sit() -> void:
 	var d := Save.deck(); var foe: String = main.foe
@@ -232,10 +232,10 @@ func stair() -> void:
 	var sc := _scroll(Rect2(60, 84, 770, 806)); var v := Control.new(); v.custom_minimum_size = Vector2(740, o.size() * 112 + 40); v.mouse_filter = Control.MOUSE_FILTER_PASS; sc.add_child(v)
 	for i in o.size(): # from the bottom up, left and right in turn, like steps
 		var k: String = o[i]; var h: Dictionary = A.data.heroes[k]; var y: float = v.custom_minimum_size.y - 130 - i * 112; var x := 0.0 if i % 2 == 0 else 270.0; var on := k == floor_; var far: bool = not (done.has(k) or on or i == 0 or done.has(o[i - 1])); var n := plate(Rect2(x, y, 484, 104), INKY, v); n.add_theme_stylebox_override("panel", A.painted("plate_stair_node_on" if on else "plate_stair_node")); n.modulate = Color(0.6, 0.6, 0.7) if far else Color.WHITE
-		picture(A.face(k), Rect2(26, 25, 53, 54), n).show_behind_parent = false; var l := A.label(n, Vector2(286, 40), 23, str(h.name).trim_prefix("Overlord "), A.GOLD, 340); l.clip_text = true; A.label(n, Vector2(286, 74), 18, str(h.etFloorLabel) + (A.L("  cleared", "  ผ่านแล้ว") if done.has(k) else ""), Color("8dff7a") if done.has(k) else Color("d9b878"), 300); touch(Rect2(x, y, 484, 104), func(): A.sound("knock", 0.6); floor_ = k; stair(), Callable(), v)
-	await get_tree().process_frame; sc.scroll_vertical = int(v.custom_minimum_size.y - 130 - o.find(floor_) * 112 - 350); var h: Dictionary = A.data.heroes[floor_]; plate(Rect2(860, 90, 700, 560)); picture(A.face(floor_), Rect2(880, 110, 250, 250)); lines(Rect2(1150, 116, 396, 250), 27, "%s\n%s\n%s" % [str(h.name).trim_prefix("Overlord "), h.etFloorLabel, A.L("Health %d", "พลังชีวิต %d") % h.get("bossHp", 30) + (A.L(" · Armor %d", " · เกราะ %d") % h.bossArmor if h.get("bossArmor") else "")], A.GOLD)
-	lines(Rect2(884, 380, 652, 130), 21, A.L("At half Health: ", "เมื่อเลือดเหลือครึ่ง: ") + "%s. %s" % [h.get("p2Name", ""), A.L(str(h.get("p2Desc", "")), str(h.get("p2DescTH", "")))]); lines(Rect2(884, 520, 652, 120), 20, {"active": A.L("Your climb goes on. Gold for every floor, until you lose.", "กำลังไต่อยู่ ได้ทองทุกชั้น จนกว่าจะแพ้"), "ready": A.L("One climb a week: floor after floor until you lose. Gold for every floor.", "ไต่ได้สัปดาห์ละครั้ง ขึ้นทีละชั้นจนกว่าจะแพ้ ได้ทองทุกชั้น"), "rest": A.L("The stair opens again in %s. Until then you can practise.", "บันไดเปิดอีกครั้งใน %s ระหว่างนี้ซ้อมได้") % left_(int(c.get("left", 0)))}[c.state], Color("ffe2a0"))
-	btn(Rect2(860, 676, 330, 110), A.L("PRACTISE", "ซ้อมกับตัวนี้"), func(): play(floor_), 28); lead(btn(Rect2(1210, 676, 350, 110), A.L("CLIMB ON", "ไต่ต่อ") if c.state == "active" else A.L("CLIMB", "ไต่บันได"), func(): play("climb"), 34)).disabled = c.state == "rest"
+		picture(A.face(k), Rect2(26, 25, 53, 54), n).show_behind_parent = false; var l := A.label(n, Vector2(286, 40), 23, str(h.name).trim_prefix("Overlord "), A.GOLD, 340); l.clip_text = true; A.label(n, Vector2(286, 75), 21, str(h.etFloorLabel) + (A.L("  cleared", "  ผ่านแล้ว") if done.has(k) else ""), Color("8dff7a") if done.has(k) else Color("d9b878"), 300); touch(Rect2(x, y, 484, 104), func(): A.sound("knock", 0.6); floor_ = k; stair(), Callable(), v)
+	await get_tree().process_frame; sc.scroll_vertical = int(v.custom_minimum_size.y - 130 - o.find(floor_) * 112 - 350); var h: Dictionary = A.data.heroes[floor_]; plate(Rect2(860, 90, 700, 560)); picture(A.face(floor_), Rect2(880, 110, 250, 250)); lines(Rect2(1150, 116, 396, 250), 27, "%s\n%s\n%s" % [str(h.name).trim_prefix("Overlord "), h.etFloorLabel, A.L("Health %d", "เลือด %d") % h.get("bossHp", 30) + (A.L(" · Armor %d", " · เกราะ %d") % h.bossArmor if h.get("bossArmor") else "")], A.GOLD)
+	lines(Rect2(884, 380, 652, 130), 24, A.L("At half Health: ", "เมื่อเลือดเหลือครึ่ง: ") + "%s. %s" % [h.get("p2Name", ""), A.L(str(h.get("p2Desc", "")), str(h.get("p2DescTH", "")))]); lines(Rect2(884, 524, 652, 120), 23, {"active": A.L("Your climb goes on. Gold for every floor, until you lose.", "กำลังไต่อยู่ ได้ทองทุกชั้น จนกว่าจะแพ้"), "ready": A.L("One climb a week: floor after floor until you lose. Gold for every floor.", "ไต่ได้สัปดาห์ละครั้ง ขึ้นทีละชั้นจนกว่าจะแพ้ ได้ทองทุกชั้น"), "rest": A.L("The stair opens again in %s. Until then you can practice.", "บันไดเปิดอีกครั้งใน %s ระหว่างนี้ซ้อมได้") % left_(int(c.get("left", 0)))}[c.state], Color("ffe2a0"))
+	btn(Rect2(860, 676, 330, 110), A.L("PRACTICE", "ซ้อมกับตัวนี้"), func(): play(floor_), 28); lead(btn(Rect2(1210, 676, 350, 110), A.L("CLIMB ON", "ไต่ต่อ") if c.state == "active" else A.L("CLIMB", "ไต่บันได"), func(): play("climb"), 34)).disabled = c.state == "rest"
 	text(Vector2(1210, 830), 22, A.L("Cleared %d of %d", "ผ่านแล้ว %d จาก %d ชั้น") % [o.filter(func(k): return done.has(k)).size(), o.size()], A.GOLD, 600)
 func left_(ms: int) -> String: var m := ceili(ms / 60000.0); return A.L("%dd %dh", "%d วัน %d ชม.") % [m / 1440, m % 1440 / 60] if m >= 1440 else A.L("%dh %dm", "%d ชม. %d นาที") % [m / 60, m % 60]
 

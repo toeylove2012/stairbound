@@ -2,7 +2,7 @@
 import { setLangRaw, isTH, thCardText, TRIBE_TH, ELEM_LABEL_TH } from './i18n_data.js';
 import { trMsg as trMsgBase } from './i18n_data.js';
 export { isTH, thCardText, TRIBE_TH, ELEM_LABEL_TH };
-const LOGR = [
+export const LOGR = [
   [/^↳ Bleed: /, '↳ เลือดออก: '], [/^↳ /, '↳ '],
   [/^The duel begins! (.+) vs (.+)\.$/, 'การดวลเริ่มต้น! $1 พบ $2'], [/^Your turn · Turn (\d+)$/, 'ตาของคุณ · เทิร์น $1'], [/^(.+)'s turn$/, 'เทิร์นของ $1'],
   [/^(.+)'s hand is full — (.+) burned\.$/, 'มือของ $1 เต็ม — $2 ถูกเผาทิ้ง'], [/^(.+) arms a Secret Trap!$/, '$1 วางกับดักลับ!'],
@@ -23,14 +23,15 @@ const LOGR = [
   [/^(.+) gives (\d+) card\(s\) in hand \+(\d+)\/\+(\d+)\.$/, '$1 เพิ่ม +$3/+$4 ให้การ์ดบนมือ $2 ใบ'],
   [/^(.+) reveals (.+) in (.+)'s hand\.$/, '$1 เปิดเผย $2 บนมือของ $3'], [/^(.+) is erased from the timeline\.$/, '$1 ถูกลบออกจากเส้นเวลา'], [/^(.+) equips (.+)!$/, '$1 สวม $2!']
 ];
+// what is left of a line after its pattern: words that stand inside it
+export const LOG_END = [[/\bthe enemy hero\b/g, 'ฮีโร่ศัตรู'], [/\byour hero\b/g, 'ฮีโร่ของคุณ'], [/\ba minion\b/g, 'มินเนี่ยน'], [/\btakes (?=-|0)/g, 'โดนสวน '], [/([ (])blocked(?=[,).]|$)/g, '$1กันไว้ได้'], [/\[Armor (\d+)\]/g, '[เกราะรับ $1]']];
 // heroes: the match's hero table (a boss's second phase has its Thai text there)
 export function trMsg(txt, heroes = null) {
   if (!txt || !isTH()) return txt;
   const raw = String(txt).replace(/<[^>]+>/g, '');
   const p2 = heroes && /^⚠ .+ POWER UP!/.test(raw) && Object.values(heroes).find((h) => h.p2Desc && raw.endsWith(h.p2Desc) && raw.includes(h.name));
   if (p2) return `⚠ ${p2.p2NameTH || p2.p2Name} — ${p2.name} เข้าสู่เฟส 2! ${(p2.p2DescTH || p2.p2Desc).replace(/ ?Power Up!/i, '')}`;
-  for (const [rx, rep] of LOGR) if (rx.test(raw)) return raw.replace(rx, rep).replace(/\bthe enemy hero\b/g, 'ฮีโร่ศัตรู').replace(/\byour hero\b/g, 'ฮีโร่ของคุณ').replace(/\ba minion\b/g, 'มินเนี่ยน')
-    .replace(/\btakes (?=-|0)/g, 'โดนสวน ').replace(/([ (])blocked(?=[,).]|$)/g, '$1กันไว้ได้').replace(/\[Armor (\d+)\]/g, '[เกราะรับ $1]');
+  for (const [rx, rep] of LOGR) if (rx.test(raw)) return LOG_END.reduce((s, [r, to]) => s.replace(r, to), raw.replace(rx, rep));
   return trMsgBase(txt);
 }
 

@@ -487,7 +487,7 @@
       "power": {
         "name": "Light's Verdict",
         "cost": 2,
-        "text": "Deal 2 dmg to enemy &amp; heal Hero 2.",
+        "text": "Deal 2 dmg to an enemy &amp; heal your Hero 2.",
         "target": "enemy",
         "artKey": "pow_high_priest",
         "effect": {
@@ -801,7 +801,7 @@
       "power": {
         "name": "Shuriken Toss",
         "cost": 2,
-        "text": "Deal 1 dmg &amp; add 0-cost Kunai.",
+        "text": "Deal 1 dmg &amp; add a 0-cost Red Throwing Knife.",
         "target": "any",
         "artKey": "pow_ninja",
         "effect": {
@@ -970,7 +970,7 @@
       "power": {
         "name": "Unravel",
         "cost": 2,
-        "text": "Silence enemy minion &amp; deal 1 dmg (scales with Spell Dmg).",
+        "text": "Silence an enemy minion &amp; deal 1 dmg (scales with Spell Dmg).",
         "target": "enemy",
         "artKey": "pow_sage",
         "effect": {
@@ -1210,7 +1210,7 @@
       "power": {
         "name": "Spirit Spark",
         "cost": 2,
-        "text": "Deal 2 dmg to enemy (scales with Spell Dmg) &amp; heal Hero 1.",
+        "text": "Deal 2 dmg to an enemy (scales with Spell Dmg) &amp; heal your Hero 1.",
         "target": "enemy",
         "artKey": "pow_spiritcaller",
         "effect": {
@@ -1234,7 +1234,7 @@
       "power": {
         "name": "Quiet Harvest",
         "cost": 2,
-        "text": "Deal 3 dmg to enemy (scales with Spell Dmg) &amp; heal Hero 2.",
+        "text": "Deal 3 dmg to an enemy (scales with Spell Dmg) &amp; heal your Hero 2.",
         "target": "enemy",
         "artKey": "pow_soul_warden",
         "effect": {
@@ -1267,8 +1267,8 @@
       "etTierTH": "ชั้นเริ่มต้น",
       "p2Name": "Inferno Pounce",
       "p2NameTH": "Inferno Pounce",
-      "p2Desc": "Heals +3 HP, gains +4 Armor & buffs allies +2/+2.",
-      "p2DescTH": "ฟื้นฟู +3 HP, รับ +4 เกราะ และบัฟลูกน้อง +2/+2",
+      "p2Desc": "Heals 3, gains +4 Armor & buffs allies +2/+2",
+      "p2DescTH": "ฟื้นฟูเลือด 3, รับเกราะ +4 และบัฟลูกน้อง +2/+2",
       "p2Effect": {
         "heal": 3,
         "armor": 4,
@@ -1351,8 +1351,8 @@
       "etTierTH": "ชั้นเริ่มต้น",
       "p2Name": "Untouchable Gold",
       "p2NameTH": "Untouchable Gold",
-      "p2Desc": "Gains +5 Armor, Silences enemy minions & buffs allies +1/+2.",
-      "p2DescTH": "รับ +5 เกราะ, ใบ้มินเนี่ยนศัตรูทั้งหมด และบัฟลูกน้อง +1/+2",
+      "p2Desc": "Gains +5 Armor, Silences your minions & buffs allies +1/+2",
+      "p2DescTH": "รับเกราะ +5, ใบ้มินเนี่ยนเราทุกตัว และบัฟลูกน้อง +1/+2",
       "p2Effect": {
         "armor": 5,
         "silenceEnemies": true,
@@ -1433,8 +1433,8 @@
       "etTierTH": "ชั้นเริ่มต้น",
       "p2Name": "Queen's Tempest",
       "p2NameTH": "Queen's Tempest",
-      "p2Desc": "Heals +4 HP & deals 2 Wind AoE dmg to enemy minions.",
-      "p2DescTH": "ฟื้นฟู +4 HP และยิงสายฟ้า AoE 2 ดาเมจลมใส่มินเนี่ยนศัตรู",
+      "p2Desc": "Heals 4 & deals 2 Wind damage to your minions",
+      "p2DescTH": "ฟื้นฟูเลือด 4 และทำดาเมจลม 2 ใส่มินเนี่ยนเราทุกตัว",
       "p2Effect": {
         "heal": 4,
         "aoe": 2,
@@ -1511,8 +1511,8 @@
       "etTierTH": "ชั้นเริ่มต้น",
       "p2Name": "Empress's Wrath",
       "p2NameTH": "Empress's Wrath",
-      "p2Desc": "Gains +3 Armor, deals 2 AoE dmg & buffs allies +1/+2.",
-      "p2DescTH": "รับ +3 เกราะ, ทำดาเมจ AoE 2 และบัฟลูกน้อง +1/+2",
+      "p2Desc": "Gains +3 Armor, deals 2 damage to your minions & buffs allies +1/+2",
+      "p2DescTH": "รับเกราะ +3, ทำดาเมจ 2 ใส่มินเนี่ยนเราทุกตัว และบัฟลูกน้อง +1/+2",
       "p2Effect": {
         "armor": 3,
         "aoe": 2,
@@ -1593,8 +1593,8 @@
       "etTierTH": "ชั้นเริ่มต้น",
       "p2Name": "Tide of the Drowned",
       "p2NameTH": "Tide of the Drowned",
-      "p2Desc": "Deals 2 Water AoE dmg, gains +3 Armor & summons a 2/2 Stealth Illusion.",
-      "p2DescTH": "ยิงคลื่นน้ำ 2 ดาเมจน้ำทั้งกระดาน, รับ +3 เกราะ และเรียกลูกเรือผี 2/2",
+      "p2Desc": "Deals 2 Water damage to your minions, gains +3 Armor & summons a 2/2 Stealth Illusion",
+      "p2DescTH": "ทำดาเมจน้ำ 2 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และเรียกลูกเรือผีพรางตัว 2/2",
       "p2Effect": {
         "aoe": 2,
         "armor": 3,
@@ -1673,8 +1673,8 @@
       "etTierTH": "ชั้นกลาง",
       "p2Name": "Thousand Lanterns",
       "p2NameTH": "Thousand Lanterns",
-      "p2Desc": "Strips your Weapon, heals +3 HP, buffs allies +1/+1 & summons a 2/2 Charge Ember Fox.",
-      "p2DescTH": "ปลดอาวุธผู้เล่น, ฮีล +3 HP, บัฟลูกน้อง +1/+1 และเรียกลูกน้อง Charge 2/2",
+      "p2Desc": "Destroys your Weapon, heals 3, buffs allies +1/+1 & summons a 2/2 Charge Ember Fox",
+      "p2DescTH": "ทำลายอาวุธของเรา, ฟื้นฟูเลือด 3, บัฟลูกน้อง +1/+1 และเรียกลูกน้องพุ่งชน 2/2",
       "p2Effect": {
         "stripWeapon": true,
         "heal": 3,
@@ -1757,8 +1757,8 @@
       "etTierTH": "ชั้นกลาง",
       "p2Name": "White Silk Shroud",
       "p2NameTH": "White Silk Shroud",
-      "p2Desc": "Heals +5 HP, gains +3 Armor & buffs allies +1/+2.",
-      "p2DescTH": "ฟื้นฟู +5 HP, รับ +3 เกราะ และบัฟลูกน้อง +1/+2",
+      "p2Desc": "Heals 5, gains +3 Armor & buffs allies +1/+2",
+      "p2DescTH": "ฟื้นฟูเลือด 5, รับเกราะ +3 และบัฟลูกน้อง +1/+2",
       "p2Effect": {
         "heal": 5,
         "armor": 3,
@@ -1841,8 +1841,8 @@
       "etTierTH": "ชั้นกลาง",
       "p2Name": "General's Charge",
       "p2NameTH": "General's Charge",
-      "p2Desc": "Deals 1 Water AoE dmg, gains +3 Armor & buffs allies +1/+1.",
-      "p2DescTH": "ดาเมจน้ำ 1 ใส่มินเนี่ยนผู้เล่นทุกตัว, รับ +3 เกราะ และบัฟลูกน้อง +1/+1",
+      "p2Desc": "Deals 1 Water damage to your minions, gains +3 Armor & buffs allies +1/+1",
+      "p2DescTH": "ทำดาเมจน้ำ 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -1923,8 +1923,8 @@
       "etTierTH": "ชั้นกลาง",
       "p2Name": "Last Duel",
       "p2NameTH": "Last Duel",
-      "p2Desc": "Deals 1 Shadow AoE dmg & gains +1 Armor.",
-      "p2DescTH": "ดาเมจมืด 1 ใส่มินเนี่ยนผู้เล่นทุกตัว และรับ +1 เกราะ",
+      "p2Desc": "Deals 1 Shadow damage to your minions & gains +1 Armor",
+      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว และรับเกราะ +1",
       "p2Effect": {
         "aoe": 1,
         "armor": 1,
@@ -2000,8 +2000,8 @@
       "etTierTH": "ชั้นกลาง",
       "p2Name": "Wrath of the Wrapped",
       "p2NameTH": "Wrath of the Wrapped",
-      "p2Desc": "Freezes your minions (-1 ATK) & gains +3 Armor.",
-      "p2DescTH": "แช่แข็งมินเนี่ยนผู้เล่นทุกตัว (-1 ATK) และรับ +3 เกราะ",
+      "p2Desc": "Freezes your minions (-1 Attack) & gains +3 Armor",
+      "p2DescTH": "แช่แข็งมินเนี่ยนเราทุกตัว (พลังโจมตี -1) และรับเกราะ +3",
       "p2Effect": {
         "freezeEnemies": true,
         "armor": 3,
@@ -2079,8 +2079,8 @@
       "etTierTH": "ชั้นกลาง",
       "p2Name": "Burning Sun",
       "p2NameTH": "Burning Sun",
-      "p2Desc": "Deals 1 Fire AoE dmg & gains +3 Armor.",
-      "p2DescTH": "ดาเมจไฟ 1 ใส่มินเนี่ยนผู้เล่นทุกตัว และรับ +3 เกราะ",
+      "p2Desc": "Deals 1 Fire damage to your minions & gains +3 Armor",
+      "p2DescTH": "ทำดาเมจไฟ 1 ใส่มินเนี่ยนเราทุกตัว และรับเกราะ +3",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -2104,7 +2104,7 @@
         "ac_falling_radiance": 2
       },
       "power": {
-        "name": "Judgement of Sand",
+        "name": "Judgment of Sand",
         "cost": 2,
         "text": "Deal 1 AoE Fire dmg &amp; gain 2 Armor.",
         "target": null,
@@ -2157,8 +2157,8 @@
       "etTierTH": "ชั้นสูง",
       "p2Name": "Winter of Scales",
       "p2NameTH": "Winter of Scales",
-      "p2Desc": "Freezes your minions (-1 ATK), deals 1 Water AoE dmg & gains +3 Armor.",
-      "p2DescTH": "แช่แข็งมินเนี่ยนผู้เล่นทุกตัว (-1 ATK), ดาเมจน้ำ 1 ใส่มินเนี่ยนผู้เล่นทุกตัว และรับ +3 เกราะ",
+      "p2Desc": "Freezes your minions (-1 Attack), deals 1 Water damage to your minions & gains +3 Armor",
+      "p2DescTH": "แช่แข็งมินเนี่ยนเราทุกตัว (พลังโจมตี -1), ทำดาเมจน้ำ 1 ใส่มินเนี่ยนเราทุกตัว และรับเกราะ +3",
       "p2Effect": {
         "freezeEnemies": true,
         "aoe": 1,
@@ -2236,8 +2236,8 @@
       "etTierTH": "ชั้นสูง",
       "p2Name": "Crimson Double",
       "p2NameTH": "Crimson Double",
-      "p2Desc": "Deals 1 Shadow AoE dmg, gains +3 Armor & buffs allies +1/+1.",
-      "p2DescTH": "ดาเมจมืด 1 ใส่มินเนี่ยนผู้เล่นทุกตัว, รับ +3 เกราะ และบัฟลูกน้อง +1/+1",
+      "p2Desc": "Deals 1 Shadow damage to your minions, gains +3 Armor & buffs allies +1/+1",
+      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -2316,8 +2316,8 @@
       "etTierTH": "ชั้นสูง",
       "p2Name": "Moonlit Fury",
       "p2NameTH": "Moonlit Fury",
-      "p2Desc": "Deals 1 Shadow AoE dmg, gains +3 Armor & buffs allies +1/+1.",
-      "p2DescTH": "ดาเมจมืด 1 ใส่มินเนี่ยนผู้เล่นทุกตัว, รับ +3 เกราะ และบัฟลูกน้อง +1/+1",
+      "p2Desc": "Deals 1 Shadow damage to your minions, gains +3 Armor & buffs allies +1/+1",
+      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -2401,8 +2401,8 @@
       "etTierTH": "ชั้นสูง",
       "p2Name": "Earth-Shaking Stomp",
       "p2NameTH": "Earth-Shaking Stomp",
-      "p2Desc": "Deals 1 Earth AoE dmg, gains +3 Armor & buffs allies +1/+1.",
-      "p2DescTH": "ดาเมจดิน 1 ใส่มินเนี่ยนผู้เล่นทุกตัว, รับ +3 เกราะ และบัฟลูกน้อง +1/+1",
+      "p2Desc": "Deals 1 Earth damage to your minions, gains +3 Armor & buffs allies +1/+1",
+      "p2DescTH": "ทำดาเมจดิน 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -2483,8 +2483,8 @@
       "etTierTH": "ชั้นสูง",
       "p2Name": "All Candles Out",
       "p2NameTH": "All Candles Out",
-      "p2Desc": "Deals 2 Fire AoE dmg, deals 1 dmg to your Hero, gains +3 Armor & summons a 2/2 Stealth Dark Illusion.",
-      "p2DescTH": "ดาเมจไฟ 2 ใส่มินเนี่ยนผู้เล่นทุกตัว, ดาเมจ 1 ใส่ฮีโร่, รับ +3 เกราะ และเรียก Dark Illusion 2/2 พรางตัว",
+      "p2Desc": "Deals 2 Fire damage to your minions, deals 1 damage to your Hero, gains +3 Armor & summons a 2/2 Stealth Dark Illusion",
+      "p2DescTH": "ทำดาเมจไฟ 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา, รับเกราะ +3 และเรียก Dark Illusion 2/2 พรางตัว",
       "p2Effect": {
         "aoe": 2,
         "heroDmg": 1,
@@ -2562,8 +2562,8 @@
       "etTierTH": "ชั้นสูง",
       "p2Name": "Horned Verdict, Final",
       "p2NameTH": "Horned Verdict, Final",
-      "p2Desc": "Deals 1 Shadow AoE dmg, deals 1 dmg to your Hero & gains +3 Armor.",
-      "p2DescTH": "ดาเมจมืด 1 ใส่มินเนี่ยนผู้เล่นทุกตัว, ดาเมจ 1 ใส่ฮีโร่ และรับ +3 เกราะ",
+      "p2Desc": "Deals 1 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
+      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "aoe": 1,
         "heroDmg": 1,
@@ -2639,10 +2639,10 @@
       "etSource": "The Long Stair 80F",
       "etTier": "High",
       "etTierTH": "ชั้นสูง",
-      "p2Name": "Fallen Judgement",
-      "p2NameTH": "Fallen Judgement",
-      "p2Desc": "Silences your minions, deals 2 Shadow AoE dmg, deals 1 dmg to your Hero & gains +3 Armor.",
-      "p2DescTH": "ใบ้มินเนี่ยนผู้เล่นทุกตัว, ดาเมจมืด 2 ใส่มินเนี่ยนผู้เล่นทุกตัว, ดาเมจ 1 ใส่ฮีโร่ และรับ +3 เกราะ",
+      "p2Name": "Fallen Judgment",
+      "p2NameTH": "Fallen Judgment",
+      "p2Desc": "Silences your minions, deals 2 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
+      "p2DescTH": "ใบ้มินเนี่ยนเราทุกตัว, ทำดาเมจมืด 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "silenceEnemies": true,
         "aoe": 2,
@@ -2686,7 +2686,7 @@
         }
       },
       "phase2Power": {
-        "name": "Fallen Judgement",
+        "name": "Fallen Judgment",
         "cost": 2,
         "text": "<b>PHASE 2:</b> Deal 1 AoE Shadow dmg &amp; restore 2 HP.",
         "target": null,
@@ -2721,8 +2721,8 @@
       "etTierTH": "ชั้นตำนาน",
       "p2Name": "Cataclysm",
       "p2NameTH": "Cataclysm",
-      "p2Desc": "Destroys your Weapon, deals 2 Fire AoE dmg, deals 1 dmg to your Hero & gains +3 Armor.",
-      "p2DescTH": "ทำลายอาวุธผู้เล่น, ดาเมจไฟ 2 ใส่มินเนี่ยนผู้เล่นทุกตัว, ดาเมจ 1 ใส่ฮีโร่ และรับ +3 เกราะ",
+      "p2Desc": "Destroys your Weapon, deals 2 Fire damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
+      "p2DescTH": "ทำลายอาวุธของเรา, ทำดาเมจไฟ 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "stripWeapon": true,
         "aoe": 2,
@@ -2801,8 +2801,8 @@
       "etTierTH": "ชั้นตำนาน",
       "p2Name": "Wrath of the Hall",
       "p2NameTH": "Wrath of the Hall",
-      "p2Desc": "Destroys your Locations, Silences your minions, deals 2 Holy AoE dmg & gains +3 Armor.",
-      "p2DescTH": "ทำลายสถานที่ของผู้เล่น, ใบ้มินเนี่ยนผู้เล่นทุกตัว, ดาเมจศักดิ์สิทธิ์ 2 ใส่มินเนี่ยนผู้เล่นทุกตัว และรับ +3 เกราะ",
+      "p2Desc": "Destroys your Locations, Silences your minions, deals 2 Holy damage to your minions & gains +3 Armor",
+      "p2DescTH": "ทำลายสถานที่ของเรา, ใบ้มินเนี่ยนเราทุกตัว, ทำดาเมจแสง 2 ใส่มินเนี่ยนเราทุกตัว และรับเกราะ +3",
       "p2Effect": {
         "destroyLocations": true,
         "silenceEnemies": true,
@@ -2828,7 +2828,7 @@
         "ac_seraph_of_dawn": 2
       },
       "power": {
-        "name": "Spear of Judgement",
+        "name": "Spear of Judgment",
         "cost": 3,
         "text": "Summon a 1/1 <b>Ward Dawn Maiden</b> &amp; deal 1 AoE dmg.",
         "target": null,
@@ -2880,8 +2880,8 @@
       "etTierTH": "ชั้นตำนาน",
       "p2Name": "Lord of the Flies",
       "p2NameTH": "Lord of the Flies",
-      "p2Desc": "Silences your minions, deals 2 Shadow AoE dmg, deals 1 dmg to your Hero & gains +3 Armor.",
-      "p2DescTH": "ใบ้มินเนี่ยนผู้เล่นทุกตัว, ดาเมจมืด 2 ใส่มินเนี่ยนผู้เล่นทุกตัว, ดาเมจ 1 ใส่ฮีโร่ และรับ +3 เกราะ",
+      "p2Desc": "Silences your minions, deals 2 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
+      "p2DescTH": "ใบ้มินเนี่ยนเราทุกตัว, ทำดาเมจมืด 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "silenceEnemies": true,
         "aoe": 2,
@@ -2960,8 +2960,8 @@
       "etTierTH": "ชั้นตำนาน",
       "p2Name": "Thorn Apocalypse",
       "p2NameTH": "Thorn Apocalypse",
-      "p2Desc": "Destroys your Locations, deals 2 Shadow AoE dmg, deals 1 dmg to your Hero & gains +3 Armor.",
-      "p2DescTH": "ทำลายสถานที่ของผู้เล่น, ดาเมจมืด 2 ใส่มินเนี่ยนผู้เล่นทุกตัว, ดาเมจ 1 ใส่ฮีโร่ และรับ +3 เกราะ",
+      "p2Desc": "Destroys your Locations, deals 2 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
+      "p2DescTH": "ทำลายสถานที่ของเรา, ทำดาเมจมืด 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "destroyLocations": true,
         "aoe": 2,
@@ -3040,8 +3040,8 @@
       "etTierTH": "บอสใหญ่สุด",
       "p2Name": "Violet Nightfall",
       "p2NameTH": "Violet Nightfall",
-      "p2Desc": "Destroys your Weapon, destroys your Locations, deals 2 Fire AoE dmg, deals 1 dmg to your Hero & gains +3 Armor.",
-      "p2DescTH": "ทำลายอาวุธผู้เล่น, ทำลายสถานที่ของผู้เล่น, ดาเมจไฟ 2 ใส่มินเนี่ยนผู้เล่นทุกตัว, ดาเมจ 1 ใส่ฮีโร่ และรับ +3 เกราะ",
+      "p2Desc": "Destroys your Weapon, destroys your Locations, deals 2 Fire damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
+      "p2DescTH": "ทำลายอาวุธของเรา, ทำลายสถานที่ของเรา, ทำดาเมจไฟ 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "stripWeapon": true,
         "destroyLocations": true,
@@ -3203,7 +3203,7 @@
         "nameTH": "ตั้งเลนส์",
         "cost": 2,
         "text": "Deal 1 damage to an enemy. Gain 1 <b>Lens</b>.",
-        "textTH": "ดาเมจ 1 ใส่ศัตรู รับ <b>เลนส์</b> 1",
+        "textTH": "ดาเมจ 1 ใส่ศัตรู รับ<b>เลนส์</b> 1",
         "target": "enemy",
         "artKey": "pow_glasswright",
         "effect": {
