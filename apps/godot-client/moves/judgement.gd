@@ -23,6 +23,7 @@ const WHO := [2, 9, 0, 2, 1, 2, 1] # which enemy each line goes through (9: the 
 const LINES := [Vector2(0.57, 0.82), Vector2(-0.88, 0.47), Vector2(0.80, -0.60)] # how each card is cut (normal of the cut, y down)
 # where the table has them (stage pixels): row of the enemies, their Hero, the middle, the caster. The board of a match has other rows, and turns them round when the enemy casts
 var row := 350.0; var hero_y := 190.0; var mid_y := 425.0; var from_y := 545.0; var from_x := 800.0; var face := PI
+var clean := true # one sound at a time; false: a blade for each of the seven lines
 var man: Node3D
 var poses := {}
 var blade: MeshInstance3D
@@ -166,12 +167,15 @@ func apply() -> void:
 			S.append((1.0 if i % 2 else -1.0) * [0.040, 0.030, 0.046, 0.026, 0.036, 0.022, 0.056][i] * (0.35 * _e(0.0, 0.05, k) + 0.65 * (1.0 - exp(-maxf(0.0, k) * 2.6))) * (1.0 - _e(SNAP - 0.09, SNAP, t)))
 		back.set_shader_parameter("asp", vs.x / vs.y); back.set_shader_parameter("ln", L); back.set_shader_parameter("slip", S); back.set_shader_parameter("edge", exp(-sl * 1.5) * (1.0 - _e(SNAP - 0.05, SNAP + 0.05, t))); back.set_shader_parameter("grey", 1.0 - _e(0.05, 0.22, sl))
 	cam.fov = cam.get_meta("fov") * (1.0 - 0.045 * _e(POSE, HOLD, t) * (1.0 - _e(SLICE, SLICE + 0.12, t)) - 0.05 * aura)
-	# --- once
-	_once(0.02, "w", func(): cue.emit("gale", 0.25, 0.8); cue.emit("ronin_domain", 1.0, 1.0)) # its peak is the moment the leaf touches the water
-	_once(TOUCH, "touch", func(): cue.emit("sub_drop", 0.45, 1.0))
-	for i in 2: _once(STEPS[i], "s%d" % i, func(): cue.emit("thud", 0.45, 1.25 + 0.05 * i); cue.emit("card_brush", 0.4, 0.8))
-	_once(STOP - 0.05, "lift", func(): cue.emit("sub_drop", 0.7, 0.7); shake.emit(0.35)); _once(STOP + 0.06, "draw", func(): cue.emit("steel_scrape", 0.5, 1.35); cue.emit("glint", 0.4, 1.15)); _once(POSE - 0.12, "wake", func(): cue.emit("slash_wind", 0.45, 0.8)); _once(GO - 0.10, "iai", func(): cue.emit("film_iai", 0.8, 1.0))
-	for i in 7: _once(starts[i], "d%d" % i, func(): cue.emit(["slash_quick", "slash_sharp", "slash_short", "slash_crisp", "slash_short", "slash_metal", "slash_impact"][i], [0.6, 0.6, 0.65, 0.65, 0.7, 0.7, 1.0][i], [1.0, 1.08, 1.0, 1.12, 1.18, 1.15, 0.95][i]); shake.emit(0.30 + (0.3 if i == 6 else 0.0))) # seven lines, seven blades; the last one is the heavy one
-	for i in [0, 3]: _once(starts[i] - 0.02, "dash%d" % i, func(): cue.emit("ronin_dash", 0.7, 0.96 + 0.03 * i))
-	_once(SHEATH, "sheath", func(): cue.emit("sheath", 0.6, 0.85)); _once(HOLD - 0.32, "slide", func(): cue.emit("ronin_slide", 0.8, 1.0)); _once(HOLD - 0.02, "hum", func(): cue.emit("cast_hum", 0.45, 0.6)); _once(CLICK, "click", func(): cue.emit("ronin_click", 1.15, 1.0))
-	_once(SLICE, "slice", func(): cue.emit("ronin_tear", 1.1, 1.0); cue.emit("cut_ring", 0.35, 0.85); shake.emit(0.35)); _once(SNAP + 0.02, "blow", func(): hit.emit()); _once(SNAP, "snap", func(): cue.emit("blade_ground", 0.9, 0.9); cue.emit("slam", 0.6, 0.9); cue.emit("shock_debris", 0.75, 0.95); shake.emit(1.3); land.emit())
+	# --- once. Only recorded sounds in this move (the owner's): the ones made by code sounded like a toy next to them. He walks in silence.
+	_once(0.02, "w", func(): cue.emit("ronin_domain", 1.0, 1.0)) # its peak is the moment the leaf touches the water
+	_once(STOP - 0.05, "lift", func(): shake.emit(0.35)); _once(STOP + 0.06, "draw", func(): cue.emit("steel_scrape", 0.6, 1.35)); _once(GO - 0.16, "breath", func(): if not clean: cue.emit("slash_wind", 0.55, 1.25))
+	for i in 7: _once(starts[i], "d%d" % i, func(): if not clean: cue.emit(["slash_quick", "slash_sharp", "slash_short", "slash_crisp", "slash_short", "slash_metal", "slash_impact"][i], [0.6, 0.6, 0.65, 0.65, 0.7, 0.7, 1.0][i], [1.0, 1.08, 1.0, 1.12, 1.18, 1.15, 0.95][i])) # seven lines, seven blades; the last one is the heavy one
+	for i in 7: _once(starts[i] + 0.001, "k%d" % i, func(): shake.emit(0.30 + (0.3 if i == 6 else 0.0)))
+	if clean:
+		_once(starts[0] - 0.02, "dash", func(): cue.emit("ronin_dash", 1.0, 0.9)); _once(starts[6] - 0.06, "last", func(): cue.emit("slash_impact", 1.0, 0.95))
+	else:
+		for i in [0, 3]: _once(starts[i] - 0.02, "dash%d" % i, func(): cue.emit("ronin_dash", 0.7, 0.96 + 0.03 * i))
+	_once(POSE - 0.12, "wake", func(): if not clean: cue.emit("slash_wind", 0.45, 0.8)); _once(SHEATH + 0.05, "sheath", func(): if not clean: cue.emit("steel_scrape", 0.4, 0.9)); _once(HOLD - 0.32, "slide", func(): cue.emit("ronin_slide", 0.8, 1.0))
+	_once(CLICK, "click", func(): cue.emit("ronin_click", 1.15, 1.0)); _once(SLICE, "slice", func(): cue.emit("ronin_tear", 1.1, 1.0); shake.emit(0.35))
+	_once(SNAP + 0.02, "blow", func(): hit.emit()); _once(SNAP, "snap", func(): cue.emit("blade_ground", 1.0, 0.9); cue.emit("shock_debris", 0.9 if not clean else 0.45, 0.9); shake.emit(1.3); land.emit())

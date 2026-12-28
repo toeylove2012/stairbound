@@ -21,6 +21,7 @@ func _get_move(film: String, side: int) -> BigMove:
 	if film == "samurai":
 		v.set("row", Match.ROW[1 - side]); v.set("hero_y", (m.hero[1 - side].home as Vector2).y); v.set("mid_y", Match.MID + (12.0 if side == 0 else -12.0)); v.set("from_y", Match.ROW[side])
 		if side == 1: v.set("face", 0.0)
+		if "--dense" in OS.get_cmdline_user_args(): v.set("clean", false)
 	add_child(v); v.setup(cam, load("res://art/noise.png"), FILMS[film][1]); made[key] = v; v.cue.connect(A.sound); v.shake.connect(func(p: float): m.shake = maxf(m.shake, p * 0.8)); v.land.connect(_jump)
 	for i in 8: v._put("half%d" % i, "trim", 0.5)
 	return v

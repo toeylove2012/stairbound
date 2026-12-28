@@ -174,7 +174,7 @@ func _spawn(m: Dictionary, show_: bool) -> Unit:
 	for k in g.players[m.side].board.size():
 		if g.players[m.side].board[k].uid == m.uid: i = k
 	u.home = Vector2(800 + (i - 3) * 100.0 if i >= 0 else 1200.0, ROW[m.side] + 0.1); u.position = u.home; _row(m.side)
-	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("shock_debris" if u.d.get("titan") else "thud", 0.8); _dust(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)))
+	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("shock_debris" if u.d.get("titan") else "hit_body", 0.7); _dust(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)))
 	return u
 
 # ---------- the hand ----------
@@ -275,15 +275,15 @@ func play() -> void:
 				await _banner(str(sk.name), 0.7 if film.is_empty() else 0.35)
 			"questdone": await _banner(A.L("QUEST COMPLETE", "เควสต์สำเร็จ"), 0.7)
 			"jobchange": await A.want([A.face(e.to), A.art_of(A.data.heroes[e.to].power)]); A.sound("fanfare_win", 0.7); _burst(hero[e.side].home, A.GOLD, 50); _face(e.side, e.to); _power(e.side); await _banner(A.L("JOB CHANGE: ", "เปลี่ยนอาชีพ: ") + str(A.data.heroes[e.to].name), 1.0)
-			"phase2": A.sound("quake", 1.0); shake = 0.9; await _banner(str(A.data.heroes[g.players[1].heroId].get("p2Name", "PHASE 2")), 1.1)
+			"phase2": A.sound("quake_far", 1.0); shake = 0.9; await _banner(str(A.data.heroes[g.players[1].heroId].get("p2Name", "PHASE 2")), 1.1)
 			"domain":
 				if e.on:
 					A.sound("bell_toll", 0.8)
 					shake = 0.5
 					await _banner(str(g.cards[SB.DOMAIN_CARD[e.id]].name), 1.0)
 			"freeze": _word(e.ref, A.L("Frozen", "แช่แข็ง"), Color("9fe0ff")); A.sound("glint", 0.7, 0.8); _state(e.ref)
-			"pop": _word({"kind": "minion", "uid": e.uid, "side": 0}, A.L("Ward", "โล่แตก"), Color("ffe58a")); A.sound("metal_break", 0.6, 1.4); _state({"kind": "minion", "uid": e.uid}); await wait(0.15)
-			"dodge": _word(e.merged({"kind": "minion"}), A.L("Dodge", "หลบ"), Color("dfe7f2")); A.sound("swish_quick", 0.7)
+			"pop": _word({"kind": "minion", "uid": e.uid, "side": 0}, A.L("Ward", "โล่แตก"), Color("ffe58a")); A.sound("ward_break", 0.8); _state({"kind": "minion", "uid": e.uid}); await wait(0.15)
+			"dodge": _word(e.merged({"kind": "minion"}), A.L("Dodge", "หลบ"), Color("dfe7f2")); A.sound("slash_wind", 0.5, 1.4)
 			"parry": _word(e.merged({"kind": "minion"}), A.L("Parry", "ปัดป้อง"), Color("ffb25a")); A.sound("clash_parry", 1.0)
 			"deflect": _word(e.merged({"kind": "minion"}), A.L("Deflect", "สะท้อน"), Color("ffb25a")); A.sound("clash_parry", 0.8, 1.25)
 			"silence": _word(e.ref, A.L("Silence", "ใบ้"), Color("c79bff")); A.sound("hush", 0.8); _state(e.ref)
@@ -292,7 +292,7 @@ func play() -> void:
 			"bleedhit": _burst(pos(e.merged({"kind": "minion"})), Color("d1182b"), 18)
 			"burn": await _reveal(e.id, e.side, 0.6, A.L("Hand is full", "มือเต็ม"))
 			"fatigue": await _banner(A.L("Out of cards: %d damage", "เด็คหมด: %d ดาเมจ") % e.dmg, 0.6)
-			"weaponbreak": A.sound("metal_break", 0.8)
+			"weaponbreak": A.sound("clash_heavy", 0.8, 0.85)
 			"reborn": _word(e.merged({"kind": "minion"}), A.L("Reborn", "คืนชีพ"), Color("ffd35a"))
 	sync()
 	if SB.T(g.over) and not over: over = true; await _finish()
@@ -315,7 +315,7 @@ func _damage(all: Array, quiet := false) -> void:
 	if not cast.is_empty(): # a spell flies from whoever cast it
 		var d: Dictionary = cast.d; var c: Color = A.ELEM.get(d.get("elem", ""), Color("ffd9a0")); var from := pos(cast.from); var t := 0.0
 		for e in all: t = maxf(t, _bolt(from, pos(e.ref), c))
-		A.sound("fire_burst" if d.get("elem") == "fire" else "wind_cut", 0.6); await wait(t)
+		A.sound("fire_burst" if d.get("elem") == "fire" else "slash_wind", 0.5); await wait(t)
 	var most := 0
 	for e in all:
 		var at := pos(e.ref); most = maxi(most, e.amt); _number(at, "-%d" % e.amt, Color("ffcf5a") if SB.T(e.get("weak")) else Color("ff5a48"), 1.0 + minf(0.6, e.amt * 0.05)); _hp(e.ref, e.hp); _burst(at, A.ELEM.get(cast.get("d", {}).get("elem", ""), Color("ffb06a")) if not cast.is_empty() else Color("ffd9a0"), 10 + mini(30, e.amt * 4))
@@ -325,12 +325,12 @@ func _damage(all: Array, quiet := false) -> void:
 	_impact(most, all); shake = maxf(shake, minf(1.0, most * 0.11)); await wait(0.24 if most < 6 else 0.36)
 func _impact(most: int, all: Array) -> void:
 	var v := clampf(0.5 + most * 0.06, 0.0, 1.0); var s := swing; swing = {}; var last: bool = all.any(func(e): return e.ref.kind == "hero" and e.hp <= 0)
-	if last: A.sound("clash_finish" if s.get("steel") else "slam", 1.0); A.sound("shock_debris", 0.8); return # the blow that ends the match
+	if last: A.sound("clash_finish" if s.get("steel") else "hit_big", 1.0); A.sound("shock_debris", 0.8); return # the blow that ends the match
 	if s.has("duel"): return
 	if s.get("steel") and s.get("foe"): A.any(A.CLASH, 0.55 + 0.05 * mini(6, most)) # steel on steel
 	if most >= 8: A.sound("blade_ground" if s.get("steel") else "shock_debris", 0.9)
-	elif most >= 6: A.sound("slam", v)
-	else: A.sound("thud", v)
+	elif most >= 6: A.sound("hit_big", v)
+	else: A.any(["hit_body", "hit_body2", "hit_body3"], v)
 func _knock(n: Node2D, home: Vector2, amt: int) -> void: var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized() * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func _lunge(e: Dictionary) -> void:
 	cast = {}; var n: Node2D = hero[e.from.side].node if e.from.kind == "hero" else units.get(e.from.uid)
@@ -346,7 +346,7 @@ func _lunge(e: Dictionary) -> void:
 		wp = hero[e.from.side].last_w
 	swing = {"steel": A.steel(u.id) if u else wp != null and A.steel(wp.id), "foe": t != null and A.steel(t.id) and t.state.get("atk", 0) > 0, "atk": int(u.state.get("atk", 1)) if u else int(wp.atk) if wp else 1}
 	if swing.steel: get_tree().create_timer(0.12).timeout.connect(_slash.bind(int(swing.atk), u != null and SB.T(u.state.get("windfury")), u != null and SB.T(u.state.get("cleave"))))
-	else: A.sound("swish_heavy", 0.6)
+	else: A.sound("swing_air", 0.5)
 	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
 	var b := create_tween(); b.tween_interval(0.08); b.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); b.parallel().tween_property(n, "scale", Vector2.ONE, 0.3); b.tween_callback(func(): n.z_index = 0)
 func _slash(atk: int, twice: bool, wide: bool) -> void: # steel sounds like the weight behind it
@@ -364,7 +364,7 @@ func _round(_e: Dictionary) -> void:
 		if u.z_index == 20: var w := create_tween(); w.tween_property(u, "position:x", 800.0 + (u.home.x - 800.0) * 0.72, 0.07).set_ease(Tween.EASE_IN); w.tween_property(u, "position:x", u.home.x, 0.16).set_ease(Tween.EASE_OUT)
 	A.any(A.DUEL, 0.8, randf_range(0.95, 1.1)); await wait(0.07)
 func _die(ev: Array, i: int) -> void:
-	A.sound("crunch", 0.7)
+	A.sound("fall_debris", 0.6)
 	while i < ev.size() and ev[i].type == "die":
 		var u: Unit = units.get(ev[i].uid); i += 1
 		if u == null: continue
@@ -457,7 +457,7 @@ func do(f: Callable) -> bool: # an action of the player
 	busy = true; after(); return true
 func _finish() -> void:
 	A.sound("fanfare_win" if g.winner == 0 else "bell_toll", 1.0); var l: int = 0 if g.winner == 1 else 1
-	if g.winner >= 0: var n: Node2D = hero[l].node; _burst(hero[l].home, Color("ff8a3a"), 80); shake = 1.0; _to(n, "modulate", Color(0.2, 0.15, 0.2), 0.5); A.sound("slam", 1.0)
+	if g.winner >= 0: var n: Node2D = hero[l].node; _burst(hero[l].home, Color("ff8a3a"), 80); shake = 1.0; _to(n, "modulate", Color(0.2, 0.15, 0.2), 0.5); A.sound("hit_big", 1.0)
 	await wait(0.9); await _banner(A.L("VICTORY", "ชนะ!") if g.winner == 0 else A.L("DEFEAT", "แพ้") if g.winner == 1 else A.L("DRAW", "เสมอ"), 1.6); finished.emit(g.winner)
 
 # ---------- fingers ----------
