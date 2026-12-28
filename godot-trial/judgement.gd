@@ -21,6 +21,8 @@ const AIR := 1.05 # how high the enemies hang
 const SIZE := 1.42
 const WHO := [2, 9, 0, 2, 1, 2, 1] # which enemy each line goes through (9: the Hero)
 const LINES := [Vector2(0.57, 0.82), Vector2(-0.88, 0.47), Vector2(0.80, -0.60)] # how each card is cut (normal of the cut, y down)
+# where the table has them (stage pixels): row of the enemies, their Hero, the middle, the caster. The board of a match has other rows, and turns them round when the enemy casts
+var row := 350.0; var hero_y := 190.0; var mid_y := 425.0; var from_y := 545.0; var from_x := 800.0; var face := PI
 var man: Node3D
 var poses := {}
 var blade: MeshInstance3D
@@ -46,7 +48,7 @@ func build() -> void:
 		var n := MeshInstance3D.new(); n.mesh = f.done(); n.material_override = m; man.add_child(n); poses[k] = n
 	var b := Ronin.new(); b.blade(Vector3.ZERO, Vector3(0, 0, -1), Vector3.UP, 1.18); blade = MeshInstance3D.new(); blade.mesh = b.done(); blade.material_override = _mat("ronin", "blade"); blade.basis = Basis.looking_at(AX, Vector3.UP); man.add_child(blade)
 	# the way: seven straight lines, each through an enemy, the end of one the start of the next
-	var A := ground(Vector2(642, 350)); var B := ground(Vector2(800, 350)); var D := ground(Vector2(958, 350)); var H := ground(Vector2(800, 190)); var p := ground(Vector2(800, 425)); pts = [p]
+	var A := ground(Vector2(642, row)); var B := ground(Vector2(800, row)); var D := ground(Vector2(958, row)); var H := ground(Vector2(800, hero_y)); var p := ground(Vector2(800, mid_y)); pts = [p]
 	for e in [[D, 2.0], [H, 2.3], [A, 3.0], [D, 1.7], [B, 3.4], [D, 1.5], [B, 2.9]]:
 		var d := ((e[0] as Vector3) - p).normalized(); p = (e[0] as Vector3) + d * float(e[1]); pts.append(p)
 	var s := GO
@@ -93,14 +95,14 @@ func apply() -> void:
 	var clock := t + held; var aura := _e(0.0, WAIT, held) if t < SLICE else _e(0.0, WAIT, held) * (1.0 - _e(SLICE, SLICE + 0.5, t)); var gone := _e(SNAP - 0.05, SNAP + 0.55, t); var sl := t - SLICE
 	dark = _e(TOUCH, TOUCH + 0.7, t) * (1.0 - _e(SNAP, SNAP + 0.7, t)); light = 0.10 * dark + 0.12 * aura; tint_ = Vector3(1.0, 0.42, 0.22)
 	# --- him
-	var at := pts[0]; var pose := "stand"; var yaw := PI; var stretch := 1.0; var start := ground(Vector2(800, 545)); var lift := 0.0
+	var at := pts[0]; var pose := "stand"; var yaw := face; var stretch := 1.0; var start := ground(Vector2(from_x, from_y)); var lift := 0.0
 	if t < STOP:
 		var k := 0.0
 		for i in 2: k += _e(STEPS[i] - 0.34, STEPS[i], t) / 2.0
 		at = start.lerp(pts[0], k); pose = "stand"
 		for i in 2:
 			if t > STEPS[i] - 0.30 and t < STEPS[i] + 0.10: pose = "walk_a" if i % 2 == 0 else "walk_b"; lift = sin(clampf((t - STEPS[i] + 0.30) / 0.30, 0.0, 1.0) * PI) * 0.035
-	elif t < GO: pose = "stand" if t < STOP + 0.12 else "draw"; yaw = atan2((pts[1] - pts[0]).x, (pts[1] - pts[0]).z) if pose == "draw" else PI
+	elif t < GO: pose = "stand" if t < STOP + 0.12 else "draw"; yaw = atan2((pts[1] - pts[0]).x, (pts[1] - pts[0]).z) if pose == "draw" else face
 	elif t < POSE:
 		pose = "dash"
 		for i in 7:
@@ -165,9 +167,10 @@ func apply() -> void:
 		back.set_shader_parameter("asp", vs.x / vs.y); back.set_shader_parameter("ln", L); back.set_shader_parameter("slip", S); back.set_shader_parameter("edge", exp(-sl * 1.5) * (1.0 - _e(SNAP - 0.05, SNAP + 0.05, t))); back.set_shader_parameter("grey", 1.0 - _e(0.05, 0.22, sl))
 	cam.fov = cam.get_meta("fov") * (1.0 - 0.045 * _e(POSE, HOLD, t) * (1.0 - _e(SLICE, SLICE + 0.12, t)) - 0.05 * aura)
 	# --- once
-	_once(0.02, "w", func(): cue.emit("gale", 0.35, 0.8)); _once(TOUCH, "touch", func(): cue.emit("sub_drop", 0.8, 1.0); cue.emit("hush", 0.6, 0.7))
+	_once(0.02, "w", func(): cue.emit("gale", 0.25, 0.8); cue.emit("ronin_domain", 1.0, 1.0)) # its peak is the moment the leaf touches the water
+	_once(TOUCH, "touch", func(): cue.emit("sub_drop", 0.45, 1.0))
 	for i in 2: _once(STEPS[i], "s%d" % i, func(): cue.emit("thud", 0.45, 1.25 + 0.05 * i); cue.emit("card_brush", 0.4, 0.8))
 	_once(STOP - 0.05, "lift", func(): cue.emit("sub_drop", 0.7, 0.7); shake.emit(0.35)); _once(STOP + 0.12, "draw", func(): cue.emit("glint", 0.6, 1.15)); _once(GO - 0.10, "iai", func(): cue.emit("film_iai", 0.8, 1.0))
-	for i in 7: _once(starts[i], "d%d" % i, func(): cue.emit("swish_quick", 0.55, 0.9 + 0.08 * i); shake.emit(0.30))
-	_once(SHEATH, "sheath", func(): cue.emit("sheath", 0.8, 0.85)); _once(HOLD - 0.02, "hum", func(): cue.emit("cast_hum", 0.45, 0.6)); _once(CLICK, "click", func(): cue.emit("latch", 1.0, 1.0); cue.emit("click", 1.0, 0.8))
-	_once(SLICE, "slice", func(): cue.emit("cut_ring", 1.0, 0.85); cue.emit("wind_cut", 0.8, 0.7); shake.emit(0.35)); _once(SNAP + 0.02, "blow", func(): hit.emit()); _once(SNAP, "snap", func(): cue.emit("slam", 1.0, 0.9); cue.emit("quake", 0.7, 1.2); shake.emit(1.3); land.emit())
+	for i in 7: _once(starts[i], "d%d" % i, func(): cue.emit("ronin_dash" if i % 2 == 0 else "swish_quick", 0.9 if i % 2 == 0 else 0.25, (0.94 + 0.035 * i) if i % 2 == 0 else 1.2); shake.emit(0.30))
+	_once(SHEATH, "sheath", func(): cue.emit("sheath", 0.6, 0.85)); _once(HOLD - 0.32, "slide", func(): cue.emit("ronin_slide", 0.8, 1.0)); _once(HOLD - 0.02, "hum", func(): cue.emit("cast_hum", 0.45, 0.6)); _once(CLICK, "click", func(): cue.emit("ronin_click", 1.15, 1.0))
+	_once(SLICE, "slice", func(): cue.emit("ronin_tear", 1.1, 1.0); cue.emit("cut_ring", 0.35, 0.85); shake.emit(0.35)); _once(SNAP + 0.02, "blow", func(): hit.emit()); _once(SNAP, "snap", func(): cue.emit("slam", 1.0, 0.9); cue.emit("quake", 0.7, 1.2); shake.emit(1.3); land.emit())
