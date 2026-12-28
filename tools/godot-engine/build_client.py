@@ -23,7 +23,7 @@ for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
     want[f'board_{b}'] = (2100, 86)
     for s in ('me', 'foe'): want[f'ui/board/hero_{b}_{s}'] = (999, 90)
 for k in 'swordsman magician archer acolyte thief merchant novice striker ninja gunslinger clockwright glasswright infernal_chef grave_conductor neutral overlord'.split(): want['frames/frame_' + k + ('_v2' if os.path.exists(f'{PUB}/assets/frames/frame_{k}_v2.webp') else '')] = (999, 90)
-for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge chronicle victory defeat stairwell'.split()]: want[k] = (1600, 82)
+for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge victory defeat stairwell'.split()]: want[k] = (1600, 82)
 want['pack_moonstair'] = (700, 86)
 def one(it):
     k, (size, quality) = it; src, dst = f'{PUB}/assets/{k}.webp', f'{OUT}/pics/{k}.pic'

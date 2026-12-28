@@ -34,6 +34,7 @@ func write(path := FILE) -> bool:
 func today() -> String: return Time.get_date_string_from_system()
 # whatever is not usable is dropped: no screen can be locked by a pasted code
 func heal() -> void:
+	s.erase("chronicle")
 	for k in ["gold", "dust", "packs", "winsTowardBonus", "dailyWinGold", "pityEpic", "pityLeg", "packsOpened"]: s[k] = maxi(0, int(s[k])) if s.get(k) is int or s.get(k) is float else 0
 	for k in ["collection", "overlordKills", "decks", "etCleared", "stats", "classWins", "newCards"]:
 		if not s.get(k) is Dictionary: s[k] = {}
@@ -94,6 +95,16 @@ func grind(id: String) -> int:
 			d.cards[id] = mini(d.cards[id], owned(id))
 			if d.cards[id] < 1: d.cards.erase(id)
 	write(); return g
+
+# ---------- card backs: earned on the way up, only for the eye ----------
+const BACKS := ["stair", "lantern", "rose", "ember", "frost", "clock", "summit"]
+func back_open(k: String) -> bool:
+	var sec: int = {"rose": 1, "ember": 2, "frost": 3, "summit": 4}.get(k, 0)
+	if sec: return A.data.bosses.all(func(b): return int(A.data.heroes[b].get("etSec", 1)) != sec or s.etCleared.has(b))
+	return k != "clock" or int(s.stats.get("wins", 0)) >= 20
+func back_how(k: String) -> String: return {"clock": A.L("Win 20 matches", "ชนะครบ 20 แมตช์"), "rose": A.L("Clear the Lower Stair", "ผ่านบันไดช่วงล่างครบ"), "ember": A.L("Clear the Middle Stair", "ผ่านบันไดช่วงกลางครบ"), "frost": A.L("Clear the Upper Stair", "ผ่านบันไดช่วงบนครบ"), "summit": A.L("Clear the Summit", "ผ่านยอดบันไดครบ")}.get(k, "")
+func back() -> String: var k = s.get("back", "stair"); return k if k in BACKS and back_open(k) else "stair"
+static func back_pic(k: String) -> String: return "res://art/cardback_stair.webp" if k == "stair" else "res://art/kit/back_%s.webp" % k
 
 # ---------- packs ----------
 func buy_pack() -> bool:
@@ -163,7 +174,7 @@ const MARKS := [25, 50, 75, 100, 101]
 func reward(won: bool, foe: String, drill := false) -> Dictionary: # drill: a boss fought for practice
 	var r := {"gold": 0, "items": [], "card": ""}; var boss: bool = foe in A.data.bosses
 	if not won: return r
-	heal()
+	heal(); s.stats["wins"] = int(s.stats.get("wins", 0)) + 1
 	if not (boss and drill):
 		s.winsTowardBonus += 1
 		if s.winsTowardBonus >= 3:

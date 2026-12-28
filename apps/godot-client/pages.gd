@@ -1,6 +1,6 @@
 class_name Pages
 extends Node
-# The rooms of the tower between two matches: library (cards and decks), the press (make and grind one card), stall, parcel, stairwell, the landing after a match, chronicle.
+# The rooms of the tower between two matches: library (cards and decks), the press (make and grind one card), stall, parcel, stairwell, the landing after a match. No history of matches: the owner does not want one.
 # Every room is one painted picture with the live things on top, laid out on 1600 x 900 in the middle of the screen. What moves is only what was touched.
 var main: Node; var box: Control; var bg: TextureRect
 var tab := ""; var mana_ := -1; var leaf := 0; var edit := {} # the library: whose cards, which cost, which page, the deck on the bench
@@ -13,9 +13,11 @@ func room(k: String, dim := 1.0) -> Control:
 	box = Control.new(); box.set_anchors_preset(Control.PRESET_CENTER); box.size = W; box.position = -W * 0.5; box.offset_left = -800; box.offset_top = -450; box.offset_right = 800; box.offset_bottom = 450; main.ui.add_child(box); return box
 func plate(r: Rect2, c := INKY, p: Node = box) -> Panel: var n := Panel.new(); n.add_theme_stylebox_override("panel", A.leather() if r.size.x > 300 and r.size.y > 125 and c == INKY else A.box(c, EDGE, 2, 12)); n.position = r.position; n.size = r.size; n.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(n); return n
 func btn(r: Rect2, t: String, f: Callable, fs := 26, p: Node = box) -> Button: var b := A.button(p, t, r.size, f, fs); b.position = r.position; return b
+func lead(b: Button) -> Button: # the one thing to do on this page is lit from inside
+	b.add_theme_stylebox_override("normal", A.wood(b.size.y, true)); b.add_theme_stylebox_override("hover", A.wood(b.size.y, true, Color(1.15, 1.12, 1.05))); b.add_theme_color_override("font_color", Color("fff6de")); return b
 func sign_(ic: String, r: Rect2, t: String, f: Callable, fs := 26) -> Button: # a board with a painted sign on its left end
-	var b := btn(r, t, f, fs); var h := r.size.y * 0.78; picture("res://art/kit/icon_%s.webp" % ic, Rect2(r.size.y * 0.16, (r.size.y - h) * 0.5, h, h), b, false)
-	for k in ["normal", "hover", "pressed", "disabled"]: (b.get_theme_stylebox(k) as StyleBoxTexture).content_margin_left = h + 6
+	var b := btn(r, t, f, fs); var h := r.size.y * 0.56; picture("res://art/kit/icon_%s.webp" % ic, Rect2(r.size.y * 0.32, (r.size.y - h) * 0.5, h, h), b, false)
+	for k in ["normal", "hover", "pressed", "disabled"]: (b.get_theme_stylebox(k) as StyleBoxTexture).content_margin_left = h * 1.4
 	return b
 func picture(k: String, r: Rect2, p: Node = box, cover := true) -> TextureRect:
 	var t := TextureRect.new(); t.texture = A.pic(k) if not k.begins_with("res://") else load(k); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.position = r.position; t.size = r.size; t.clip_contents = cover; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(t); return t
@@ -63,8 +65,7 @@ func library(d := {}) -> void:
 	await want(["ui/room_library"] + (Save.classes() as Array).map(func(k): return A.face(k)), ids); room("ui/room_library", 0.7); head(A.L("Library", "ห้องสมุด"), func(): (library if edit else main._menu).call())
 	for i in ks.size(): # whose cards
 		var k: String = ks[i]; var r := Rect2(30 + i * 77, 84, 72, 72); var on := k == tab; plate(r, Color("2a1c12") if on else INKY)
-		if k == "neutral": text(r.get_center(), 17, name_of(k), A.GOLD, 72)
-		else: picture(A.face(k), r.grow(-5))
+		picture("res://art/kit/%s.webp" % ("icon_stair" if k == "neutral" else "emblem_" + k), r.grow(-3), box, false)
 		var o := Panel.new(); var ob := A.box(Color(0, 0, 0, 0.0 if on else 0.15), Color("ffd98a") if on else EDGE, 4 if on else 1, 10); ob.shadow_size = 0; o.add_theme_stylebox_override("panel", ob); o.position = r.position; o.size = r.size; o.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(o); touch(r, func(): A.sound("card_brush", 0.7); tab = k; leaf = 0; library(edit))
 	for i in ids.size():
 		var id: String = ids[i]; var at := Vector2(136 + (i % 5) * 229, 332 + (i / 5) * 334); var c := face(id, at, 196); var n := Save.owned(id)
@@ -131,7 +132,7 @@ func press(id: String) -> void:
 	if e and e.golden: info += "\n" + A.L("%d golden", "ใบทอง %d ใบ") % e.golden
 	plate(Rect2(1100, 130, 440, 130)); lines(Rect2(1114, 142, 412, 116), 22, info); plate(Rect2(60, 130, 440, 130)); lines(Rect2(74, 142, 412, 116), 20, A.L("Ink made from cards you no longer need. Cards of the ready-made decks are never ground.", "หมึกได้จากการบดการ์ดที่ไม่ใช้ การ์ดในเด็คสำเร็จรูปบดไม่ได้"))
 	var g := btn(Rect2(90, 640, 380, 110), A.L("GRIND  +%d", "บดเป็นผง  +%d") % (Save.worth(id) if n else 0), _grind.bind(id, c), 30); g.disabled = not Save.can_grind(id)
-	var m := btn(Rect2(1130, 640, 380, 110), A.L("PRESS  -%d", "พิมพ์การ์ด  -%d") % Save.price(id), _make.bind(id, c), 30); m.disabled = not Save.can_make(id)
+	var m := lead(btn(Rect2(1130, 640, 380, 110), A.L("PRESS  -%d", "พิมพ์การ์ด  -%d") % Save.price(id), _make.bind(id, c), 30)); m.disabled = not Save.can_make(id)
 	var why := A.L("Only a boss drops this card", "ใบนี้ได้จากบอสเท่านั้น") if d.get("overlordDrop") else A.L("You own all copies", "มีครบแล้ว") if n >= Save.cap(id) else A.L("Not enough dust", "ผงไม่พอ") if m.disabled else ""
 	if why: text(Vector2(1320, 774), 21, why, Color("e8d8b8"), 420)
 	if n and g.disabled: text(Vector2(280, 774), 21, A.L("Belongs to a ready-made deck", "เป็นการ์ดของเด็คสำเร็จรูป"), Color("e8d8b8"), 420)
@@ -154,7 +155,7 @@ func stall() -> void:
 		var n: int = [1, 5][i]; var x := 480 + i * 400
 		for j in n: var k := j - (n - 1) * 0.5; var p := picture("pack_moonstair", Rect2(x - 105 + k * 46, 416 + absf(k) * 6, 210, 300), box, false); p.pivot_offset = Vector2(105, 300); p.rotation = k * 0.05
 		var b := btn(Rect2(x - 135, 742, 270, 84), "%s · %d" % [A.L("%d pack", "%d ซอง") % n if n == 1 else A.L("%d packs", "%d ซอง") % n, cost * n], _buy.bind(n), 25); b.disabled = Save.s.gold < cost * n
-	var o := btn(Rect2(1190, 734, 380, 110), A.L("OPEN A PACK (%d)", "เปิดซอง (%d)") % Save.s.packs, parcel, 30); o.disabled = Save.s.packs < 1
+	var o := lead(btn(Rect2(1190, 734, 380, 110), A.L("OPEN A PACK (%d)", "เปิดซอง (%d)") % Save.s.packs, parcel, 30)); o.disabled = Save.s.packs < 1
 	plate(Rect2(1080, 90, 490, 200)); text(Vector2(1325, 118), 23, A.L("Today's errands", "ภารกิจวันนี้"))
 	for i in Save.s.quests.size(): var q: Dictionary = Save.s.quests[i]; var l := text(Vector2(1325, 160 + i * 42), 17, "%s  %d/%d  +%d" % [Save.quest_name(q), q.prog, q.goal, q.reward], Color("8dff7a") if q.done else Color("f3e6cd"), 460); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 func _buy(n: int) -> void:
@@ -169,7 +170,7 @@ func _cut(p: TextureRect) -> void:
 	await want([], l.map(func(x): return x.id)); A.sound("rip", 1.0); var w := p.create_tween(); w.tween_property(p, "scale", Vector2(1.16, 0.92), 0.12); w.tween_property(p, "scale", Vector2(0.2, 1.5), 0.16); w.parallel().tween_property(p, "modulate:a", 0.0, 0.16); await w.finished
 	A.sound("burst_light", 0.7); room("ui/room_parcel", 0.8); head(A.L("Turn the cards", "แตะเพื่อหงายการ์ด"), stall); _dots(Vector2(800, 430), Color("ffe2a0"), 30, 700.0); var left := [5]; var open := {}
 	for i in 5: # five cards face down, in a bow
-		var x: Dictionary = l[i]; var at := Vector2(230 + i * 285, 400 + absf(i - 2) * 26); var b := picture("res://art/cardback_stair.webp", Rect2(at - Vector2(125, 180), Vector2(250, 360)), box, false); b.pivot_offset = b.size * 0.5; b.rotation = (i - 2) * 0.035; var from := b.position; b.position = Vector2(675, 250); b.scale = Vector2.ZERO; var q := b.create_tween().set_parallel(); q.tween_property(b, "position", from, 0.34).set_delay(i * 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); q.tween_property(b, "scale", Vector2.ONE, 0.3).set_delay(i * 0.05)
+		var x: Dictionary = l[i]; var at := Vector2(230 + i * 285, 400 + absf(i - 2) * 26); var b := picture(Save.back_pic(Save.back()), Rect2(at - Vector2(125, 180), Vector2(250, 360)), box, false); b.pivot_offset = b.size * 0.5; b.rotation = (i - 2) * 0.035; var from := b.position; b.position = Vector2(675, 250); b.scale = Vector2.ZERO; var q := b.create_tween().set_parallel(); q.tween_property(b, "position", from, 0.34).set_delay(i * 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); q.tween_property(b, "scale", Vector2.ONE, 0.3).set_delay(i * 0.05)
 		if x.rarity in ["epic", "legend"]: b.modulate = Color(1.25, 1.0, 1.3) if x.rarity == "epic" else Color(1.4, 1.15, 0.8)
 		var tb := touch(Rect2(at - Vector2(125, 180), Vector2(250, 360)), _turn_card.bind(b, x, at, i, open, left)); tb.name = "turn%d" % i
 func _turn_card(b: TextureRect, x: Dictionary, at: Vector2, i: int, open: Dictionary, left: Array) -> void:
@@ -193,18 +194,26 @@ var goal := "" # "" = an ordinary duel, "climb" = the weekly climb, else the bos
 func play(to := "") -> void:
 	goal = to; var ks := Save.classes(); await want(["ui/room_bindery"] + ks.map(func(k): return A.face(k))); room("ui/room_bindery", 0.62); head(A.L("Choose your deck", "เลือกเด็ค"), main._menu if to == "" else stair); plate(Rect2(40, 90, 560, 790)); var sc := _scroll(Rect2(54, 104, 532, 762)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); sc.add_child(v); var cur := Save.deck()
 	for d in Save.s.deckList: booklet(v, d, 526, func(): Save.pick(d.id); play(goal), d.id == cur.id)
-	picture(A.face(cur.classId), Rect2(640, 100, 230, 230)); lines(Rect2(890, 110, 660, 120), 30, "%s\n%s" % [cur.name, name_of(cur.classId)], A.GOLD); var ok := Save.playable(cur)
+	picture(A.face(cur.classId), Rect2(640, 100, 230, 230)); lines(Rect2(890, 110, 510, 120), 30, "%s\n%s" % [cur.name, name_of(cur.classId)], A.GOLD); var ok := Save.playable(cur)
 	btn(Rect2(890, 236, 260, 70), A.L("Change cards", "แก้การ์ด"), func(): leaf = 0; library(cur.duplicate(true)), 24)
+	picture(Save.back_pic(Save.back()), Rect2(1420, 100, 150, 200), box, false); touch(Rect2(1400, 90, 180, 220), backs); btn(Rect2(1170, 236, 230, 70), A.L("Card back", "หลังการ์ด"), backs, 24)
 	if to == "":
-		text(Vector2(1110, 380), 27, A.L("Who sits across the table?", "ใครนั่งฝั่งตรงข้าม?"), A.GOLD, 800)
+		plate(Rect2(632, 346, 962, 380)); text(Vector2(1110, 376), 27, A.L("Who sits across the table?", "ใครนั่งฝั่งตรงข้าม?"), A.GOLD, 800)
 		for i in 15: # the first one: anybody
 			var k: String = "" if i == 0 else ks[i - 1]; var r := Rect2(650 + (i % 8) * 116, 412 + (i / 8) * 150, 108, 140); var on: bool = k == main.foe or (k == "" and not main.foe in ks); plate(r, Color("4a2c10") if on else INKY)
 			if k: picture(A.face(k), Rect2(r.position + Vector2(6, 6), Vector2(96, 96)))
 			else: text(r.position + Vector2(54, 54), 60, "?", A.GOLD, 90)
 			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); text(r.position + Vector2(54, 121), 13 if nm.length() > 11 else 15, nm, Color.WHITE, 108); touch(r, func(): A.sound("click", 0.6); main.foe = k; play(goal))
 	else: var b: String = Save.next_floor() if to == "climb" else to; await A.want([A.face(b)]); picture(A.face(b), Rect2(960, 390, 300, 300)); text(Vector2(1110, 366), 28, "%s · %s" % [A.data.heroes[b].etFloorLabel, A.data.heroes[b].name], A.GOLD, 800)
-	btn(Rect2(1180, 752, 390, 120), A.L("TO THE TABLE", "เริ่มเล่น") if to != "climb" or Save.climb().state == "active" else A.L("START CLIMBING", "เริ่มไต่บันได"), _sit, 34).disabled = not ok
+	lead(btn(Rect2(1180, 752, 390, 120), A.L("TO THE TABLE", "เริ่มเล่น") if to != "climb" or Save.climb().state == "active" else A.L("START CLIMBING", "เริ่มไต่บันได"), _sit, 34)).disabled = not ok
 	if not ok: text(Vector2(860, 812), 24, A.L("This deck is not complete", "เด็คนี้ยังไม่ครบ"), RED, 560)
+func backs() -> void:
+	await want(["ui/room_bindery"]); room("ui/room_bindery", 0.62); head(A.L("Card back", "หลังการ์ด"), func(): (main._menu if goal == "menu" else play.bind(goal)).call())
+	for i in Save.BACKS.size():
+		var k: String = Save.BACKS[i]; var ok := Save.back_open(k); var r := Rect2(180 + (i % 4) * 320 + (160 if i > 3 else 0), 90 + (i / 4) * 396, 262, 350); var p := picture(Save.back_pic(k), r, box, false); p.modulate = Color.WHITE if ok else Color(0.32, 0.32, 0.4)
+		if k == Save.back(): p.scale = Vector2.ONE * 1.04; p.position -= r.size * 0.02; text(Vector2(r.get_center().x, r.end.y + 12), 23, A.L("In use", "ใช้อยู่"), Color("8dff7a"), 260)
+		if not ok: picture("res://art/kit/icon_key.webp", Rect2(r.get_center() - Vector2(45, 80), Vector2(90, 90)), box, false); text(r.get_center() + Vector2(0, 50), 21, Save.back_how(k), A.GOLD, 256).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		else: touch(r, func(): A.sound("card_slide", 0.8); Save.s["back"] = k; Save.write(); backs())
 func _sit() -> void:
 	var d := Save.deck(); var foe: String = main.foe
 	if goal == "climb":
@@ -226,7 +235,7 @@ func stair() -> void:
 		var l := A.label(v, Vector2(x + 245, y + 38), 21, str(h.name).trim_prefix("Overlord "), A.GOLD, 270); l.clip_text = true; A.label(v, Vector2(x + 245, y + 74), 18, str(h.etFloorLabel) + (A.L("  cleared", "  ผ่านแล้ว") if done.has(k) else ""), Color("8dff7a") if done.has(k) else Color("d8c8a8"), 270); touch(Rect2(x, y, 390, 108), func(): A.sound("knock", 0.6); floor_ = k; stair(), Callable(), v)
 	await get_tree().process_frame; sc.scroll_vertical = int(v.custom_minimum_size.y - 130 - o.find(floor_) * 118 - 350); var h: Dictionary = A.data.heroes[floor_]; plate(Rect2(860, 90, 700, 560)); picture(A.face(floor_), Rect2(880, 110, 250, 250)); lines(Rect2(1150, 116, 396, 250), 27, "%s\n%s\n%s" % [str(h.name).trim_prefix("Overlord "), h.etFloorLabel, A.L("Health %d", "พลังชีวิต %d") % h.get("bossHp", 30) + (A.L(" · Armor %d", " · เกราะ %d") % h.bossArmor if h.get("bossArmor") else "")], A.GOLD)
 	lines(Rect2(884, 380, 652, 130), 21, A.L("At half Health: ", "เมื่อเลือดเหลือครึ่ง: ") + "%s. %s" % [h.get("p2Name", ""), A.L(str(h.get("p2Desc", "")), str(h.get("p2DescTH", "")))]); lines(Rect2(884, 520, 652, 120), 20, {"active": A.L("Your climb goes on. Gold for every floor, until you lose.", "กำลังไต่อยู่ ได้ทองทุกชั้น จนกว่าจะแพ้"), "ready": A.L("One climb a week: floor after floor until you lose. Gold for every floor.", "ไต่ได้สัปดาห์ละครั้ง ขึ้นทีละชั้นจนกว่าจะแพ้ ได้ทองทุกชั้น"), "rest": A.L("The stair opens again in %s. Until then you can practise.", "บันไดเปิดอีกครั้งใน %s ระหว่างนี้ซ้อมได้") % left_(int(c.get("left", 0)))}[c.state], Color("ffe2a0"))
-	btn(Rect2(860, 676, 330, 110), A.L("PRACTISE", "ซ้อมกับตัวนี้"), func(): play(floor_), 28); btn(Rect2(1210, 676, 350, 110), A.L("CLIMB ON", "ไต่ต่อ") if c.state == "active" else A.L("CLIMB", "ไต่บันได"), func(): play("climb"), 34).disabled = c.state == "rest"
+	btn(Rect2(860, 676, 330, 110), A.L("PRACTISE", "ซ้อมกับตัวนี้"), func(): play(floor_), 28); lead(btn(Rect2(1210, 676, 350, 110), A.L("CLIMB ON", "ไต่ต่อ") if c.state == "active" else A.L("CLIMB", "ไต่บันได"), func(): play("climb"), 34)).disabled = c.state == "rest"
 	text(Vector2(1210, 830), 22, A.L("Cleared %d of %d", "ผ่านแล้ว %d จาก %d ชั้น") % [o.filter(func(k): return done.has(k)).size(), o.size()], A.GOLD, 600)
 func left_(ms: int) -> String: var m := ceili(ms / 60000.0); return A.L("%dd %dh", "%d วัน %d ชม.") % [m / 1440, m % 1440 / 60] if m >= 1440 else A.L("%dh %dm", "%d ชม. %d นาที") % [m / 60, m % 60]
 
@@ -238,8 +247,8 @@ func landing(won: int, r: Dictionary) -> void: # won: 0 = my side
 	if won == 0 and r.get("items", []).is_empty(): text(Vector2(800, y), 24, A.L("Every third win brings gold: %d / 3", "ชนะครบทุก 3 ครั้งได้ทอง: %d / 3") % Save.s.winsTowardBonus, Color("f3e6cd"), 900)
 	if won == 1: plate(Rect2(400, y - 40, 800, 90)); lines(Rect2(416, y - 28, 768, 76), 23, hint())
 	if r.get("card"): face(r.card, Vector2(1360, 420), 300); text(Vector2(1360, 690), 24, A.L("The boss left this behind!", "บอสทิ้งการ์ดนี้ไว้!"), Color("8dff7a"))
-	btn(Rect2(40, 770, 300, 96), A.L("Chronicle", "บันทึกแมตช์"), chronicle, 26); btn(Rect2(360, 770, 300, 96), A.L("Menu", "เมนู"), main._menu, 28)
-	var next: bool = goal == "climb" and Save.climb().state == "active"; btn(Rect2(1200, 750, 370, 120), A.L("NEXT FLOOR", "ชั้นต่อไป") if next else A.L("THE STAIR", "กลับบันได") if goal else A.L("AGAIN", "เล่นอีก"), _onward.bind(next), 34)
+	btn(Rect2(40, 770, 300, 96), A.L("Menu", "เมนู"), main._menu, 28)
+	var next: bool = goal == "climb" and Save.climb().state == "active"; lead(btn(Rect2(1200, 750, 370, 120), A.L("NEXT FLOOR", "ชั้นต่อไป") if next else A.L("THE STAIR", "กลับบันได") if goal else A.L("AGAIN", "เล่นอีก"), _onward.bind(next), 34))
 func _onward(next: bool) -> void:
 	floor_ = ""
 	if next: play("climb")
@@ -249,17 +258,6 @@ func hint() -> String: # one thing that can be done better, from what this class
 	var f: String = main.foe; var h: Dictionary = A.data.heroes.get(f, {})
 	if h.get("boss"): return A.L("At half Health this boss: ", "เมื่อเลือดเหลือครึ่ง บอสตัวนี้: ") + A.L(str(h.get("p2Desc", "")), str(h.get("p2DescTH", "")))
 	return [A.L("Attack minions with what you can afford to lose, the Hero with the rest.", "ใช้ตัวที่เสียได้ตีมินเนี่ยน ที่เหลือตีฮีโร่"), A.L("Unused mana is lost at the end of the turn.", "มานาที่ไม่ใช้จะหายไปตอนจบเทิร์น"), A.L("Hold a card or a minion to read what it does.", "กดค้างที่การ์ดหรือมินเนี่ยนเพื่ออ่านว่าทำอะไร")].pick_random()
-
-# ---------- the chronicle ----------
-func note(me: String, foe: String, won: int, turns: int) -> void: var l: Array = Save.s.get("chronicle", []); l.push_front({"me": me, "foe": foe, "won": won, "turns": turns, "at": int(Time.get_unix_time_from_system())}); Save.s["chronicle"] = l.slice(0, 40); Save.write()
-func chronicle() -> void:
-	var l: Array = Save.s.get("chronicle", []); await want(["ui/room_chronicle"] + l.slice(0, 10).map(func(x): return A.face(x.me)) + l.slice(0, 10).map(func(x): return A.face(x.foe))); room("ui/room_chronicle", 0.9); head(A.L("Chronicle", "บันทึกแมตช์"), main._menu)
-	if l.is_empty(): text(Vector2(800, 430), 30, A.L("The pages are still empty", "ยังไม่มีบันทึก"), A.GOLD, 800)
-	for i in mini(10, l.size()): # five on each page of the painted book, in ink
-		var x: Dictionary = l[i]; var at := Vector2(392 if i < 5 else 822, 192 + (i % 5) * 92); var ink := Color("2f5a1c") if x.won == 0 else Color("8a2414"); picture(A.face(x.me), Rect2(at + Vector2(6, 6), Vector2(74, 74))); picture(A.face(x.foe), Rect2(at + Vector2(310, 6), Vector2(74, 74)))
-		for q in [[27, 27, A.L("Won", "ชนะ") if x.won == 0 else A.L("Lost", "แพ้") if x.won == 1 else A.L("Draw", "เสมอ"), ink], [60, 16, A.L("turn %d · %s", "เทิร์น %d · %s") % [x.turns, Time.get_date_string_from_unix_time(int(x.at)).substr(5)], A.INK]]: text(at + Vector2(195, q[0]), q[1], q[2], q[3], 226).add_theme_constant_override("outline_size", 0)
-		var u := ColorRect.new(); u.color = Color(0.17, 0.1, 0.04, 0.3); u.position = at + Vector2(4, 86); u.size = Vector2(380, 2); box.add_child(u)
-	var n := l.filter(func(x): return x.won == 0).size(); if l.size(): text(Vector2(800, 820), 23, A.L("%d won of the last %d", "ชนะ %d จาก %d แมตช์ล่าสุด") % [n, l.size()], A.GOLD)
 
 # ---------- the save as a code (the web game reads the same one) ----------
 func codes() -> void:

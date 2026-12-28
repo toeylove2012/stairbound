@@ -33,10 +33,10 @@ func _page(p: String) -> Control:
 func _heroes() -> Array: return A.data.heroes.keys().filter(func(k): return A.data.heroes[k].get("selectable"))
 var pages: Pages; var purpose := "" # purpose: what the match is for (Pages.goal)
 func _menu() -> void:
-	trying = false; await A.want(["ui/scene_hub"]); var b: Control = pages.room("ui/scene_hub", 0.72); A.music("menu"); pages.purse(); pages.picture("res://art/logo_stairbound.webp", Rect2(400, 70, 800, 210), b, false)
-	pages.sign_("sword", Rect2(540, 320, 520, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52); pages.sign_("stair", Rect2(540, 464, 520, 104), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
+	trying = false; await A.want(["ui/scene_hub"]); var b: Control = pages.room("ui/scene_hub", 0.72); A.music("menu"); pages.purse(); var sc := GradientTexture2D.new(); sc.fill = GradientTexture2D.FILL_RADIAL; sc.fill_from = Vector2(0.5, 0.5); sc.fill_to = Vector2(1.0, 0.5); sc.gradient = Gradient.new(); sc.gradient.set_color(0, Color(0.03, 0.02, 0.09, 0.75)); sc.gradient.set_color(1, Color(0.03, 0.02, 0.09, 0.0)); var sh := TextureRect.new(); sh.texture = sc; sh.stretch_mode = TextureRect.STRETCH_SCALE; sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sh.position = Vector2(300, 20); sh.size = Vector2(1000, 310); sh.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(sh); pages.picture("res://art/logo_stairbound.webp", Rect2(400, 70, 800, 210), b, false)
+	pages.lead(pages.sign_("sword", Rect2(540, 320, 520, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52)); pages.sign_("stair", Rect2(540, 464, 520, 104), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
 	pages.sign_("library", Rect2(540, 582, 254, 90), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 27); pages.sign_("pack", Rect2(806, 582, 254, 90), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
-	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("book", Rect2(806, 686, 254, 78), A.L("Chronicle", "บันทึกแมตช์"), pages.chronicle, 23)
+	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("key", Rect2(806, 686, 254, 78), A.L("Card back", "หลังการ์ด"), func(): pages.goal = "menu"; pages.backs(), 23)
 	pages.btn(Rect2(20, 824, 150, 58), "ไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); _menu(), 22); pages.btn(Rect2(184, 824, 190, 58), A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music("menu"); _menu(), 20); pages.btn(Rect2(1390, 824, 190, 58), A.L("Save code", "โค้ดเซฟ"), pages.codes, 20)
 	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้อันล่าสุดที่ดีกลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.list(d); _go()
@@ -62,9 +62,9 @@ func _go() -> void:
 func _end(won: int) -> void:
 	over = true
 	if trying or arg.has("soak") or arg.has("hands") or arg.has("auto"): _leave(); return
-	var t := ceili(m.g.turn / 2.0); m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; A.music("menu"); var r := Save.reward(won == 0, foe, purpose != "climb")
+	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; A.music("menu"); var r := Save.reward(won == 0, foe, purpose != "climb")
 	if purpose == "climb": Save.climbed(won == 0)
-	pages.note(me, foe, won, t); pages.landing(won, r)
+	pages.landing(won, r)
 func _leave() -> void:
 	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0
 	if purpose == "climb" and not over: Save.climbed(false) # walking out of a climb ends it

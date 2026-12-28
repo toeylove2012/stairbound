@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cebia87ihuia6"
-path="res://.godot/imported/icon_book.webp-4dbcd9dff7fa6ec085de1110206a1e58.ctex"
+uid="uid://batjckf4kihoy"
+path="res://.godot/imported/back_ember.webp-35e67876bdf32a075bcd1c5fe7668d12.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/kit/icon_book.webp"
-dest_files=["res://.godot/imported/icon_book.webp-4dbcd9dff7fa6ec085de1110206a1e58.ctex"]
+source_file="res://art/kit/back_ember.webp"
+dest_files=["res://.godot/imported/back_ember.webp-35e67876bdf32a075bcd1c5fe7668d12.ctex"]
 
 [params]
 

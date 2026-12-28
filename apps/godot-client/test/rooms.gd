@@ -19,10 +19,9 @@ func _ready() -> void:
 			Engine.time_scale = 1.0; await shot("landing"); print("climb ", Save.climb(), " gold ", Save.s.gold)
 			if Save.climb().state != "active": break
 			P._onward(true); await shot("next")
-		P.chronicle(); await shot("chronicle"); get_tree().quit(); return
+		get_tree().quit(); return
 	main._menu(); await shot("menu"); P.library(); await shot("library"); P.tab = "magician"; P.mana_ = -1; P.library(Save.deck("%s" % Save.s.deckList[0].id).duplicate(true)); await shot("deck"); P.library(); P.press("lord_ifrit" if A.data.cards.has("lord_ifrit") else "mg_fire_ball"); await shot("press")
 	P.new_deck(); await shot("new_deck"); P._style("ninja"); await shot("style"); P.stall(); await shot("stall"); P.parcel(); await shot("parcel"); var pk: TextureRect = P.box.find_children("*", "TextureRect", false, false)[-1]; await P._cut(pk); await shot("cards_down")
 	for i in 5: var b: Button = P.box.find_child("turn%d" % i, false, false); b.pressed.emit(); await get_tree().create_timer(0.5).timeout
-	await shot("cards_up"); P.play(); await shot("play"); P.stair(); await shot("stair"); P.play("climb"); await shot("climb")
-	for i in 7: P.note("ninja" if i % 2 else "archer", "thief", i % 3 % 2, 9 + i)
-	P.chronicle(); await shot("chronicle"); main.foe = Save.floors()[0]; P.goal = "climb"; Save.start_climb(Save.deck()); P.landing(0, Save.reward(true, main.foe)); await shot("victory"); P.landing(1, {}); await shot("defeat"); P.codes(); await shot("codes"); print("ROOMS ", n); get_tree().quit()
+	await shot("cards_up"); P.play(); await shot("play"); P.backs(); await shot("backs"); P.stair(); await shot("stair"); P.play("climb"); await shot("climb")
+	main.foe = Save.floors()[0]; P.goal = "climb"; Save.start_climb(Save.deck()); P.landing(0, Save.reward(true, main.foe)); await shot("victory"); P.landing(1, {}); await shot("defeat"); P.codes(); await shot("codes"); print("ROOMS ", n); get_tree().quit()

@@ -68,7 +68,7 @@ func _table() -> void:
 	A.sprite(A.pic("board_%s" % board), Vector2(800, 450), Vector2(2100, 900), low)
 	for s in 2:
 		A.sprite(load("res://art/deck_rest_%s.webp" % kin(board)), DECK[s] + Vector2(0, 22), Vector2(166, 162), low); hero[s]["pile"] = []
-		for i in 4: hero[s].pile.append(A.sprite(load("res://art/cardback_stair.webp"), DECK[s] + Vector2(0, 6 - i * 5), Vector2(74, 99), low))
+		for i in 4: hero[s].pile.append(A.sprite(load(back(s)), DECK[s] + Vector2(0, 6 - i * 5), Vector2(74, 99), low))
 		hero[s]["count"] = A.label(low, DECK[s] + Vector2(0, 78), 21, "30"); _hero(s)
 	mana = Node2D.new(); mana.draw.connect(_draw_mana); mid.add_child(mana)
 	timer_bar = ColorRect.new(); timer_bar.color = Color("ffb347"); timer_bar.position = Vector2(500, MID - 2); timer_bar.size = Vector2(600, 5); timer_bar.visible = false; mid.add_child(timer_bar)
@@ -78,6 +78,9 @@ func _table() -> void:
 	var sp: Button; sp = A.button(b, "%dx" % int(A.speed), Vector2(72, 56), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; sp.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 21); sp.name = "speed"
 	auto_btn = A.button(b, "AUTO", Vector2(104, 56), func(): auto = not auto; auto_btn.modulate = Color("8dff7a") if auto else Color.WHITE; _auto(), 21)
 	if auto: auto_btn.modulate = Color("8dff7a")
+func back(s: int) -> String: # mine is the one I chose; everybody else has his own, always the same one
+	if s == 0: return Save.back_pic(Save.back())
+	var h: Dictionary = A.data.heroes[g.players[1].baseHeroId]; return Save.back_pic(["stair", "rose", "ember", "frost", "summit"][int(h.get("etSec", 4))] if h.get("boss") else Save.BACKS[A.data.heroes.keys().find(g.players[1].baseHeroId) % 6])
 func shape(w: float, h: float) -> PackedVector2Array:
 	var p := PackedVector2Array([Vector2(0, h)])
 	match board:
@@ -210,7 +213,7 @@ func _fan() -> void: # small at the lower right; a tap spreads it out
 		var at := Vector2(clampf(cx + x * w, 190, 1410), 640) if up else Vector2(cx + x * w, (742 + x * x * 2.0) if open_ else (878 + x * x * 1.2))
 		_to(f, "position", at - CardFace.SIZE * 0.5, 0.18); _to(f, "rotation", 0.0 if up else x * (0.02 if open_ else 0.035), 0.18); _to(f, "scale", Vector2.ONE * (0.68 if up else 0.5 if open_ else 0.3), 0.18)
 func _foe_fan(n: int) -> void:
-	while foe_hand.size() < n: var s := A.sprite(load("res://art/cardback_stair.webp"), DECK[1], Vector2(62, 83), mid); foe_hand.append(s)
+	while foe_hand.size() < n: var s := A.sprite(load(back(1)), DECK[1], Vector2(62, 83), mid); foe_hand.append(s)
 	while foe_hand.size() > n: foe_hand.pop_back().queue_free()
 	for i in n: var x := i - (n - 1) * 0.5; _to(foe_hand[i], "position", Vector2(572 + x * minf(30.0, 210.0 / n), 8 - x * x * 1.2), 0.2); foe_hand[i].rotation = -x * 0.05
 
