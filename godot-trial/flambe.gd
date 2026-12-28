@@ -101,8 +101,8 @@ func _post_mesh() -> ArrayMesh:
 				var q: Vector2 = P[k[0]]; var th: float = k[1]; V.append(Vector3(cos(th) * q.x, q.y, sin(th) * q.x)); N.append(Vector3(cos(th) * d.y, -d.x, sin(th) * d.y)); C.append(Color(0, 0, 0)); X.append_array([0, 0, 0, 0])
 	return _mesh(V, N, C, X)
 
-func _seat(i: int) -> Transform3D: # lying in the pan
-	var a: float = [2.5, 0.35, -1.75][i]; return pan.transform * Transform3D(Basis(Vector3.UP, [0.5, -0.4, 0.15][i]) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 0.90), Vector3(cos(a) * 0.88, 0.66 + 0.07 * i, sin(a) * 0.80))
+func _seat(i: int, at = null) -> Transform3D: # lying in the pan
+	var a: float = [2.5, 0.35, -1.75][i]; return (pan.transform if at == null else at as Transform3D) * Transform3D(Basis(Vector3.UP, [0.5, -0.4, 0.15][i]) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 0.90), Vector3(cos(a) * 0.88, 0.66 + 0.07 * i, sin(a) * 0.80))
 static func _fly(a: Transform3D, b: Transform3D, u: float, h: float, turns: float) -> Transform3D:
 	var p := a.origin.lerp(b.origin, u) + Vector3(0, h * 4.0 * u * (1.0 - u), 0); var q := a.basis.get_rotation_quaternion().slerp(b.basis.get_rotation_quaternion(), u); return Transform3D(Basis(Vector3.RIGHT, turns * TAU * u) * Basis(q) * Basis.from_scale(a.basis.get_scale().lerp(b.basis.get_scale(), u)), p)
 
@@ -121,9 +121,11 @@ func apply() -> void:
 		var b: float = t - q
 		if b > 0.0: pos.y -= 0.24 * exp(-b * 9.0) * cos(b * 24.0) * sin(minf(b * 40.0, 1.57))
 	pos += Vector3(sin(clock * 61.0), 0, cos(clock * 53.0)) * 0.022 * aura; pos.y += 0.10 * aura
-	pos += dir * 4.3 * _e(SERVE + 0.10, SERVE + 0.42, t)
+	pos += dir * 6.9 * _e(SERVE + 0.16, SERVE + 0.56, t)
 	var burn := _e(CATCH, CATCH + 0.10, t) * (1.0 - _e(SERVE - 0.05, SERVE + 0.35, t)); pos += Vector3(sin(t * 47.0), cos(t * 41.0), 0) * 0.02 * burn
 	var go := maxf(0.0, t - LEAVE); pos += Vector3(0, 0.35 * sin(minf(go / 0.18, 1.0) * PI), 0) + dir * 26.0 * maxf(0.0, go - 0.24) * maxf(0.0, go - 0.24) + Vector3(0, 3.0 * maxf(0.0, go - 0.24), 0); var spin := TAU * _e(0.0, 0.40, go)
+	# away from the stove it is carried high: over the lamps, never through them
+	var away_ := Vector2(pos.x, pos.z).length(); pos.y += 1.45 * smoothstep(1.3, 2.7, away_); var over := _e(3.4, 1.0, away_) * float(t > SCOOP and go < 0.95)
 	pan.position = pos; pan.basis = Basis(Vector3.UP, spin) * Basis.from_euler(tilt); pan.visible = t > SCOOP and go < 0.95
 	# --- the dish
 	carry = t >= GAS + 0.25 and t < DOWN[2] and victims.size() > 0
@@ -131,12 +133,12 @@ func apply() -> void:
 		var q: MeshInstance3D = halves[i * 2]; (halves[i * 2 + 1] as Node3D).visible = false; var tail: Node3D = mats["tail%d_at" % i]; var tl := 0.0; var toast := 0.12 * _e(TOSS[0], TOSS[0] + 0.5, t) + 0.18 * _e(TOSS[1], TOSS[1] + 0.5, t) + 0.6 * _e(BACK, CATCH + 0.4, t)
 		q.visible = i < victims.size() and victims[i].there and (carry or (victims[i].dies and t >= DOWN[2] and t < DOWN[i] + 0.75)); tail.visible = false
 		if not q.visible: continue
-		var F := _flat(victims[i].px); var X := F; var seat := _seat(i); var into: float = SCOOP + 0.10 + 0.05 * (2 - i); var key := "half%d" % (i * 2)
+		var F := _flat(victims[i].px); var X := F; var seat := _seat(i); var into: float = SCOOP - 0.15 + 0.03 * (2 - i); var key := "half%d" % (i * 2)
 		if t < into: # hot feet
 			var a := (t - GAS - 0.35 - 0.06 * i) * 6.5
 			if a > 0.0:
 				var hop := absf(sin(a * PI * 0.5)); X.origin += Vector3(0.05 * sin(a * PI), hop * 0.34 * _e(0.0, 2.0, a), 0); X.basis = Basis(cam.basis.z, 0.13 * sin(a * PI * 0.5 + i)) * X.basis
-		elif t < into + 0.46: X = _fly(F, seat, (t - into) / 0.46, 1.25, -1.0)
+		elif t < into + 0.46: X = _fly(F, _seat(i, Transform3D(Basis.IDENTITY, Vector3(0, 0.42, 0))).interpolate_with(seat, _e(0.7, 1.0, (t - into) / 0.46)), (t - into) / 0.46, 3.1, -1.0) # up where they stood; the pan comes in under them
 		elif t < FLING:
 			X = seat
 			for k in 2:
@@ -148,7 +150,7 @@ func apply() -> void:
 			var u := clampf((t - BACK - 0.03 * i) / (CATCH - BACK - 0.02), 0.0, 1.0); var v := 1.0 - u; X = seat; X.origin += Vector3([-1.0, 0.2, 1.2][i] * v, 7.5 * v * (1.0 + 0.4 * v), -0.5 * v); X.basis = Basis(Vector3.RIGHT, -v * 6.0) * X.basis; tl = float(u > 0.0 and u < 1.0) * 1.0
 			if t > CATCH: X.origin.y += 0.16 + 0.06 * sin(t * 37.0 + i * 2.0)
 		else:
-			var a: float = SERVE + 0.06 + 0.05 * i; var u := clampf((t - a) / (DOWN[i] - a), 0.0, 1.0); X = _fly(seat, F, u, 1.7, -1.0); tl = 0.5 * (1.0 - u)
+			var a: float = SERVE + 0.06 + 0.05 * i; var u := clampf((t - a) / (DOWN[i] - a), 0.0, 1.0); X = _fly(_seat(i, Transform3D(Basis.IDENTITY, Vector3(0, 0.6, 0))).interpolate_with(seat, 1.0 - _e(0.0, 0.10, u)), F, u, 2.7, -1.0) # thrown out of the pan where it stood, and it draws back under them; tl = 0.5 * (1.0 - u)
 		q.transform = X; tail.position = X.origin; tail.visible = tl > 0.02; _put("tail%d" % i, "t", clock); _put("tail%d" % i, "heat", 1.0); _put("tail%d" % i, "power", tl)
 		_put(key, "lit", 0.6 * _e(GAS, SCOOP, t)); _put(key, "sun", tint_ * 0.8); _put(key, "toast", toast); _put(key, "t", clock); _put(key, "burn", _e(DOWN[i] + 0.12, DOWN[i] + 0.75, t) * float(victims[i].dies))
 	# --- heat, floor
@@ -161,12 +163,13 @@ func apply() -> void:
 	# --- fire: quiet blue while the pan is empty, then one great flame
 	var burner := _e(0.0, 1.0, (t - GAS) / 0.45) * (1.0 - _e(SERVE + 0.05, SERVE + 0.40, t)); var low := _e(FLING + 0.1, FLING + 0.5, t) * (1.0 - _e(BACK, CATCH, t))
 	for k in ["burner", "wave", "great", "lamp"]: _put(k, "t", clock); _put(k, "heat", heat)
-	_put("burner", "lit", burner); (mats["burner_node"] as Node3D).visible = burner > 0.0; (mats["burner_node"] as Node3D).scale = Vector3(1, (1.0 - 0.6 * low) * (1.0 + 0.5 * aura), 1)
+	_put("burner", "lit", burner); (mats["burner_node"] as Node3D).visible = burner > 0.0; (mats["burner_node"] as Node3D).scale = Vector3(1.0 + 0.36 * over, 1, 1.0 + 0.36 * over); _put("burner", "squat", over)
+	for k in ["burner", "wave", "lamp"]: _put(k, "pan", Vector4(pan.position.x, pan.position.y, pan.position.z, float(pan.visible))); _put(k, "pan_n", pan.basis.y)
 	var power := 0.0
 	for i in 2:
 		var u: float = (t - TOSS[i] - 0.06) / 0.62
 		if u > 0.0 and u < 1.0: power = sin(u * PI) * (0.26 + 0.14 * i)
-	power = maxf(power, 0.32 * aura); power = maxf(power, burn * (1.18 + 0.07 * sin(t * 23.0)) * (1.0 + 0.25 * exp(-maxf(0.0, t - CATCH) * 5.0))); _put("great", "power", power); (mats["great_node"] as Node3D).visible = power > 0.01
+	power = maxf(power, 0.32 * aura); power = maxf(power, burn * (1.18 + 0.07 * sin(t * 23.0)) * (1.0 + 0.25 * exp(-maxf(0.0, t - CATCH) * 5.0))); _put("great", "power", power); (mats["great_node"] as Node3D).visible = power > 0.01; _put("great", "lift", 0.78 * burn) # over the cards that lie in the pan, not through them
 	var front := (t - CATCH - 0.10) / 0.95; _put("wave", "front", front * 1.05); (mats["wave_node"] as Node3D).visible = front > 0.0 and front < 1.8
 	_put("rise", "t", clock); _put("rise", "heat", _e(0.1, 0.45, heat)); _put("rise", "amount", (0.25 + 0.75 * heat) * burner * out_ * (1.0 - low)); (mats["rise_node"] as Node3D).visible = t > SCOOP
 	var tb := -9.0

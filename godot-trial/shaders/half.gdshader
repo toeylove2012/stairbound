@@ -9,5 +9,6 @@ void fragment() {
 	if (toast > 0.0) { float q = texture(noise, UV * 0.55 + 0.2).g, e = smoothstep(0.75, 0.25, q + 0.55 * (1.0 - toast) - 0.35 * length(UV - 0.5)); col = mix(col, col * vec3(0.62, 0.30, 0.13), e * 0.85) + vec3(1.0, 0.30, 0.04) * a * toast * (0.10 + 0.55 * smoothstep(0.10, 0.0, abs(e - 0.5)) * (0.7 + 0.3 * sin(t * 13.0 + q * 20.0))); }
 	col = mix(col, (dot(c.rgb, vec3(0.4, 0.5, 0.1)) > 0.30 ? vec3(1.0, 0.94, 0.88) : vec3(0.01)) * a, stark);
 	if (burn > 0.0) { float q = texture(noise, UV * 0.6 + side * 0.3).r * 0.8 + 0.1; if (q < burn * 1.1) discard; col += vec3(1.0, 0.35, 0.05) * smoothstep(0.08, 0.0, q - burn * 1.1) * a; }
+	if (rect.x < 0.7 && abs(UV.x - 0.5) > 0.435) discard; // the Hero's frame reaches into the third card's part of the picture
 	if (a < 0.02) discard; ALBEDO = col / max(a, 0.001); ALPHA = a;
 }
