@@ -45,8 +45,8 @@ func purse() -> void:
 func head(t: String, back: Callable) -> void: btn(Rect2(20, 12, 130, 58), A.L("Back", "กลับ"), back, 23); text(Vector2(420, 41), 36, t, A.GOLD, 520).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; purse()
 func say(t: String, c := Color.WHITE) -> void: # a word at the bottom, gone by itself
 	var l := text(Vector2(800, 800), 30, t, c, 1100); l.z_index = 50; l.modulate.a = 0.0; var w := l.create_tween(); w.tween_property(l, "modulate:a", 1.0, 0.1); w.tween_interval(1.3); w.tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
-func face(id: String, at: Vector2, w: float, p: Node = box) -> CardFace: # at = the middle
-	var c := CardFace.make(id, A.data.cards); c.scale = Vector2.ONE * (w / 453.0); c.position = at - CardFace.SIZE * 0.5; p.add_child(c); return c
+func face(id: String, at: Vector2, w: float, p: Node = box, gold := false) -> CardFace: # at = the middle
+	var c := CardFace.make(id, A.data.cards, {"golden": gold}); c.scale = Vector2.ONE * (w / 453.0); c.position = at - CardFace.SIZE * 0.5; p.add_child(c); return c
 func want(rooms: Array, ids := []) -> void:
 	var l := rooms.duplicate()
 	for id in ids: l.append_array(CardFace.pics(A.data.cards[id]))
@@ -68,7 +68,7 @@ func library(d := {}) -> void:
 		picture("res://art/kit/%s.webp" % ("icon_stair" if k == "neutral" else "emblem_" + k), r.grow(-3), box, false)
 		var o := Panel.new(); var ob := A.box(Color(0, 0, 0, 0.0 if on else 0.15), Color("ffd98a") if on else EDGE, 4 if on else 1, 10); ob.shadow_size = 0; o.add_theme_stylebox_override("panel", ob); o.position = r.position; o.size = r.size; o.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(o); touch(r, func(): A.sound("card_brush", 0.7); tab = k; leaf = 0; library(edit))
 	for i in ids.size():
-		var id: String = ids[i]; var at := Vector2(136 + (i % 5) * 229, 332 + (i / 5) * 334); var c := face(id, at, 196); var n := Save.owned(id)
+		var id: String = ids[i]; var at := Vector2(136 + (i % 5) * 229, 332 + (i / 5) * 334); var c := face(id, at, 196, box, _has_gold(id)); var n := Save.owned(id)
 		if n == 0: c.modulate = Color(0.5, 0.5, 0.62)
 		var used := int(edit.cards.get(id, 0)) if edit else 0; plate(Rect2(at.x - 44, at.y + 140, 88, 32)); text(at + Vector2(0, 156), 21, "%d / %d" % [used, n] if edit else "x%d" % n, A.GOLD if n else RED, 86)
 		if Save.s.newCards.has(id): text(at + Vector2(60, -150), 20, A.L("NEW", "ใหม่"), Color("8dff7a"), 90)
@@ -126,9 +126,12 @@ func _ask(t: String, yes: Callable) -> void:
 	var o := ColorRect.new(); o.color = Color(0, 0, 0, 0.6); o.position = Vector2(-2000, -1000); o.size = Vector2(5600, 2900); o.z_index = 60; box.add_child(o); var c := Control.new(); c.position = Vector2(2000, 1000); o.add_child(c); plate(Rect2(500, 320, 600, 240), Color("22160f"), c); text(Vector2(800, 390), 30, t, A.GOLD, 580, c); btn(Rect2(530, 460, 250, 74), A.L("Yes", "ใช่"), yes, 26, c); btn(Rect2(820, 460, 250, 74), A.L("No", "ไม่"), o.queue_free, 26, c)
 
 # ---------- the press: one card, make it or grind it ----------
-func press(id: String) -> void:
+func _has_gold(id: String) -> bool: var e = Save.s.collection.get(id); return e != null and int(e.golden) > 0
+func press(id: String, gold = null) -> void:
+	if gold == null: gold = _has_gold(id)
 	await want(["ui/room_forge"], [id]); Save.s.newCards.erase(id); room("ui/room_forge", 0.8); var d: Dictionary = A.data.cards[id]; var n := Save.owned(id); head(A.L("The press", "แท่นพิมพ์"), func(): library(edit))
-	var c := face(id, Vector2(800, 450), 440); c.modulate = Color.WHITE if n else Color(0.5, 0.5, 0.66); var e = Save.s.collection.get(id); var info := "%s · %s\n%s" % [name_of(str(d.get("cardClass", "neutral"))), {"common": A.L("Common", "ธรรมดา"), "rare": A.L("Rare", "หายาก"), "epic": A.L("Epic", "มหากาพย์"), "legend": A.L("Legendary", "ตำนาน")}[Save.rarity(id)], A.L("You own %d of %d", "มี %d จาก %d ใบ") % [n, Save.cap(id)]]
+	btn(Rect2(690, 812, 220, 62), A.L("See it golden", "ดูแบบใบทอง") if not gold else A.L("See it plain", "ดูแบบธรรมดา"), func(): A.sound("card_slide", 0.7); press(id, not gold), 22)
+	var c := face(id, Vector2(800, 440), 440, box, gold); c.modulate = Color.WHITE if n else Color(0.5, 0.5, 0.66); var e = Save.s.collection.get(id); var info := "%s · %s\n%s" % [name_of(str(d.get("cardClass", "neutral"))), {"common": A.L("Common", "ธรรมดา"), "rare": A.L("Rare", "หายาก"), "epic": A.L("Epic", "มหากาพย์"), "legend": A.L("Legendary", "ตำนาน")}[Save.rarity(id)], A.L("You own %d of %d", "มี %d จาก %d ใบ") % [n, Save.cap(id)]]
 	var ws := CardFace.words_of(id)
 	if ws.size(): var nt := CardFace.notes(ws, d, 440.0); box.add_child(nt); nt.position = Vector2(1100, 272)
 	if e and e.golden: info += "\n" + A.L("%d golden", "ใบทอง %d ใบ") % e.golden
@@ -180,7 +183,7 @@ func _turn_card(b: TextureRect, x: Dictionary, at: Vector2, i: int, open: Dictio
 	open[i] = true; await _flip(b, x, at, i); left[0] -= 1
 	if left[0] == 0: _done()
 func _flip(b: TextureRect, x: Dictionary, at: Vector2, i: int) -> void:
-	A.sound("card_slide", 0.9); var w := b.create_tween(); w.tween_property(b, "scale:x", 0.0, 0.11); await w.finished; b.visible = false; var c := face(x.id, at, 250); c.rotation = b.rotation; var s := c.scale; c.scale.x = 0.0; w = c.create_tween(); w.tween_property(c, "scale:x", s.x, 0.12); var col: Color = CardFace.GEMS[x.rarity]
+	A.sound("card_slide", 0.9); var w := b.create_tween(); w.tween_property(b, "scale:x", 0.0, 0.11); await w.finished; b.visible = false; var c := face(x.id, at, 250, box, bool(x.golden)); c.rotation = b.rotation; var s := c.scale; c.scale.x = 0.0; w = c.create_tween(); w.tween_property(c, "scale:x", s.x, 0.12); var col: Color = CardFace.GEMS[x.rarity]
 	if x.rarity != "common":
 		c.glow.visible = true; var g: StyleBoxFlat = c.glow.get_theme_stylebox("panel"); g.shadow_color = Color(col, 0.9); g.shadow_size = {"rare": 20, "epic": 34, "legend": 48}[x.rarity]; A.sound({"rare": "sparkle", "epic": "harp_up", "legend": "fanfare_rare"}[x.rarity], 0.9)
 		if x.rarity != "rare": w.tween_property(c, "position:y", c.position.y - 22, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); _dots(at, col, 22, 260.0)

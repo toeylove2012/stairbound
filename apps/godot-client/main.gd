@@ -5,6 +5,8 @@ func _ready() -> void:
 	layer = CanvasLayer.new(); layer.layer = 8; add_child(layer); pages = Pages.new(); pages.main = self; add_child(pages)
 	for a in OS.get_cmdline_user_args(): var q := a.trim_prefix("--").split("="); arg[q[0]] = q[1] if q.size() > 1 else "1"
 	me = arg.get("me", me); foe = arg.get("foe", foe)
+	if arg.has("mouse") or arg.has("touch") or arg.has("open"): Match.fixed = true; Match.desk = arg.has("mouse")
+	Match.know()
 	if arg.has("shot"): _shots()
 	if arg.has("th"): A.th = true
 	if arg.has("peek"): # reads a minion (--peek=m) or the first card in the hand (--peek=h), for a picture
@@ -13,8 +15,10 @@ func _ready() -> void:
 			else: m.open_ = true; m.src = {"read": m.g.players[0].hand[int(arg.get("i", "0"))].uid}; m._fan())
 	if arg.has("small"): var z: Node = load("res://test/legible.gd").new(); z.main = self; add_child(z)
 	if arg.has("ronin") or arg.has("bake_ronin"): var v: Node = load("res://test/ronin.gd").new(); v.main = self; add_child(v); return
+	if arg.has("gold"): var y6: Node = load("res://test/gold.gd").new(); y6.main = self; add_child(y6); return
 	if arg.has("wind"): var y5: Node = load("res://test/wind.gd").new(); y5.main = self; add_child(y5); return
 	if arg.has("mood"): var y4: Node = load("res://test/mood.gd").new(); y4.main = self; add_child(y4); return
+	if arg.has("hero"): var y4: Node = load("res://test/hero.gd").new(); y4.main = self; add_child(y4); return
 	if arg.has("signs"): var y3: Node = load("res://test/signs.gd").new(); y3.main = self; add_child(y3); return
 	if arg.has("lessons"): var y2: Node = load("res://test/lessons.gd").new(); y2.main = self; add_child(y2); return
 	if arg.has("elements"): var y1: Node = load("res://test/elements.gd").new(); y1.main = self; add_child(y1); return
@@ -53,7 +57,7 @@ func _menu() -> void:
 	pages.sign_("check", Rect2(540, 778, 520, 74), A.L("Training hall: every word, %d/%d", "ห้องฝึก: เรียนทุกคำ %d/%d") % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall(), 25)
 	pages.btn(Rect2(20, 824, 150, 58), "ไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); _menu(), 22); pages.btn(Rect2(184, 824, 190, 58), A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music("menu"); _menu(), 20); pages.btn(Rect2(1390, 824, 190, 58), A.L("Save code", "โค้ดเซฟ"), pages.codes, 20)
 	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
-func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.list(d); _go()
+func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.table(d); _go()
 var mine := [] # my own thirty cards; empty = the class's ready-made deck
 # every big move on a practice table, to try and to check
 const MOVES := {"lord_nameless_ronin": "", "chf_last_cut": "infernal_chef", "chf_flambe_for_everyone": "infernal_chef", "chf_grand_banquet": "infernal_chef", "gls_white_light_prism": "glasswright", "gls_grand_kaleidoscope": "glasswright", "gls_master_of_measures": "glasswright", "cnd_midnight_symphony": "grave_conductor", "clk_queen_of_the_stopped_lake": "clockwright", "clk_minute_hand_duelist": "clockwright",

@@ -64,6 +64,15 @@ func art_of(d: Dictionary) -> String:
 		if k and data.arts.has(k): return data.arts[k]
 		if k and data.faces.has(k): return data.faces[k]
 	return data.arts["knight"]
+# ---------- golden: the picture lives (shaders/golden.gdshader); its map and its weather are found by the name of the picture
+const KINDS := {"dust": [0, Color(1, 0.82, 0.42)], "star": [0, Color(0.62, 0.8, 1)], "fire": [1, Color(1, 0.5, 0.16)], "ice": [2, Color(0.6, 0.86, 1)], "bolt": [3, Color(0.72, 0.7, 1)], "thunder": [3, Color(1, 0.84, 0.4)], "holy": [4, Color(1, 0.86, 0.5)], "mist": [5, Color(0.62, 0.36, 0.95)], "blood": [5, Color(1, 0.16, 0.13)], "venom": [6, Color(0.5, 0.95, 0.35)], "wind": [7, Color(0.62, 0.78, 0.3)], "petal": [7, Color(1, 0.62, 0.74)]}
+func motion(k: String) -> String: return "motion/" + k.get_file()
+func living(art_: String, box: Vector2, oval := false) -> ShaderMaterial: # box: the frame it is seen in
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/golden.gdshader"); var t := pic(art_); var s := t.get_size(); var q: Array = KINDS[data.kinds.get(art_.get_file(), "dust")]; var ia := s.x / s.y; var ca := box.x / box.y
+	var crop := Vector2(minf(1.0, ca / ia), minf(1.0, ia / ca)) * (0.94 if oval else 1.0)
+	for v in [["noise", load("res://art/noise.png")], ["art", t], ["map", pic(motion(art_))], ["crop", crop], ["whole", not oval], ["oval", oval], ["kind", q[0]], ["tint", Vector3(q[1].r, q[1].g, q[1].b)], ["seed", fmod(absf(float(art_.hash())), 1000.0) / 100.0], ["aspect", box.y / box.x]]: m.set_shader_parameter(v[0], v[1])
+	return m
+func gilt(k: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://shaders/gilt.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("seed", fmod(absf(float(k.hash())), 1000.0) / 1000.0); return m
 func face(hero: String) -> String: return data.faces.get(hero, data.faces["swordsman"])
 func text_of(d: Dictionary) -> String: return clean(d.get("textTH", d.get("text", "")) if th else d.get("text", ""))
 func clean(t: String) -> String: return t.replace("&amp;", "&").replace("<b>", "[b]").replace("</b>", "[/b]").replace("<br>", "\n").replace("<i>", "").replace("</i>", "")

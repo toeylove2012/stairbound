@@ -1,6 +1,6 @@
 shader_type canvas_item;
-// What a minion can do is seen on its body, not read from a badge. mode 0: poison drips from it; 1: it drinks life; 2: a film of facets throws spells back; 3: arcane stars go round it (Spell Damage)
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap; uniform int mode = 0; uniform float seed = 0.0; uniform float many = 1.0; uniform bool front = true; const vec2 SIZE = vec2(250.0, 250.0); const vec2 RIM = vec2(60.0, 78.0);
+// What a minion can do is seen on its body, not read from a badge. mode 0: poison drips from it; 1: it drinks life; 2: a film of facets throws spells back; 3: arcane stars go round it (Spell Damage); 4: Ward, a dome of gold glass over the whole body, `burst` breaks it
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap; uniform int mode = 0; uniform float seed = 0.0; uniform float many = 1.0; uniform bool front = true; uniform float burst = 0.0; const vec2 SIZE = vec2(250.0, 250.0); const vec2 RIM = vec2(60.0, 78.0);
 float h1(float x) { return fract(sin(x * 91.7) * 4375.5); }
 vec4 over(vec4 a, vec4 b) { float o = b.a + a.a * (1.0 - b.a); return vec4((b.rgb * b.a + a.rgb * a.a * (1.0 - b.a)) / max(o, 1e-4), o); }
 void fragment() {
@@ -20,6 +20,15 @@ void fragment() {
 	} else if (mode == 2) { // facets of violet glass that light up one after the other
 		float seg = 14.0, k = floor(a / TAU * seg + 0.5), f = abs(fract(a / TAU * seg + 0.5) - 0.5) * 2.0; float edge = 6.0 + 12.0 * pow(f, 1.6); float in_ = smoothstep(1.2, -0.6, d - edge) * smoothstep(-13.0, -8.0, d); float line = smoothstep(1.7, 0.2, abs(d - edge)) + smoothstep(0.90, 1.0, f) * in_ * 0.8; float lit = pow(0.5 + 0.5 * sin(t * 2.0 - k * 1.35), 6.0); float glint = smoothstep(9.0, 0.0, abs(p.x + p.y * 0.55 - mod(t * 95.0, 620.0) + 210.0));
 		o = vec4(mix(vec3(0.34, 0.16, 0.78), vec3(0.88, 0.76, 1.0), clamp(line * 0.75 + lit * 0.45 + glint, 0.0, 1.0)), clamp(in_ * (0.40 + 0.35 * lit + 0.45 * glint) + line * 0.9, 0.0, 1.0));
+	} else if (mode == 4) {
+		vec2 e = p / (vec2(71.0, 88.0) * (1.0 + 0.008 * sin(t * 2.2)) * (1.0 + burst * 0.30)); float r = length(e); float px = 1.0 / 80.0;
+		vec2 hp = p / 15.0; const vec2 S = vec2(1.0, 1.732); vec2 h_a = mod(hp, S) - S * 0.5, h_b = mod(hp - S * 0.5, S) - S * 0.5; vec2 hx = dot(h_a, h_a) < dot(h_b, h_b) ? h_a : h_b; vec2 cell = hp - hx; hx = abs(hx); float hd = 0.5 - max(dot(hx, S * 0.5), hx.x); float net = smoothstep(0.085, 0.02, hd);
+		float ins = smoothstep(1.0 + px, 1.0 - px, r); float bow = pow(clamp(r, 0.0, 1.0), 4.5); float wave = pow(0.5 + 0.5 * sin(p.y * 0.030 + p.x * 0.012 + t * 1.9), 8.0); float tw = pow(0.5 + 0.5 * sin(t * 1.7 + h1(cell.x * 3.1 + cell.y * 7.7) * TAU), 9.0);
+		float rim = exp(-pow((r - 0.985) / 0.028, 2.0)); float aura = r > 1.0 ? exp(-(r - 1.0) / 0.040) * (0.62 + 0.10 * sin(t * 2.2)) * smoothstep(1.42, 1.2, r) * many : 0.0; float shade = exp(-pow((r - 1.045) / 0.022, 2.0)) * 0.55 * many;
+		vec2 g1 = (p - vec2(-2.0, -73.0)) * mat2(vec2(1.0, 0.0), vec2(0.0, 1.0)); float shine = exp(-dot(g1 * vec2(0.055, 0.17), g1 * vec2(0.055, 0.17))) * ins; float under = exp(-pow((r - 0.90) / 0.035, 2.0)) * smoothstep(0.35, 0.95, e.y / max(r, 0.01)) * 0.6;
+		float al = ins * (0.02 + 0.30 * bow + net * (0.34 * bow + 0.34 * wave) + tw * 0.14 * bow) + rim * 0.95 + under + shine * 0.85; vec3 c = mix(vec3(1.0, 0.72, 0.16), vec3(1.0, 0.97, 0.78), clamp(rim * 0.8 + net * wave * 0.6 + shine + tw * 0.4 + under * 0.5, 0.0, 1.0));
+		o = vec4(c, clamp(al, 0.0, 0.96)); o = over(o, vec4(0.62, 0.33, 0.02, shade)); o = over(o, vec4(1.0, 0.76, 0.20, aura * 0.85));
+		if (burst > 0.0) { float away = h1(cell.x * 5.3 + cell.y * 2.9 + seed); float gone = smoothstep(away * 0.6, away * 0.6 + 0.4, burst); o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.85), 0.6 * (1.0 - burst)); o.a = clamp(o.a * (1.0 + 0.8 * (1.0 - burst)), 0.0, 1.0) * (1.0 - gone); }
 	} else { // stars with a tail, near ones over it, far ones behind it
 		for (int i = 0; i < 4; i++) { if (float(i) >= many) break; float g = t * 1.5 + float(i) * TAU / many; float tilt = i % 2 == 0 ? 0.28 : -0.24; for (int j = 0; j < 9; j++) { float u = g - float(j) * 0.075; bool near = sin(u) > 0.0; if (near != front) continue; vec2 c = vec2(cos(u) * 86.0, sin(u) * 30.0 + (i % 2 == 0 ? -8.0 : 8.0)); c = vec2(cos(tilt) * c.x - sin(tilt) * c.y, sin(tilt) * c.x + cos(tilt) * c.y); vec2 e = abs(p - c); float s = j == 0 ? 1.0 : 0.0; float core = exp(-dot(e, e) / (j == 0 ? 26.0 : 13.0 - float(j))); float ray = s * (exp(-e.x * 0.9 - e.y * 0.13) + exp(-e.y * 0.9 - e.x * 0.13)); float f = 1.0 - float(j) / 9.0; o = over(o, vec4(mix(vec3(0.16, 0.38, 1.0), vec3(0.88, 0.96, 1.0), clamp(core * 1.2 + ray, 0.0, 1.0) * f), clamp((core * 1.3 + ray) * f + s * exp(-dot(e, e) / 150.0) * 0.55, 0.0, 1.0))); } }
 	}

@@ -144,6 +144,12 @@ func deck(id = null) -> Dictionary:
 		if d.id == (id if id != null else s.get("selectedDeckId", "")): return d
 	return {}
 func count(d: Dictionary) -> int: return d.get("cards", {}).values().reduce(func(a, b): return a + int(b), 0)
+func table(d: Dictionary) -> Array: # as it goes into a match: golden copies first
+	var l := []
+	for id in d.cards:
+		var e: Dictionary = s.collection.get(id, {})
+		for i in int(d.cards[id]): l.append({"id": id, "golden": true} if i < int(e.get("golden", 0)) else id)
+	return l
 func list(d: Dictionary) -> Array:
 	var l := []
 	for id in d.cards:

@@ -688,7 +688,7 @@
       "draw": 1
     },
     "text": "Destroy enemy Locations, give all friendly minions <b>Ward</b> &amp; gain <b>3 Armor</b>.",
-    "textTH": "ทำลายสถานที่ของศัตรู มินเนี่ยนฝั่งเราทุกตัวได้<b>โล่คุ้มภัย</b> และรับเกราะ <b>+3</b>",
+    "textTH": "ทำลายสถานที่ของศัตรู มินเนี่ยนฝั่งเราทุกตัวได้<b>บาเรีย</b> และรับเกราะ <b>+3</b>",
     "art": {
       "icon": "sunshield",
       "c1": "#98e0ff",
@@ -3263,7 +3263,7 @@
     },
     "tribe": "Formless",
     "overload": 1,
-    "textTH": "จักรกลศึก <b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> <b>ล้า (1)</b>"
+    "textTH": "จักรกลศึก <b>ยั่วยุ</b> <b>บาเรีย</b> <b>ล้า (1)</b>"
   },
   "mc_runaway_cart": {
     "id": "mc_runaway_cart",
@@ -3969,7 +3969,7 @@
     },
     "tribe": "Demon",
     "elusive": true,
-    "textTH": "<b>ล็อกไม่ติด</b> <b>โล่คุ้มภัย</b>"
+    "textTH": "<b>ล็อกไม่ติด</b> <b>บาเรีย</b>"
   },
   "nj_star_flurry": {
     "id": "nj_star_flurry",
@@ -5034,7 +5034,7 @@
       "armor": 4
     },
     "text": "<b>Taunt</b>. <b>Ward</b>. <b>Arrival:</b> Destroy enemy Locations. <b>Ward</b> your minions. +4 Armor.",
-    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ทำลายสถานที่ของศัตรู ให้<b>โล่คุ้มภัย</b>มินเนี่ยนเรา รับเกราะ <b>+4</b>"
+    "textTH": "<b>ยั่วยุ</b> <b>บาเรีย</b> <b>ลงสนาม:</b> ทำลายสถานที่ของศัตรู ให้<b>บาเรีย</b>มินเนี่ยนเรา รับเกราะ <b>+4</b>"
   },
   "lord_queen_of_wasps": {
     "id": "lord_queen_of_wasps",
@@ -5084,7 +5084,7 @@
       "amount": 2
     },
     "text": "<b>Ward</b>. <b>Arrival:</b> Deal <b>2 damage</b> to all enemy minions.",
-    "textTH": "<b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ทำดาเมจ <b>2</b> ใส่มินเนี่ยนศัตรูทุกตัว"
+    "textTH": "<b>บาเรีย</b> <b>ลงสนาม:</b> ทำดาเมจ <b>2</b> ใส่มินเนี่ยนศัตรูทุกตัว"
   },
   "lord_captain_drownbeard": {
     "id": "lord_captain_drownbeard",
@@ -5387,7 +5387,7 @@
       "amount": 5
     },
     "text": "<b>Taunt</b>. <b>Ward</b>. <b>Arrival:</b> Gain <b>5 Armor</b>.",
-    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> รับเกราะ <b>+5</b>"
+    "textTH": "<b>ยั่วยุ</b> <b>บาเรีย</b> <b>ลงสนาม:</b> รับเกราะ <b>+5</b>"
   },
   "lord_lord_of_the_last_candle": {
     "id": "lord_lord_of_the_last_candle",
@@ -5505,7 +5505,7 @@
       "armor": 5
     },
     "text": "<b>Ward</b>. <b>Arrival:</b> Give all your minions <b>+1/+2</b> and <b>Ward</b>. Gain <b>5 Armor</b>.",
-    "textTH": "<b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> มินเนี่ยนฝั่งเราทุกตัวได้ <b>+1/+2</b> และ<b>โล่คุ้มภัย</b> รับเกราะ <b>+5</b>"
+    "textTH": "<b>บาเรีย</b> <b>ลงสนาม:</b> มินเนี่ยนฝั่งเราทุกตัวได้ <b>+1/+2</b> และ<b>บาเรีย</b> รับเกราะ <b>+5</b>"
   },
   "lord_beelzebub": {
     "id": "lord_beelzebub",
@@ -6513,7 +6513,7 @@
     "rarity": "rare",
     "cardClass": "glasswright",
     "text": "<b>Rush</b>. Attacks ignore Armor and <b>Ward</b>.",
-    "textTH": "<b>จู่โจม</b> โจมตีทะลุเกราะและ<b>โล่คุ้มภัย</b>",
+    "textTH": "<b>จู่โจม</b> โจมตีทะลุเกราะและ<b>บาเรีย</b>",
     "art": {
       "icon": "lance",
       "c1": "#ff9a9a",
@@ -6957,7 +6957,7 @@
     "rarity": "rare",
     "cardClass": "infernal_chef",
     "text": "<b>Silence</b> an enemy. Strip <b>Ward</b>, <b>Tempered Glass</b> and 4 Barrier. Deal 2 damage to it.",
-    "textTH": "<b>ใบ้</b>ศัตรู ล้าง<b>โล่คุ้มภัย</b> <b>กระจกนิรภัย</b> และม่านพลัง 4 แล้วทำดาเมจ 2 ใส่เป้าหมาย",
+    "textTH": "<b>ใบ้</b>ศัตรู ล้าง<b>บาเรีย</b> <b>กระจกนิรภัย</b> และม่านพลัง 4 แล้วทำดาเมจ 2 ใส่เป้าหมาย",
     "art": {
       "icon": "sunshield",
       "c1": "#8fe8ff",
@@ -7156,7 +7156,7 @@
     "rarity": "legend",
     "cardClass": "infernal_chef",
     "text": "Whenever this survives damage, gain +2/+2 and <b>Ward</b>.",
-    "textTH": "ทุกครั้งที่รอดจากดาเมจ รับ +2/+2 และ<b>โล่คุ้มภัย</b>",
+    "textTH": "ทุกครั้งที่รอดจากดาเมจ รับ +2/+2 และ<b>บาเรีย</b>",
     "art": {
       "icon": "golem",
       "c1": "#ffe9a8",
@@ -7623,7 +7623,7 @@
     "rarity": "rare",
     "cardClass": "grave_conductor",
     "text": "<b>Taunt</b>. <b>Ward</b>. Whenever this takes damage, gain 1 Armor.",
-    "textTH": "<b>ยั่วยุ</b> <b>โล่คุ้มภัย</b> ทุกครั้งที่ตัวนี้รับดาเมจ ฮีโร่เรารับเกราะ +1",
+    "textTH": "<b>ยั่วยุ</b> <b>บาเรีย</b> ทุกครั้งที่ตัวนี้รับดาเมจ ฮีโร่เรารับเกราะ +1",
     "art": {
       "icon": "hammer",
       "c1": "#a855f7",
@@ -7713,7 +7713,7 @@
     "rarity": "legend",
     "cardClass": "grave_conductor",
     "text": "<b>Rush</b>. <b>Ward</b>. <b>Arrival:</b> If you have 3 <b>Echoes</b>, gain <b>Flurry</b>.",
-    "textTH": "<b>จู่โจม</b> <b>โล่คุ้มภัย</b> <b>ลงสนาม:</b> ถ้ามี<b>เสียงสะท้อน</b> 3 ได้<b>ตีเบิ้ล</b>",
+    "textTH": "<b>จู่โจม</b> <b>บาเรีย</b> <b>ลงสนาม:</b> ถ้ามี<b>เสียงสะท้อน</b> 3 ได้<b>ตีเบิ้ล</b>",
     "art": {
       "icon": "blade",
       "c1": "#ef4444",
@@ -7886,7 +7886,7 @@
     "elem": "wind",
     "artKey": "art_hornet",
     "text": "<b>Rush</b>. Attacks ignore Armor and <b>Ward</b>.",
-    "textTH": "<b>จู่โจม</b> โจมตีทะลุเกราะและ<b>โล่คุ้มภัย</b>",
+    "textTH": "<b>จู่โจม</b> โจมตีทะลุเกราะและ<b>บาเรีย</b>",
     "rush": true,
     "pierceAttack": true,
     "art": {

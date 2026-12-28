@@ -1,7 +1,7 @@
 extends Node
 # -- --signs [--th] --out=/dir : every minion of the game stands on the table once, fourteen at a time; each lasting word it has must be seen on it
 var main: Node
-const SEEN := ["taunt", "reborn", "stealth", "elusive", "shield"] # a ring; everything else is a charm
+const SEEN := ["taunt", "reborn", "stealth", "elusive"] # a ring; everything else is a charm
 func _ready() -> void:
 	main.table = "mg_fire_ball"; main._go()
 	while main.m == null or main.m.stage == null: await get_tree().process_frame
@@ -17,7 +17,7 @@ func _ready() -> void:
 				for w in A.data.thai.kws.get(x.id, []):
 					if not w in ["taunt", "reborn", "stealth", "elusive", "shield", "deathrattle", "lifesteal", "cleave", "poison", "windfury", "charge", "rush", "dodge", "parry", "deflect", "block", "thorns", "spellDmg", "spellGrow", "overheal", "titan", "pierce"]: continue
 					var d: Dictionary = g.cards[x.id]; if not SB.T(d.get(w if w != "pierce" else "pierceAttack")): continue # the word is in its text, but it gives it to others
-					if w in ["poison", "lifesteal", "cleave", "dodge", "parry", "deflect", "thorns", "spellDmg"]:
+					if w in ["poison", "lifesteal", "cleave", "dodge", "parry", "deflect", "thorns", "spellDmg", "shield"]:
 						if not u.looks.has(w): bad += 1; print("NOT SEEN ", x.name, " ", w)
 						continue
 					if w == "titan": continue

@@ -12,6 +12,7 @@ func _ready() -> void:
 			if m.busy and m.modal == null: await get_tree().process_frame; continue
 			if u.plate.find_children("*", "Button", true, false).size() or A.learnt.has(l.k): bad += 1; print("TOO SOON ", l.k)
 			var i := u.at; var s: Dictionary = u.step(); if main.arg.has("shots") and tries % 9 == 0: await get_tree().create_timer(1.4).timeout; await _shot("%s_%d" % [l.k, i])
+			if s.do[0] in ["play", "noplay", "forge"]: await get_tree().create_timer(0.4).timeout # until the card lies still
 			await _do(m, s.do); tries += 1; var t := 0
 			while u.at == i and t < 240: t += 1; await get_tree().process_frame
 			while m.busy and m.modal == null and not u.done: await get_tree().process_frame

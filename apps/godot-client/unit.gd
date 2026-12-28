@@ -10,33 +10,39 @@ func _mat(n: Sprite2D, oval: bool) -> void:
 const K := 1.1 # how big a minion stands on the table; the frame is painted 134 x 168
 var body_: Node2D; var rings := {}; var charms: Node2D
 # the painted signs of the web game (assets/ui/state and charms), in the same order from back to front
-const RINGS := [["taunt", "taunt", Vector2(158, 184)], ["reborn", "reborn_veins", Vector2(170, 198)], ["stealth", "stealth", Vector2(158, 182)], ["elusive", "elusive", Vector2(158, 182)], ["bleed", "bleed", Vector2(158, 182)], ["shield", "shield", Vector2(158, 182)], ["frozen", "frozen", Vector2(158, 182)], ["silenced", "silenced", Vector2(158, 182)]]
+const RINGS := [["taunt", "taunt", Vector2(158, 184)], ["reborn", "reborn_veins", Vector2(170, 198)], ["stealth", "stealth", Vector2(158, 182)], ["elusive", "elusive", Vector2(158, 182)], ["bleed", "bleed", Vector2(158, 182)], ["frozen", "frozen", Vector2(158, 182)], ["silenced", "silenced", Vector2(158, 182)]]
 func _build(m: Dictionary) -> void:
 	var loc: bool = SB.T(m.get("isLocation")); body_ = Node2D.new(); body_.scale = Vector2.ONE * K; add_child(body_); back = Node2D.new(); back.draw.connect(_draw_back); body_.add_child(back); behind = Node2D.new(); behind.z_index = -1; back.z_index = -1; body_.add_child(behind); # under every minion: it never hides a neighbour's numbers
 	_wind(false)
-	var fr: Texture2D = load("res://art/location_frame.webp" if loc else "res://art/frame_legend.webp" if CardFace.rarity(d, id) == "legend" else "res://art/frame.webp")
+	var fr: Texture2D = load("res://art/location_frame.webp" if loc else "res://art/frame_golden.webp" if SB.T(m.get("golden")) else "res://art/frame_legend.webp" if CardFace.rarity(d, id) == "legend" else "res://art/frame.webp")
 	var sh := A.sprite(fr, Vector2(5, 10), Vector2(138, 173), body_); sh.modulate = Color(0, 0, 0, 0.5); _ring("taunt", body_)
 	_mat(A.sprite(A.pic(A.art_of(d)), Vector2(0, 2 if not loc else 6), Vector2(103, 142) if not loc else Vector2(96, 138), body_), not loc); _mat(A.sprite(fr, Vector2.ZERO, Vector2(134, 168), body_), false)
 	if loc: mats[0].set_shader_parameter("oval", false); var sp := body_.get_child(-2) as Sprite2D; var t := sp.texture.get_size(); var w := t.y * 96.0 / 138.0; sp.region_enabled = true; sp.region_rect = Rect2((t.x - w) * 0.5, 0, w, t.y); sp.scale = Vector2(96.0 / w, 138.0 / t.y)
+	if SB.T(m.get("golden")) and not loc: _gild(body_.get_child(-2), body_.get_child(-1))
 	var el = SB.elementOf(d)
 	if A.ELEM.has(el): var li := Node2D.new(); li.draw.connect(_draw_element.bind(li, A.ELEM[el])); body_.add_child(li)
 	for k in RINGS:
 		if k[0] != "taunt":
 			_ring(k[0], body_)
-	if A.ELEM.has(el): A.sprite(load("res://art/mf_el_%s.webp" % el), Vector2(-45, -56), Vector2(46, 46), body_) # the same sign as on its card
 	_wind(true); before = Node2D.new(); body_.add_child(before); over = Node2D.new(); over.draw.connect(_draw_over); body_.add_child(over); charms = Node2D.new(); body_.add_child(charms)
+	if A.ELEM.has(el): A.sprite(load("res://art/mf_el_%s.webp" % el), Vector2(-45, -56), Vector2(46, 46), body_) # the same sign as on its card
 	if not loc: A.sprite(load("res://art/mf_atk.webp"), Vector2(-47, 62), Vector2(56, 56), body_); atk_l = A.label(body_, Vector2(-46, 60), 29, "", Color.WHITE, 90)
 	A.sprite(load("res://art/badge_dur.webp" if loc else "res://art/mf_hp.webp"), Vector2(48, 60), Vector2(50, 56), body_); hp_l = A.label(body_, Vector2(48, 61), 29, "", Color.WHITE, 90); show_state(m)
 func _ring(k: String, p: Node) -> void:
 	for x in RINGS:
 		if x[0] == k: var s := A.sprite(load("res://art/state/%s.webp" % x[1]), Vector2(0, 2), x[2], p); s.visible = false; rings[k] = s
+func _gild(pc: Sprite2D, fr: Sprite2D) -> void:
+	var a := A.art_of(d)
+	if not A._pics.has(A.motion(a)): await A.want([A.motion(a)])
+	if not is_instance_valid(pc): return
+	fr.scale *= 1.07; pc.material = A.living(a, Vector2(103, 142), true); fr.material = A.gilt(id); mats[0] = pc.material; mats[1] = fr.material
 # ---------- what it can do is seen on its body (the owner: "understood at the first glance"); what cannot be guessed from the body (poison, drinking life, dodging, throwing spells back) keeps its badge as well
 var behind: Node2D; var before: Node2D; var looks := {}
 const GEAR := {"thorns": "thorns", "cleave": "cleave", "parry": "parry", "freezeAttacker": "frost"} # painted pieces behind the frame
-const FILM := {"poison": 0, "lifesteal": 1, "deflect": 2, "spellDmg": 3} # moving ones (shaders/trait.gdshader)
+const FILM := {"poison": 0, "lifesteal": 1, "deflect": 2, "spellDmg": 3, "shield": 4} # moving ones (shaders/trait.gdshader)
 func _film(mode: int, near: bool, many: float, p: Node2D) -> Sprite2D:
 	var q := Sprite2D.new(); q.texture = load("res://art/noise.png"); q.scale = Vector2(250, 250) / q.texture.get_size(); var w := ShaderMaterial.new(); w.shader = load("res://shaders/trait.gdshader")
-	for v in [["noise", q.texture], ["mode", mode], ["front", near], ["seed", fmod(uid * 0.37, 1.0)], ["many", many]]: w.set_shader_parameter(v[0], v[1])
+	for v in [["noise", q.texture], ["mode", mode], ["front", near], ["seed", fmod(uid * 0.37, 1.0)], ["many", many], ["burst", 0.0]]: w.set_shader_parameter(v[0], v[1])
 	q.material = w; p.add_child(q); return q
 func _look(k: String, m: Dictionary) -> Array:
 	if GEAR.has(k): var g := A.sprite(load("res://art/gear/%s.webp" % GEAR[k]), Vector2.ZERO, Vector2(260, 264), behind); return [g]
@@ -48,14 +54,20 @@ func _look(k: String, m: Dictionary) -> Array:
 	return l
 func _looks(m: Dictionary) -> void:
 	for k in GEAR.keys() + FILM.keys() + ["dodge"]:
-		var on: bool = SB.T(m.get(k)) and not SB.T(m.get("silenced")) and not SB.T(m.get("isLocation")); var id_ := "%s%s" % [k, m.get(k) if k == "spellDmg" else ""]
+		var on: bool = SB.T(m.get(k)) and (k == "shield" or not SB.T(m.get("silenced"))) and not SB.T(m.get("isLocation")); var id_ := "%s%s" % [k, m.get(k) if k == "spellDmg" else ""]
 		if on and looks.get(k, [""])[0] == id_: continue
 		if looks.has(k): # used up: it falls off
 			for n in looks[k][1]:
-				if is_inside_tree(): var w := create_tween(); w.tween_property(n, "modulate:a", 0.0, 0.3); w.tween_callback(n.queue_free)
+				if is_inside_tree():
+					var w := create_tween()
+					if k == "shield": w.tween_property(n.material, "shader_parameter/burst", 1.0, 0.45).from(0.01) # the glass flies apart
+					else: w.tween_property(n, "modulate:a", 0.0, 0.3)
+					w.tween_callback(n.queue_free)
 				else: n.queue_free()
 			looks.erase(k)
-		if on: looks[k] = [id_, _look(k, m)]
+		if on:
+			looks[k] = [id_, _look(k, m)]
+			if k == "shield" and is_inside_tree(): var b: Sprite2D = looks[k][1][0]; var full := b.scale; b.scale = full * 0.35; b.modulate.a = 0.0; var w := create_tween(); w.tween_property(b, "scale", full, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.parallel().tween_property(b, "modulate:a", 1.0, 0.2)
 	if m.get("titan"): over.queue_redraw()
 var winds := []; var blow := Vector2.ZERO # Flurry is wind round the body: two strands, one for each blow it still has this turn
 func _wind(near: bool) -> void:
@@ -106,11 +118,15 @@ func _oval(c: Node2D, rx: float, ry: float, col: Color, w := 0.0, at := Vector2.
 	if w > 0.0: c.draw_polyline(p, col, w, true)
 	else: p.remove_at(40); c.draw_colored_polygon(p, col)
 func _draw_element(c: Node2D, col: Color) -> void: # its element shines along the inside of the frame
-	for i in 9: _oval(c, 51.5 - i * 1.7, 70.5 - i * 1.7, Color(col, 0.66 * pow(1.0 - i / 9.0, 1.5)), 2.6, Vector2(0, 1))
+	for i in 7: _oval(c, 44.5 - i * 1.15, 59.5 - i * 1.15, Color(col, 0.85 * pow(1.0 - i / 7.0, 1.6)), 2.0, Vector2(0, 2))
 func _draw_back() -> void:
+	if looks.has("shield"): (looks.shield[1][0].material as ShaderMaterial).set_shader_parameter("many", 0.0 if ready_ or hot else 1.0) # its own light makes room for green and red
+	if SB.T(state.get("golden")) and not (ready_ or hot): # a golden one has a light of its own
+		for i in 7: _oval(back, 60 + i * 2.6, 75 + i * 2.6, Color(1.0, 0.78, 0.25, 0.42 - i * 0.055), 4.0)
 	if ready_ or hot:
 		var c := Color("ff5a3c") if hot else Color("4dff5e")
-		for i in 6: _oval(back, 66 + i * 3.0, 83 + i * 3.0, Color(c, 0.75 - i * 0.12), 5.0)
+		var out := 7.0 if looks.has("shield") else 0.0 # outside the dome
+		for i in 6: _oval(back, 66 + out + i * 3.0, 83 + out + i * 3.0, Color(c, 0.75 - i * 0.12), 5.0)
 func _draw_over() -> void:
 	if SB.T(state.get("titan")) and not SB.T(state.get("silenced")): # a Colossus: three gems over its head, a used skill goes dark
 		for i in 3:
