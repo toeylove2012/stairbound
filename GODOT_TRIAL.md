@@ -43,5 +43,6 @@ The owner's verdict on the old moves: "skill, cut to a film, boom: I can guess i
 7. Every move has another ending. Ronin: everything falls apart in silence. Flambe: they are served.
 8. Own objects and figures only; clips the owner sends are for the method (arc meshes for a blade, layered sounds), never for pictures or sounds.
 - First number from a phone: p95 23 ms (before the second look). Now the sharpness of the 3D picture follows the phone between two moves (`_tune`, 55-100 %); wait for the next x10 line, which also says Hz and size.
-- Done: Final Judgement (`judgement.gd`), Flambe for Everyone (`flambe.gd`). To do, in this order: The Last Cut, Grand Banquet, White Light Prism, Grand Kaleidoscope, Midnight Symphony, then the older films (All-In Punch, Fire Ball / Four-Element Vortex, Eightfold Slash, Last Candle, Ifrit, Nightfall, Thorn Lich, Stopped Lake, Master of Measures, Minute-Hand Duelist).
-
+- Done: Final Judgement (`judgement.gd`), Flambe for Everyone (`flambe.gd`), The Last Cut (`last_cut.gd`: the cleaver never touches; what stood in its mirror is cut as well). To do, in this order: Grand Banquet, White Light Prism, Grand Kaleidoscope, Midnight Symphony, then the older films (All-In Punch, Fire Ball / Four-Element Vortex, Eightfold Slash, Last Candle, Ifrit, Nightfall, Thorn Lich, Stopped Lake, Master of Measures, Minute-Hand Duelist).
+- 28 Dec 2026, 10:23, the owner on this direction: "you have cracked my brief". Keep it.
+- `nudge` moves the enemies aside, `holds(slot)` / `holds_hero()` hide what the move has taken, `back.grey` turns the table into two tones for two frames.
