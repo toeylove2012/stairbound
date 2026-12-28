@@ -11,9 +11,14 @@ func _ready() -> void:
 			for x in g.players[s].board: x["side"] = s
 	g.players[1 - side].board.resize(mini(n, g.players[1 - side].board.size()))
 	for u in m.units.keys(): m.units[u].queue_free(); m.units.erase(u)
-	m.sync(); await get_tree().create_timer(0.8).timeout; await _shot("a0"); var uid: int = g.players[side].board[0].uid; m.busy = true; SB.useTitan(g, side, uid, 2); m.play(); await m.stage.visibility_changed
+	m.sync(); await get_tree().create_timer(0.8).timeout; await _shot("a0"); m.busy = true
+	if g.cards[id].type == "minion": SB.useTitan(g, side, g.players[side].board[0].uid, 2)
+	else:
+		if side == 1: g.players[1].hand.push_front(SB.mk(g, id))
+		SB.playCard(g, side, 0, SB.MR(g.players[1 - side].board[int(main.arg.get("target", "1"))]) if g.cards[id].get("target") else null)
+	m.play(); await m.stage.visibility_changed
 	var mv := m.stage.move; var i := 1
-	for s in [0.7, 1.7, 2.75, 3.3, 4.3, 4.9, 5.3, 5.7, 6.2]:
+	for s in [0.7, 1.7, 2.75, 3.3, 4.3, 4.9, 5.3, 5.7, 6.2] if id == "lord_nameless_ronin" else [1.2, 1.75, 2.45, 3.4, 4.2, 5.35, 6.1, 6.6, 6.97, 7.2] if id == "chf_flambe_for_everyone" else [0.9, 1.25, 2.2, 2.9, 3.4, 4.45, 4.9, 5.5, 5.8, 6.4]:
 		while mv.t >= 0.0 and mv.t < s:
 			await get_tree().process_frame
 			if mv.waiting and mv.held > 1.1: m.stage.tap()

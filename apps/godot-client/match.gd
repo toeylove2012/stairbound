@@ -23,7 +23,8 @@ func start(me: String, foe: String, seed_ := 0, where := "") -> void:
 func set_table(id: String) -> void:
 	practice = true; g["active"] = 0; g["events"] = []; g["pending"] = null
 	for s in 2: g.players[s].board.clear(); g.players[s].maxMana = 10; g.players[s].mana = 10
-	var x = SB.makeMinion(g, id, 0); x["titanUsed"] = 3; x["sick"] = false; g.players[0].board.append(x)
+	if g.cards[id].type == "minion": var x = SB.makeMinion(g, id, 0); x["titanUsed"] = 3; x["sick"] = false; g.players[0].board.append(x)
+	else: g.players[0].hand.push_front(SB.mk(g, id)); g.players[0].board.append(SB.makeMinion(g, "sw_orc_warrior", 0))
 	for k in ["neu_ice_colossus", "sw_haunted_armor", "sw_crimson_knight", "neu_ghoul", "sw_orc_warrior"]: g.players[1].board.append(SB.makeMinion(g, k, 1))
 	g.players[1].deck.append(SB.mk(g, id)) # his own copy, for the return match
 # every picture this match can need at once: both decks, both Heroes, the board
@@ -49,7 +50,10 @@ func _ready() -> void:
 	root = Node2D.new(); add_child(root); low = _layer(root); mid = _layer(root); hand_l = _layer(root); aim = Node2D.new(); aim.draw.connect(_draw_aim); root.add_child(aim); fx = _layer(root); top = CanvasLayer.new(); top.layer = 5; add_child(top)
 	_table(); get_viewport().size_changed.connect(_fit); _fit(); stage = Stage.new(); add_child(stage); stage.setup(self); sync()
 	for p in g.players: # a Colossus with a big move in this match: get it ready behind the loading picture
-		if (p.deck + p.hand + p.board).any(func(c): return Stage.knows(g.cards[c.id])): await stage.warm("samurai", [p.side])
+		var need := {}
+		for c in p.deck + p.hand + p.board:
+			for f in Stage.films(c.id, g.cards[c.id]): need[f] = true
+		for f in need: await stage.warm(f, [p.side])
 	ready_now.emit()
 	if practice: busy = false; sync()
 	else: _mulligan()
@@ -247,7 +251,10 @@ func play() -> void:
 					for c in g.players[0].hand:
 						if c.uid == e.get("uid") and not hand.has(c.uid): _add_card(c); _fan(); await wait(0.26)
 				else: _foe_fan(mini(10, foe_hand.size() + 1)); await wait(0.1)
-			"play": await _played(e)
+			"play":
+				for u in hand.keys(): # the card leaves the hand at once
+					if e.side == 0 and hi(u) < 0: hand[u].queue_free(); hand.erase(u)
+				_fan(); await _played(e)
 			"cast": await _reveal(e.id, e.side, 0.6); cast = {"from": e.from, "d": g.cards[e.id]}
 			"power": cast = {"from": SB.R(e.side), "d": SB.heroPower(g, e.side)}; A.sound("charge", 0.6); var pn: Node2D = hero[e.side].power; pn.scale = Vector2.ONE * 1.3; _to(pn, "scale", Vector2.ONE, 0.3, Tween.TRANS_BACK); await wait(0.2)
 			"summon":
@@ -294,7 +301,7 @@ func play() -> void:
 			"fatigue": await _banner(A.L("Out of cards: %d damage", "เด็คหมด: %d ดาเมจ") % e.dmg, 0.6)
 			"weaponbreak": A.sound("clash_heavy", 0.8, 0.85)
 			"reborn": _word(e.merged({"kind": "minion"}), A.L("Reborn", "คืนชีพ"), Color("ffd35a"))
-	sync()
+	film = {}; sync()
 	if SB.T(g.over) and not over: over = true; await _finish()
 # the big move of this action: everything that is hit by it is hit at one moment of the move
 func _film(all: Array, ev: Array, i: int) -> void:
@@ -302,7 +309,13 @@ func _film(all: Array, ev: Array, i: int) -> void:
 	for k in range(i, ev.size()):
 		if ev[k].type == "die":
 			dies[ev[k].uid] = true
-	await stage.play(f.film, me, f.uid, dies, func(): cast = {}; _damage(all, true))
+	var rest := all.duplicate()
+	await stage.play(f.film, me, f.uid, dies, func(u, last := true):
+		cast = {}; var now := rest.filter(func(e): return u != null and e.ref.kind == "minion" and e.ref.uid == u.uid)
+		if last: now = rest.duplicate()
+		for e in now: rest.erase(e)
+		if now.size(): _damage(now, true))
+	if rest.size(): _damage(rest, true)
 func _key(r) -> String: return "h%d" % r.side if r.kind == "hero" else "m%d" % r.uid
 func _hp(r, n: int) -> void:
 	if r.kind == "hero": hero[r.side].hp.text = str(maxi(0, n))
@@ -381,6 +394,7 @@ func _played(e: Dictionary) -> void:
 		foe_hand_out()
 		await _reveal(e.id, 1, 0.95)
 	elif d.type != "minion": A.sound("card_brush", 0.9); await _reveal(e.id, 0, 0.3)
+	if Stage.CARDS.has(e.id): film = {"film": Stage.CARDS[e.id], "side": e.side, "uid": -1, "name": d.name}
 	if d.type == "spell" or d.get("battlecry"): cast = {"from": SB.R(e.side), "d": d}
 func foe_hand_out() -> void:
 	if foe_hand.size():

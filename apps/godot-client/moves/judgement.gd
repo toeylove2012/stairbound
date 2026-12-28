@@ -23,7 +23,7 @@ const WHO := [2, 9, 0, 2, 1, 2, 1] # which enemy each line goes through (9: the 
 const LINES := [Vector2(0.57, 0.82), Vector2(-0.88, 0.47), Vector2(0.80, -0.60)] # how each card is cut (normal of the cut, y down)
 # where the table has them (stage pixels): row of the enemies, their Hero, the middle, the caster. The board of a match has other rows, and turns them round when the enemy casts
 var row := 350.0; var hero_y := 190.0; var mid_y := 425.0; var from_y := 545.0; var from_x := 800.0; var face := PI
-var clean := true # one sound at a time; false: a blade for each of the seven lines
+var clean := false # the owner chose this one: a blade for each of the seven lines; true: one sound at a time
 var man: Node3D
 var poses := {}
 var blade: MeshInstance3D
