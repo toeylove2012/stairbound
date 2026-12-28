@@ -97,11 +97,12 @@ var tune := true; var _now := ""; var _band: AudioStreamPlayer
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
 func music(n: String) -> void:
 	if not tune: n = ""
+	elif n in ["victory", "defeat"] and not ResourceLoader.exists("res://music/%s.mp3" % n): n = "menu"
 	if n == _now: return
 	_now = n
 	if _band: var old := _band; var w := create_tween(); w.tween_property(old, "volume_db", -50.0, 0.9); w.tween_callback(old.queue_free); _band = null
 	if n == "" or not ResourceLoader.exists("res://music/%s.mp3" % n): return
-	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = true; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(); create_tween().tween_property(_band, "volume_db", -15.0, 1.6)
+	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(); create_tween().tween_property(_band, "volume_db", -15.0, 1.6)
 func any(l: Array, v := 1.0, pitch := 1.0) -> void: sound(l[randi() % l.size()], v, pitch)
 const LIGHT := ["slash_quick", "slash_crisp", "slash_short", "slash_sharp"]; const CLASH := ["clash_1", "clash_2", "clash_3", "clash_4", "clash_5", "clash_6", "clash_heavy"]; const DUEL := ["duel_1", "duel_2", "duel_3", "duel_4"]
 # does this card strike with steel? (the web game's table of what each picture holds)

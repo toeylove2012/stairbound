@@ -24,7 +24,7 @@ const KEYS = new Set([...Object.values(kws).flat(), 'taunt', 'shield', 'charge',
 console.log(JSON.stringify({
   cards: Object.fromEntries(Object.entries(CARDS).filter(([, c]) => c.text).map(([k, c]) => [k, th(c)])),
   powers: Object.fromEntries(Object.entries(HEROES).flatMap(([k, h]) => ['power', 'phase2Power', 'domainPower'].filter((p) => h[p] && h[p].text).map((p) => [`${k}.${p}`, th(h[p])]))),
-  jobs: Object.fromEntries(Object.entries(buildJobCards(HEROES, QUESTS)).filter(([, c]) => c.text).map(([k, c]) => [k, th(c)])),
+  jobs: Object.fromEntries(Object.entries(jobs).filter(([, c]) => HEROES[c.heroKey] && HEROES[c.heroKey].power).map(([k, c]) => { const p = HEROES[c.heroKey].power, n = `<b>${p.name}:</b><br>`; return [k, [n + p.text, n + th(p)]]; })), // what the new Hero Power does, not only its name
   quests: Object.fromEntries(Object.entries(QUESTS).map(([k, q]) => [k, cut(q.descTH || thCardText(q.desc || ''))])),
   bosses: Object.fromEntries(Object.entries(HEROES).filter(([, h]) => h.p2DescTH).map(([k, h]) => [k, cut(h.p2DescTH)])),
   kw: Object.fromEntries([...KEYS].map((k) => [k, [...kwOf(k, false), kwOf(k, true)[0], cut(kwOf(k, true)[1])]])), kws,

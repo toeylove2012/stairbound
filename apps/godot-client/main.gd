@@ -71,7 +71,7 @@ func _go() -> void:
 func _end(won: int) -> void:
 	over = true
 	if trying or arg.has("soak") or arg.has("hands") or arg.has("auto"): _leave(); return
-	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; A.music("menu"); var r := Save.reward(won == 0, foe, purpose != "climb")
+	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; var r := Save.reward(won == 0, foe, purpose != "climb")
 	if purpose == "climb": Save.climbed(won == 0)
 	pages.landing(won, r)
 func _leave() -> void:

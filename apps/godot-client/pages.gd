@@ -194,6 +194,7 @@ func _done() -> void:
 # ---------- choosing a deck, then the enemy ----------
 var goal := "" # "" = an ordinary duel, "climb" = the weekly climb, else the boss to practise against
 func play(to := "") -> void:
+	A.music("menu")
 	goal = to; var ks := Save.classes(); await want(["ui/room_bindery"] + ks.map(func(k): return A.face(k))); room("ui/room_bindery", 0.62); head(A.L("Choose your deck", "เลือกเด็ค"), main._menu if to == "" else stair); plate(Rect2(40, 90, 560, 790)); var sc := _scroll(Rect2(54, 104, 532, 762)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); sc.add_child(v); var cur := Save.deck()
 	for d in Save.s.deckList: booklet(v, d, 526, func(): Save.pick(d.id); play(goal), d.id == cur.id)
 	picture(A.face(cur.classId), Rect2(640, 100, 230, 230)); lines(Rect2(890, 110, 510, 120), 30, "%s\n%s" % [cur.name, name_of(cur.classId)], A.GOLD); var ok := Save.playable(cur)
@@ -228,6 +229,7 @@ func _sit() -> void:
 # ---------- the Long Stair ----------
 var floor_ := ""
 func stair() -> void:
+	A.music("menu")
 	var o := Save.floors(); var c := Save.climb(); var done: Dictionary = Save.s.etCleared
 	if floor_ == "": floor_ = Save.next_floor()
 	await want(["ui/room_stairwell"] + o.map(func(k): return A.face(k))); room("ui/room_stairwell", 0.75); head(A.L("The Long Stair", "บันไดไร้สิ้นสุด"), main._menu)
@@ -243,11 +245,11 @@ func left_(ms: int) -> String: var m := ceili(ms / 60000.0); return A.L("%dd %dh
 
 # ---------- the landing after a match ----------
 func landing(won: int, r: Dictionary) -> void: # won: 0 = my side
-	var k := "ui/room_victory" if won == 0 else "ui/room_defeat"; await want([k], [r.card] if r.get("card") else []); room(k, 0.95); var t := text(Vector2(800, 190), 92, A.L("VICTORY", "ชนะ!") if won == 0 else A.L("DEFEAT", "แพ้") if won == 1 else A.L("DRAW", "เสมอ"), A.GOLD if won == 0 else Color("c8d4ee"), 1100); t.scale = Vector2.ONE * 1.5; t.modulate.a = 0.0; var w := t.create_tween().set_parallel(); w.tween_property(t, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_property(t, "modulate:a", 1.0, 0.2); A.sound("fanfare_win" if won == 0 else "gate", 0.7)
+	var k := "ui/room_victory" if won == 0 else "ui/room_defeat"; await want([k], [r.card] if r.get("card") else []); room(k, 0.95); var t := text(Vector2(800, 190), 92, A.L("VICTORY", "ชนะ!") if won == 0 else A.L("DEFEAT", "แพ้") if won == 1 else A.L("DRAW", "เสมอ"), A.GOLD if won == 0 else Color("c8d4ee"), 1100); t.scale = Vector2.ONE * 1.5; t.modulate.a = 0.0; var w := t.create_tween().set_parallel(); w.tween_property(t, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_property(t, "modulate:a", 1.0, 0.2); A.sound("gate", 0.0 if won == 0 else 0.7)
 	var y := 330.0
 	for q in r.get("items", []): plate(Rect2(520, y - 26, 560, 54)); text(Vector2(800, y), 25, "%s   +%d %s" % [q[0], q[1], A.L("gold", "ทอง")], Color("ffd35a"), 540); y += 64
 	if won == 0 and r.get("items", []).is_empty(): text(Vector2(800, y), 24, A.L("Every third win brings gold: %d / 3", "ชนะครบทุก 3 ครั้งได้ทอง: %d / 3") % Save.s.winsTowardBonus, Color("f3e6cd"), 900)
-	if won == 1: plate(Rect2(400, y - 40, 800, 90)); lines(Rect2(416, y - 28, 768, 76), 23, hint())
+	if won == 1: plate(Rect2(400, y - 40, 800, 90)); lines(Rect2(416, y - 34, 768, 76), 24, hint()).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if r.get("card"): face(r.card, Vector2(1360, 420), 300); text(Vector2(1360, 690), 24, A.L("The boss left this behind!", "บอสทิ้งการ์ดนี้ไว้!"), Color("8dff7a"))
 	btn(Rect2(40, 770, 300, 96), A.L("Menu", "เมนู"), main._menu, 28)
 	var next: bool = goal == "climb" and Save.climb().state == "active"; lead(btn(Rect2(1200, 750, 370, 120), A.L("NEXT FLOOR", "ชั้นต่อไป") if next else A.L("THE STAIR", "กลับบันได") if goal else A.L("AGAIN", "เล่นอีก"), _onward.bind(next), 34))

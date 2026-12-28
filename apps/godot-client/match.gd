@@ -23,15 +23,15 @@ var practice := false # no mulligan: the table is already set
 var open_ := false; var ext := 0.0 # open_: the hand is spread out over the table; ext: how much wider than 16:9 the screen is, on each side
 var g := {}; var board := "aldermere"; var root: Node2D; var low: Node2D; var mid: Node2D; var hand_l: Node2D; var fx: Node2D; var top: CanvasLayer; var modal: Control
 var units := {}; var hand := {}; var foe_hand: Array[Sprite2D] = []; var hero := [{}, {}]; var busy := true; var auto := false; var over := false
-var end_btn: Button; var auto_btn: Button; var mana: Node2D; var timer_bar: ColorRect; var left := TURN; var shake := 0.0; var clock := 0.0
+var end_btn: Button; var auto_btn: Button; var speed_btn: Button; var mana: Node2D; var timer_bar: ColorRect; var left := TURN; var shake := 0.0; var clock := 0.0
 var stage: Stage; var film := {}; var log_: CombatLog; var log_btn: Button
-var tip: Control; var tip_of = null; var tip_x := 0.0; var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
+var slide = null; var said: Node; var tip: Control; var tip_of = null; var tip_x := 0.0; var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
 	board = where if where != "" else SLOTS.keys().pick_random()
 	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
-	for k in A.data.thai.jobs: g.cards[k]["textTH"] = A.data.thai.jobs[k]
+	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
 # the table for trying a big move: he stands there with his last skill open, the enemy has a full row
 func set_table(id: String) -> void:
 	practice = true; g["active"] = 0; g["events"] = []; g["pending"] = null
@@ -88,7 +88,7 @@ func _table() -> void:
 	end_btn.add_theme_font_size_override("font_size", 24); end_btn.add_theme_color_override("font_disabled_color", Color("aab4c4"))
 	var r := get_viewport().get_visible_rect().size; var b := HBoxContainer.new(); b.add_theme_constant_override("separation", 10); b.position = Vector2(20, 16); top.add_child(b)
 	A.button(b, A.L("Leave", "ออก"), Vector2(104, 56), func(): quit.emit(), 24)
-	var sp: Button; sp = A.button(b, "%dx" % int(A.speed), Vector2(72, 56), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; sp.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 24); sp.name = "speed"
+	speed_btn = A.button(b, "%dx" % int(A.speed), Vector2(72, 56), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; speed_btn.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 24)
 	auto_btn = A.button(b, "AUTO", Vector2(104, 56), func(): auto = not auto; auto_btn.modulate = Color("8dff7a") if auto else Color.WHITE; _auto(), 23)
 	if auto: auto_btn.modulate = Color("8dff7a")
 	log_btn = A.button(top, A.L("Log", "บันทึก"), Vector2(104, 56), func(): _log(), 23); log_btn.position = Vector2(20, 82)
@@ -228,9 +228,9 @@ func _late(c: Dictionary) -> void: # a card nobody could foresee: its picture ar
 	if hand.has(c.uid): hand[c.uid].queue_free(); hand.erase(c.uid); _sync_hand()
 func _place(f: CardFace, center: Vector2) -> void: f.position = center - CardFace.SIZE * 0.5
 func _fan() -> void: # small at the lower right; a tap spreads it out
-	var l: Array = g.players[0].hand; var n := l.size(); var w := minf(196.0, 1180.0 / maxf(1, n)) if open_ else minf(84.0, 400.0 / maxf(1, n)); var aside := maxf(0.0, 250.0 - ext) if log_ else 0.0 # beside the open log
+	var l: Array = g.players[0].hand; var n := l.size(); var w := minf(196.0, 1180.0 / maxf(1, n)) if open_ else minf(84.0, 340.0 / maxf(1, n)); var aside := maxf(0.0, 250.0 - ext) if log_ else 0.0 # beside the open log
 	if open_ and aside > 0.0: w = minf(w, (1180.0 - aside * 1.2) / maxf(1, n))
-	var cx := 800.0 + aside if open_ else 1262.0 + ext * 0.5
+	var cx := 800.0 + aside if open_ else 1296.0 + ext * 0.5
 	for i in n:
 		var f: CardFace = hand.get(l[i].uid)
 		if f == null or held.get("uid") == l[i].uid and src.has("card"): continue
@@ -535,7 +535,7 @@ func do(f: Callable) -> bool: # an action of the player
 	if not SB.T(f.call()): A.sound("latch", 0.5, 0.7); return false
 	busy = true; after(); return true
 func _finish() -> void:
-	A.sound("fanfare_win" if g.winner == 0 else "bell_toll", 1.0); var l: int = 0 if g.winner == 1 else 1
+	A.music("victory" if g.winner == 0 else "defeat"); A.sound("bell_toll", 0.0 if g.winner == 0 else 1.0); var l: int = 0 if g.winner == 1 else 1
 	if g.winner >= 0: var n: Node2D = hero[l].node; _burst(hero[l].home, Color("ff8a3a"), 80); shake = 1.0; _to(n, "modulate", Color(0.2, 0.15, 0.2), 0.5); A.sound("hit_big", 1.0)
 	await wait(0.9); await _banner(A.L("VICTORY", "ชนะ!") if g.winner == 0 else A.L("DEFEAT", "แพ้") if g.winner == 1 else A.L("DRAW", "เสมอ"), 1.6); finished.emit(g.winner)
 
@@ -573,7 +573,7 @@ func hi(uid) -> int:
 		if g.players[0].hand[i].uid == uid: return i
 	return -1
 func _down(p: Vector2) -> void:
-	press_at = p; moved = false; _close_peek(); var mine: bool = not busy and g.active == 0 and not over
+	press_at = p; moved = false; slide = null; _close_peek(); var mine: bool = not busy and g.active == 0 and not over
 	if not src.is_empty() and src.has("targets"): # second tap: the target
 		var r := _pick(p, src.targets)
 		if not r.is_empty(): _fire(r); return
@@ -621,7 +621,8 @@ func _move(p: Vector2) -> void:
 			if spec: _aim_with({"card": held.uid, "kind": "play", "at": hero[0].home + Vector2(0, -60)}, SB.validTargets(g, 0, spec, f.d.type == "spell"))
 		if not out:
 			if src.has("card"): src = {"read": held.uid}; aim.visible = false; _hot({}); _row(0)
-			if open_ and p.distance_to(press_at) > 60 and absf(p.y - press_at.y) < 110: # sliding along the hand reads the next card
+			if slide == null and p.distance_to(press_at) > 40: slide = absf(p.y - press_at.y) < absf(p.x - press_at.x) * 0.24 # level = reading along the hand, any other way = this card is meant
+			if open_ and slide and p.distance_to(press_at) > 60: # sliding along the hand reads the next card
 				src = {}; var c := card_at(p); src = {"read": held.uid}
 				if c >= 0 and c != held.uid: held.uid = c; src = {"read": c}; press_at = p
 			_fan(); return
@@ -648,6 +649,8 @@ func _up(p: Vector2) -> void:
 			src = {}
 			if do(func(): return SB.playCard(g, 0, i, null, at)):
 				return
+			_say(_why(h.uid))
+		elif moved and not _in_hand(p) and hi(h.uid) >= 0: _say(_why(h.uid))
 		if h.shut and not moved: open_ = true; src = {}
 		elif moved or h.again: _cancel()
 		_fan(); _row(0); return
@@ -655,7 +658,14 @@ func _up(p: Vector2) -> void:
 	if src.has("targets") and moved:
 		var r := _pick(p, src.targets)
 		if not r.is_empty(): _fire(r)
-		else: _cancel()
+		else:
+			var no := ref_at(p); var att: bool = src.get("kind") == "attack"
+			_cancel()
+			if att and no.get("side") == 1: _say(A.L("A minion with Taunt stands in the way", "ต้องตีตัวที่มียั่วยุก่อน") if g.players[1].board.any(func(m): return SB.T(m.get("taunt")) and not SB.T(m.get("stealth"))) else A.L("This cannot be attacked now", "ตีเป้านี้ตอนนี้ไม่ได้"))
+		return
+	if moved and h.get("unit") and h.side == 0 and h.kind == "minion": # it was pulled, but it cannot strike
+		var m = _m(h.uid)
+		if m != null: _say(_why_not(m))
 		return
 	if h.kind == "power" and not moved and src.get("kind") == "power" and not src.has("targets"):
 		src = {}
@@ -670,6 +680,23 @@ func _up(p: Vector2) -> void:
 		_peek(h)
 		if src.has("targets"):
 			aim.visible = false
+func _say(t: String) -> void: # why something did not happen
+	if is_instance_valid(said): said.queue_free()
+	var l := A.label(fx, Vector2(800, 512), 30, t, Color("ffe6b0"), 900); said = l; _backing(l); l.z_index = 60; A.sound("latch", 0.5, 0.7); var w := l.create_tween(); w.tween_interval(1.3); w.tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
+func _why(uid) -> String:
+	if g.active != 0 or busy: return A.L("Not your turn yet", "ยังไม่ถึงตาคุณ")
+	var c: Dictionary = g.players[0].hand[hi(uid)]; var d: Dictionary = g.cards[c.id]
+	if SB.effectiveCost(g, 0, c) > g.players[0].mana: return A.L("Not enough mana", "มานาไม่พอ")
+	if d.type in ["minion", "location"] and g.players[0].board.size() >= 7: return A.L("The board is full", "สนามเต็มแล้ว")
+	if SB.needsTarget(g, 0, hi(uid)): return A.L("No target for this card", "ไม่มีเป้าหมายให้ใบนี้")
+	return A.L("This card cannot be played now", "ตอนนี้เล่นใบนี้ไม่ได้")
+func _why_not(m: Dictionary) -> String:
+	if g.active != 0 or busy: return A.L("Not your turn yet", "ยังไม่ถึงตาคุณ")
+	if SB.T(m.get("frozen")): return A.L("It is frozen", "ตัวนี้ถูกแช่แข็งอยู่")
+	if SB.T(m.get("isLocation")): return A.L("Tap a location to use it", "แตะสถานที่เพื่อใช้งาน")
+	if int(m.get("atk", 0)) <= 0: return A.L("It has no Attack", "ตัวนี้ไม่มีพลังโจมตี")
+	if SB.T(m.get("sick")): return A.L("It can attack next turn", "เพิ่งลงสนาม โจมตีได้เทิร์นหน้า")
+	return A.L("It has already attacked", "ตัวนี้โจมตีไปแล้ว")
 func _fire(r: Dictionary) -> void:
 	var s := src; src = {}; held = {}; aim.visible = false; hot = {}
 	match s.kind:

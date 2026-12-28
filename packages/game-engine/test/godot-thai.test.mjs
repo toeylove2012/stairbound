@@ -18,3 +18,8 @@ test('Godot client: no Thai line may break inside a loan word', () => {
   const bad = Object.values(now.cards).filter((t) => /มิ\u200b|มิน\u200b|ดา\u200bเมจ|เวท\u200bม|การ\u200b์ด/.test(t));
   assert.deepEqual(bad, []);
 });
+test('Godot client: no lambda uses a local variable that gets its value only afterwards', () => { // 28 Dec 2026: the 1x/2x/3x button did nothing at all
+  const dir = url('apps/godot-client/'), bad = [];
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.gd')) for (const l of fs.readFileSync(new URL(f, dir), 'utf8').split('\n')) if (/\bvar (\w+)(?:: \w+)?; \1 = [^\n]*func\([^\n]*\b\1\./.test(l)) bad.push(`${f}: ${l.trim().slice(0, 90)}`);
+  assert.deepEqual(bad, []);
+});
