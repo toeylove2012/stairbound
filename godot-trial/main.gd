@@ -14,6 +14,7 @@ func _ready() -> void:
 	noise = load("res://art/noise.png"); font = load("res://art/bitter-card.woff")
 	res = clampf(900.0 / get_window().size.y, 0.55, 1.0) if OS.has_feature("mobile") else 1.0
 	if FileAccess.file_exists("user://res") and OS.has_feature("mobile"): res = clampf(float(FileAccess.get_file_as_string("user://res")), 0.55, 1.0)
+	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim)
 	_stage3d(); _table()
 	_hud(); get_viewport().size_changed.connect(_fit); _fit(); reset()
 	for a in OS.get_cmdline_user_args():
@@ -258,7 +259,7 @@ func _process(dt: float) -> void:
 # Every shader and sound of the move is used once behind a curtain, so that nothing is compiled while it plays.
 func _warm() -> void:
 	lock = true; var c := ColorRect.new(); c.color = Color(0.04, 0.05, 0.1); c.set_anchors_preset(Control.PRESET_FULL_RECT); hud.get_node("ui").add_child(c); var l := _num(c, get_viewport().get_visible_rect().size * 0.5, 44); l.text = "Stairbound"; l.size = Vector2(600, 80); l.position -= Vector2(260, 20)
-	for n in ["hush", "click", "charge", "swish_heavy", "slam", "bell_toll", "fire_burst", "thud", "clash", "film_furnace_roar", "metal_break", "quake", "coin_ring", "crunch", "gale", "sub_drop", "card_brush", "glint", "film_iai", "swish_quick", "sheath", "cast_hum", "latch", "cut_ring", "wind_cut", "ronin_domain", "ronin_dash", "ronin_slide", "ronin_click", "ronin_tear"]: sounds[n] = load("res://sfx/%s.mp3" % n)
+	for n in ["hush", "click", "charge", "swish_heavy", "slam", "bell_toll", "fire_burst", "thud", "clash", "film_furnace_roar", "metal_break", "quake", "coin_ring", "crunch", "gale", "sub_drop", "card_brush", "glint", "film_iai", "swish_quick", "sheath", "cast_hum", "latch", "cut_ring", "wind_cut", "ronin_domain", "ronin_dash", "ronin_slide", "ronin_click", "ronin_tear", "steel_scrape", "slash_cleave", "slash_sharp", "slash_crisp", "slash_short", "blade_ground", "shock_debris"]: sounds[n] = load("res://sfx/%s.mp3" % n)
 	(get_meta("env") as Environment).glow_enabled = true
 	for k in moves:
 		_use(k); _take(); move.visible = true; move.speed = 0.0; move.muted = true

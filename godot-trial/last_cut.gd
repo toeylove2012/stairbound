@@ -108,10 +108,10 @@ func apply() -> void:
 	back.set_shader_parameter("grey", stark); _show_ring(knife.position + Vector3(2.9, 0.75, 1.1))
 	cam.fov = cam.get_meta("fov") * (1.0 - 0.07 * _e(COME, HOLD, t) * (1.0 - _e(AWAY, AWAY + 0.6, t)) - 0.03 * aura - 0.02 * _e(FLOWER, HIT, t) * out_)
 	# --- once
-	for i in 3: _once(0.04 + i * 0.17, "hone%d" % i, func(): cue.emit("sheath", 0.55, 1.75 + 0.12 * i))
+	_once(0.03, "hone", func(): cue.emit("steel_scrape", 0.9, 1.0)) # steel being honed, somewhere in the dark
 	_once(BLOCK, "slide", func(): cue.emit("card_brush", 0.9, 0.6)); _once(BLOCK + 0.32, "wood", func(): cue.emit("thud", 1.0, 0.85); shake.emit(0.5)); _once(LIE + 0.36, "lie", func(): cue.emit("card_brush", 0.8, 1.0); cue.emit("thud", 0.4, 1.4))
 	_once(COME + 0.05, "come", func(): cue.emit("hush", 0.8, 0.6); cue.emit("sub_drop", 0.45, 0.8)); _once(COME + 0.95, "gl", func(): cue.emit("glint", 0.6, 0.85)); _once(HOLD - 0.02, "hum", func(): cue.emit("cast_hum", 0.4, 0.55))
-	_once(HOLD + 0.10, "fall", func(): cue.emit("swish_heavy", 0.9, 1.35)); _once(DOWN, "tok", func(): cue.emit("latch", 0.55, 0.8)); _once(AWAY, "away", func(): cue.emit("sheath", 0.5, 0.7))
-	_once(OPEN, "open", func(): cue.emit("cut_ring", 0.45, 1.3)); _once(WOOD, "split", func(): cue.emit("crunch", 0.5, 0.8); cue.emit("thud", 0.6, 1.2)); _once(HERO, "hero", func(): cue.emit("cut_ring", 1.0, 0.95); shake.emit(0.25))
+	_once(HOLD + 0.03, "fall", func(): cue.emit("slash_cleave", 1.0, 1.1)); _once(DOWN, "tok", func(): cue.emit("latch", 0.55, 0.8)); _once(AWAY, "away", func(): cue.emit("sheath", 0.5, 0.7))
+	_once(OPEN - 0.10, "open", func(): cue.emit("slash_sharp", 0.8, 1.05)); _once(WOOD, "split", func(): cue.emit("crunch", 0.5, 0.8); cue.emit("thud", 0.6, 1.2)); _once(HERO - 0.12, "hero", func(): cue.emit("slash_crisp", 1.0, 0.9)); _once(HERO, "hero2", func(): cue.emit("cut_ring", 0.45, 0.95); shake.emit(0.25))
 	for i in 3: _once(FLOWER + 0.10 + i * 0.16, "fan%d" % i, func(): cue.emit("card_brush", 0.35, 1.5 + 0.15 * i))
-	_once(HIT, "hit", func(): cue.emit("slam", 1.0, 0.95); cue.emit("quake", 0.5, 1.3); shake.emit(1.2); land.emit(); hit_hero.emit(6); destroy.emit(target)); _once(BELL, "bell", func(): cue.emit("coin_ring", 0.9, 1.5))
+	_once(HIT, "hit", func(): cue.emit("blade_ground", 1.0, 0.95); cue.emit("slam", 0.55, 0.95); cue.emit("shock_debris", 0.6, 1.0); shake.emit(1.2); land.emit(); hit_hero.emit(6); destroy.emit(target)); _once(BELL, "bell", func(): cue.emit("coin_ring", 0.9, 1.5))
