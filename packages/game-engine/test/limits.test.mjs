@@ -7,7 +7,7 @@ import * as E from '../src/index.js';
 
 const MAX_NEUTRAL = 30, MAX_STYLES = 3;
 // cards that no recommended deck uses. This list may only get shorter: a new card needs a deck, or nobody will meet it
-const UNUSED = ['neu_dusty_card_album', 'neu_slip_of_the_tongue', 'clk_smell_of_old_brass', 'clk_forking_paths', 'clk_yesterday_restored'];
+const UNUSED = ['neu_slip_of_the_tongue', 'clk_smell_of_old_brass', 'clk_forking_paths', 'clk_yesterday_restored'];
 const playable = Object.keys(CARDS).filter((id) => cardLegalFor(CARDS[id].cardClass || 'neutral', id, CARDS) && !CARDS[id].overlordDrop && CARDS[id].type !== 'hero');
 
 test('limits: at most three recommended decks per class', () => { assert.ok(DECK_STYLES.length <= MAX_STYLES); for (const k of STARTER_CLASSES) assert.ok(1 + Object.keys(DECKS[k] || {}).length <= MAX_STYLES, k); });
