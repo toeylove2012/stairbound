@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // A cut that is a wave: flat paint and an ink line, drawn at 24 pictures a second like a cartoon. The white edge runs round the ellipse, foam swells up behind it, then it all falls in.
 // One quad is drawn behind the target (half_ = -1) and one in front (half_ = 1), so that the wave goes round him. All in units of the table.
-uniform float t = 0.0; uniform vec2 size = vec2(860.0, 600.0); uniform vec2 axes = vec2(272.0, 126.0); uniform float half_ = 0.0; uniform float seed = 0.0; uniform float turn = 1.0; uniform float sweep = 0.27; uniform float fall = 0.62;
+uniform float t = 0.0; uniform vec2 size = vec2(860.0, 600.0); uniform vec2 axes = vec2(272.0, 126.0); uniform float half_ = 0.0; uniform float seed = 0.0; uniform float turn = 1.0; uniform float pen = 1.0; uniform float sweep = 0.27; uniform float fall = 0.62;
 uniform vec3 foam : source_color = vec3(1.0, 1.0, 1.0); uniform vec3 rim : source_color = vec3(0.60, 0.96, 0.97); uniform vec3 mid : source_color = vec3(0.12, 0.62, 0.85); uniform vec3 deep : source_color = vec3(0.07, 0.34, 0.72); uniform vec3 dark : source_color = vec3(0.07, 0.13, 0.46); uniform vec3 ink : source_color = vec3(0.02, 0.04, 0.13); uniform vec3 thread : source_color = vec3(1.0, 0.86, 0.46);
 float h1(float n) { return fract(sin(n * 91.345 + seed * 17.17) * 47453.5453); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = i.x + i.y * 57.0; return mix(mix(h1(a), h1(a + 1.0), f.x), mix(h1(a + 57.0), h1(a + 58.0), f.x), f.y); }
@@ -25,10 +25,10 @@ void fragment() {
 	if (s < 1.0 && w > 0.004 && die_ > 0.12) {
 		float sh = smoothstep(16.0, -4.0, abs((r - (ro - w * 0.5)) / grad - 10.0) - w * 0.5 / grad); o = vec4(ink, 0.34 * sh * (1.0 - hot)); // it throws a shadow on the stone
 		float halo = exp(-max(0.0, -px) / 26.0) * hot; o = over(o, vec4(rim, 0.80 * halo * step(px, 0.0) * smoothstep(h + 0.01, h - 0.10, s) * smoothstep(0.0, 0.06, s)));
-		if (px > -2.4) {
+		if (px > -2.4 * pen) {
 			float q = v + 0.16 * (n2(vec2(s * 7.0 - T * 2.0, v * 4.0)) - 0.5); vec3 c = q < 0.15 ? rim : q < 0.47 ? mid : q < 0.74 ? deep : dark;
 			float l1 = abs(v - 0.55 - 0.05 * sin(s * 6.0)); c = mix(c, rim, step(l1, 0.035 * sin(PI * s)) * step(0.12, s)); float l2 = abs(v - 0.80 - 0.03 * sin(s * 8.0 + 2.0)); c = mix(c, mid, step(l2, 0.022) * step(0.2, s)); float l3 = abs(v - 0.31 + 0.04 * sin(s * 5.0)); c = mix(c, thread, step(l3, 0.013) * step(0.25, s) * step(s, 0.85)); // a thread of the captain's gold in the water
-			c = mix(c, vec3(1.0), clamp(hot * 1.5 - v * 0.75, 0.0, 1.0)); c = mix(c, ink, (1.0 - step(2.0, px)) * (1.0 - clamp(hot * 1.6, 0.0, 1.0))); o = over(o, vec4(c, 1.0));
+			c = mix(c, vec3(1.0), clamp(hot * 1.5 - v * 0.75, 0.0, 1.0)); c = mix(c, ink, (1.0 - step(2.0 * pen, px)) * (1.0 - clamp(hot * 1.6, 0.0, 1.0))); o = over(o, vec4(c, 1.0));
 		}
 	}
 	// the foam: lumps along the outer edge, and four crests that curl over like claws
@@ -52,9 +52,9 @@ void fragment() {
 	for (int i = 0; i < 12; i++) { // drops
 		float f = float(i) + 100.0; float si = h1(f) * 0.92 + 0.04; float age = T - passed(si) - 0.02; if (age <= 0.0) continue; vec2 dir = normalize(on_arc(si, 1.0)); ball(p, on_arc(si, 1.05) + dir * (18.0 + 74.0 * h1(f + 7.0)) * (1.0 - exp(-age * 4.5)) + vec2(0.0, 60.0 * age * age), mix(2.2, 5.0, h1(f + 3.0)) * die * (1.0 - 0.5 * age), d, lit, near);
 	}
-	if (d < 2.4 && die > 0.34) {
+	if (d < 2.4 * pen && die > 0.34) {
 		vec3 c = lit < 0.0 ? foam : mix(rim, foam, 0.35); vec2 cu = near.xy - vec2(0.10, 0.06); float an = atan(cu.y, cu.x); if (near.z > 9.0 && abs(length(cu) - 0.52) * near.z < 1.1 && an > -0.6 && an < 2.4) c = ink; // the curl in a lump
-		if (d > -1.7) c = ink; o = over(o, vec4(c, smoothstep(2.4, 1.6, d)));
+		if (d > -1.7 * pen) c = ink; o = over(o, vec4(c, smoothstep(2.4 * pen, 1.6 * pen, d)));
 	}
 	COLOR = o;
 }
