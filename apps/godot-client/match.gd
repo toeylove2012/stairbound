@@ -544,6 +544,7 @@ func _impact(most: int, all: Array) -> void:
 	elif most >= 6: A.sound("hit_big", v)
 	else: A.any(["hit_body", "hit_body2", "hit_body3"], v)
 func _knock(n: Node2D, home: Vector2, amt: int, way := Vector2.ZERO) -> void: var o := (way.rotated(randf_range(-0.2, 0.2)) if way != Vector2.ZERO else Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()) * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+var seen_cut := {}
 func _lunge(e: Dictionary) -> void:
 	cast = {}; var n: Node2D = hero[e.from.side].node if e.from.kind == "hero" else units.get(e.from.uid)
 	if n == null: return
@@ -557,6 +558,8 @@ func _lunge(e: Dictionary) -> void:
 	if wp == null and hero[e.from.side].has("last_w"):
 		wp = hero[e.from.side].last_w
 	swing = {"steel": A.steel(u.id) if u else wp != null and A.steel(wp.id), "foe": t != null and A.steel(t.id) and t.state.get("atk", 0) > 0, "atk": int(u.state.get("atk", 1)) if u else int(wp.atk) if wp else 1, "dir": dir}
+	if u and Slash.has(u.id): 
+		var whole: bool = t == null or not seen_cut.has(u.uid) or (_m(t.uid) == null); seen_cut[u.uid] = true; await Slash.tide(self, u, t if t else hero[e.to.side].node, home, to, whole); return # all of it the first time, for a kill and against a Hero
 	if swing.steel: get_tree().create_timer(0.12).timeout.connect(_slash.bind(int(swing.atk), u != null and SB.T(u.state.get("windfury")), u != null and SB.T(u.state.get("cleave"))))
 	else: A.sound("swing_air", 0.5)
 	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
@@ -610,7 +613,7 @@ func _reveal(id: String, side: int, t: float, note := "", goes := false) -> void
 
 # ---------- effects ----------
 func _number(at: Vector2, t: String, c: Color, k := 1.0) -> void:
-	var l := A.label(fx, at, 58, t, c); l.scale = Vector2.ONE * 2.1 * k; var w := create_tween(); w.tween_property(l, "scale", Vector2.ONE * k, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(0.5); w.tween_property(l, "position:y", l.position.y - 36, 0.3); w.parallel().tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
+	var l := A.label(fx, at, 58, t, c); l.z_index = 40; l.scale = Vector2.ONE * 2.1 * k; var w := create_tween(); w.tween_property(l, "scale", Vector2.ONE * k, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(0.5); w.tween_property(l, "position:y", l.position.y - 36, 0.3); w.parallel().tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
 func _word(r, t: String, c: Color) -> void: var l := A.label(fx, pos(r) + Vector2(0, -30), 30, t, c); var w := create_tween(); w.tween_property(l, "position:y", l.position.y - 44, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.tween_property(l, "modulate:a", 0.0, 0.2); w.tween_callback(l.queue_free)
 static var _dot: GradientTexture2D
 func dot() -> Texture2D:

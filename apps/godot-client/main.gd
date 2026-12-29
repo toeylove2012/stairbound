@@ -18,6 +18,7 @@ func _ready() -> void:
 	if arg.has("gold"): var y6: Node = load("res://test/gold.gd").new(); y6.main = self; add_child(y6); return
 	if arg.has("wind"): var y5: Node = load("res://test/wind.gd").new(); y5.main = self; add_child(y5); return
 	if arg.has("mood"): var y4: Node = load("res://test/mood.gd").new(); y4.main = self; add_child(y4); return
+	if arg.has("slash"): var y9: Node = load("res://test/slash.gd").new(); y9.main = self; add_child(y9); return
 	if arg.has("feel"): var y8: Node = load("res://test/feel.gd").new(); y8.main = self; add_child(y8); return
 	if arg.has("gate"): var y7: Node = load("res://test/gate.gd").new(); y7.main = self; add_child(y7); return
 	if arg.has("hud"): var y5: Node = load("res://test/hud.gd").new(); y5.main = self; add_child(y5); return
