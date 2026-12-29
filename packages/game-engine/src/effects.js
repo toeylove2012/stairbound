@@ -5,7 +5,7 @@ import { trackQuest } from './quests.js';
 import { predict, runClockwright } from './clockwright.js';
 import { runKiln, KILN_POWERS } from './kiln.js';
 import { runMusic, MUSIC_POWERS, weaponSwings } from './music.js';
-import { MAX_MANA, MAX_HAND, MAX_BOARD, elementOf, emit, note, tally, withSource, isHuman, askPlayer, shuffle, pick, foe, mk, R, MR, tribeOf, makeMinion, findMinion, liveMinions, spellBonus, enemyCands, setFrozen, freezeRef, grantWindfury, gainCrowns, gainCoins } from './state.js';
+import { MAX_MANA, MAX_HAND, MAX_BOARD, elementOf, emit, note, tally, withSource, dealtBy, isHuman, askPlayer, shuffle, pick, foe, mk, R, MR, tribeOf, makeMinion, findMinion, liveMinions, spellBonus, enemyCands, setFrozen, freezeRef, grantWindfury, gainCrowns, gainCoins } from './state.js';
 import { draw } from './turns.js';
 
 export const UNSUPPORTED = new Set();
@@ -335,6 +335,8 @@ export function runEffect(g, e, side, target, source, isCombo, isSpell, at, elem
   const hit = (ref, amt, op = {}) => dealDamage(g, ref, amt, side, { elem, ...op });
   const enemyMin = () => liveMinions(g, foe(side));
   const run = EFFECTS[e.kind];
+  const from = g.events.length;
   if (run) run({ g, e, side, target, source, isCombo, isSpell, at, p, o, sd, elem, hit, enemyMin });
   else { UNSUPPORTED.add(e.kind); note(g, `(effect "${e.kind}" not ported)`); }
+  if (source && source.uid && !isSpell && !e.isSpell) dealtBy(g, source, from);
 }

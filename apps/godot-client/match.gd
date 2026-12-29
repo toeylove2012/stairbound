@@ -342,7 +342,7 @@ func _fan_desk() -> void:
 		if f.has_meta("fly"): f.set_meta("fly", [Vector2(q[0] + x * q[1] + part, 819.0 + 151.0 + x * x * 1.1), x * 0.018, 0.42]); continue
 		var at := Vector2(clampf(q[0] + x * q[1], 200, 1400), 646) if up else Vector2(q[0] + x * q[1] + part, 819.0 + 151.0 + x * x * 1.1)
 		if up: tip_x = at.x
-		_to(f, "position", at - CardFace.SIZE * 0.5, 0.14); _to(f, "rotation", 0.0 if up else x * 0.018, 0.14); _to(f, "scale", Vector2.ONE * (0.69 if up else 0.42), 0.14)
+		_lay(f, at, 0.0 if up else x * 0.018, 0.69 if up else 0.42, 0.14)
 	_tip()
 func _fan() -> void:
 	if desk: _fan_desk(); return
@@ -356,8 +356,11 @@ func _fan() -> void:
 		var at := Vector2(clampf(cx + x * w, 200, 1400), 596) if up else Vector2(cx + x * w, (706 + x * x * 1.5) if open_ else (764 + x * x * 1.0))
 		if f.has_meta("fly"): f.set_meta("fly", [at, x * (0.02 if open_ else 0.035), 0.52 if open_ else 0.36]); continue
 		if up: tip_x = at.x
-		_to(f, "position", at - CardFace.SIZE * 0.5, 0.18); _to(f, "rotation", 0.0 if up else x * (0.02 if open_ else 0.035), 0.18); _to(f, "scale", Vector2.ONE * (0.8 if up else 0.52 if open_ else 0.36), 0.18)
+		_lay(f, at, 0.0 if up else x * (0.02 if open_ else 0.035), 0.8 if up else 0.52 if open_ else 0.36, 0.18)
 	_tip()
+func _lay(f: CardFace, at: Vector2, rot: float, k: float, t: float) -> void: # one move at a time: an older one would pull against it, or against the finger
+	if f.has_meta("lay"): (f.get_meta("lay") as Tween).kill()
+	var w := f.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.tween_property(f, "position", at - CardFace.SIZE * 0.5, t); w.tween_property(f, "rotation", rot, t); w.tween_property(f, "scale", Vector2.ONE * k, t); f.set_meta("lay", w)
 func _tip() -> void: # the card I am reading: its words are explained beside it
 	var u = (hov if hov >= 0 else null) if desk and not src.has("card") and not src.has("targets") else src.get("read") if open_ and not src.has("card") and not src.has("targets") else null
 	if u == tip_of: return
@@ -379,7 +382,7 @@ func wait(t: float) -> void: await get_tree().create_timer(t).timeout
 func pos(r) -> Vector2:
 	if r == null: return Vector2(800, MID)
 	if r.kind == "hero": return hero[r.side].home
-	return units[r.uid].home if units.has(r.uid) else Vector2(800, ROW[r.get("side", 0)])
+	return units[r.uid].home if units.has(r.uid) else graves[r.uid].home if graves.has(r.uid) else Vector2(800, ROW[r.get("side", 0)])
 var cast := {}
 var swing := {} # the blow that is being struck: { steel, foe, atk }
 func play() -> void:
@@ -393,9 +396,9 @@ func play() -> void:
 		match e.type:
 			"dmg": # everything that is hit at the same moment falls together
 				var all := [e]; var seen := {_key(e.ref): true}
-				while i < ev.size() and ev[i].type == "dmg" and not seen.has(_key(ev[i].ref)): seen[_key(ev[i].ref)] = true; all.append(ev[i]); i += 1
+				while i < ev.size() and ev[i].type == "dmg" and not seen.has(_key(ev[i].ref)) and _whose(ev[i]) == _whose(e): seen[_key(ev[i].ref)] = true; all.append(ev[i]); i += 1
 				if swing.get("far") and film.is_empty(): await _answered(all, ev[i] if i < ev.size() else {})
-				elif film.is_empty(): await _damage(all)
+				elif film.is_empty(): await _from(_whose(e), all)
 				else: await _film(all, ev, i)
 			"attack": await _lunge(e, ev[i].type if i < ev.size() and ev[i].type in ["parry", "dodge"] and ev[i].uid == e.to.get("uid") else "")
 			"duel": await _duel(e)
@@ -522,6 +525,12 @@ func _state(r) -> void:
 	var m = _m(r.uid) if r.kind == "minion" else null
 	if m and units.has(r.uid):
 		units[r.uid].show_state(m)
+var graves := {} # where the fallen stood: what a Last Breath does comes from there
+func _whose(e: Dictionary) -> int: return int(e.by.uid) if e.get("by") else int(e.dr) if e.get("dr") else -1 # the minion whose own effect this is
+func _from(uid: int, all: Array) -> void: # what a minion does by itself flies from the minion; afterwards the spell that is still going on has its say again
+	var id: String = units[uid].id if units.has(uid) else graves[uid].id if graves.has(uid) else ""
+	if id == "" or (not cast.is_empty() and cast.from.get("uid", -1) == uid): await _damage(all); return
+	var old := cast; swing = {}; _cast({"kind": "minion", "side": all[0].by.side if all[0].get("by") else units[uid].side if units.has(uid) else graves[uid].side, "uid": uid}, id, 0, null, false); await _damage(all); cast = old
 func _damage(all: Array, quiet := false) -> void:
 	if not cast.is_empty(): # a spell flies from whoever cast it
 		if not cast.has("fx"): cast["fx"] = Vfx.plain(cast.d)
@@ -660,7 +669,7 @@ func _die(ev: Array, i: int) -> void:
 	while i < ev.size() and ev[i].type == "die":
 		var u: Unit = units.get(ev[i].uid); i += 1
 		if u == null: continue
-		units.erase(u.uid); u.dead = true
+		units.erase(u.uid); u.dead = true; graves[u.uid] = {"home": u.home, "id": u.id, "side": u.side}
 		if u.has_meta("gone"): u.queue_free(); continue
 		var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
 		u.back.visible = false; u.over.visible = false; _burst(u.home, Color("ff8a3a"), 16)
@@ -893,18 +902,19 @@ func _move(p: Vector2) -> void:
 		if f == null or i < 0: return
 		var out: bool = not _in_hand(p) and not busy and g.active == 0 and (SB.T(SB.canPlay(g, 0, i)) or _can_forge(i)); anvil.visible = out and _can_forge(i); anvil.queue_redraw()
 		if out and not src.has("card"):
-			open_ = false
-			src = {"card": held.uid}; var spec = SB.needsTarget(g, 0, i)
-			if spec: _aim_with({"card": held.uid, "kind": "play", "at": hero[0].home + Vector2(0, -60)}, SB.validTargets(g, 0, spec, f.d.type == "spell"))
+			open_ = false # the others make room: nobody I could aim at may lie under my cards
+			src = {"card": held.uid}; _fan(); if f.has_meta("lay"): (f.get_meta("lay") as Tween).kill()
+			var spec = SB.needsTarget(g, 0, i)
+			if spec: _aim_with({"card": held.uid, "kind": "play", "at": Vector2(560, 676)}, SB.validTargets(g, 0, spec, f.d.type == "spell"))
 		if not out:
 			if src.has("card"): src = {"read": held.uid}; aim.visible = false; _hot({}); _row(0)
-			if slide == null and p.distance_to(press_at) > 40: slide = absf(p.y - press_at.y) < absf(p.x - press_at.x) * 0.24 # level = reading along the hand, any other way = this card is meant
+			if slide == null and p.distance_to(press_at) > 40: slide = absf(p.y - press_at.y) < absf(p.x - press_at.x) * 0.15 # level = reading along the hand, any other way = this card is meant
 			if open_ and slide and p.distance_to(press_at) > 60: # sliding along the hand reads the next card
 				src = {}; var c := card_at(p); src = {"read": held.uid}
 				if c >= 0 and c != held.uid: held.uid = c; src = {"read": c}; press_at = p
 			_fan(); return
 		f.z_index = 40; f.rotation = 0.0
-		if src.has("targets"): f.scale = Vector2.ONE * 0.42; _place(f, Vector2(420, 680)); aim.visible = true; _hot(_pick(p, src.targets))
+		if src.has("targets"): f.scale = Vector2.ONE * 0.34; _place(f, Vector2(560, 786)); aim.visible = true; _hot(_pick(p, src.targets))
 		else: f.scale = Vector2.ONE * 0.36; _place(f, p); _row(0, _slot(p.x) if f.d.type in ["minion", "location"] else -1)
 	elif src.has("targets"): aim.visible = true; _hot(_pick(p, src.targets))
 var anvil: Node2D # while a card that can be forged is carried: my deck takes it
@@ -918,7 +928,7 @@ func _hot(r: Dictionary) -> void:
 	hot = r; _ready_marks(); adv = []
 	if r.is_empty() or not src.has("kind"): return
 	var a := {"type": src.kind, "target": r}; a.merge({"from": src.ref} if src.kind == "attack" else {"uid": src.uid} if src.kind == "loc" else {"hand": hi(src.card)} if src.kind == "play" else {}); adv = SB.previewAction(g, 0, a).adv
-func _in_hand(p: Vector2) -> bool: return p.y > 790.0 if desk else p.y > 575.0 if open_ else p.y > 660.0 and p.x > 1020.0 # the own Hero stands as low as the hand, but not where it is
+func _in_hand(p: Vector2) -> bool: return p.y > 790.0 if desk else p.y > 530.0 and press_at.y - p.y < 70.0 if open_ else (p.y > 660.0 and p.x > 1020.0) or (p.y > 770.0 and src.has("card") and not src.has("targets")) # the own Hero stands as low as the hand, but not where it is
 func _slot(x: float) -> int: return g.players[0].board.size() if lesson else units.values().filter(func(u): return u.side == 0 and u.position.x < x).size() # a lesson counts its minions from the left
 func _up(p: Vector2) -> void:
 	var h := held; held = {}

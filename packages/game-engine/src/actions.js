@@ -6,7 +6,7 @@ import { powerBlocked, musicAfterCombat, musicAfterHeroAttack, weaponBonus, weap
 import { effectiveCost, plainCost, targetSpec, validTargets, attackTargets, canPlay } from './queries.js';
 import { trackQuest, resolveQuests, giveJobCard, finishJobChange } from './quests.js';
 import { memoryActive, spendMemory, applyPredict } from './clockwright.js';
-import { MAX_HAND, elementOf, emit, note, refName, withSource, pick, foe, mk, R, MR, sameRef, heroPower, makeMinion, findMinion, enchSeen, byItself } from './state.js';
+import { MAX_HAND, elementOf, emit, note, refName, withSource, dealtBy, pick, foe, mk, R, MR, sameRef, heroPower, makeMinion, findMinion, enchSeen, byItself } from './state.js';
 
 // ---------- secrets ----------
 function triggerSecrets(g, defSide, kind, ctx = {}) {
@@ -99,7 +99,7 @@ function onSpellCast(g, side) {
   for (const m of p.board) {
     if (m.hp <= 0) continue;
     if (m.spellGrow) byItself(g, m, () => { m.atk++; m.hp++; m.maxHp++; });
-    if (m.spellShuriken) { const t = pick(g, [...g.players[foe(side)].board.filter((x) => x.hp > 0 && !x.isLocation).map(MR), R(foe(side))]); if (t) withSource(g, m.name, () => dealDamage(g, t, 2, side, {})); }
+    if (m.spellShuriken) { const t = pick(g, [...g.players[foe(side)].board.filter((x) => x.hp > 0 && !x.isLocation).map(MR), R(foe(side))]); if (t) { const from = g.events.length; withSource(g, m.name, () => dealDamage(g, t, 2, side, {})); dealtBy(g, m, from); } }
   }
 }
 export function powerUsable(g, side) {

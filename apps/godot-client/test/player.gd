@@ -38,9 +38,16 @@ func _ev(m: Match, p: Vector2, kind: String) -> void:
 	if kind == "move": e = InputEventMouseMotion.new(); e.button_mask = MOUSE_BUTTON_MASK_LEFT
 	else: e = InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = kind == "down"
 	e.position = at; e.global_position = at; Input.parse_input_event(e); await get_tree().process_frame
+var at_ := Vector2.ZERO; var to_ := Vector2.ZERO
 func _drag(m: Match, a: Vector2, b: Vector2) -> void:
+	at_ = a; to_ = b
 	await _ev(m, a, "down")
+	if m.open_ and b.y > 600.0 and a != b: # nobody aims at his own Hero through his cards: first the card is pulled up
+		for i in 4: await _ev(m, a.lerp(Vector2(a.x, 460), (i + 1) / 4.0), "move")
 	for i in 5: await _ev(m, a.lerp(b, (i + 1) / 5.0), "move")
+	if m.src.has("card"): # what I aim at must be seen: no card of mine lies over it
+		await get_tree().create_timer(0.3).timeout
+		for u in m.hand: if (m.src.has("targets") or u != m.src.card) and m._over(m.hand[u], b): bad += 1; print("DIFFERENT a card covers the place I drag to: ", m.hand[u].id)
 	await _ev(m, b, "up")
 func _tap_modal(m: Match) -> void:
 	await get_tree().process_frame; var l := m.modal.find_children("*", "Button", true, false).filter(func(b): return not b.disabled) if m.modal else []
@@ -52,6 +59,7 @@ func _hand(m: Match) -> void:
 	var g := m.g; var before: int = g.logSeq; var p: Dictionary = g.players[0]; var what := ""
 	for i in p.hand.size():
 		if SB.T(SB.canPlay(g, 0, i)):
+			if m.g.turn % 2 == 0 and not m.open_ and not m.desk: var q: CardFace = m.hand[p.hand[0].uid]; await _drag(m, q.position + CardFace.SIZE * 0.5, q.position + CardFace.SIZE * 0.5); await get_tree().create_timer(0.3).timeout # every other turn from the open hand
 			var f: CardFace = m.hand[p.hand[i].uid]; var from := f.position + CardFace.SIZE * 0.5; from.y = minf(from.y, 880); from.x -= f.scale.x * 453 * 0.5 - 14; var spec = SB.needsTarget(g, 0, i); what = "card " + p.hand[i].id
 			await _drag(m, from, m.pos(SB.validTargets(g, 0, spec, f.d.type == "spell")[0]) if spec else Vector2(800, 540)); break
 	if what == "":
@@ -65,4 +73,4 @@ func _hand(m: Match) -> void:
 		if not spec or t.size(): what = "power"; await _drag(m, Match.POWER[0], m.pos(t[0]) if spec else Match.POWER[0])
 	if what == "": m.end_btn.pressed.emit(); return
 	moves += 1
-	if is_instance_valid(m) and m.g.logSeq == before and not m.busy: missed += 1; print("NOT TAKEN ", what); m._cancel(); m.end_btn.pressed.emit()
+	if is_instance_valid(m) and m.g.logSeq == before and not m.busy: missed += 1; print("NOT TAKEN ", what, " open ", m.open_, " src ", m.src, " cards ", p.hand.size(), " from ", at_, " to ", to_); m._cancel(); m.end_btn.pressed.emit()

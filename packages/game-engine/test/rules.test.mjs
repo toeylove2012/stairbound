@@ -239,3 +239,10 @@ test('either side can start: the other one gets a third card and The Coin, which
     assert.equal(a.deck.length, 27, 'two cards and the draw of its turn'); assert.equal(b.deck.length, 27); E.mulligan(g, 1 - first, b.hand.map((_, i) => i)); assert.equal(coin(b), 1); assert.ok(!b.deck.some((c) => c.id === 'ember_coin')); assert.equal(b.deck.length, 27);
   }
 });
+
+test('damage of a minion\'s own effect names the minion (it flies from there), damage of a spell or a blow does not', () => {
+  const g = setup(); put(g, 1, { hp: 9 }); play(g, 'neu_kobold_archer'); const me = g.players[0].board[0], hits = g.events.filter((e) => e.type === 'dmg');
+  assert.equal(hits.length, 2); for (const e of hits) assert.deepEqual(e.by, { side: 0, kind: 'minion', uid: me.uid });
+  g.events = []; play(g, 'mg_fire_ball'); assert.ok(g.events.some((e) => e.type === 'dmg')); assert.ok(g.events.every((e) => !e.by));
+  const h = setup(), a = put(h, 0, { hp: 5 }), b = put(h, 1, { hp: 5 }); swing(h, a, ref(b)); assert.ok(h.events.filter((e) => e.type === 'dmg').every((e) => !e.by));
+});

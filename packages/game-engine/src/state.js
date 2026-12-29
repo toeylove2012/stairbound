@@ -37,6 +37,10 @@ export function note(g, msg) { flushHits(g); write(g, msg); }
 // (null: the line above already gives the number); dealDamage / heal call tally(). An attack writes onto its own line instead:
 // "Marin attacks Mossling (-3, takes -1).", everything else gets a line of its own: "↳ Magnum Break: Mossling -2, your hero +1".
 export function refName(g, r) { if (r.kind === 'hero') return r.side === 0 ? 'your hero' : 'the enemy hero'; const f = findMinion(g, r.uid); return f ? f.m.name : 'a minion'; }
+// Damage a minion's own effect deals says which minion it was: the screen lets it fly from there, not from the Hero. A spell the minion casts (event 'cast') is not his blow.
+export function dealtBy(g, m, from) {
+  for (let i = from; i < g.events.length; i++) { const e = g.events[i]; if (e.type === 'cast') return; if (e.type === 'dmg' && !e.by && !e.dr) e.by = { side: m.side, kind: 'minion', uid: m.uid }; }
+}
 export function withSource(g, name, fn, attack = null) { // attack: { line: logSeq of its line, from, to }
   flushHits(g); const prev = g.src; credit(g, prev ? prev.name : null); g.src = { name, hits: [], ...attack, ...(attack && { toName: refName(g, attack.to) }) };
   try { return fn(); } finally { flushHits(g); credit(g, name); g.src = prev; }

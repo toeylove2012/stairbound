@@ -1153,6 +1153,16 @@ static func refName(g = null, r = null) -> Variant:
 		return ("your hero" if (r.get("side") == 0) else "the enemy hero")
 	var f = findMinion(g, r.get("uid"))
 	return (f.get("m").get("name") if T(f) else "a minion")
+static func dealtBy(g = null, m = null, from = null) -> Variant:
+	var i = from
+	while _lt(i, g.get("events").size()):
+		var e = _at(g.get("events"), i)
+		if (e.get("type") == "cast"):
+			return null
+		if (((e.get("type") == "dmg") and (not T(e.get("by")))) and (not T(e.get("dr")))):
+			e["by"] = {"side": m.get("side"), "kind": "minion", "uid": m.get("uid")}
+		i += 1
+	return null
 static func withSource(g = null, name_2 = null, fn = null, attack_2 = null) -> Variant:
 	if attack_2 == null: attack_2 = null
 	flushHits(g)
@@ -3393,11 +3403,14 @@ static func runEffect(g = null, e = null, side = null, target = null, source = n
 	var hit = _f168
 	var enemyMin = (func(): return liveMinions(g, foe(side)))
 	var run = _at(EFFECTS, e.get("kind"))
+	var from = g.get("events").size()
 	if T(run):
 		run.call({"g": g, "e": e, "side": side, "target": target, "source": source, "isCombo": isCombo_2, "isSpell": isSpell, "at": at, "p": p, "o": o, "sd": sd, "elem": elem, "hit": hit, "enemyMin": enemyMin})
 	else:
 		_setk(UNSUPPORTED, e.get("kind"), true)
 		note(g, ("(effect \"" + S(e.get("kind")) + "\" not ported)"))
+	if (((T(source) and T(source.get("uid"))) and (not T(isSpell))) and (not T(e.get("isSpell")))):
+		dealtBy(g, source, from)
 	return null
 # ---------- queries.js ----------
 static func plainCost(g = null, side = null, card = null) -> Variant:
@@ -3890,7 +3903,9 @@ static func onSpellCast(g = null, side = null) -> Variant:
 		if T(m.get("spellShuriken")):
 			var t = pick(g, (_arr(g.players[foe(side)].get("board").filter((func(x = null): return ((x.get("hp") > 0) and (not T(x.get("isLocation")))))).map(MR)) + [R(foe(side))]))
 			if T(t):
+				var from = g.get("events").size()
 				withSource(g, m.get("name"), (func(): return dealDamage(g, t, 2, side, {})))
+				dealtBy(g, m, from)
 	return null
 static func powerUsable(g = null, side = null) -> Variant:
 	var p = g.players[side]
