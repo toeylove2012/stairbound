@@ -9,13 +9,13 @@ func _enter_tree() -> void:
 	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
 	title = load("res://art/bitter-card.woff"); body = load("res://art/Loma.otf"); bold = load("res://art/Loma-Bold.otf"); title.fallbacks = [bold]
 	var c := ConfigFile.new()
-	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true); learnt = c.get_value("a", "learnt", {})
+	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true); sfx = c.get_value("a", "sfx", true); learnt = c.get_value("a", "learnt", {})
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
 	for f in ResourceLoader.list_directory("res://sfx/"):
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for i in 18: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
-func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
+func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.set_value("a", "sfx", sfx); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
 var learnt := {} # lessons of the training hall that were played to the end
 func learn(k: String) -> void: learnt[k] = true; save()
 func L(en: String, thai: String) -> String: return thai if th else en
@@ -100,11 +100,12 @@ func wrap(t: String, w: float, fs: int, f: Font = title) -> String: return "\n".
 
 # ---------- sound ----------
 func sound(n: String, v := 1.0, pitch := 1.0) -> void:
+	if not sfx: return
 	if not _sounds.has(n): _sounds[n] = load("res://sfx/%s.mp3" % n)
 	for p in _players:
 		if not p.playing: p.stream = _sounds[n]; p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * randf_range(0.97, 1.03); p.play(); return
 
-var tune := true; var _now := ""; var _band: AudioStreamPlayer
+var tune := true; var sfx := true; var asked := ""; var _now := ""; var _band: AudioStreamPlayer
 # Songs that start in the middle: a quiet run-up from `enter`, the great moment at `drop` (the table answers it), then round and round between `from` and `to`.
 signal drop
 const SONGS := {"hero": {"file": "hero", "enter": 2.0, "drop": 10.0, "from": 12.56, "to": 76.56}, # we are getting the better of him
@@ -121,6 +122,7 @@ func _start(file: String, at: float, fade: float, loop := false) -> void:
 	if is_instance_valid(old): var w := create_tween(); w.tween_property(old, "volume_db", -50.0, maxf(fade, 0.06)); w.tween_callback(old.queue_free)
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
 func music(n: String) -> void:
+	asked = n # also while the music is off: it can be turned on in the middle
 	if not tune: n = ""
 	elif n in ["victory", "defeat"] and not ResourceLoader.exists("res://music/%s.mp3" % n): n = "menu"
 	if n == _now: return

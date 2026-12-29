@@ -23,8 +23,8 @@ var practice := false # no mulligan: the table is already set
 var open_ := false; var ext := 0.0 # open_: the hand is spread out over the table; ext: how much wider than 16:9 the screen is, on each side
 var g := {}; var board := "aldermere"; var root: Node2D; var low: Node2D; var mid: Node2D; var hand_l: Node2D; var fx: Node2D; var top: CanvasLayer; var modal: Control
 var units := {}; var hand := {}; var foe_hand: Array[Sprite2D] = []; var hero := [{}, {}]; var busy := true; var auto := false; var over := false
-var end_btn: Button; var auto_btn: Button; var speed_btn: Button; var mana: Node2D; var timer_bar: ColorRect; var left := TURN; var shake := 0.0; var clock := 0.0
-var stage: Stage; var film := {}; var log_: CombatLog; var log_btn: Button
+var end_btn: Button; var hud: Hud; var mana: Node2D; var timer_bar: ColorRect; var left := TURN; var shake := 0.0; var clock := 0.0
+var stage: Stage; var film := {}; var log_: CombatLog; var spoke := A.th
 var slide = null; var said: Node; var tip: Control; var tip_of = null; var tip_x := 0.0; var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
@@ -78,7 +78,7 @@ func _ready() -> void:
 		for f in need: await stage.warm(f, [p.side])
 	ready_now.emit()
 	if practice: busy = false; sync()
-	if not lesson_.is_empty(): lesson = Lesson.make(self, lesson_); auto_btn.visible = false; log_btn.visible = false
+	if not lesson_.is_empty(): lesson = Lesson.make(self, lesson_)
 	if practice: return
 	_mulligan()
 func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
@@ -91,22 +91,19 @@ func _table() -> void:
 		var q := _quad(s); DECK[s] = (q[0] + q[1] + q[2] + q[3]) * 0.25; hero[s]["pile"] = []; var tex: Texture2D = load(back(s)); var h: float = q[3].y - q[0].y; var wide: float = minf(q[1].x - q[0].x - 6.0, h * 0.748); var lean: Vector2 = (q[3] + q[2] - q[0] - q[1]) * 0.5
 		for i in 5: # a pile that lies in the well and leans with the stone
 			var p := Polygon2D.new(); var up := Vector2(0, 1.0 - i * 3.5); var m: Vector2 = DECK[s] + up; var e := Vector2(wide * 0.5, 0); p.polygon = PackedVector2Array([m - lean * 0.485 - e, m - lean * 0.485 + e, m + lean * 0.485 + e, m + lean * 0.485 - e]); var ts := tex.get_size(); p.uv = PackedVector2Array([Vector2.ZERO, Vector2(ts.x, 0), ts, Vector2(0, ts.y)]); p.texture = tex; p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.color = Color(0.55, 0.55, 0.6) if i < 4 else Color.WHITE; low.add_child(p); hero[s].pile.append(p)
-		hero[s]["count"] = A.label(low, (q[2] + q[3]) * 0.5 + Vector2(0, 11) if s == 0 else (q[0] + q[1]) * 0.5 - Vector2(0, 13), 21, "30"); _hero(s)
+		hero[s]["count"] = A.label(low, Vector2((q[2].x + q[3].x) * 0.5, minf((q[2].y + q[3].y) * 0.5 - 15.0, 608.0)) if s == 0 else (q[0] + q[1]) * 0.5 - Vector2(0, 13), 21, "30"); _hero(s)
 	_info()
 	mana = Node2D.new(); mana.draw.connect(_draw_mana); mid.add_child(mana)
 	timer_bar = ColorRect.new(); timer_bar.color = Color("ffb347"); timer_bar.position = Vector2(500, MID - 2); timer_bar.size = Vector2(600, 5); timer_bar.visible = false; mid.add_child(timer_bar)
 	end_btn = A.button(mid, A.L("END TURN", "จบเทิร์น"), Vector2(160, 66), func(): _end_turn(), 24); var so := _quad(2); var bw: float = maxf(162.0, so[1].x - so[0].x + 34.0); end_btn.size = Vector2(bw, bw / 2.35); end_btn.position = (so[0] + so[1] + so[2] + so[3]) * 0.25 - end_btn.size * 0.5
 	for q in [["normal", "button_turn_on", Color.WHITE], ["hover", "button_turn_on", Color(1.12, 1.12, 1.05)], ["pressed", "button_turn_on", Color(0.8, 0.8, 0.8)], ["disabled", "button_turn", Color.WHITE]]: end_btn.add_theme_stylebox_override(q[0], A.painted(q[1], 0.0, q[2]))
 	end_btn.add_theme_font_size_override("font_size", 24); end_btn.add_theme_color_override("font_disabled_color", Color("aab4c4"))
-	var r := get_viewport().get_visible_rect().size; var b := HBoxContainer.new(); b.add_theme_constant_override("separation", 10); b.position = Vector2(20, 16); top.add_child(b)
-	A.button(b, A.L("Leave", "ออก"), Vector2(104, 56), func(): quit.emit(), 24)
-	speed_btn = A.button(b, "%dx" % int(A.speed), Vector2(72, 56), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; speed_btn.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 24)
-	auto_btn = A.button(b, "AUTO", Vector2(104, 56), func(): auto = not auto; auto_btn.modulate = Color("8dff7a") if auto else Color.WHITE; _auto(), 23)
-	if auto: auto_btn.modulate = Color("8dff7a")
-	log_btn = A.button(top, A.L("Log", "บันทึก"), Vector2(104, 56), func(): _log(), 23); log_btn.position = Vector2(20, 82)
+	hud = Hud.make(self)
 func _log() -> void: # opens and shuts; the game goes on beside it
-	if log_: log_.queue_free(); log_ = null; log_btn.text = A.L("Log", "บันทึก"); _fan(); return
-	log_ = CombatLog.make(g, Rect2(20, 148, 480, get_viewport().get_visible_rect().size.y - 168)); top.add_child(log_); log_btn.text = A.L("Close", "ปิด"); log_.show_all(); _fan()
+	if log_: log_.queue_free(); log_ = null; _fan(); return
+	log_ = CombatLog.make(g, Rect2(20 + Hud.inset(), 112, 480, get_viewport().get_visible_rect().size.y - 132)); top.add_child(log_); log_.show_all(); _fan()
+func tongue() -> void: # the other language, in the middle of a match
+	if not busy: sync()
 func _side() -> float: return 330.0 if log_ == null else maxf(330.0, 640.0 - ext) # where a card is shown large: beside the log
 func back(s: int) -> String: # mine is the one I chose; everybody else has his own, always the same one
 	if s == 0: return Save.back_pic(Save.back())
@@ -127,9 +124,9 @@ func _hero(s: int) -> void:
 	for v in pts: uv.append(Vector2(0.5, 0.45) + (v - b.size * 0.5) / b.size.x * 0.84)
 	h["uv"] = uv; p.polygon = pts; p.position = -b.size * 0.5; p.color = Color.WHITE; n.add_child(p); _face(s, g.players[s].heroId)
 	A.sprite(A.pic("ui/board/hero_%s_%s" % [kin(board), "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n).modulate = STONE.get(board, Color.WHITE)
-	var c := b.size * 0.5; h["hp_s"] = A.sprite(load("res://art/mf_hp.webp"), c + Vector2(-9, -20), Vector2(50, 56), n); h["hp"] = A.label(n, c + Vector2(-9, -22), 25, "30", Color.WHITE, 90)
+	var c := b.size * 0.5; h["hp_s"] = A.sprite(load("res://art/mf_hp.webp"), c + Vector2(-10, -26), Vector2(66, 74), n); h["hp"] = A.label(n, c + Vector2(-10, -27), 34, "30", Color.WHITE, 90)
 	h["elem"] = _layer(n); h.elem.position = Vector2(-c.x + 9, -c.y + 9); _sign(s)
-	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-9, -78), Vector2(46, 50), n); h["armor"] = A.label(n, c + Vector2(-9, -79), 22, "0", Color.WHITE, 90)
+	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-10, -97), Vector2(56, 61), n); h["armor"] = A.label(n, c + Vector2(-10, -98), 28, "0", Color.WHITE, 90)
 	h["weapon"] = _layer(low); h.weapon.position = Vector2(b.position.x - 78, b.get_center().y); h["ring"] = Node2D.new(); h.ring.draw.connect(_draw_ring.bind(s)); n.add_child(h.ring); n.move_child(h.ring, 0)
 	var pw := _layer(low); pw.position = POWER[s]; h["power"] = pw; h["info"] = A.label(low, Vector2(1190, 158) if s == 1 else Vector2(410, 866), 22, "", A.GOLD, 340); h.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if s == 1 else HORIZONTAL_ALIGNMENT_RIGHT; h["secrets"] = _layer(low); h.secrets.position = Vector2(b.position.x - 24, b.position.y + 14); _power(s)
 func _backing(l: Label) -> void: # words on a bright board lie on a small plate
@@ -173,9 +170,9 @@ func arch(s: int) -> PackedVector2Array: # the opening of the hero's frame, roun
 	var b: Rect2 = hero[s].box; return PackedVector2Array(Array(shape(b.size.x, b.size.y)).map(func(v): return v - b.size * 0.5))
 func _draw_mana() -> void: # one crystal with a number, as on the phone version of the web game
 	for s in 2:
-		var p: Dictionary = g.players[s]; var at := Vector2(1548 + ext * 0.85, 838) if s == 0 else Vector2(420, 42); var w := 92.0 if s == 0 else 58.0; var fs := 32 if s == 0 else 21; var t := "%d/%d" % [p.mana, p.maxMana]
+		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(420, 48); var w := 112.0 if s == 0 else 74.0; var fs := 41 if s == 0 else 28; var t := "%d/%d" % [p.mana, p.maxMana]
 		mana.draw_texture_rect(load("res://art/badge_mana.webp"), Rect2(at - Vector2(w, w * 1.18) * 0.5, Vector2(w, w * 1.18)), false, Color.WHITE if p.mana > 0 else Color(0.5, 0.52, 0.68))
-		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, 10, Color(0.03, 0.04, 0.14)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color.WHITE)
+		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, 14, Color(0.03, 0.04, 0.14)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color.WHITE)
 
 # ---------- the scene follows the state ----------
 func sync() -> void:
@@ -198,6 +195,14 @@ func sync() -> void:
 		for u in units.keys():
 			if units[u].side == s and not here.has(u): units[u].queue_free(); units.erase(u)
 		_row(s)
+	if spoke != A.th:
+		spoke = A.th
+		for u in hand.keys():
+			var o: CardFace = hand[u]; var i := hi(u)
+			if i < 0: continue
+			_add_card(g.players[0].hand[i]); var f: CardFace = hand[u]; f.position = o.position; f.scale = o.scale; f.rotation = o.rotation; o.queue_free()
+		if tip: tip.queue_free(); tip = null
+		tip_of = null
 	_sync_hand(); mana.queue_redraw(); _ready_marks()
 	if log_: log_.show_all()
 func _ready_marks() -> void:
@@ -207,8 +212,13 @@ func _ready_marks() -> void:
 	for i in g.players[0].hand.size():
 		var c = g.players[0].hand[i]
 		if hand.has(c.uid): hand[c.uid].glow.visible = mine and SB.T(SB.canPlay(g, 0, i)); hand[c.uid].set_cost(SB.effectiveCost(g, 0, c))
-	end_btn.disabled = not mine; end_btn.text = A.L("END TURN", "จบเทิร์น") if g.active == 0 else A.L("ENEMY TURN", "ตาศัตรู")
+	end_btn.disabled = not mine; end_btn.text = A.L("END TURN", "จบเทิร์น") if g.active == 0 else A.L("ENEMY TURN", "ตาศัตรู"); if hud: hud.light()
 	for s in 2: hero[s].pring.queue_redraw(); hero[s].ring.queue_redraw()
+func can_act() -> bool: # is there anything left to do this turn
+	if SB.T(SB.powerUsable(g, 0)) or SB.T(SB.canHeroAttack(g, 0)): return true
+	for i in g.players[0].hand.size():
+		if SB.T(SB.canPlay(g, 0, i)) or _can_forge(i): return true
+	return g.players[0].board.any(func(m): return SB.T(SB.minionCanAttack(g, m)) or SB.T(SB.titanReady(g, m)) or _loc_ready(m))
 func _m(uid) -> Variant: var f = SB.findMinion(g, uid); return f.m if f else null
 func _loc_ready(m: Dictionary) -> bool:
 	if not SB.T(m.get("isLocation")) or m.durability <= 0 or m.cooldown != 0: return false
@@ -266,9 +276,9 @@ func _sync_hand() -> void:
 	_fan(); _foe_fan(g.players[1].hand.size())
 func _add_card(c: Dictionary) -> void:
 	var f := CardFace.make(c.id, g.cards, c); f.set_meta("r", c.get("refine", 0)); hand_l.add_child(f); hand[c.uid] = f; f.scale = Vector2.ONE * 0.16; _place(f, DECK[0])
-	if not A._pics.has(A.art_of(f.d)): _late(c)
+	if CardFace.pics(f.d, f.gold).any(func(k): return not A._pics.has(k)): _late(c) # its frame can be missing too
 func _late(c: Dictionary) -> void: # a card nobody could foresee: its picture arrives a moment later
-	await A.want(CardFace.pics(g.cards[c.id]))
+	await A.want(CardFace.pics(g.cards[c.id], SB.T(c.get("golden"))))
 	if hand.has(c.uid): hand[c.uid].queue_free(); hand.erase(c.uid); _sync_hand()
 func _place(f: CardFace, center: Vector2) -> void: f.position = center - CardFace.SIZE * 0.5
 # With a mouse the hand lies along the lower edge and the card under the pointer comes up; with fingers it waits small at the lower right and a tap spreads it out.
@@ -314,16 +324,16 @@ func _fan_desk() -> void:
 	_tip()
 func _fan() -> void:
 	if desk: _fan_desk(); return
-	var l: Array = g.players[0].hand; var n := l.size(); var w := minf(196.0, 1180.0 / maxf(1, n)) if open_ else minf(84.0, 340.0 / maxf(1, n)); var aside := maxf(0.0, 250.0 - ext) if log_ else 0.0 # beside the open log
+	var l: Array = g.players[0].hand; var n := l.size(); var w := minf(206.0, 1190.0 / maxf(1, n)) if open_ else minf(104.0, (442.0 + ext * 0.85 - 163.0) / maxf(1, n - 1)); var aside := maxf(0.0, 250.0 - ext) if log_ else 0.0 # beside the open log
 	if open_ and aside > 0.0: w = minf(w, (1180.0 - aside * 1.2) / maxf(1, n))
-	var cx := 800.0 + aside if open_ else 1296.0 + ext * 0.5
+	var cx := 800.0 + aside if open_ else 1478.0 + ext * 0.85 - 82.0 - (n - 1) * w * 0.5 # between the Hero Power and the mana, whole cards: cost, Attack and Health are seen without a tap
 	for i in n:
 		var f: CardFace = hand.get(l[i].uid)
 		if f == null or held.get("uid") == l[i].uid and src.has("card"): continue
 		var x := i - (n - 1) * 0.5; var up: bool = open_ and src.get("read") == l[i].uid; f.z_index = 30 if up else i
-		var at := Vector2(clampf(cx + x * w, 200, 1400), 596) if up else Vector2(cx + x * w, (722 + x * x * 2.0) if open_ else (878 + x * x * 1.2))
+		var at := Vector2(clampf(cx + x * w, 200, 1400), 596) if up else Vector2(cx + x * w, (706 + x * x * 1.5) if open_ else (764 + x * x * 1.0))
 		if up: tip_x = at.x
-		_to(f, "position", at - CardFace.SIZE * 0.5, 0.18); _to(f, "rotation", 0.0 if up else x * (0.02 if open_ else 0.035), 0.18); _to(f, "scale", Vector2.ONE * (0.8 if up else 0.5 if open_ else 0.3), 0.18)
+		_to(f, "position", at - CardFace.SIZE * 0.5, 0.18); _to(f, "rotation", 0.0 if up else x * (0.02 if open_ else 0.035), 0.18); _to(f, "scale", Vector2.ONE * (0.8 if up else 0.52 if open_ else 0.36), 0.18)
 	_tip()
 func _tip() -> void: # the card I am reading: its words are explained beside it
 	var u = (hov if hov >= 0 else null) if desk and not src.has("card") and not src.has("targets") else src.get("read") if open_ and not src.has("card") and not src.has("targets") else null
@@ -374,7 +384,8 @@ func play() -> void:
 					await wait(0.22)
 			"turn":
 				left = TURN; _foe_fan(g.players[1].hand.size())
-				if e.side == 0: await _banner(A.L("YOUR TURN", "ตาคุณ"), 0.45)
+				if e.side == 0: await _banner(A.L("YOUR TURN", "ตาคุณ"), 0.42)
+				else: _banner(A.L("ENEMY TURN", "ตาศัตรู"), 0.42, Color(0.86, 0.72, 0.70), 0.8) # nobody waits for it
 			"draw":
 				A.sound("card_brush", 0.7)
 				if e.side == 0:
@@ -581,10 +592,7 @@ func _bolt(a: Vector2, b: Vector2, c: Color) -> float:
 	for k in [[2.6, c], [1.1, Color.WHITE]]: var s := Sprite2D.new(); s.texture = dot(); s.material = add_mat(); s.modulate = k[1]; s.scale = Vector2(k[0] * 1.5, k[0] * 0.8); s.rotation = (b - a).angle(); n.add_child(s)
 	var p := CPUParticles2D.new(); p.texture = dot(); p.material = add_mat(); p.amount = 26; p.lifetime = 0.35; p.local_coords = false; p.spread = 180; p.initial_velocity_max = 50; p.gravity = Vector2.ZERO; p.scale_amount_min = 0.15; p.scale_amount_max = 0.5; p.color = Color(c, 0.8); n.add_child(p)
 	var w := create_tween(); w.tween_property(n, "position", b, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); w.tween_callback(func(): p.emitting = false; n.get_child(0).visible = false; n.get_child(1).visible = false); w.tween_interval(0.4); w.tween_callback(n.queue_free); return t
-func _banner(t: String, hold: float) -> void:
-	var b := Node2D.new(); b.position = Vector2(800, MID); fx.add_child(b); var r := ColorRect.new(); r.color = Color(0.05, 0.03, 0.08, 0.78); r.size = Vector2(2400, 96); r.position = Vector2(-1200, -48); b.add_child(r)
-	for y in [-48, 45]: var l := ColorRect.new(); l.color = Color("e2b765"); l.size = Vector2(2400, 3); l.position = Vector2(-1200, y); b.add_child(l)
-	A.label(b, Vector2.ZERO, 50, t, A.GOLD, 1500); b.scale.y = 0.0; A.sound("latch", 0.6); await _to(b, "scale:y", 1.0, 0.12, Tween.TRANS_BACK).finished; await wait(hold); _to(b, "scale:y", 0.0, 0.1).tween_callback(b.queue_free)
+func _banner(t: String, hold: float, tint := Color.WHITE, big := 1.0) -> void: await Hud.ribbon(self, t, hold, tint, big)
 
 # ---------- turns ----------
 func think(f: Callable) -> Variant: # on a phone the bot thinks beside the picture; the web version has one thread only
@@ -672,7 +680,7 @@ func do(f: Callable, act := []) -> bool: # an action of the player; act: what it
 func _finish() -> void:
 	A.music("victory" if g.winner == 0 else "defeat"); A.sound("bell_toll", 0.0 if g.winner == 0 else 1.0); var l: int = 0 if g.winner == 1 else 1
 	if g.winner >= 0: var n: Node2D = hero[l].node; _burst(hero[l].home, Color("ff8a3a"), 80); shake = 1.0; _to(n, "modulate", Color(0.2, 0.15, 0.2), 0.5); A.sound("hit_big", 1.0)
-	await wait(0.9); await _banner(A.L("VICTORY", "ชนะ!") if g.winner == 0 else A.L("DEFEAT", "แพ้") if g.winner == 1 else A.L("DRAW", "เสมอ"), 1.6); finished.emit(g.winner)
+	await wait(0.9); await _banner(A.L("VICTORY", "ชนะ!") if g.winner == 0 else A.L("DEFEAT", "แพ้") if g.winner == 1 else A.L("DRAW", "เสมอ"), 1.6, Color.WHITE if g.winner == 0 else Color(0.72, 0.80, 1.0), 1.35); finished.emit(g.winner)
 
 # ---------- fingers ----------
 func _process(dt: float) -> void:
@@ -781,7 +789,7 @@ func _hot(r: Dictionary) -> void:
 	hot = r; _ready_marks(); adv = []
 	if r.is_empty() or not src.has("kind"): return
 	var a := {"type": src.kind, "target": r}; a.merge({"from": src.ref} if src.kind == "attack" else {"uid": src.uid} if src.kind == "loc" else {"hand": hi(src.card)} if src.kind == "play" else {}); adv = SB.previewAction(g, 0, a).adv
-func _in_hand(p: Vector2) -> bool: return p.y > 790.0 if desk else p.y > 575.0 if open_ else p.y > 745.0 and p.x > 1000.0 # the own Hero stands as low as the hand, but not where it is
+func _in_hand(p: Vector2) -> bool: return p.y > 790.0 if desk else p.y > 575.0 if open_ else p.y > 660.0 and p.x > 1020.0 # the own Hero stands as low as the hand, but not where it is
 func _slot(x: float) -> int: return g.players[0].board.size() if lesson else units.values().filter(func(u): return u.side == 0 and u.position.x < x).size() # a lesson counts its minions from the left
 func _up(p: Vector2) -> void:
 	var h := held; held = {}
