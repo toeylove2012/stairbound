@@ -18,6 +18,7 @@ func _ready() -> void:
 	if arg.has("gold"): var y6: Node = load("res://test/gold.gd").new(); y6.main = self; add_child(y6); return
 	if arg.has("wind"): var y5: Node = load("res://test/wind.gd").new(); y5.main = self; add_child(y5); return
 	if arg.has("mood"): var y4: Node = load("res://test/mood.gd").new(); y4.main = self; add_child(y4); return
+	if arg.has("gate"): var y7: Node = load("res://test/gate.gd").new(); y7.main = self; add_child(y7); return
 	if arg.has("hud"): var y5: Node = load("res://test/hud.gd").new(); y5.main = self; add_child(y5); return
 	if arg.has("hero"): var y4: Node = load("res://test/hero.gd").new(); y4.main = self; add_child(y4); return
 	if arg.has("signs"): var y3: Node = load("res://test/signs.gd").new(); y3.main = self; add_child(y3); return
@@ -41,7 +42,7 @@ func _ready() -> void:
 	elif arg.has("remote"): var y: Node = load("res://test/remote.gd").new(); y.main = self; add_child(y)
 	elif arg.has("moves"): _moves()
 	elif arg.has("rooms"): var w: Node = load("res://test/rooms.gd").new(); w.main = self; add_child(w)
-	else: _menu()
+	else: Gate.crest(self)
 func _clear() -> void:
 	if ui:
 		ui.queue_free()
@@ -74,12 +75,15 @@ func _moves() -> void:
 	A.button(v, A.L("Back", "กลับ"), Vector2(220, 70), func(): trying = false; _menu(), 26).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return str(h.get("className", h.name)) # names are the same in both languages; every class by its class name, also those whose Hero has a name of his own
 func _go() -> void:
-	A.sound("latch", 0.6); A.any(["clash_far_1", "clash_far_2", "clash_far_3"], 0.35); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto")
+	A.sound("latch", 0.6); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto")
 	if table != "": m.set_table(table); table = ""
 	var pic := "ui/load_" + m.board; await A.want([pic, A.face(me), A.face(foe)]); var r: Control = pages.room(pic) # the way to the place of the match, the two Heroes at its sides
-	for s in 2: var at := Vector2(330 if s == 0 else 1270, 430); pages.picture(A.face([me, foe][s]), Rect2(at - Vector2(150, 150), Vector2(300, 300)), r); pages.picture("res://art/kit/frame_portrait_sq.webp", Rect2(at - Vector2(172, 172), Vector2(344, 344)), r, false); pages.text(at + Vector2(0, 208), 32, str(A.data.heroes[[me, foe][s]].name).trim_prefix("Overlord "), A.GOLD, 480)
-	pages.text(Vector2(800, 430), 76, "VS", A.GOLD, 300); var bar := ColorRect.new(); bar.color = Color("e2b765"); bar.size = Vector2(0, 6); bar.position = Vector2(550, 800); r.add_child(bar)
-	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m); (m._log() if arg.has("log") else null); m.open_ = arg.has("open"); m.finished.connect(_end); m.quit.connect(_leave)
+	var bar := Gate.meet(r, me, foe); var since := Time.get_ticks_msec(); var quick := arg.has("soak") or arg.has("hands")
+	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x)
+	bar.size.x = 500.0
+	while not quick and Time.get_ticks_msec() - since < 1150 / A.speed: await get_tree().process_frame # both have arrived
+	if not is_instance_valid(r) or not r.is_inside_tree(): return # somebody has left
+	m.ready_now.connect(func(): var u := ui; ui = null; Gate.clash(u, r), CONNECT_ONE_SHOT); add_child(m); (m._log() if arg.has("log") else null); m.open_ = arg.has("open"); m.finished.connect(_end); m.quit.connect(_leave)
 func lesson(k: String) -> void: # a small table is laid in a moment: no way there, no VS
 	if m and is_instance_valid(m): m.queue_free()
 	var l := Lesson.find(k); await A.want(["ui/room_training"]); pages.room("ui/room_training", 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics()); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
