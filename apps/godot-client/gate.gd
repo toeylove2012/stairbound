@@ -1,13 +1,6 @@
 class_name Gate
 extends RefCounted
-# The ways between the rooms: the crest while the game wakes up, and the two Heroes who meet before a match.
-
-# The engine shows art/boot.png by itself while it starts; the same picture lies here on top until the menu is painted, so nothing jumps and nothing is ever empty.
-static func crest(main: Node) -> void:
-	var l := CanvasLayer.new(); l.layer = 60; main.add_child(l); var c := Control.new(); c.set_anchors_preset(Control.PRESET_FULL_RECT); l.add_child(c)
-	var b := ColorRect.new(); b.color = A.DARK; b.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(b); var t := TextureRect.new(); t.texture = load("res://art/boot.png"); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(t)
-	await main._menu(); for i in 3: await main.get_tree().process_frame
-	t.pivot_offset = t.size * 0.5; var w := c.create_tween().set_parallel(); w.tween_property(t, "modulate:a", 0.0, 0.28).set_trans(Tween.TRANS_SINE); w.tween_property(t, "scale", Vector2(1.05, 1.05), 0.28).set_trans(Tween.TRANS_SINE); w.tween_property(b, "color:a", 0.0, 0.5).set_delay(0.2).set_trans(Tween.TRANS_SINE); w.chain().tween_callback(l.queue_free)
+# The ways between the rooms: the two Heroes who meet before a match. (The opening of the game is title.gd.)
 
 # ---------- the meeting ----------
 const SLANT := [Vector2(110, 0), Vector2(700, 0), Vector2(590, 500), Vector2(0, 500)]

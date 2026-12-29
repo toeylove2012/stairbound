@@ -139,8 +139,10 @@ func _start(file: String, at: float, fade: float, loop := false) -> void:
 	var old := _band; _band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -15.0 if part.is_empty() else -12.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(old): var w := create_tween(); w.tween_property(old, "volume_db", -50.0, maxf(fade, 0.06)); w.tween_callback(old.queue_free)
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
+var held := false # the opening wants silence: the song comes when the dark is cut
 func music(n: String) -> void:
 	asked = n # also while the music is off: it can be turned on in the middle
+	if held: return
 	if not tune: n = ""
 	elif n in ["victory", "defeat"] and not ResourceLoader.exists("res://music/%s.mp3" % n): n = "menu"
 	if n == _now: return

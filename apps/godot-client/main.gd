@@ -46,7 +46,7 @@ func _ready() -> void:
 	elif arg.has("remote"): var y: Node = load("res://test/remote.gd").new(); y.main = self; add_child(y)
 	elif arg.has("moves"): _moves()
 	elif arg.has("rooms"): var w: Node = load("res://test/rooms.gd").new(); w.main = self; add_child(w)
-	else: Gate.crest(self)
+	else: Title.open(self)
 func _clear() -> void:
 	if ui:
 		ui.queue_free()
@@ -54,9 +54,9 @@ func _clear() -> void:
 func _page(p: String) -> Control:
 	_clear(); ui = Control.new(); ui.set_anchors_preset(Control.PRESET_FULL_RECT); layer.add_child(ui); var t := TextureRect.new(); t.texture = A.pic(p); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.set_anchors_preset(Control.PRESET_FULL_RECT); t.modulate = Color(0.42, 0.4, 0.5); ui.add_child(t); return ui
 func _heroes() -> Array: return A.data.heroes.keys().filter(func(k): return A.data.heroes[k].get("selectable"))
-var pages: Pages; var purpose := "" # purpose: what the match is for (Pages.goal)
+var logo: Control; var pages: Pages; var purpose := "" # purpose: what the match is for (Pages.goal)
 func _menu() -> void:
-	trying = false; await A.want(["ui/scene_hub"]); var b: Control = pages.room("ui/scene_hub", 0.72); A.music("menu"); pages.purse(); var sc := GradientTexture2D.new(); sc.fill = GradientTexture2D.FILL_RADIAL; sc.fill_from = Vector2(0.5, 0.5); sc.fill_to = Vector2(1.0, 0.5); sc.gradient = Gradient.new(); sc.gradient.set_color(0, Color(0.03, 0.02, 0.09, 0.75)); sc.gradient.set_color(1, Color(0.03, 0.02, 0.09, 0.0)); var sh := TextureRect.new(); sh.texture = sc; sh.stretch_mode = TextureRect.STRETCH_SCALE; sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sh.position = Vector2(300, 20); sh.size = Vector2(1000, 310); sh.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(sh); pages.picture("res://art/logo_stairbound.webp", Rect2(400, 70, 800, 210), b, false)
+	trying = false; await A.want(["ui/scene_hub"]); var b: Control = pages.room("ui/scene_hub", 0.72); A.music("menu"); pages.purse(); var sc := GradientTexture2D.new(); sc.fill = GradientTexture2D.FILL_RADIAL; sc.fill_from = Vector2(0.5, 0.5); sc.fill_to = Vector2(1.0, 0.5); sc.gradient = Gradient.new(); sc.gradient.set_color(0, Color(0.03, 0.02, 0.09, 0.75)); sc.gradient.set_color(1, Color(0.03, 0.02, 0.09, 0.0)); var sh := TextureRect.new(); sh.texture = sc; sh.stretch_mode = TextureRect.STRETCH_SCALE; sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sh.position = Vector2(300, 20); sh.size = Vector2(1000, 310); sh.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(sh); logo = Title.living(b, Rect2(400, 70, 800, 210))
 	pages.lead(pages.sign_("sword", Rect2(540, 320, 520, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52)); pages.sign_("stair", Rect2(540, 464, 520, 104), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
 	pages.sign_("library", Rect2(540, 582, 254, 90), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 25); pages.sign_("pack", Rect2(806, 582, 254, 90), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
 	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("key", Rect2(806, 686, 254, 78), A.L("Card back", "หลังการ์ด"), func(): pages.goal = "menu"; pages.backs(), 23)
