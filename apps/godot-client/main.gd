@@ -45,6 +45,7 @@ func _ready() -> void:
 	if arg.has("me") or arg.has("auto"): _go()
 	elif arg.has("remote"): var y: Node = load("res://test/remote.gd").new(); y.main = self; add_child(y)
 	elif arg.has("moves"): _moves()
+	elif arg.has("tiles"): var w: Node = load("res://test/tiles.gd").new(); w.main = self; add_child(w)
 	elif arg.has("rooms"): var w: Node = load("res://test/rooms.gd").new(); w.main = self; add_child(w)
 	else: Title.open(self)
 func _clear() -> void:

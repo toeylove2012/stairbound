@@ -162,3 +162,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - Pages that use a room picture must `await P.want([...])` first, or the room is black.
 
 - 29 Dec about 13:45: published as v2.0.16 (commit b51589c), the opening and the way of a new player together. APK 0.23.
+- 29 Dec 14:50, the owner: audit of the Training Hall tiles (he wrote 46; there are 44 since `mark` and `pierce` went). DONE: three pictures stood on two tiles each (orc_warrior: Arrival + Taunt; rider_of_the_deep: Cleave + Echoes; bargain_at_dusk: Memory + Contract); Taunt, Echoes, Contract have their own now (`FACE` in pages.gd). Window of a tile 2.06:1 -> about 1.15:1 (1:1 with six columns), two rows at most, `Pages.heads` cuts 18 % of the rest above and 82 % below. Test: `-- --tiles [--out=]`, must say "shared 0". Not published yet.

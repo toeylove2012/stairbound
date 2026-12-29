@@ -21,6 +21,8 @@ func sign_(ic: String, r: Rect2, t: String, f: Callable, fs := 26) -> Button: # 
 	return b
 func picture(k: String, r: Rect2, p: Node = box, cover := true) -> TextureRect:
 	var t := TextureRect.new(); t.texture = A.pic(k) if not k.begins_with("res://") else load(k); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.position = r.position; t.size = r.size; t.clip_contents = cover; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(t); return t
+func heads(t: TextureRect, at := 0.18) -> void: # what does not fit is cut from below: nobody loses his head
+	var z := t.texture.get_size(); var w := minf(z.x, z.y * t.size.x / t.size.y); var h := w * t.size.y / t.size.x; var a := AtlasTexture.new(); a.atlas = t.texture; a.region = Rect2((z.x - w) * 0.5, (z.y - h) * at, w, h); t.texture = a
 func text(at: Vector2, fs: int, t: String, c := A.GOLD, w := 600.0, p: Node = box) -> Label: return A.label(p, at, fs, t, c, w)
 func lines(r: Rect2, fs: int, t: String, c := Color("f3e6cd"), p: Node = box) -> Label: var l := A.label(p, Vector2.ZERO, fs, "", c, r.size.x); l.add_theme_constant_override("outline_size", 5); l.text = A.wrap(t, r.size.x - 6, fs); l.position = r.position; l.size = r.size; l.vertical_alignment = VERTICAL_ALIGNMENT_TOP; return l
 # touch: a short press and a long one (right mouse button = long)
@@ -250,7 +252,9 @@ func play(to := "") -> void:
 const GROUPS := [["attack", "Attack", "โจมตี"], ["guard", "Guard", "ป้องกัน"], ["magic", "Magic", "เวทและสถานะ"], ["cards", "Cards", "การ์ดพิเศษ"], ["jobs", "Jobs", "แต้มประจำอาชีพ"]]
 var group := "attack"
 func _pick_foe(k: String) -> void: A.sound("tap", 0.55); main.foe = k; play(goal)
+const FACE := {"taunt": "sw_loud_insult", "contract": "clk_archivist_of_what_ifs", "souls": "cnd_first_violin"} # their own lesson card already stands for another word
 func sample(l: Dictionary) -> String: # the card that stands for the word: one that has it
+	if FACE.has(l.k): return FACE[l.k]
 	var ids: Array = []
 	for r in [l.get("hand", []), l.get("board", []).map(func(c): return c[0]), l.get("foes", []).map(func(c): return c[0])]: ids.append_array(r)
 	for id in ids:
@@ -263,10 +267,10 @@ func hall(g := "") -> void:
 	for i in GROUPS.size():
 		var q: Array = GROUPS[i]; var of: Array = ls.filter(func(l): return l.g == q[0]); var b := btn(Rect2(40 + i * 306, 92, 296, 66), "%s  %d/%d" % [A.L(q[1], q[2]), of.filter(func(l): return A.learnt.has(l.k)).size(), of.size()], func(): A.sound("card_slide", 0.6); hall(q[0]), 24)
 		if q[0] == group: lead(b)
-	var cols := 5; var w := 292.0; var h := 200.0; var rows := ceili(mine.size() / float(cols)); var y0 := 180.0 + (3 - rows) * 60.0
+	var cols := 5 if mine.size() <= 10 else 6; var w := 1516.0 / cols - 14.0 + 14.0 / cols; var h := 306.0; var rows := ceili(mine.size() / float(cols)); var y0 := 176.0 + (2 - rows) * 160.0
 	for i in mine.size():
 		var l: Dictionary = mine[i]; var in_row: int = cols if i / cols < rows - 1 else mine.size() - (rows - 1) * cols; var x := 800.0 - (in_row * (w + 14.0) - 14.0) * 0.5 + (i % cols) * (w + 14.0); var r := Rect2(x, y0 + (i / cols) * (h + 14.0), w, h); var ok: bool = A.learnt.has(l.k)
-		plate(r, Color(0.09, 0.055, 0.045, 0.94)).get_theme_stylebox("panel").border_color = Color("8dff7a") if ok else EDGE; picture(A.art_of(_def(sample(l))), Rect2(r.position + Vector2(8, 8), Vector2(w - 16, h - 66)))
+		plate(r, Color(0.09, 0.055, 0.045, 0.94)).get_theme_stylebox("panel").border_color = Color("8dff7a") if ok else EDGE; heads(picture(A.art_of(_def(sample(l))), Rect2(r.position + Vector2(8, 8), Vector2(w - 16, h - 66))))
 		text(Vector2(r.get_center().x, r.end.y - 30), 27, Lesson.title(l.k), Color("fff6de"), w - 20)
 		if ok: picture("res://art/kit/icon_check.webp", Rect2(r.end.x - 62, r.position.y + 10, 52, 52), box, false)
 		touch(r, func(): main.lesson(l.k))
