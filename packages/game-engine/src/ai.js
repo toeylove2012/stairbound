@@ -73,7 +73,7 @@ export function autoStep(g, side) {
     for (const r of ts) {
       let s;
       if (r.kind === 'hero') s = w.atk * (g.players[foe(side)].hp <= w.atk ? 40 : 1.3);
-      else { const m = findMinion(g, r.uid).m; s = ((!guarded(m) && w.atk >= m.hp + blockOf(g, m)) ? AI.value(m) + 2 : w.atk * 0.6) - (m.parry ? w.atk : m.atk) * (p.hp <= 12 ? 1.5 : 0.7); }
+      else { const m = findMinion(g, r.uid).m; s = ((!guarded(m) && w.atk >= m.hp + blockOf(g, m)) ? AI.value(m) + 2 : w.atk * 0.6) - (m.dodge ? 0 : m.parry ? w.atk : m.atk) * (p.hp <= 12 ? 1.5 : 0.7); }
       if (!best || s > best.s) best = { s, r };
     }
     if (best && best.s > 0.5 && attack(g, side, R(side), best.r)) return true;
@@ -87,7 +87,7 @@ export function autoStep(g, side) {
       if (r.kind === 'hero') s = m.atk * (e.hp <= m.atk ? 40 : 1.1);
       else {
         const d = findMinion(g, r.uid).m;
-        const kills = (m.poison && !d.dodge && !d.parry) || (!guarded(d) && m.atk >= d.hp + blockOf(g, d)), survives = (d.parry ? m.atk : d.atk) + (d.thorns || 0) < m.hp || m.shield;
+        const kills = (m.poison && !d.dodge && !d.parry) || (!guarded(d) && m.atk >= d.hp + blockOf(g, d)), survives = d.dodge || (d.parry ? m.atk : d.atk) + (d.thorns || 0) < m.hp || m.shield;
         s = (kills ? AI.value(d) + 1 : m.atk * 0.4) - (survives ? 0 : AI.value(m) * 0.9) + (d.taunt ? 2 : 0);
       }
       if (!best || s > best.s) best = { s, r };
@@ -209,7 +209,7 @@ function classicChoose(g, side) {
     for (const r of targets) {
       let s;
       if (r.kind === 'hero') s = w.atk * (en.hp <= w.atk ? 40 : 1.3);
-      else { const m = hasMin(r.uid).m; const kill = !guarded(m) && w.atk >= m.hp + blockOf(g, m); s = (kill ? val(m) + 2 : w.atk * 0.6) - (m.parry ? w.atk : m.atk) * (me.hp <= 12 ? 1.5 : 0.7); }
+      else { const m = hasMin(r.uid).m; const kill = !guarded(m) && w.atk >= m.hp + blockOf(g, m); s = (kill ? val(m) + 2 : w.atk * 0.6) - (m.dodge ? 0 : m.parry ? w.atk : m.atk) * (me.hp <= 12 ? 1.5 : 0.7); }
       if (!best || s > best.s) best = { s, target: r };
     }
     if (best && best.s > 0.5) return { type: 'heroAttack', target: best.target };
@@ -227,7 +227,7 @@ function classicChoose(g, side) {
           let s;
           if (r.kind === 'hero') s = a.atk * faceW;
           else {
-            const m = hasMin(r.uid).m, kill = !guarded(m) && (a.atk >= m.hp + blockOf(g, m) || a.poison), survive = (a.shield && !m.thorns) || ((m.parry ? a.atk : m.atk) + (m.thorns || 0) < a.hp && !m.poison);
+            const m = hasMin(r.uid).m, kill = !guarded(m) && (a.atk >= m.hp + blockOf(g, m) || a.poison), survive = m.dodge || (a.shield && !m.thorns) || ((m.parry ? a.atk : m.atk) + (m.thorns || 0) < a.hp && !m.poison);
             if (kill && survive) s = 6 + val(m) * 2; else if (kill) s = (val(m) - val(a)) * 2 + (m.taunt ? 4 : 0) + 1; else s = survive ? a.atk * 0.8 : -4;
             if (m.taunt) s += 2;
           }
@@ -351,7 +351,7 @@ function enemyReply(me, en) {
   const mine = me.board.filter((m) => !m.isLocation && m.hp > 0 && !m.stealth), wall = mine.filter((m) => m.taunt), prey = wall.length ? wall : mine; let sum = 0;
   for (const e of en.board) {
     if (e.isLocation || e.hp <= 0 || e.atk <= 0 || e.frozen) continue; let best = wall.length ? 0 : e.atk * CLOCK_W.myHp * (e.windfury ? 2 : 1);
-    for (const m of prey) { const falls = !m.shield && !m.dodge && !m.parry && (e.poison || e.atk >= m.hp + (m.block || 0)), dies = !e.shield && (m.poison || m.atk >= e.hp), v = (falls ? clockMinionValue(m, true) - (m.reborn || m.dr ? 1.5 : 0) : m.shield ? 1.5 : e.atk * 0.5) - (dies ? clockMinionValue(e, false) * 0.9 : 0); if (v > best) best = v; }
+    for (const m of prey) { const falls = !m.shield && !m.dodge && !m.parry && (e.poison || e.atk >= m.hp + (m.block || 0)), dies = !e.shield && !m.dodge && (m.poison || m.atk >= e.hp), v = (falls ? clockMinionValue(m, true) - (m.reborn || m.dr ? 1.5 : 0) : m.shield ? 1.5 : e.atk * 0.5) - (dies ? clockMinionValue(e, false) * 0.9 : 0); if (v > best) best = v; }
     sum += best;
   }
   return sum;

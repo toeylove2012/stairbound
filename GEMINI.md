@@ -458,3 +458,9 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - Wins with one Hero: 2 = fast deck, 4 = control deck, 6 = own decks, 25 = Golden Hero (looks only). Six first steps, each paid once.
 - "I know card games: open everything" (first page, and the page First steps) opens all but the Golden Heroes. A save without `road` (older than 29 Dec 2026) counts as open: nothing a player had is ever shut again. Every new gate must pass through `Save.opened / may_meet / reached`.
 - Golden cards can be pressed: `Save.gild`. At the copy limit a plain copy is melted for it and its dust is given back. Boss cards cannot be pressed.
+
+## 2ca. A blow that does not land must say so (Godot `match.gd`: `_answered`, `_parried`, `_dodged`, `_deflected`, `_shout`; test `-- --parry`)
+- **Dodge** (the owner, 29 Dec 2026): the first attack misses and NOBODY is hurt: no blow back, no Thorns. Afterwards it is hit like any other.
+- **Parry**: the attacker takes his own blow. Gold, eye goes in to 1.5, slow motion, steel, "PARRY! / The blow goes back". Only Parry may zoom that far.
+- **Deflect**: the spell breaks on glass and flies off to the side, blue. Dodge pale, side step, shadows left behind.
+- Who shoots stays where he is and is still hit back: first his shot lands, then the other leaps over or shoots too. Never let a number appear on somebody without the blow being seen. In Thai: the usual blow back = "ตีกลับ", "ปัดสวน" is Parry only.

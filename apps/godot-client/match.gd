@@ -82,7 +82,7 @@ func _ready() -> void:
 	if practice: return
 	_mulligan()
 func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
-func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5
+func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5; if zoom != root.scale.x or zoom != 1.0: root.scale = Vector2.ONE * zoom; root.position += zoom_at * (1.0 - zoom)
 
 # ---------- the table ----------
 func _table() -> void:
@@ -394,9 +394,10 @@ func play() -> void:
 			"dmg": # everything that is hit at the same moment falls together
 				var all := [e]; var seen := {_key(e.ref): true}
 				while i < ev.size() and ev[i].type == "dmg" and not seen.has(_key(ev[i].ref)): seen[_key(ev[i].ref)] = true; all.append(ev[i]); i += 1
-				if film.is_empty(): await _damage(all)
+				if swing.get("far") and film.is_empty(): await _answered(all, ev[i] if i < ev.size() else {})
+				elif film.is_empty(): await _damage(all)
 				else: await _film(all, ev, i)
-			"attack": await _lunge(e)
+			"attack": await _lunge(e, ev[i].type if i < ev.size() and ev[i].type in ["parry", "dodge"] and ev[i].uid == e.to.get("uid") else "")
 			"duel": await _duel(e)
 			"duelround": swing = {"duel": true}; await _round(e)
 			"duelend":
@@ -426,7 +427,7 @@ func play() -> void:
 						else: hand[u].queue_free()
 						hand.erase(u)
 				_fan(); await _played(e)
-			"cast": await _reveal(e.id, e.side, 0.6); _cast(e.from, e.id, e.side, e.get("target"))
+			"cast": await _reveal(e.id, e.side, 0.6); _cast(e.from, e.id, e.side, e.get("target"), not (i < ev.size() and ev[i].type == "deflect"))
 			"power": _cast(SB.R(e.side), "power:" + str(g.players[e.side].heroId), e.side, e.get("target")); A.sound("charge", 0.6); var pn: Node2D = hero[e.side].power; pn.scale = Vector2.ONE * 1.3; _to(pn, "scale", Vector2.ONE, 0.3, Tween.TRANS_BACK); await wait(0.2); _flip(e.side, true)
 			"summon":
 				var m = _m(e.uid)
@@ -466,9 +467,10 @@ func play() -> void:
 					await _banner(str(g.cards[SB.DOMAIN_CARD[e.id]].name), 1.0)
 			"freeze": Vfx.hit(self, pos(e.ref), {"mark": "ice", "paint": cast.fx.paint if cast.get("fx") and cast.fx.paint in ["ice", "water", "moon", "spirit", "storm"] else "ice", "chip": "snow"}, 1, Vector2.UP, e.ref.kind == "hero"); _word(e.ref, A.L("Frozen", "แช่แข็ง"), Color("9fe0ff")); A.sound("glint", 0.7, 0.8); _state(e.ref)
 			"pop": _word({"kind": "minion", "uid": e.uid, "side": 0}, A.L("Ward", "บาเรีย"), Color("ffe58a")); A.sound("ward_break", 0.8); _state({"kind": "minion", "uid": e.uid}); await wait(0.15)
+			"parry", "dodge" when swing.has("seen"): if e.type == "dodge": swing = {} # it was seen: _parried, _dodged
 			"dodge": _word(e.merged({"kind": "minion"}), A.L("Dodge", "หลบหลีก"), Color("dfe7f2")); A.sound("slash_wind", 0.5, 1.4)
 			"parry": _word(e.merged({"kind": "minion"}), A.L("Parry", "ปัดสวน"), Color("ffb25a")); A.sound("clash_parry", 1.0)
-			"deflect": _word(e.merged({"kind": "minion"}), A.L("Deflect", "ปัดสกิล"), Color("ffb25a")); A.sound("clash_parry", 0.8, 1.25)
+			"deflect": await _deflected(e)
 			"silence": _word(e.ref, A.L("Silence", "ใบ้"), Color("c79bff")); A.sound("hush", 0.8); _state(e.ref)
 			"poison": _word(e.ref, A.L("Poison", "พิษ"), Color("7be04a"))
 			"block": _word(e.merged({"kind": "minion"}), "-%d" % e.by, Color("c9ced8"))
@@ -559,7 +561,7 @@ func _impact(most: int, all: Array) -> void:
 	else: A.any(["hit_body", "hit_body2", "hit_body3"], v)
 func _knock(n: Node2D, home: Vector2, amt: int, way := Vector2.ZERO) -> void: var o := (way.rotated(randf_range(-0.2, 0.2)) if way != Vector2.ZERO else Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()) * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 var seen_cut := {}
-func _lunge(e: Dictionary) -> void:
+func _lunge(e: Dictionary, guard := "") -> void: # guard: the blow will not land
 	cast = {}; var n: Node2D = hero[e.from.side].node if e.from.kind == "hero" else units.get(e.from.uid)
 	if n == null: return
 	var home := pos(e.from)
@@ -574,7 +576,8 @@ func _lunge(e: Dictionary) -> void:
 	swing = {"steel": A.steel(u.id) if u else wp != null and A.steel(wp.id), "foe": t != null and A.steel(t.id) and t.state.get("atk", 0) > 0, "atk": int(u.state.get("atk", 1)) if u else int(wp.atk) if wp else 1, "dir": dir}
 	var own: Dictionary = Vfx.of(u.id if u else str(wp.id) if wp else ""); var other: Dictionary = Vfx.of(t.id) if t else {}
 	if not (u and Slash.has(u.id)): swing["fx"] = own.get("hit", {"mark": "fist", "paint": "bone", "chip": ""})
-	if t: swing["by"] = _key(e.from); swing["back"] = other.get("hit")
+	if t: swing["by"] = _key(e.from); swing["back"] = other.get("hit"); swing["far"] = own.has("shot"); swing["pair"] = [e.from, e.to]
+	if guard and t: await (_parried if guard == "parry" else _dodged).call(e, n, t, own, home, to, dir); return
 	if u and Slash.has(u.id): 
 		var whole: bool = t == null or not seen_cut.has(u.uid) or (_m(t.uid) == null); seen_cut[u.uid] = true; await Slash.tide(self, u, t if t else hero[e.to.side].node, home, to, whole); return # all of it the first time, for a kill and against a Hero
 	if own.has("shot"): # who shoots stays where he is: a step back, and it flies
@@ -584,6 +587,60 @@ func _lunge(e: Dictionary) -> void:
 	else: A.sound("swing_air", 0.5)
 	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
 	var b: Tween = n.create_tween(); b.tween_interval(0.08); b.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); b.parallel().tween_property(n, "scale", Vector2.ONE, 0.3); b.tween_callback(func(): n.z_index = 0)
+# Who shoots from afar is answered all the same. First his shot is seen to land, then the other strikes back: he leaps over, or he shoots too.
+func _answered(all: Array, next: Dictionary) -> void:
+	var s := swing; s["far"] = false; var mine := all.filter(func(e): return _key(e.ref) == s.by); var rest := all.filter(func(e): return _key(e.ref) != s.by); var t: Unit = units.get(s.pair[1].uid)
+	if rest.size(): await _damage(rest)
+	if t == null or (mine.is_empty() and not (next.get("type") == "pop" and next.get("uid") == s.pair[0].get("uid"))): return
+	var a := pos(s.pair[0]); var b := t.home; var d := (a - b).normalized(); var own := Vfx.of(t.id); t.z_index = 20; await wait(0.10); var w := t.create_tween(); swing = {"steel": A.steel(t.id), "foe": false, "atk": int(t.state.get("atk", 1)), "dir": d, "fx": s.back if s.back else {"mark": "fist", "paint": "bone", "chip": ""}}
+	if own.has("shot"):
+		w.tween_property(t, "position", b - d * 18.0, 0.05); w.tween_property(t, "position", b, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); A.sound("cast_out", 0.5, 1.15); await wait(Vfx.fly(self, b + d * 40.0, a, own.hit.merged({"way": "dart", "thing": own.shot}), swing.atk))
+	else:
+		A.sound("swing_air", 0.5, 1.1); w.tween_property(t, "position", b - d * 16.0, 0.07); w.tween_property(t, "position", a - d * 84.0, 0.12).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); w.tween_interval(0.07); w.tween_property(t, "position", b, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); await wait(0.19)
+	if mine.size(): await _damage(mine)
+	else: swing = {}
+	if is_instance_valid(t): t.z_index = 0
+	var u0 = units.get(s.pair[0].get("uid"))
+	if u0: u0.z_index = 0
+# Parry may never be mistaken for that: the table goes dark, the eye goes in, the blow (or the bullet) crawls the last bit, steel rings, and the very same blow flies back.
+var zoom := 1.0; var zoom_at := Vector2(800, 450)
+func _parried(e: Dictionary, n: Node2D, t: Unit, own: Dictionary, home: Vector2, to: Vector2, dir: Vector2) -> void:
+	swing["seen"] = true; swing["far"] = false; swing["back"] = swing.get("fx", swing.get("back")); var shot: bool = own.has("shot"); var at := to - dir * 58.0; var look := {"way": "dart", "thing": own.get("shot", ""), "mark": "dart", "paint": "gold", "chip": "spark"}; if shot: look = own.hit.merged({"way": "dart", "thing": own.shot})
+	t.z_index = 21; zoom_at = at.lerp(Vector2(800, 450), 0.25); create_tween().tween_property(self, "zoom", 1.5, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT); Vfx.night(self, 9); var w := n.create_tween(); w.tween_property(n, "position", home - dir * 24.0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); await wait(0.13)
+	var long_ := 0.12
+	if shot: A.sound("cast_out", 0.5, 1.2); w = n.create_tween(); w.tween_property(n, "position", home, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); long_ = Vfx.fly(self, home + dir * 40.0, at, look, int(swing.atk))
+	else: A.sound("swing_air", 0.6); w = n.create_tween(); w.tween_property(n, "position", at - dir * 62.0, long_)
+	await wait(long_ * 0.45); Engine.time_scale = A.speed * 0.16; A.sound("glint", 0.8, 1.2); var g_ := t.create_tween(); g_.tween_property(t, "rotation", -0.16 if dir.x >= 0 else 0.16, long_ * 0.3); g_.parallel().tween_property(t, "position", t.home + dir * 10.0, long_ * 0.3); await wait(long_ * 0.55)
+	Engine.time_scale = A.speed; A.sound("clash_parry", 1.0); A.sound("clash_heavy", 0.55, 1.3); g_ = t.create_tween(); g_.tween_property(t, "rotation", 0.10 if dir.x >= 0 else -0.10, 0.05); g_.parallel().tween_property(t, "position", t.home - dir * 30.0, 0.05); g_.tween_property(t, "position", t.home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); g_.parallel().tween_property(t, "rotation", 0.0, 0.3); g_.tween_callback(func(): t.z_index = 0)
+	Vfx.hit(self, at, {"mark": "cut", "paint": "gold", "chip": "spark"}, 8, -dir, false, 1.5); Vfx.hit(self, at, {"mark": "ring", "paint": "gold", "chip": ""}, 5, -dir, false, 1.2); _burst(at, Color("ffe9a0"), 70); kick(-dir, 12.0); _state(e.to); _shout(at, A.L("PARRY!", "ปัดสวน!"), A.L("The blow goes back", "การโจมตีเด้งกลับ"), Color("ffd75e"), 58)
+	await get_tree().process_frame; await A.hitch(110); create_tween().tween_property(self, "zoom", 1.0, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	if shot: A.sound("cast_out", 0.6, 1.4); await wait(Vfx.fly(self, at, home, look, int(swing.atk))); n.z_index = 0
+	else: w = n.create_tween(); w.tween_property(n, "position", home, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); w.tween_callback(func(): n.z_index = 0); await wait(0.13)
+func _shout(at: Vector2, t: String, why: String, c: Color, fs: int, side_ := 0.0) -> void: # what became of my attack: the word, and below it what that means. It stands beside, never on the two
+	if side_ == 0.0: side_ = 1.0 if at.x < 960 else -1.0
+	var o := Node2D.new(); o.position = at + Vector2(side_ * (fs * 4.1), -10); o.z_index = 40; fx.add_child(o); var a := A.label(o, Vector2.ZERO, fs, t, c, 700); a.add_theme_constant_override("outline_size", 14); var b := A.label(o, Vector2(0, fs * 0.82), int(fs * 0.46), why, Color("fff6de"), 700); b.add_theme_constant_override("outline_size", 9)
+	o.scale = Vector2.ONE * 1.7; var q := o.create_tween(); q.tween_property(o, "scale", Vector2.ONE, 0.10); q.tween_interval(0.80); q.tween_property(o, "modulate:a", 0.0, 0.25); q.tween_callback(o.queue_free)
+func _zoom(at: Vector2, to: float, long_: float) -> void: zoom_at = at.lerp(Vector2(800, 450), 0.25) if to != 1.0 else zoom_at; create_tween().tween_property(self, "zoom", to, long_).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+func _echo(t: Unit, at: Vector2, c: Color) -> void: # what he leaves behind for a moment
+	var n := Node2D.new(); n.position = at; n.modulate = c; low.add_child(n); var a := A.sprite(A.pic(A.art_of(t.d)), Vector2(0, 2), Vector2(103, 142), n); a.material = (t.mats[0] as ShaderMaterial).duplicate(); A.sprite(load("res://art/frame.webp"), Vector2.ZERO, Vector2(134, 168), n)
+	var w := n.create_tween(); w.tween_interval(0.12); w.tween_property(n, "modulate:a", 0.0, 0.45); w.tween_callback(n.queue_free)
+# Dodge: he is not there any more. The blow goes through his shadow; nobody is hurt.
+func _dodged(e: Dictionary, n: Node2D, t: Unit, own: Dictionary, home: Vector2, to: Vector2, dir: Vector2) -> void:
+	swing["seen"] = true; swing["far"] = false; var shot: bool = own.has("shot"); var off := Vector2(-88.0 if t.home.x > 800 else 88.0, 0) - dir * 0.0; t.z_index = 21; _zoom(to, 1.18, 0.16); var w := n.create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); await wait(0.14)
+	var long_ := 0.16; w = n.create_tween()
+	if shot: A.sound("cast_out", 0.5, 1.2); w.tween_property(n, "position", home, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); long_ = Vfx.fly(self, home + dir * 40.0, to + dir * 230.0, own.hit.merged({"way": "dart", "thing": own.shot}), int(swing.atk)) * 0.75
+	else: A.sound("swing_air", 0.6); w.tween_property(n, "position", to - dir * 14.0, long_).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); w.tween_interval(0.10); w.tween_property(n, "position", home, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await wait(long_ * 0.40); Engine.time_scale = A.speed * 0.35; A.sound("slash_wind", 0.8, 1.35); var g_ := t.create_tween()
+	for k in 3: get_tree().create_timer(long_ * 0.12 * k).timeout.connect(func(): _echo(t, t.home + off * k * 0.3, Color(0.75, 0.90, 1.0, 0.62 - k * 0.14)))
+	g_.tween_property(t, "position", t.home + off, long_ * 0.42).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT); g_.parallel().tween_property(t, "rotation", signf(off.x) * 0.20, long_ * 0.42); await wait(long_ * 0.60)
+	Engine.time_scale = A.speed; _state(e.to); _shout(to, A.L("DODGE!", "หลบ!"), A.L("It missed: nobody is hurt", "ตีไม่โดน ไม่มีใครเจ็บ"), Color("e4f3ff"), 50, -signf(off.x)); await wait(0.42); g_ = t.create_tween(); g_.tween_property(t, "position", t.home, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); g_.parallel().tween_property(t, "rotation", 0.0, 0.2); _zoom(to, 1.0, 0.24); await wait(0.28); t.z_index = 0; n.z_index = 0
+# Deflect: the spell breaks its flight on a pane of light and is gone to the side.
+func _deflected(e: Dictionary) -> void:
+	var r_ := {"kind": "minion", "side": e.side, "uid": e.uid}; var to := pos(r_); var from := pos(cast.from) if not cast.is_empty() else Vector2(800, 450); var dir := (to - from).normalized(); if dir == Vector2.ZERO: dir = Vector2.UP
+	var look: Dictionary = (cast.fx if not cast.is_empty() and cast.get("fx") else Vfx.plain({})).duplicate(); look["way"] = "dart"; if str(look.get("thing", "")) == "": look["thing"] = "star"
+	var at := to - dir * 70.0; _zoom(to, 1.18, 0.16); Vfx.night(self, 5); A.sound("cast_out", 0.6); var long_ := Vfx.fly(self, from, at, look, 4); await wait(long_ * 0.55); Engine.time_scale = A.speed * 0.35; await wait(long_ * 0.45); Engine.time_scale = A.speed
+	A.sound("clash_parry", 0.8, 1.25); A.sound("ward_break", 0.45, 1.4); Vfx.hit(self, at, {"mark": "ring", "paint": "glass", "chip": "shard"}, 5, -dir, false, 0.9); _burst(at, Color("9fe0ff"), 36); kick(dir, 6.0); _state(r_); Vfx.fly(self, at, at + (-dir).rotated(1.05 if to.x < 800 else -1.05) * 620.0, look, 4)
+	_shout(to, A.L("DEFLECT!", "ปัดสกิล!"), A.L("The spell does nothing", "เวทไม่เข้า"), Color("8fdcff"), 50); await get_tree().process_frame; await A.hitch(60); await wait(0.50); _zoom(to, 1.0, 0.24); await wait(0.24)
 func _slash(atk: int, twice: bool, wide: bool) -> void: # steel sounds like the weight behind it
 	if twice: A.sound("slash_rapid", 0.8, 1.15)
 	elif wide or atk >= 7: A.sound("slash_cleave", 0.95)

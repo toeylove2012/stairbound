@@ -4018,8 +4018,9 @@ static func attackInner(g = null, side = null, attackerRef = null, target = null
 			if T(tf):
 				var dm = tf.get("m")
 				var atkA = a.get("atk")
+				var dodged = dm.get("dodge")
 				var parried = parries(dm)
-				var atkB = (atkA if T(parried) else dm.get("atk"))
+				var atkB = (0 if T(dodged) else (atkA if T(parried) else dm.get("atk")))
 				dealDamage(g, target, atkA, side, {"strike": true, "poison": a.get("poison"), "freeze": a.get("freezeAttacker"), "elem": ae, "lifesteal": a.get("lifesteal"), "pierce": pierce})
 				if T(a.get("cleave")):
 					var eb = g.players[tf.get("side")].get("board")
@@ -4028,7 +4029,7 @@ static func attackInner(g = null, side = null, attackerRef = null, target = null
 							dealDamage(g, MR(adj), atkA, side, {"poison": a.get("poison"), "elem": ae})
 				if _gt(atkB, 0):
 					dealDamage(g, MR(a), atkB, foe(side), ({} if T(parried) else {"poison": dm.get("poison"), "freeze": dm.get("freezeAttacker"), "elem": elementOf(g.cards.get(dm.get("id")))}))
-				if (_gt(dm.get("thorns"), 0) and (a.get("hp") > 0)):
+				if ((_gt(dm.get("thorns"), 0) and (not T(dodged))) and (a.get("hp") > 0)):
 					emit(g, "thorns", {"uid": dm.get("uid"), "side": dm.get("side"), "by": dm.get("thorns")})
 					dealDamage(g, MR(a), dm.get("thorns"), foe(side), {})
 				musicAfterCombat(g, a, dm)
@@ -4067,9 +4068,10 @@ static func heroAttack(g = null, side = null, target = null) -> Variant:
 		else:
 			var tf = findMinion(g, target.get("uid"))
 			if T(tf):
+				var dodged = tf.get("m").get("dodge")
 				var parried = parries(tf.get("m"))
-				var atkB = (blow if T(parried) else tf.get("m").get("atk"))
-				var thorns = tf.get("m").get("thorns")
+				var atkB = (0 if T(dodged) else (blow if T(parried) else tf.get("m").get("atk")))
+				var thorns = (0 if T(dodged) else tf.get("m").get("thorns"))
 				dealDamage(g, target, blow, side, {"strike": true, "elem": w.get("elem"), "lifesteal": w.get("lifesteal")})
 				if (_gt(atkB, 0) and (not T(w.get("immuneAttack")))):
 					dealDamage(g, R(side), atkB, foe(side), ({} if T(parried) else {"elem": elementOf(g.cards.get(tf.get("m").get("id")))}))
@@ -4413,7 +4415,7 @@ static func autoStep(g = null, side = null) -> Variant:
 				s = (w.get("atk") * (40 if _le(g.players[foe(side)].get("hp"), w.get("atk")) else 1.3))
 			else:
 				var m_2 = findMinion(g, r_2.get("uid")).get("m")
-				s = (((AI.get("value").call(m_2) + 2) if ((not T(guarded(m_2))) and _ge(w.get("atk"), (m_2.get("hp") + blockOf(g, m_2)))) else (w.get("atk") * 0.6)) - ((w.get("atk") if T(m_2.get("parry")) else m_2.get("atk")) * (1.5 if (p.get("hp") <= 12) else 0.7)))
+				s = (((AI.get("value").call(m_2) + 2) if ((not T(guarded(m_2))) and _ge(w.get("atk"), (m_2.get("hp") + blockOf(g, m_2)))) else (w.get("atk") * 0.6)) - ((0 if T(m_2.get("dodge")) else (w.get("atk") if T(m_2.get("parry")) else m_2.get("atk"))) * (1.5 if (p.get("hp") <= 12) else 0.7)))
 			if ((not T(best)) or _gt(s, best.get("s"))):
 				best = {"s": s, "r": r_2}
 		if ((T(best) and _gt(best.get("s"), 0.5)) and T(attack(g, side, R(side), best.get("r")))):
@@ -4433,7 +4435,7 @@ static func autoStep(g = null, side = null) -> Variant:
 			else:
 				var d = findMinion(g, r_3.get("uid")).get("m")
 				var kills = (((not T(d.get("parry"))) if (T(m_3.get("poison")) and (not T(d.get("dodge")))) else ((not T(d.get("dodge"))) if T(m_3.get("poison")) else m_3.get("poison"))) if ((T(m_3.get("poison")) and (not T(d.get("dodge")))) and (not T(d.get("parry")))) else ((not T(guarded(d))) and _ge(m_3.get("atk"), (d.get("hp") + blockOf(g, d)))))
-				var survives = ((((m_3.get("atk") if T(d.get("parry")) else d.get("atk")) + (d.get("thorns") if T(d.get("thorns")) else 0)) < m_3.get("hp")) if (((m_3.get("atk") if T(d.get("parry")) else d.get("atk")) + (d.get("thorns") if T(d.get("thorns")) else 0)) < m_3.get("hp")) else m_3.get("shield"))
+				var survives = ((d.get("dodge") if T(d.get("dodge")) else (((m_3.get("atk") if T(d.get("parry")) else d.get("atk")) + (d.get("thorns") if T(d.get("thorns")) else 0)) < m_3.get("hp"))) if (T(d.get("dodge")) or (((m_3.get("atk") if T(d.get("parry")) else d.get("atk")) + (d.get("thorns") if T(d.get("thorns")) else 0)) < m_3.get("hp"))) else m_3.get("shield"))
 				s_2 = ((((AI.get("value").call(d) + 1) if T(kills) else (m_3.get("atk") * 0.4)) - (0 if T(survives) else (AI.get("value").call(m_3) * 0.9))) + (2 if T(d.get("taunt")) else 0))
 			if ((not T(best_2)) or _gt(s_2, best_2.get("s"))):
 				best_2 = {"s": s_2, "r": r_3}
@@ -4700,7 +4702,7 @@ static func classicChoose(g = null, side = null) -> Variant:
 			else:
 				var m_9 = hasMin.call(r_4.get("uid")).get("m")
 				var kill = ((not T(guarded(m_9))) and _ge(w.get("atk"), (m_9.get("hp") + blockOf(g, m_9))))
-				s = (((val.call(m_9) + 2) if T(kill) else (w.get("atk") * 0.6)) - ((w.get("atk") if T(m_9.get("parry")) else m_9.get("atk")) * (1.5 if (me.get("hp") <= 12) else 0.7)))
+				s = (((val.call(m_9) + 2) if T(kill) else (w.get("atk") * 0.6)) - ((0 if T(m_9.get("dodge")) else (w.get("atk") if T(m_9.get("parry")) else m_9.get("atk"))) * (1.5 if (me.get("hp") <= 12) else 0.7)))
 			if ((not T(best_4)) or _gt(s, best_4.get("s"))):
 				best_4 = {"s": s, "target": r_4}
 		if (T(best_4) and _gt(best_4.get("s"), 0.5)):
@@ -4722,7 +4724,7 @@ static func classicChoose(g = null, side = null) -> Variant:
 				else:
 					var m_11 = hasMin.call(r_6.get("uid")).get("m")
 					var kill_2 = (_orL(_ge(a_8.get("atk"), (m_11.get("hp") + blockOf(g, m_11))), func(): return a_8.get("poison")) if (not T(guarded(m_11))) else false)
-					var survive = (((not T(m_11.get("thorns"))) if T(a_8.get("shield")) else a_8.get("shield")) if (T(a_8.get("shield")) and (not T(m_11.get("thorns")))) else ((((a_8.get("atk") if T(m_11.get("parry")) else m_11.get("atk")) + (m_11.get("thorns") if T(m_11.get("thorns")) else 0)) < a_8.get("hp")) and (not T(m_11.get("poison")))))
+					var survive = ((m_11.get("dodge") if T(m_11.get("dodge")) else ((not T(m_11.get("thorns"))) if T(a_8.get("shield")) else a_8.get("shield"))) if (T(m_11.get("dodge")) or (T(a_8.get("shield")) and (not T(m_11.get("thorns"))))) else ((((a_8.get("atk") if T(m_11.get("parry")) else m_11.get("atk")) + (m_11.get("thorns") if T(m_11.get("thorns")) else 0)) < a_8.get("hp")) and (not T(m_11.get("poison")))))
 					if (T(kill_2) and T(survive)):
 						s_2 = (6 + (val.call(m_11) * 2))
 					else:
@@ -4915,7 +4917,7 @@ static func enemyReply(me = null, en = null) -> Variant:
 		var best = (0 if T(wall_2.size()) else ((e.get("atk") * 0.9) * (2 if T(e.get("windfury")) else 1)))
 		for m_3 in _it(prey):
 			var falls = ((e.get("poison") if T(e.get("poison")) else _ge(e.get("atk"), (m_3.get("hp") + (m_3.get("block") if T(m_3.get("block")) else 0)))) if (((not T(m_3.get("shield"))) and (not T(m_3.get("dodge")))) and (not T(m_3.get("parry")))) else false)
-			var dies = ((m_3.get("poison") if T(m_3.get("poison")) else _ge(m_3.get("atk"), e.get("hp"))) if (not T(e.get("shield"))) else false)
+			var dies = ((m_3.get("poison") if T(m_3.get("poison")) else _ge(m_3.get("atk"), e.get("hp"))) if ((not T(e.get("shield"))) and (not T(m_3.get("dodge")))) else false)
 			var v = (((clockMinionValue(m_3, true) - (1.5 if (T(m_3.get("reborn")) or T(m_3.get("dr"))) else 0)) if T(falls) else (1.5 if T(m_3.get("shield")) else (e.get("atk") * 0.5))) - ((clockMinionValue(e, false) * 0.9) if T(dies) else 0))
 			if _gt(v, best):
 				best = v

@@ -9,7 +9,7 @@ const KW_EN = {
   charge: ['Charge', 'Can attack at once, Heroes too.'], battlecry: ['Arrival', 'Happens when played from your hand.'],
   deathrattle: ['Last Breath', 'Happens when this minion dies.'], quest: ['Job Quest', 'Complete it to change your job.'],
   cleave: ['Cleave', 'Also hits the minions next to its target.'], thorns: ['Thorns', 'Whoever attacks it takes X more damage.'], block: ['Block', 'The first attack on it each turn deals X less.'],
-  dodge: ['Dodge', 'Avoids the first attack on it (once).'], parry: ['Parry', 'Stops the first attack on it and deals that damage back (once).'],
+  dodge: ['Dodge', 'The first attack on it misses: neither is hurt (once).'], parry: ['Parry', 'Stops the first attack on it and deals that damage back (once).'],
   deflect: ['Deflect', 'Stops the first enemy Spell or Hero Power aimed at it (once).'],
   bleed: ['Bleed', 'Takes X damage every 2 turns, twice. Healing stops it.'],
   poison: ['Poisonous', 'Kills any minion it damages.'], stealth: ['Stealth', 'Enemies cannot target it until it attacks.'],

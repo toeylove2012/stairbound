@@ -178,14 +178,14 @@ function attackInner(g, side, attackerRef, target) {
   else {
     const tf = findMinion(g, target.uid);
     if (tf) {
-      const dm = tf.m, atkA = a.atk, parried = parries(dm), atkB = parried ? atkA : dm.atk; // Parry: the attacker takes its own blow instead of the usual answer
+      const dm = tf.m, atkA = a.atk, dodged = dm.dodge, parried = parries(dm), atkB = dodged ? 0 : parried ? atkA : dm.atk; // Parry: the attacker takes its own blow instead of the usual answer
       dealDamage(g, target, atkA, side, { strike: true, poison: a.poison, freeze: a.freezeAttacker, elem: ae, lifesteal: a.lifesteal, pierce });
       if (a.cleave) {
         const eb = g.players[tf.side].board;
         [eb[tf.idx - 1], eb[tf.idx + 1]].forEach((adj) => { if (adj && adj.hp > 0 && !adj.isLocation) dealDamage(g, MR(adj), atkA, side, { poison: a.poison, elem: ae }); });
       }
       if (atkB > 0) dealDamage(g, MR(a), atkB, foe(side), parried ? {} : { poison: dm.poison, freeze: dm.freezeAttacker, elem: elementOf(g.cards[dm.id]) });
-      if (dm.thorns > 0 && a.hp > 0) { emit(g, 'thorns', { uid: dm.uid, side: dm.side, by: dm.thorns }); dealDamage(g, MR(a), dm.thorns, foe(side), {}); }
+      if (dm.thorns > 0 && !dodged && a.hp > 0) { emit(g, 'thorns', { uid: dm.uid, side: dm.side, by: dm.thorns }); dealDamage(g, MR(a), dm.thorns, foe(side), {}); }
       musicAfterCombat(g, a, dm); afterMinionAttack(g, side, a, target);
     }
   }
@@ -193,7 +193,7 @@ function attackInner(g, side, attackerRef, target) {
   resolveDeaths(g); resolveQuests(g);
   return true;
 }
-const parries = (m) => m.parry && !m.dodge; // Dodge goes first
+const parries = (m) => m.parry && !m.dodge; // Dodge goes first: the attack misses, the two never touch, so nobody is hurt (the owner, 29 Dec 2026)
 function heroAttack(g, side, target) {
   if (!canHeroAttack(g, side)) return false;
   if (!attackTargets(g, side).some((r) => sameRef(r, target))) return false;
@@ -210,7 +210,7 @@ function heroAttack(g, side, target) {
   if (target.kind === 'hero') dealDamage(g, target, blow, side, { elem: w.elem, lifesteal: w.lifesteal });
   else {
     const tf = findMinion(g, target.uid);
-    if (tf) { const parried = parries(tf.m), atkB = parried ? blow : tf.m.atk, thorns = tf.m.thorns; dealDamage(g, target, blow, side, { strike: true, elem: w.elem, lifesteal: w.lifesteal }); if (atkB > 0 && !w.immuneAttack) dealDamage(g, R(side), atkB, foe(side), parried ? {} : { elem: elementOf(g.cards[tf.m.id]) }); if (thorns > 0 && !w.immuneAttack && p.hp > 0) { emit(g, 'thorns', { uid: tf.m.uid, side: tf.side, by: thorns }); dealDamage(g, R(side), thorns, foe(side), {}); } } // Immune while attacking (Noonday Blade)
+    if (tf) { const dodged = tf.m.dodge, parried = parries(tf.m), atkB = dodged ? 0 : parried ? blow : tf.m.atk, thorns = dodged ? 0 : tf.m.thorns; dealDamage(g, target, blow, side, { strike: true, elem: w.elem, lifesteal: w.lifesteal }); if (atkB > 0 && !w.immuneAttack) dealDamage(g, R(side), atkB, foe(side), parried ? {} : { elem: elementOf(g.cards[tf.m.id]) }); if (thorns > 0 && !w.immuneAttack && p.hp > 0) { emit(g, 'thorns', { uid: tf.m.uid, side: tf.side, by: thorns }); dealDamage(g, R(side), thorns, foe(side), {}); } } // Immune while attacking (Noonday Blade)
   }
   afterHeroAttack(g, side, w.id); musicAfterHeroAttack(g, side, w.id, target);
   }, { line, from: R(side), to: target });

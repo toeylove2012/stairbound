@@ -207,7 +207,7 @@ test('Thorns X: hurts a minion and a Hero with a weapon that attack it, after th
 });
 test('Dodge and Parry: the first attack misses, once; Parry gives the attacker its own blow instead of the usual answer; spells go through', () => {
   const g = setup(), d = put(g, 1, { atk: 2, hp: 9, dodge: true }), m = [put(g, 0, { atk: 4, hp: 9, poison: true }), put(g, 0, { atk: 4, hp: 9 })];
-  dealDamage(g, ref(d), 1, 0, {}); assert.ok(d.dodge && d.hp === 8); swing(g, m[0], ref(d)); assert.deepEqual([d.hp, d.dodge, m[0].hp], [8, false, 7]); swing(g, m[1], ref(d)); assert.equal(d.hp, 4);
+  dealDamage(g, ref(d), 1, 0, {}); assert.ok(d.dodge && d.hp === 8); swing(g, m[0], ref(d)); assert.deepEqual([d.hp, d.dodge, m[0].hp], [8, false, 9]); swing(g, m[1], ref(d)); assert.equal(d.hp, 4);
   const p = put(g, 1, { atk: 1, hp: 9, parry: true, thorns: 1, shield: true }), big = put(g, 0, { atk: 5, hp: 9 }), next = put(g, 0, { atk: 2, hp: 9 });
   const seen = E.previewAction(g, 0, { type: 'attack', from: ref(big), target: ref(p) }).hp; assert.deepEqual(seen.map((x) => [x.ref.uid, x.hp]), [[big.uid, 3]]); // told before the blow: 5 back and 1 of Thorns
   swing(g, big, ref(p)); assert.deepEqual([p.hp, p.parry, p.shield, big.hp], [9, false, true, 3]); swing(g, next, ref(p)); assert.deepEqual([p.shield, next.hp], [false, 7]);
