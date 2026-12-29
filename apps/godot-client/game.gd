@@ -99,11 +99,29 @@ func fold(l: Array, w: float, fs: int) -> PackedStringArray:
 func wrap(t: String, w: float, fs: int, f: Font = title) -> String: return "\n".join(fold(pieces(t, f), w, fs))
 
 # ---------- sound ----------
+# One place decides what is heard: the same kind of sound at most every 45 ms, a quick second one softer, no more than four at once (then the oldest gives way), and never twice at the same pitch.
+const STILL := ["fanfare_win", "fanfare_rare", "harp_up", "bell_toll", "coin_ring"] # these are notes: they stay in tune
+var _heard := {}
+static func kin_of(n: String) -> String: return n.rstrip("0123456789").trim_suffix("_") # clash_1, clash_2 ... are one kind
 func sound(n: String, v := 1.0, pitch := 1.0) -> void:
-	if not sfx: return
+	if not sfx or v <= 0.0: return
 	if not _sounds.has(n): _sounds[n] = load("res://sfx/%s.mp3" % n)
-	for p in _players:
-		if not p.playing: p.stream = _sounds[n]; p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * randf_range(0.97, 1.03); p.play(); return
+	var now := Time.get_ticks_msec(); var k := kin_of(n); var gap: int = now - _heard.get(k, -9999)
+	if gap < 45: return
+	if gap < 170: v *= 0.68
+	_heard[k] = now; var p: AudioStreamPlayer = null; var mine: Array[AudioStreamPlayer] = []
+	for q in _players:
+		if q.playing and q.get_meta("kin", "") == k: mine.append(q)
+		elif not q.playing and p == null: p = q
+	var old := func(a, b): return a.get_playback_position() > b.get_playback_position()
+	if mine.size() >= 4: mine.sort_custom(old); p = mine[0]
+	elif p == null: var all := _players.duplicate(); all.sort_custom(old); p = all[0]
+	p.stream = _sounds[n]; p.set_meta("kin", k); p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * (1.0 if n in STILL else randf_range(0.97, 1.03) if n.begins_with("ronin") or n.begins_with("film") else randf_range(0.94, 1.06)); p.play()
+# a blow stands still for a moment (real time, whatever the speed of the match): 40-60 ms
+var _stop := 0
+func hitch(ms: int) -> void:
+	_stop += 1; var me := _stop; Engine.time_scale = 0.04; await get_tree().create_timer(ms / 1000.0, true, false, true).timeout
+	if me == _stop: Engine.time_scale = speed
 
 var tune := true; var sfx := true; var asked := ""; var _now := ""; var _band: AudioStreamPlayer
 # Songs that start in the middle: a quiet run-up from `enter`, the great moment at `drop` (the table answers it), then round and round between `from` and `to`.
@@ -129,9 +147,9 @@ func music(n: String) -> void:
 	if SONGS.has(n):
 		var same: bool = part.get("file") == SONGS[n].file and is_instance_valid(_band); var now: float = _band.get_playback_position() if same else 0.0; part = SONGS[n]; _now = n; _fell = false; _start(part.file, part.enter + (fposmod(now - part.enter, 2.0) if same else 0.0), 0.35 if same else 1.4); return
 	_now = n; part = {}
-	if _band: var old := _band; var w := create_tween(); w.tween_property(old, "volume_db", -50.0, 0.9); w.tween_callback(old.queue_free); _band = null
+	if _band: var old := _band; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_linear", 0.0, 0.75).set_trans(Tween.TRANS_SINE); w.tween_callback(old.queue_free); _band = null # the old one goes while the new one comes
 	if n == "" or not ResourceLoader.exists("res://music/%s.mp3" % n): return
-	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(); create_tween().tween_property(_band, "volume_db", -15.0, 1.6)
+	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -60.0; add_child(_band); _band.play(); create_tween().set_ignore_time_scale().tween_property(_band, "volume_linear", db_to_linear(-15.0), 0.75).set_trans(Tween.TRANS_SINE)
 func any(l: Array, v := 1.0, pitch := 1.0) -> void: sound(l[randi() % l.size()], v, pitch)
 const LIGHT := ["slash_quick", "slash_crisp", "slash_short", "slash_sharp"]; const CLASH := ["clash_1", "clash_2", "clash_3", "clash_4", "clash_5", "clash_6", "clash_heavy"]; const DUEL := ["duel_1", "duel_2", "duel_3", "duel_4"]
 # does this card strike with steel? (the web game's table of what each picture holds)
@@ -156,4 +174,4 @@ func button(p: Node, text: String, size: Vector2, f: Callable, font_size := 27) 
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, GOLD)
 	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.52)); b.add_theme_constant_override("outline_size", int(font_size * 0.22)); b.add_theme_color_override("font_outline_color", Color(0.09, 0.04, 0.02))
 	for q in [["normal", false, Color.WHITE], ["hover", true, Color(0.92, 0.92, 0.92)], ["pressed", true, Color(1.15, 1.1, 1.0)], ["disabled", false, Color(0.5, 0.5, 0.55)]]: b.add_theme_stylebox_override(q[0], wood(size.y, q[1], q[2]))
-	b.pressed.connect(func(): sound("click", 0.7)); b.pressed.connect(f); p.add_child(b); return b
+	b.pressed.connect(func(): sound("tap", 0.62)); b.pressed.connect(f); p.add_child(b); return b

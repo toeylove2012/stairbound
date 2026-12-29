@@ -249,12 +249,15 @@ func _row(s: int, gap := -1) -> void:
 		var at := Vector2(800 + (k - (n - 1) * 0.5) * w, ROW[s]); k += 1
 		if l[i].home != at: l[i].home = at; _to(l[i], "position", at, 0.18)
 func _to(n: Object, p: String, v: Variant, t: float, tr := Tween.TRANS_QUAD, ea := Tween.EASE_OUT) -> Tween: var w := create_tween(); w.tween_property(n, p, v, t).set_trans(tr).set_ease(ea); return w
+func _seat(m: Dictionary) -> Vector2: # where it will stand
+	var ids: Array = g.players[m.side].board.map(func(x): return x.uid); var at := ids.find(m.uid); var l := order(m.side); var n := l.size() + 1; var i := l.size() if at < 0 else l.filter(func(u): return ids.find(u.uid) < at).size()
+	return Vector2(800 + (i - (n - 1) * 0.5) * minf(166.0, 1110.0 / n), ROW[m.side])
 func _spawn(m: Dictionary, show_: bool) -> Unit:
 	var u := Unit.make(m, g.cards); units[m.uid] = u; mid.add_child(u); var i := -1
 	for k in g.players[m.side].board.size():
 		if g.players[m.side].board[k].uid == m.uid: i = k
 	u.home = Vector2(800 + (i - 3) * 100.0 if i >= 0 else 1200.0, ROW[m.side] + 0.1); u.position = u.home; _row(m.side)
-	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("shock_debris" if u.d.get("titan") else "hit_body", 0.7); _dust(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
+	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("shock_debris" if u.d.get("titan") else "hit_body", 0.7); _dust(u.home); _chips(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
 	return u
 func _gold_land(u: Unit) -> void: # a golden one comes down in its own light: a ring runs out, gold dust stays in the air, and a flash goes over it
 	A.sound("sparkle", 0.7); _burst(u.home, Color("ffd36a"), 34); var r := Node2D.new(); r.position = u.home; r.material = add_mat(); mid.add_child(r); mid.move_child(r, 0); r.scale = Vector2.ONE * 0.35
@@ -277,6 +280,22 @@ func _sync_hand() -> void:
 func _add_card(c: Dictionary) -> void:
 	var f := CardFace.make(c.id, g.cards, c); f.set_meta("r", c.get("refine", 0)); hand_l.add_child(f); hand[c.uid] = f; f.scale = Vector2.ONE * 0.16; _place(f, DECK[0])
 	if CardFace.pics(f.d, f.gold).any(func(k): return not A._pics.has(k)): _late(c) # its frame can be missing too
+func _soar(f: CardFace) -> void: # out of the well, up in an arc, turned over on the way, down into the hand
+	f.set_meta("fly", [DECK[0], 0.0, 0.36]); f.z_index = 25; var b := A.sprite(load(back(0)), CardFace.SIZE * 0.5, Vector2(CardFace.SIZE.x, CardFace.SIZE.x * 1.36), f); var w := f.create_tween()
+	w.tween_method(func(t: float):
+		var to: Array = f.get_meta("fly"); var a: Vector2 = DECK[0] + Vector2(0, -20); var c: Vector2 = Vector2(lerpf(a.x, to[0].x, 0.25) - 60.0, minf(a.y, to[0].y) - 230.0); var p := a.lerp(c, t).lerp(c.lerp(to[0], t), t); var k := minf(1.0, t / 0.72); b.visible = k < 0.5
+		var z := lerpf(0.17, 0.46, sin(minf(1.0, t * 1.35) * PI * 0.5)) if t < 0.74 else lerpf(0.46, to[2], (t - 0.74) / 0.26); f.scale = Vector2(z * maxf(0.04, absf(cos(PI * k))), z); f.rotation = lerpf(-0.25, to[1], t); f.position = p - CardFace.SIZE * 0.5, 0.0, 1.0, 0.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	w.tween_callback(func(): f.remove_meta("fly"); b.queue_free(); A.sound("card_slide", 0.4, 1.2); _fan())
+var ghost: CardFace # the played card on its way to its place on the table
+func _ghost(f: CardFace) -> void:
+	if ghost and is_instance_valid(ghost): ghost.queue_free()
+	ghost = f; f.z_index = 30; f.glow.visible = false; var w := f.create_tween(); w.tween_interval(1.4); w.tween_property(f, "modulate:a", 0.0, 0.15); w.tween_callback(f.queue_free) # nothing came of it
+func _glide(to: Vector2) -> void: # returns when the card is over its place; the minion then comes down out of it
+	if ghost == null or not is_instance_valid(ghost): return
+	var f := ghost; ghost = null; var a := f.position + CardFace.SIZE * 0.5; var z := f.scale.x; var c := Vector2((a.x + to.x) * 0.5, minf(a.y, to.y) - 110.0); var w := f.create_tween().set_parallel()
+	w.tween_method(func(t: float): f.position = a.lerp(c, t).lerp(c.lerp(to + Vector2(0, -26), t), t) - CardFace.SIZE * 0.5; f.scale = Vector2.ONE * lerpf(z, 0.27, t); f.rotation = sin(t * PI) * 0.10 * signf(to.x - a.x), 0.0, 1.0, 0.17).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN); w.tween_property(f, "modulate:a", 0.0, 0.10).set_delay(0.16); w.chain().tween_callback(f.queue_free); A.sound("swish_quick", 0.35); await wait(0.15)
+func _chips(at: Vector2) -> void: # a few sparks at the foot of what has landed
+	var p := CPUParticles2D.new(); p.texture = dot(); p.material = add_mat(); p.position = at + Vector2(0, 66); p.one_shot = true; p.explosiveness = 1.0; p.amount = 10; p.lifetime = 0.42; p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE; p.emission_rect_extents = Vector2(52, 4); p.direction = Vector2(0, -1); p.spread = 70; p.gravity = Vector2(0, 520); p.initial_velocity_min = 90; p.initial_velocity_max = 240; p.scale_amount_min = 0.05; p.scale_amount_max = 0.13; p.color = Color(1.0, 0.82, 0.48); fx.add_child(p); p.emitting = true; get_tree().create_timer(0.8).timeout.connect(p.queue_free)
 func _late(c: Dictionary) -> void: # a card nobody could foresee: its picture arrives a moment later
 	await A.want(CardFace.pics(g.cards[c.id], SB.T(c.get("golden"))))
 	if hand.has(c.uid): hand[c.uid].queue_free(); hand.erase(c.uid); _sync_hand()
@@ -318,6 +337,7 @@ func _fan_desk() -> void:
 		var f: CardFace = hand.get(l[i].uid)
 		if f == null or held.get("uid") == l[i].uid and src.has("card"): continue
 		var x := i - (n - 1) * 0.5; var up := i == k; f.z_index = 30 if up else i; var part := 0.0 if k < 0 or up else signf(i - k) * 46.0 / absf(i - k) # the others make room
+		if f.has_meta("fly"): f.set_meta("fly", [Vector2(q[0] + x * q[1] + part, 819.0 + 151.0 + x * x * 1.1), x * 0.018, 0.42]); continue
 		var at := Vector2(clampf(q[0] + x * q[1], 200, 1400), 646) if up else Vector2(q[0] + x * q[1] + part, 819.0 + 151.0 + x * x * 1.1)
 		if up: tip_x = at.x
 		_to(f, "position", at - CardFace.SIZE * 0.5, 0.14); _to(f, "rotation", 0.0 if up else x * 0.018, 0.14); _to(f, "scale", Vector2.ONE * (0.69 if up else 0.42), 0.14)
@@ -332,6 +352,7 @@ func _fan() -> void:
 		if f == null or held.get("uid") == l[i].uid and src.has("card"): continue
 		var x := i - (n - 1) * 0.5; var up: bool = open_ and src.get("read") == l[i].uid; f.z_index = 30 if up else i
 		var at := Vector2(clampf(cx + x * w, 200, 1400), 596) if up else Vector2(cx + x * w, (706 + x * x * 1.5) if open_ else (764 + x * x * 1.0))
+		if f.has_meta("fly"): f.set_meta("fly", [at, x * (0.02 if open_ else 0.035), 0.52 if open_ else 0.36]); continue
 		if up: tip_x = at.x
 		_to(f, "position", at - CardFace.SIZE * 0.5, 0.18); _to(f, "rotation", 0.0 if up else x * (0.02 if open_ else 0.035), 0.18); _to(f, "scale", Vector2.ONE * (0.8 if up else 0.52 if open_ else 0.36), 0.18)
 	_tip()
@@ -350,6 +371,8 @@ func _foe_fan(n: int) -> void:
 	for i in n: var x := i - (n - 1) * 0.5; _to(foe_hand[i], "position", Vector2(572 + x * minf(30.0, 210.0 / n), 8 - x * x * 1.2), 0.2); foe_hand[i].rotation = -x * 0.05
 
 # ---------- playing the events ----------
+var kick_v := Vector2.ZERO; var kick_t := 9.0
+func kick(way: Vector2, far: float) -> void: kick_v = (way if way != Vector2.ZERO else Vector2(0, 1)) * far; kick_t = 0.0 # the table is pushed the way of the blow and swings back
 func wait(t: float) -> void: await get_tree().create_timer(t).timeout
 func pos(r) -> Vector2:
 	if r == null: return Vector2(800, MID)
@@ -380,7 +403,7 @@ func play() -> void:
 					_number(pos(e.ref), "+%d" % e.amt, Color("8dff7a"))
 					_burst(pos(e.ref), Color("8dff7a"), 14)
 					_hp(e.ref, e.hp)
-					A.sound("glint", 0.6, 1.1)
+					A.sound("mend", 0.65)
 					await wait(0.22)
 			"turn":
 				left = TURN; _foe_fan(g.players[1].hand.size())
@@ -390,11 +413,14 @@ func play() -> void:
 				A.sound("card_brush", 0.7)
 				if e.side == 0:
 					for c in g.players[0].hand:
-						if c.uid == e.get("uid") and not hand.has(c.uid): _add_card(c); _fan(); await wait(0.26)
+						if c.uid == e.get("uid") and not hand.has(c.uid): _add_card(c); _soar(hand[c.uid]); _fan(); await wait(0.28)
 				else: _foe_fan(mini(10, foe_hand.size() + 1)); await wait(0.1)
 			"play":
 				for u in hand.keys(): # the card leaves the hand at once
-					if e.side == 0 and hi(u) < 0: hand[u].queue_free(); hand.erase(u)
+					if e.side == 0 and hi(u) < 0:
+						if u == e.get("card", u) and e.get("id") != null and g.cards[e.id].type == "minion" and hand[u].id == e.id and not Stage.made_for(e.id): _ghost(hand[u])
+						else: hand[u].queue_free()
+						hand.erase(u)
 				_fan(); await _played(e)
 			"cast": await _reveal(e.id, e.side, 0.6); cast = {"from": e.from, "d": g.cards[e.id]}
 			"power": cast = {"from": SB.R(e.side), "d": SB.heroPower(g, e.side)}; A.sound("charge", 0.6); var pn: Node2D = hero[e.side].power; pn.scale = Vector2.ONE * 1.3; _to(pn, "scale", Vector2.ONE, 0.3, Tween.TRANS_BACK); await wait(0.2); _flip(e.side, true)
@@ -405,6 +431,7 @@ func play() -> void:
 				if not units.has(e.uid):
 					var a := A.art_of(g.cards[e.id])
 					if not A._pics.has(a): await A.want([a])
+					if ghost and is_instance_valid(ghost) and ghost.id == e.id: await _glide(_seat(m))
 					_spawn(m, true); await wait(0.24)
 			"die":
 				await _die(ev, i - 1)
@@ -492,23 +519,31 @@ func _damage(all: Array, quiet := false) -> void:
 	if not cast.is_empty(): # a spell flies from whoever cast it
 		var d: Dictionary = cast.d; var c: Color = A.ELEM.get(d.get("elem", ""), Color("ffd9a0")); var from := pos(cast.from); var t := 0.0
 		for e in all: t = maxf(t, _bolt(from, pos(e.ref), c))
-		A.sound("fire_burst" if d.get("elem") == "fire" else "slash_wind", 0.5); await wait(t)
-	var most := 0
+		A.sound("cast_out", 0.5, {"fire": 0.85, "shadow": 0.7, "water": 1.15, "holy": 1.25}.get(d.get("elem", ""), 1.0)); await wait(t)
+	var most := 0; var way := Vector2.ZERO # from where the blow comes
+	if swing.has("dir"): way = swing.dir
+	elif not cast.is_empty(): way = (pos(all[0].ref) - pos(cast.from)).normalized()
 	for e in all:
 		var at := pos(e.ref); most = maxi(most, e.amt); _number(at, "-%d" % e.amt, Color("ffcf5a") if SB.T(e.get("weak")) else Color("ff5a48"), 1.0 + minf(0.6, e.amt * 0.05)); _hp(e.ref, e.hp); _burst(at, A.ELEM.get(cast.get("d", {}).get("elem", ""), Color("ffb06a")) if not cast.is_empty() else Color("ffd9a0"), 10 + mini(30, e.amt * 4))
-		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt)
-		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85, 0.0, 0.28); _knock(u, u.home, e.amt)
+		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt, way)
+		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85, 0.0, 0.28); _knock(u, u.home, e.amt, way)
 	if quiet: return
-	_impact(most, all); shake = maxf(shake, minf(1.0, most * 0.11)); await wait(0.24 if most < 6 else 0.36)
+	_impact(most, all); var ends: bool = all.any(func(e): return e.ref.kind == "hero" and e.hp <= 0); var heavy: bool = most >= 5 or all.any(func(e): return e.ref.kind == "hero" or e.hp <= 0)
+	shake = maxf(shake, minf(1.0, most * (0.07 if way != Vector2.ZERO else 0.11)))
+	if heavy and most > 0: kick(way, minf(15.0, 3.0 + most * 1.3)); await get_tree().process_frame; await A.hitch(60 if ends else 52 if most >= 5 else 40) # the flash is on the picture, then it stands
+	await wait(0.24 if most < 6 else 0.36)
 func _impact(most: int, all: Array) -> void:
 	var v := clampf(0.5 + most * 0.06, 0.0, 1.0); var s := swing; swing = {}; var last: bool = all.any(func(e): return e.ref.kind == "hero" and e.hp <= 0)
 	if last: A.sound("clash_finish" if s.get("steel") else "hit_big", 1.0); A.sound("shock_debris", 0.8); return # the blow that ends the match
 	if s.has("duel"): return
+	if not cast.is_empty(): # magic does not sound like a fist
+		var el: String = "clock" if cast.d.get("cardClass") == "clockwright" else str(cast.d.get("elem", "none")); var f := "el_" + el
+		A.sound(f if A._sounds.has(f) else "el_none", clampf(0.6 + most * 0.05, 0.0, 1.0)); (A.sound("el_big", 0.7) if most >= 7 else null); return
 	if s.get("steel") and s.get("foe"): A.any(A.CLASH, 0.55 + 0.05 * mini(6, most)) # steel on steel
 	if most >= 8: A.sound("blade_ground" if s.get("steel") else "shock_debris", 0.9)
 	elif most >= 6: A.sound("hit_big", v)
 	else: A.any(["hit_body", "hit_body2", "hit_body3"], v)
-func _knock(n: Node2D, home: Vector2, amt: int) -> void: var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized() * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+func _knock(n: Node2D, home: Vector2, amt: int, way := Vector2.ZERO) -> void: var o := (way.rotated(randf_range(-0.2, 0.2)) if way != Vector2.ZERO else Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()) * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func _lunge(e: Dictionary) -> void:
 	cast = {}; var n: Node2D = hero[e.from.side].node if e.from.kind == "hero" else units.get(e.from.uid)
 	if n == null: return
@@ -521,7 +556,7 @@ func _lunge(e: Dictionary) -> void:
 	var wp = g.players[e.from.side].get("weapon")
 	if wp == null and hero[e.from.side].has("last_w"):
 		wp = hero[e.from.side].last_w
-	swing = {"steel": A.steel(u.id) if u else wp != null and A.steel(wp.id), "foe": t != null and A.steel(t.id) and t.state.get("atk", 0) > 0, "atk": int(u.state.get("atk", 1)) if u else int(wp.atk) if wp else 1}
+	swing = {"steel": A.steel(u.id) if u else wp != null and A.steel(wp.id), "foe": t != null and A.steel(t.id) and t.state.get("atk", 0) > 0, "atk": int(u.state.get("atk", 1)) if u else int(wp.atk) if wp else 1, "dir": dir}
 	if swing.steel: get_tree().create_timer(0.12).timeout.connect(_slash.bind(int(swing.atk), u != null and SB.T(u.state.get("windfury")), u != null and SB.T(u.state.get("cleave"))))
 	else: A.sound("swing_air", 0.5)
 	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
@@ -556,20 +591,22 @@ func _played(e: Dictionary) -> void:
 	var d: Dictionary = g.cards[e.id]
 	if e.side == 1:
 		foe_hand_out()
-		await _reveal(e.id, 1, 0.95)
+		await _reveal(e.id, 1, 0.95, "", d.type == "minion" and not Stage.made_for(e.id))
 	elif d.type != "minion": A.sound("card_brush", 0.9); await _reveal(e.id, 0, 0.3)
 	if Stage.made_for(e.id): film = {"film": Stage.CARDS[e.id], "side": e.side, "uid": e.get("uid", -1), "name": d.name}
 	if d.type == "spell" or d.get("battlecry"): cast = {"from": SB.R(e.side), "d": d}
 func foe_hand_out() -> void:
 	if foe_hand.size():
 		foe_hand.pop_back().queue_free()
-func _reveal(id: String, side: int, t: float, note := "") -> void: # the card is shown to both players
+func _reveal(id: String, side: int, t: float, note := "", goes := false) -> void: # the card is shown to both players
 	var at := Vector2(_side(), 420); var n: Node; A.sound("card_brush", 0.9)
 	if id == "": n = A.sprite(load("res://art/cardback_stair.webp"), at, Vector2(190, 254), fx)
 	else:
 		await A.want(CardFace.pics(g.cards[id])); n = CardFace.make(id, g.cards); fx.add_child(n); _place(n, at); n.scale = Vector2.ONE * 0.64
 	if note != "": var l := A.label(fx, at + Vector2(0, -262), 30, note, A.GOLD); get_tree().create_timer(t + 0.1).timeout.connect(l.queue_free)
-	n.modulate.a = 0.0; _to(n, "modulate:a", 1.0, 0.1); var y: float = n.position.y; n.position.y = y + (-160 if side == 1 else 160); _to(n, "position:y", y, 0.18, Tween.TRANS_BACK); await wait(t + 0.15); _to(n, "modulate:a", 0.0, 0.18).tween_callback(n.queue_free)
+	n.modulate.a = 0.0; _to(n, "modulate:a", 1.0, 0.1); var y: float = n.position.y; n.position.y = y + (-160 if side == 1 else 160); _to(n, "position:y", y, 0.18, Tween.TRANS_BACK); await wait(t + 0.15)
+	if goes: _ghost(n); return # it flies to its place by itself
+	_to(n, "modulate:a", 0.0, 0.18).tween_callback(n.queue_free)
 
 # ---------- effects ----------
 func _number(at: Vector2, t: String, c: Color, k := 1.0) -> void:
@@ -684,7 +721,7 @@ func _finish() -> void:
 
 # ---------- fingers ----------
 func _process(dt: float) -> void:
-	clock += dt; shake = maxf(0.0, shake - dt * 2.8 * maxf(shake, 0.3)); _fit(); root.position += Vector2(sin(clock * 61.0), cos(clock * 47.0)) * 11.0 * shake * shake
+	clock += dt; kick_t += dt; shake = maxf(0.0, shake - dt * 2.8 * maxf(shake, 0.3)); _fit(); root.position += Vector2(sin(clock * 61.0), cos(clock * 47.0)) * 11.0 * shake * shake + kick_v * exp(-kick_t * 10.0) * cos(kick_t * 42.0)
 	if aim.visible: aim.queue_redraw()
 	if anvil.visible: anvil.queue_redraw()
 	if halo and halo.modulate.a > 0.0: halo.queue_redraw()

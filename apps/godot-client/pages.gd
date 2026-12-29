@@ -107,7 +107,7 @@ func _slot(p: Node, w: float, open: bool) -> void: # the empty places of the she
 		var r := Rect2(8, 6, w - 16, h - 12); var col := Color(0.92, 0.74, 0.40, 0.85 if open else 0.20); c.draw_rect(r, Color(0.02, 0.01, 0.02, 0.45 if open else 0.22))
 		for e in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]: c.draw_dashed_line(e[0], e[1], col, 3.0, 16.0))
 	if not open: return
-	A.label(c, Vector2(w * 0.5, h * 0.36), 64, "+", A.GOLD, 120); A.label(c, Vector2(w * 0.5, h * 0.72), 27, A.L("New deck", "สร้างเด็คใหม่"), A.GOLD, w - 40); touch(Rect2(0, 0, w, h), func(): A.sound("click", 0.7); new_deck(), Callable(), c)
+	A.label(c, Vector2(w * 0.5, h * 0.36), 64, "+", A.GOLD, 120); A.label(c, Vector2(w * 0.5, h * 0.72), 27, A.L("New deck", "สร้างเด็คใหม่"), A.GOLD, w - 40); touch(Rect2(0, 0, w, h), func(): A.sound("tap", 0.62); new_deck(), Callable(), c)
 func new_deck() -> void:
 	if Save.s.deckList.size() >= Save.MAX_DECKS: say(A.L("No room for another deck", "ที่เก็บเด็คเต็มแล้ว"), RED); return
 	await want(["ui/room_bindery"]); room("ui/room_bindery", 0.62); head(A.L("New deck: whose?", "เด็คใหม่ของใคร?"), func(): library()); var ks := Save.classes()
@@ -229,7 +229,7 @@ func play(to := "") -> void:
 			var k: String = "" if i == 0 else ks[i - 1]; var r := Rect2(650 + (i % 8) * 116, 412 + (i / 8) * 150, 108, 140); var on: bool = k == main.foe or (k == "" and not main.foe in ks); plate(r, Color("4a2c10") if on else INKY)
 			if k: picture(A.face(k), Rect2(r.position + Vector2(6, 6), Vector2(96, 96)))
 			else: text(r.position + Vector2(54, 54), 60, "?", A.GOLD, 90)
-			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); var two := " " in nm; var nl := text(r.position + Vector2(54, 121), 16 if two else 18, nm.replace(" ", "\n"), Color.WHITE, 108); nl.add_theme_constant_override("line_spacing", -7); touch(r, func(): A.sound("click", 0.6); main.foe = k; play(goal))
+			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); var two := " " in nm; var nl := text(r.position + Vector2(54, 121), 16 if two else 18, nm.replace(" ", "\n"), Color.WHITE, 108); nl.add_theme_constant_override("line_spacing", -7); touch(r, func(): A.sound("tap", 0.55); main.foe = k; play(goal))
 	else: var b: String = Save.next_floor() if to == "climb" else to; await A.want([A.face(b)]); picture(A.face(b), Rect2(960, 390, 300, 300)); text(Vector2(1110, 366), 28, "%s · %s" % [A.data.heroes[b].etFloorLabel, A.data.heroes[b].name], A.GOLD, 800)
 	lead(btn(Rect2(1180, 752, 390, 120), A.L("TO THE TABLE", "เริ่มเล่น") if to != "climb" or Save.climb().state == "active" else A.L("START CLIMBING", "เริ่มไต่บันได"), _sit, 34)).disabled = not ok
 	if not ok: text(Vector2(860, 812), 24, A.L("This deck is not complete", "เด็คนี้ยังไม่ครบ"), RED, 560)
