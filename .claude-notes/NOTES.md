@@ -151,3 +151,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - One target: nothing wider than 105 units to a side (neighbours stand 166 apart), measured by `-- --fx`. `--fx=pics --out=` = sheets of all cards; `--show=<ids> [--damage=1,3,5,8]` = the cards on a real table, for a film.
   - 10:14, the owner: "give the element to those whose picture looks like it". 51 minions got `elemIcon` (Tempest Rider and Grumbling Willow changed to wind); spells unchanged (a spell needs `elem`, that is +50 % damage). sim:decks: 42 of 42 inside 45-55 %.
   - Not there yet: 17 cards + the Ronin have a whole film; the others have a good blow, not a scene. Which cards get a film next is his choice. Not tried on a real phone. APK 0.21.
+- 29 Dec 12:05: published to the web as v2.0.15 (commit 73db021, the owner: "อัพเว็บ"). The same build played a whole match in Chromium here (WebGL2 in software), no errors; the cloud browser has no WebGL2.
