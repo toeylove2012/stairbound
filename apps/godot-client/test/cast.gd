@@ -27,7 +27,7 @@ func _ready() -> void:
 	for s in list:
 		while mv.t >= 0.0 and mv.t < s:
 			await get_tree().process_frame
-			if mv.waiting and mv.held > 1.1: m.stage.tap()
+			if mv.waiting and mv.held > float(main.arg.get("hold", "1.1")): m.stage.tap()
 		await _shot("a%d" % i); i += 1
 	while m.stage.on: await get_tree().process_frame
 	await get_tree().create_timer(1.6).timeout; m.busy = true; await _shot("a%d" % i); var c: Node = load("res://test/player.gd").new(); c.main = main; c._check(m); print("FILMEND ", Engine.get_frames_drawn()); print("CAST differences ", c.bad, " parent ", m.root.get_parent() == m, " fx ", m.fx.get_parent() == m.root); get_tree().quit()

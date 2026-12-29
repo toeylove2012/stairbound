@@ -6,6 +6,7 @@ func _ready() -> void:
 	while main.m == null or main.m.stage == null: await get_tree().process_frame
 	var m: Match = main.m; await m.ready_now; var g := m.g; var f0 := Engine.get_frames_drawn()
 	for q in [["shot, answered by a sword", "ar_haunted_archer", "sw_crimson_knight", false, 0], ["shot, answered by a shot", "ar_haunted_archer", "gs_dust_road_outlaw", false, 0], ["shot, parried", "ar_haunted_archer", "sw_sir_aldous_lord_knight", true, 0], ["sword, parried", "sw_crimson_knight", "clk_veteran_of_yesterday", true, 0], ["he shoots, I parry", "gs_dust_road_outlaw", "sw_sir_aldous_lord_knight", true, 1], ["parried and dead", "ar_haunted_archer", "clk_veteran_of_yesterday", true, 0], ["sword, dodged", "sw_crimson_knight", "th_pitchfork_imp", false, 0], ["shot, dodged", "ar_haunted_archer", "tk_nine_tailed_prowler", false, 0], ["spell, deflected", "sw_orc_warrior", "gls_stained_glass_giant", false, 0]]:
+		if main.arg.has("only") and not str(main.arg.only) in q[0].replace(" ", "_").replace(",", ""): continue
 		await A.want(CardFace.pics(g.cards[q[1]]) + CardFace.pics(g.cards[q[2]]))
 		for s in 2: g.players[s].board.clear()
 		for j in 2:

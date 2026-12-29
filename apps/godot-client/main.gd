@@ -9,6 +9,8 @@ func _ready() -> void:
 	Match.know()
 	if arg.has("shot"): _shots()
 	if arg.has("th"): A.th = true
+	if arg.has("nosong"): A.tune = false
+	if arg.has("promo"): var y13: Node = load("res://test/promo.gd").new(); y13.main = self; add_child(y13); return
 	if arg.has("peek"): # reads a minion (--peek=m) or the first card in the hand (--peek=h), for a picture
 		get_tree().create_timer(float(arg.get("after", "5"))).timeout.connect(func():
 			if arg.peek == "m": m._peek({"kind": "minion", "uid": m.units.keys()[0]})
