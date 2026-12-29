@@ -332,7 +332,8 @@ func _chips() -> void: # what flies off: the thing this card is made of
 static func hit(m: Match, at: Vector2, s: Dictionary, dmg: int, way: Vector2, on_hero := false, small := 1.0) -> Vfx:
 	var w := weight(dmg); var n := make(m.fx, at, s.paint, 0.38 + w * 0.06, 16, s.mark); n.heavy = w; n.R = REACH[w] * SLIM.get(s.mark, 1.0) * (1.18 if on_hero else 1.0) * small; n.K = n.R / 58.0; n.D = way if way != Vector2.ZERO else Vector2(0, -1); n.chip = s.chip; n.many = mini(9, 2 + dmg); n.flip = 1.0 if randf() < 0.5 else -1.0; n.job = n.mark.bind(s.mark); dark(m, at, n.col[0], n.R * [2.6, 3.3, 4.2, 5.4][w], [0.40, 0.52, 0.66, 0.80][w], n.long); return n
 static func night(m: Match, dmg: int) -> void: # the whole table goes darker for a blink, the more the harder the blow
-	var w := weight(dmg); var v := m.get_viewport().get_visible_rect().size; var c := ColorRect.new(); c.color = Color(0.03, 0.015, 0.05, 0.0); c.size = v + Vector2(200, 200); c.position = -m.root.position - Vector2(100, 100); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; m.low.add_child(c)
+	var w := weight(dmg); var v := m.get_viewport().get_visible_rect().size; var c := ColorRect.new(); c.color = Color(0.03, 0.015, 0.05, 0.0); c.size = v * 3.0; c.position = Vector2(800, 450) - v * 1.5; # wide enough for every zoom
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE; m.low.add_child(c)
 	var q := c.create_tween(); q.tween_property(c, "color:a", [0.16, 0.40, 0.58, 0.74][w], 0.05); q.tween_interval([0.08, 0.14, 0.22, 0.32][w]); q.tween_property(c, "color:a", 0.0, 0.26); q.tween_callback(c.queue_free)
 static func dark(m: Match, at: Vector2, c: Color, r: float, much: float, long_: float) -> void: # a pool of night under the minions: only then light looks like light, the boards are pale
 	if not is_instance_valid(m.low): return
