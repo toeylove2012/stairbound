@@ -88,7 +88,7 @@ const STYLE={balanced:'สมดุล',aggro:'บุกเร็ว',control:'�
 const FIELD={cost:'มานา',atk:'โจมตี',hp:'เลือด',durability:'ความทน',amount:'แรง',n:'จำนวน',draw:'จั่ว',armor:'เกราะ',hits:'กี่ครั้ง',times:'กี่ครั้ง',dmg:'ดาเมจ',raise:'ชุบกี่ตัว',up:'บัฟ',spellDmg:'พลังเวท',healHero:'ฮีลฮีโร่',base:'ค่าเริ่ม',overload:'Overload',coins:'เหรียญ',crowns:'Crowns',feast:'กินแล้วโต',afterHeroWave:'คลื่นหลังตี',selfDmg:'เจ็บตัวเอง',block:'กัน'};
 const PART={battlecry:'ลงสนาม',deathrattle:'ตอนตาย',effect:'ผล',secret:'กับดัก',onEquip:'ตอนสวม',locEffect:'สถานที่',vs:'ใส่เผ่า',endTurn:'จบเทิร์น',outcast:'Outcast',overheal:'ฮีลล้น'};
 const TOG={taunt:'Taunt',shield:'Divine Shield',rush:'Rush',charge:'Charge',lifesteal:'Lifesteal',windfury:'Windfury',stealth:'Stealth',reborn:'Reborn',poison:'Poisonous'};
-const SKIP=/^(art|weaponLv|refine|memory|sealed|overlordDrop)$/;
+const SKIP=/^(art|memory|sealed|overlordDrop)$/;
 let D,S={ka:'grave_conductor',sa:'balanced',kb:'boss:*',sb:'balanced',n:300,cards:{},heroes:{},deck:{}},hist=[],run=null,open=null,kids=[],free=[],q=[],wait=new Map(),uid=0;
 const fix=()=>{if(!NS.includes(S.n))S.n=300};try{const o=JSON.parse(localStorage.getItem('sb_lab')||'null');if(o){S={...S,...o.S};hist=o.hist||[]}}catch{}fix();
 const keep=()=>{try{localStorage.setItem('sb_lab',JSON.stringify({S,hist}))}catch{}};

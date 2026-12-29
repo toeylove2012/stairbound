@@ -18,7 +18,7 @@ See also `ARCHITECTURE.md` (Locked Project Rules and migration plan).
 
 - **Armor (classic card games original rule):** Armor counts as damage dealt (for Lifesteal, quests, etc.). Flag: `GAME_RULES.ARMOR_COUNTS_AS_DAMAGE_DEALT = true`.
 - **Turn Timer:** does NOT pause when the Graveyard is opened. Flag: `GAME_RULES.TURN_TIMER_PAUSES_ON_GRAVEYARD = false`.
-- **Forge:** Hold-Drag interaction only. No click-to-forge or other input. Weapons of Ragnarok Online (`weaponLv`) are refined +1 to +10 at the RO Forge; cards of other worlds have no "+": they are dragged onto the deck once (section 2bm).
+- **Forge:** Hold-Drag interaction only. No click-to-forge or other input. There is ONE forge for all weapons: dragged onto the deck once, 2 Mana, never by chance. No "+1 to +10" any more (the owner, 29 Dec 2026; section 2bm).
 - **Language:** UI defaults to English (`en`) with a 100% complete Thai (`th`) toggle. Every new UI string, card text, log line and banner needs both languages.
 
 - **No monster Size:** this game has no Small / Medium / Large (or "Big") rule, although Ragnarok Online has one. Never add it to cards, Hero Powers or damage.
@@ -392,8 +392,9 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - Checked after a second outside review and NOT done, with the reason: a Web Worker for the bot (a decision takes 27 ms at the very most at 4x slowdown; thinking and drawing are now a frame apart, `aiPlan`), a delayed match save (4 ms at most, and a match could be lost), a lower effects resolution on phones (the player's complaint was coarse sparks). "effects 1 (40%)" on the FPS panel means one particle, drawn at 40 % resolution.
 - Phones: whatever glows for as long as it is there pulses by opacity or scale, never by an animated `filter` (last block of `classic.css`).
 
-## 2bm. Two forges (`packages/game-engine/src/forge.js`, `stage/forgeSmash.js`)
-- A card of a world outside Ragnarok Online with `forge: '<id>_forged'` is dragged onto the player's own deck: 2 Mana (`FORGE_COST`), once, and the card in hand becomes that token card for good. Its attack, Durability and cost stay; only the effect grows. Text: "<b>Forge:</b> ..." says what gets better, `*_forged` carries the full stronger text and never a `forge` of its own.
+## 2bm. The forge (`packages/game-engine/src/forge.js`, `stage/forgeSmash.js`)
+- Refining with odds is gone since 29 Dec 2026 (`weaponLv`, `refine`, the RO forge window); the ten `wpn_*` weapons have `_forged` cards with +2 Attack like all others.
+- A card with `forge: '<id>_forged'` is dragged onto the player's own deck: 2 Mana (`FORGE_COST`), once, and the card in hand becomes that token card for good. Its attack, Durability and cost stay; only the effect grows. Text: "<b>Forge:</b> ..." says what gets better, `*_forged` carries the full stronger text and never a `forge` of its own.
 - To give a card a Forge: add the field, the token card (EN + TH) and its line in `forge.test.mjs`. Nothing in the UI needs to know the card.
 - The hammer is painted by `tools/make_forge_hammer.py`, our own picture. It is loaded with the match only when a deck holds such a card.
 - The enemy forges face down: event and log carry no card name (`forge.test.mjs`).
@@ -401,7 +402,7 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 ## 2bn. The bot thinks about the next turn (`ai.js`, `apps/balance-cli/src/puzzles.mjs`)
 - `enemyReply` takes away what the enemy minions will do next turn, an attack is judged together with the attacks that can follow it (`chain`), and what a minion leaves behind when it dies counts. Weights `reply` and `chain` were chosen by self-play: 54.9 % ±2.1 against the bot before.
 - The enemy on normal difficulty picks its cards by a table and its attacks by the look-ahead; bosses and Hard duels (`aiDiff 'overlord'`) use the look-ahead for all of it. A decision takes 14 ms at most.
-- Bots forge and refine with Mana that is left over, and only steps that cannot fail.
+- Bots forge with Mana that is left over.
 - "A person would have ..." becomes a puzzle: one board, one right idea (`pnpm sim:puzzles`). `puzzles.test.mjs` keeps the solved ones solved.
 - What a bot remembers between two moves is on `g` (`g.killAsked`), never in a WeakMap: a saved match must go on the same.
 - The bosses use this bot too, so they grew by 10 to 30 %. They were brought back to 46-55 % against the balanced decks by smaller numbers in their Hero Powers (`power`, `phase2Power`, `p2Effect` in heroes.json, text with them), never by Health. Card swaps hardly move a boss; one point of Armor in the power moves it 5-10 %. Try with `pnpm sim:try` (`heroes` + `tower`), 24 matches a class or more.
@@ -451,3 +452,9 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - `errorLog.js`: the last 20 errors stay on the device (Settings > Copy error report). Ask a player for that text. `console.error('where', err)` is enough to log a caught error
 - A match lets go of everything in `leave()`: a listener on window / document inside a match needs its `removeEventListener` in `S.destroy()` or `M.input.destroy()` (QA 21f counts them)
 - CI: `.github/workflows/qa.yml` builds the test page (`qa/build-test.mjs`) and runs the three browser scripts and `npm test` on Node 20 and 22; the deploy waits for it. Other branches run it too and publish nothing
+
+## 2bz. The way of a new player (Godot: `save.gd`, `road.gd`; test `-- --economy`, pictures `-- --rooms --road [--th]`)
+- A new save starts with Swordsman, Magician and Archer and their balanced decks. Beating a Hero unlocks that Hero. Clockwright, Glasswright, Infernal Chef and Grave Conductor can be met once six Heroes are open.
+- Wins with one Hero: 2 = fast deck, 4 = control deck, 6 = own decks, 25 = Golden Hero (looks only). Six first steps, each paid once.
+- "I know card games: open everything" (first page, and the page First steps) opens all but the Golden Heroes. A save without `road` (older than 29 Dec 2026) counts as open: nothing a player had is ever shut again. Every new gate must pass through `Save.opened / may_meet / reached`.
+- Golden cards can be pressed: `Save.gild`. At the copy limit a plain copy is melted for it and its dust is given back. Boss cards cannot be pressed.

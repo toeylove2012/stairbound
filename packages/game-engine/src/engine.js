@@ -6,7 +6,7 @@
 //   sl        the Grave Conductor (Echoes, Downbeat!, the shadow army)
 //   kiln       the Glasswright (Lenses, Infinity, Purple) and the Infernal Chef (Fingers, Flambe, Burnt Tongue, Banquet)
 //   queries   costs, targets, what is playable     clockwright Memory, Predict and the Clockwright cards
-//   ai        opponent AI and look-ahead AUTO      forge    weapon refine        preview  what-if copies
+//   ai        opponent AI and look-ahead AUTO      forge    the forge            preview  what-if copies
 //   save      a running match as JSON and back      lesson   the training hall's laid tables
 export { GAME_RULES } from './rules.js';
 export { UNSUPPORTED, runEffect } from './effects.js';
@@ -21,7 +21,7 @@ export { effectiveCost, targetSpec, validTargets, attackTargets, canPlay, needsT
 export { playCard, powerUsable, usePower, minionCanAttack, canHeroAttack, minionTargets, attack, activateLocation, locationTargetSpec, resolvePending, titanSkills, titanBound, titanReady, useTitan, isOutcast } from './actions.js';
 export { MEMORY_MAX, isClockwright, memoryActive, memoryUpgradeActive, gainMemory, spendMemory, predict, aiPendingChoice } from './clockwright.js';
 export { autoStep, aiStep, aiPlan, CLOCK_W, lookaheadChoose, clockwrightChoose, aiTurn, smartTurn } from './ai.js';
-export { REFINE_RATES, refineProfile, doRefine, FORGE_COST, canRefine, canForge, forgeCard } from './forge.js';
+export { FORGE_COST, canForge, forgeCard } from './forge.js';
 export { lessonRef, lessonGame, lessonDo } from './lesson.js';
 export { saveGame, loadGame } from './save.js';
 export { previewCopy, previewLethal, previewAction, effectDamagePreview, liveNumbers } from './preview.js';

@@ -64,7 +64,6 @@ function tone(f, d = 0.12, type = 'sine', vol = 0.06, slide = 0) {
     o.connect(g); g.connect(out(AC)); o.start(); o.stop(AC.currentTime + d);
   } catch {}
 }
-// ---- SKL-style refine sounds (WebAudio synth; silent when muted) ----
 const acx = () => (MUTED ? null : audioCtx());
 function noiseHit(ac, t, dur, freq, q, vol, type = 'bandpass') {
   const n = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
@@ -84,19 +83,6 @@ function anvilClang(ac, t) {
   noiseHit(ac, t, 0.07, 3200, 1.2, 0.35);
   [1180, 1735, 2610, 3480].forEach((f, i) => partial(ac, t, f, 0.55 - i * 0.09, 0.05 / (i + 1), 'triangle'));
   partial(ac, t, 130, 0.16, 0.18, 'sine', -60);
-}
-function refineSfx(ok) {
-  const ac = acx(); if (!ac) return;
-  const t = ac.currentTime + 0.02;
-  anvilClang(ac, t + 0.18); anvilClang(ac, t + 0.6); // synced to the two hammer strikes of rfHammerDouble (18% / 58% of 1.02s)
-  const r = t + 1.06;
-  if (ok) { // clear bell + rising fanfare
-    [[1318.5, 0], [1568, 0.09], [2093, 0.18], [2637, 0.3]].forEach(([f, d]) => { partial(ac, r + d, f, 0.9, 0.06, 'sine'); partial(ac, r + d, f * 2.01, 0.5, 0.015, 'sine'); });
-    partial(ac, r, 523.25, 0.9, 0.04, 'triangle'); partial(ac, r + 0.3, 784, 1.0, 0.035, 'triangle');
-  } else { // dull crack + shatter + heavy drop
-    noiseHit(ac, r, 0.32, 900, 0.6, 0.45, 'lowpass'); noiseHit(ac, r + 0.03, 0.4, 4200, 0.8, 0.18);
-    partial(ac, r, 92, 0.5, 0.22, 'sine', -50); partial(ac, r, 220, 0.45, 0.05, 'sawtooth', -150);
-  }
 }
 export function overlordDropSfx() {
   const ac = acx(); if (!ac) return;
@@ -190,7 +176,6 @@ const SYNTH = {
     [523.25, 659.25, 783.99, 1046.5].forEach((f) => { partial(a, t + 0.86, f, 1.9, 0.05, 'triangle'); partial(a, t + 0.86, f * 2, 1.2, 0.014, 'sine'); }); chime(a, t + 1.0, [2093, 2637, 3136], 0.02, 0.09, 1.2); }),
   lose: () => voice((a, t) => { thump(a, t, 0.36, 74, 1.1); noise(a, t, 1.4, { f: 700, to: 90, vol: 0.2 }); [[311.1, 0.15], [261.6, 0.5], [207.7, 0.85], [130.8, 1.2]].forEach(([f, d]) => { partial(a, t + d, f, 1.1, 0.06, 'triangle'); partial(a, t + d, f / 2, 1.2, 0.05, 'sine'); }); for (let i = 0; i < 6; i++) noise(a, t + 0.2 + i * 0.07, 0.08, { f: 2200 + Math.random() * 2500, vol: 0.06, type: 'bandpass', q: 3 }); }), turn: () => tone(520, 0.1, 'sine', 0.04), pop: () => tone(900, 0.08, 'square', 0.03),
   ultInhale: () => { tone(140, 0.6, 'sine', 0.06, 340); [293.7, 440, 587.3].forEach((f, i) => setTimeout(() => tone(f, 1.2, 'triangle', 0.03), 350 + i * 70)); }, ultBoom: () => { tone(132, 0.9, 'sine', 0.12, -96); tone(66, 1.0, 'triangle', 0.1, -32); [523.3, 659.3, 784, 1046.5, 1568].forEach((f, i) => setTimeout(() => tone(f, 0.8, 'triangle', 0.04), 40 + i * 45)); }, trapTrigger: () => { tone(190, 0.12, 'sawtooth', 0.07, 480); tone(1180, 0.4, 'triangle', 0.06); },
-  refine: (ok) => refineSfx(ok),
   // light stand-ins, so that nothing is silent while the recordings are still on their way
   slide: () => voice((a, t) => noise(a, t, 0.17, { f: 1100, to: 3600, vol: 0.055, type: 'bandpass', attack: 0.05 })), brush: () => voice((a, t) => noise(a, t, 0.05, { f: 3200, vol: 0.022, type: 'bandpass', q: 1.4 })), knock: () => voice((a, t) => { thump(a, t, 0.16, 170, 0.12); noise(a, t, 0.05, { f: 1500, vol: 0.06, type: 'bandpass' }); }),
   shieldUp: () => voice((a, t) => chime(a, t, [880, 1319, 1760], 0.022, 0.05, 0.6)), plate: () => voice((a, t) => { steel(a, t, 620, 0.04, 0.35); thump(a, t, 0.08, 160, 0.12); }), clank: () => voice((a, t) => { steel(a, t, 880, 0.05, 0.28); noise(a, t, 0.05, { f: 3000, vol: 0.1, type: 'bandpass' }); }), rip: () => voice((a, t) => { for (let i = 0; i < 7; i++) noise(a, t + i * 0.035, 0.05, { f: 2400 + i * 260, vol: 0.09, type: 'bandpass', q: 1.2 }); }),

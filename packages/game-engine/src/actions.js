@@ -66,9 +66,8 @@ function playResolve(g, side, p, inst, c, useTarget, combo, pos) {
   trackQuest(g, side, 'play_card');
   if (c.isSecret) { trackQuest(g, side, 'play_spell'); p.secrets.push({ uid: g.uid++, id: inst.id, golden: !!inst.golden }); onSpellCast(g, side); resolveDeaths(g); resolveQuests(g); return true; }
   if (c.type === 'weapon') {
-    const lv = inst.refine || 0;
     const atk = c.atk + (combo && c.comboAtk ? c.comboAtk : 0) + (inst.bonusAtk || 0), dur = (c.durability || 2) + (inst.bonusDur || 0);
-    p.weapon = { id: inst.id, name: (lv > 0 ? `+${lv} ` : '') + c.name, atk, durability: dur, maxDurability: dur, refine: lv, elem: c.elem || null, lifesteal: !!c.lifesteal, immuneAttack: !!c.immuneAttack, windfury: !!c.windfury };
+    p.weapon = { id: inst.id, name: c.name, atk, durability: dur, maxDurability: dur, elem: c.elem || null, lifesteal: !!c.lifesteal, immuneAttack: !!c.immuneAttack, windfury: !!c.windfury };
     p.heroAttacks = p.heroAttacked ? 0 : weaponSwings(p.weapon);
     if (c.onEquip) runEffect(g, c.onEquip, side, null, null, combo, false);
   } else if (c.type === 'location') {

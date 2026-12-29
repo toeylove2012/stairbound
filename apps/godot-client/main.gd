@@ -62,6 +62,9 @@ func _menu() -> void:
 	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("key", Rect2(806, 686, 254, 78), A.L("Card back", "หลังการ์ด"), func(): pages.goal = "menu"; pages.backs(), 23)
 	pages.sign_("check", Rect2(540, 778, 520, 74), A.L("Training hall: every word, %d/%d", "ห้องฝึก: เรียนทุกคำ %d/%d") % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall(), 25)
 	pages.btn(Rect2(20, 824, 150, 58), "ไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); _menu(), 22); pages.btn(Rect2(184, 824, 190, 58), A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music("menu"); _menu(), 20); pages.btn(Rect2(1390, 824, 190, 58), A.L("Save code", "โค้ดเซฟ"), pages.codes, 20)
+	if Save.beginner():
+		if A.learnt.size() >= 5: var q := Save.task("words"); (pages.say("%s  +%d %s" % [q.name, q.packs, A.L("pack", "ซอง")], Color("8dff7a")) if q else null)
+		if Save.s.road.done.size() < Save.TASKS.size(): pages.lead(pages.sign_("star", Rect2(60, 464, 420, 104), A.L("First steps  %d/%d", "เส้นทางผู้เริ่มต้น  %d/%d") % [Save.s.road.done.size(), Save.TASKS.size()], func(): Road.steps(pages), 27))
 	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.table(d); _go()
 var mine := [] # my own thirty cards; empty = the class's ready-made deck
@@ -79,7 +82,7 @@ func _moves() -> void:
 	A.button(v, A.L("Back", "กลับ"), Vector2(220, 70), func(): trying = false; _menu(), 26).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return str(h.get("className", h.name)) # names are the same in both languages; every class by its class name, also those whose Hero has a name of his own
 func _go() -> void:
-	A.sound("latch", 0.6); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto")
+	A.sound("latch", 0.6); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto"); m.g.players[0]["goldenHero"] = Save.reached(me, "golden") and not trying
 	if table != "": m.set_table(table); table = ""
 	var pic := "ui/load_" + m.board; await A.want([pic, A.face(me), A.face(foe)]); var r: Control = pages.room(pic) # the way to the place of the match, the two Heroes at its sides
 	var bar := Gate.meet(r, me, foe); var since := Time.get_ticks_msec(); var quick := arg.has("soak") or arg.has("hands")
@@ -97,11 +100,12 @@ func lesson(k: String) -> void: # a small table is laid in a moment: no way ther
 func _lesson_out(where: String) -> void:
 	var k: String = m.lesson_.k; m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; m = null
 	if where == "hall": pages.hall(str(Lesson.find(k).g))
+	elif where != "again" and Save.beginner() and not Save.s.road.done.has("first") and A.learnt.size() == 3: foe = Road.rival(); pages.goal = ""; await pages.play(); pages.say(A.L("That is enough for a start. Now a real match!", "พอเริ่มเล่นได้แล้ว ลองแมตช์จริงกันเลย!"), Color("8dff7a"))
 	else: lesson(k if where == "again" else Lesson.after_(k))
 func _end(won: int) -> void:
 	over = true
 	if trying or arg.has("soak") or arg.has("hands") or arg.has("auto"): _leave(); return
-	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; var r := Save.reward(won == 0, foe, purpose != "climb")
+	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; var r := Save.reward(won == 0, foe, purpose != "climb", me)
 	if purpose == "climb": Save.climbed(won == 0)
 	pages.landing(won, r)
 func _leave() -> void:

@@ -45,7 +45,7 @@ export function startTurn(g, side) {
   if (g.over) return;
   g.active = side; g.turn++;
   const p = g.players[side];
-  p.maxMana = Math.min(MAX_MANA, p.maxMana + 1); p.overloaded = Math.min(p.maxMana, p.overload || 0); p.overload = 0; p.mana = p.maxMana - p.overloaded; p.powerUsed = false; p.played = 0; p.spellDiscount = 0; p.heroAttacked = false; p.riskyRefines = 0;
+  p.maxMana = Math.min(MAX_MANA, p.maxMana + 1); p.overloaded = Math.min(p.maxMana, p.overload || 0); p.overload = 0; p.mana = p.maxMana - p.overloaded; p.powerUsed = false; p.played = 0; p.spellDiscount = 0; p.heroAttacked = false;
   p.heroAttacks = weaponSwings(p.weapon); // a Frozen hero / minion still cannot attack: canHeroAttack / minionCanAttack check it
   clockwrightTurnStart(g, side); kilnTurnStart(g, side);
   p.board.forEach((m) => {

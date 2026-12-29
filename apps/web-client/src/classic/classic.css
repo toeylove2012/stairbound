@@ -1,7 +1,7 @@
 :root{
   --gold:#e8c476;--gold2:#9c7432;--gold3:#fff0be;
   /* layers of the duel stage, from the board up. .aura-say and the numbers live inside #fx */
-  --z-board:6;--z-hand:20;--z-topbar:31;--z-hand-desk:40;--z-hand-open:70;--z-discover:86;--z-duel:91;--z-arrow:150;--z-veil:150;--z-refine:160;--z-vfx:194;--z-fx:200;--z-forge:221;--z-drag:240;--z-reveal:250;--z-preview:260;--z-banner:300;--z-toast:310;--z-deny:320;--z-intro:400;--z-modal:500;
+  --z-board:6;--z-hand:20;--z-topbar:31;--z-hand-desk:40;--z-hand-open:70;--z-discover:86;--z-duel:91;--z-arrow:150;--z-veil:150;--z-vfx:194;--z-fx:200;--z-forge:221;--z-drag:240;--z-reveal:250;--z-preview:260;--z-banner:300;--z-toast:310;--z-deny:320;--z-intro:400;--z-modal:500;
   --ink:#f7efe0;--muted:#cbbba0;--quest:#ffd55a;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -577,9 +577,6 @@ button{font-family:inherit;cursor:pointer}
 .cast-track{height:7px;border-radius:4px;background:#14241a;overflow:hidden;border:1px solid rgba(136,240,164,.45)}
 .cast-fill{height:100%;width:0%;background:linear-gradient(90deg,#34d36a,#a8ff6a 70%,#ffffff);box-shadow:0 0 8px #66ff99}
 
-/* === 9. RO REFINE (+1..+10) BADGE & CRIT BURST === */
-.refine-badge{position:absolute;top:-8px;left:-6px;padding:1px 6px;border-radius:8px;background:linear-gradient(180deg,#ffe98a,#c97a10);border:1.5px solid #fff7cf;color:#281400;font:900 11px/14px system-ui,'Noto Sans Thai',sans-serif;box-shadow:0 2px 7px rgba(0,0,0,.75),0 0 8px rgba(255,212,92,.65);z-index:8;letter-spacing:.2px}
-.refine-badge.high{background:linear-gradient(180deg,#9ef8ff,#2d72ff);border-color:#e6fcff;color:#06122c;box-shadow:0 2px 8px rgba(0,0,0,.75),0 0 12px rgba(96,216,255,.85)}
 .crit-burst{position:absolute;transform:translate(-50%,-50%);margin-top:-38px;padding:5px 26px 5px 22px;background:linear-gradient(100deg,#0b0710 0 82%,#ff5a1c 82% 86%,#0b0710 86%);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);color:#ffb347;font:italic 900 21px/1.05 'Arial Black','Segoe UI Black',Impact,system-ui,'Noto Sans Thai',sans-serif;letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 12px #ff6a1c;pointer-events:none;z-index:74;animation:critPop 1.05s cubic-bezier(.16,.88,.32,1) forwards}
 .crit-burst.long{font-size:17px;letter-spacing:0;padding:5px 20px 5px 16px}
 @keyframes critPop{
@@ -742,84 +739,6 @@ button{font-family:inherit;cursor:pointer}
 .card.is-location .c-art{left:10px!important;right:10px!important;top:7px!important;height:86px!important;border-radius:50% 50% 6px 6px / 36% 36% 6px 6px!important;border:2.5px solid #7cf2ea!important}
 .card.is-spell .c-art{height:84px!important;border-radius:16px 4px 16px 4px!important}
 
-/* === 2. RO WEAPON REFINE FORGE MODAL (SLEEK COMPACT RO CLIENT STYLE + HAMMER ANIM) === */
-#refineModal{z-index:var(--z-refine);background:radial-gradient(ellipse at center,rgba(10,12,24,.82),rgba(4,5,12,.94));backdrop-filter:blur(5px)}
-.rf-box{width:436px;max-width:95vw;background:linear-gradient(180deg,#eef3fc 0%,#d7e2f4 100%);border:2.5px solid #6d83a8;border-radius:10px;box-shadow:0 24px 64px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;color:#1e293b;font-family:'Inter',system-ui,'Noto Sans Thai',sans-serif;position:relative}
-.rf-titlebar{background:linear-gradient(180deg,#e4edfb 0%,#b8cbe8 100%);border-bottom:1.5px solid #7d93b8;padding:6px 10px 6px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;color:#1b355c;gap:8px}
-.rf-title-right{display:flex;align-items:center;gap:6px}
-.rf-titlebar .rf-lv-tag{background:#233d63;color:#fde68a;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #647ea8}
-.rf-x-btn{width:24px;height:24px;border-radius:6px;border:1.5px solid #7d93b8;background:linear-gradient(180deg,#ffffff,#d8e3f4);color:#1e3a5f;font-weight:900;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:all .12s}
-.rf-x-btn:hover{background:#ef4444;color:#fff;border-color:#991b1b}
-.rf-stage{position:relative;width:100%;height:300px;background:url('./cls/img3.webp') center/cover no-repeat;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 12px 12px;border-bottom:2px solid #7d93b8}
-.rf-stage::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,rgba(255,255,255,0) 35%,rgba(12,16,28,.45) 100%);pointer-events:none;transition:background .2s}
-.rf-stage.is-hammer::before{background:radial-gradient(circle at 50% 56%,rgba(255,220,100,.42),rgba(18,12,6,.48))}
-.rf-stage.is-ok::before{background:radial-gradient(circle at 50% 48%,rgba(255,215,65,.42),rgba(20,14,4,.34))}
-.rf-stage.is-fail::before{background:radial-gradient(circle at 50% 48%,rgba(220,38,38,.48),rgba(12,4,8,.72))}
-.rf-top-hud{position:relative;z-index:4;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
-.rf-rate-pill{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(232,240,252,.92));border:2px solid #7d94b8;border-radius:7px;padding:3px 16px;box-shadow:0 3px 10px rgba(0,0,0,.38),inset 0 1px 0 #fff;font-size:15px;font-weight:900;color:#1e3a5f;display:flex;align-items:center;gap:6px}
-.rf-rate-pill .pct{font-size:19px;color:#0f766e}
-.rf-rate-pill .pct.mid{color:#b45309}
-.rf-rate-pill .pct.low{color:#dc2626}
-.rf-rate-mods{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.rf-mod{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
-.rf-mod.base{background:rgba(241,245,249,.94);color:#1e293b;border:1px solid #94a3b8}
-.rf-mod.pos{background:rgba(220,252,231,.95);color:#14532d;border:1px solid #4ade80}
-.rf-mod.neg{background:rgba(254,226,226,.95);color:#991b1b;border:1px solid #f87171}
-.rf-banner{position:absolute;top:76px;left:50%;transform:translateX(-50%) scale(.65);opacity:0;font-weight:900;font-size:32px;letter-spacing:2.5px;color:#ffffff;text-shadow:0 3px 0 #1e293b,-2px -2px 0 #1e293b,2px -2px 0 #1e293b,-2px 2px 0 #1e293b,0 0 22px rgba(255,215,60,.95);pointer-events:none;transition:all .2s cubic-bezier(.2,1.35,.4,1);z-index:8;white-space:nowrap}
-.rf-stage.is-ok .rf-banner.ok{opacity:1;transform:translateX(-50%) scale(1)}
-.rf-stage.is-fail .rf-banner.fail{opacity:1;transform:translateX(-50%) scale(1);color:#fecaca;text-shadow:0 3px 0 #7f1d1d,-2px -2px 0 #450a0a,2px -2px 0 #450a0a,0 0 22px rgba(239,68,68,.95)}
-.rf-anvil-area{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:auto}
-.rf-anvil-wrap{position:relative;display:flex;align-items:center;justify-content:center}
-.rf-anvil-slot{position:relative;width:82px;height:82px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#dbe4f0);border:3px solid #6b81a6;box-shadow:0 8px 20px rgba(0,0,0,.65),0 0 0 2px rgba(255,255,255,.75);overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .12s}
-.rf-anvil-slot img{width:100%;height:100%;object-fit:cover}
-.rf-anvil-slot .rf-plus-pill{position:absolute;top:2px;right:2px;background:linear-gradient(180deg,#fbbf24,#b45309);color:#fff;font-weight:900;font-size:11px;padding:1px 5px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.65);border:1px solid #fef08a}
-.rf-anvil-slot.hit-bounce{animation:rfSlotHit 1.02s ease-out}
-@keyframes rfSlotHit{0%,12%,52%,100%{transform:scale(1)}18%{transform:scale(1.12,0.88) translateY(3px);filter:brightness(1.45)}28%{transform:scale(1)}58%{transform:scale(1.15,0.84) translateY(4px);filter:brightness(1.65)}68%{transform:scale(1)}}
-.rf-anvil-slot.shattered{animation:rfShatter .48s ease-out forwards;filter:grayscale(1) contrast(1.4)}
-@keyframes rfShatter{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(-8deg)}60%{transform:scale(.88) rotate(10deg);opacity:.7}100%{transform:scale(.42) rotate(-18deg);opacity:.15}}
-.rf-hammer{position:absolute;right:-58px;top:-44px;width:78px;height:78px;pointer-events:none;opacity:0;transform-origin:80% 85%;z-index:9;filter:drop-shadow(0 6px 12px rgba(0,0,0,.75))}
-.rf-stage.is-hammer .rf-hammer{opacity:1;animation:rfHammerDouble 1.02s cubic-bezier(.35,.05,.65,1) forwards}
-@keyframes rfHammerDouble{
-  0%{transform:rotate(32deg) translate(8px,-12px);opacity:0}
-  8%{transform:rotate(42deg) translate(10px,-16px);opacity:1}
-  18%{transform:rotate(-48deg) translate(-18px,18px) scale(1.08);opacity:1}
-  34%{transform:rotate(38deg) translate(10px,-14px);opacity:1}
-  48%{transform:rotate(48deg) translate(12px,-18px);opacity:1}
-  58%{transform:rotate(-52deg) translate(-20px,20px) scale(1.12);opacity:1}
-  80%{transform:rotate(12deg) translate(0,-6px);opacity:1}
-  100%{transform:rotate(28deg) translate(10px,-12px);opacity:0}
-}
-.rf-sparks{position:absolute;inset:-24px;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(circle,rgba(255,245,170,.95) 0%,rgba(255,165,30,.6) 28%,transparent 65%)}
-.rf-stage.is-hammer .rf-sparks{animation:rfSparkPulse 1.02s ease-out}
-@keyframes rfSparkPulse{0%,14%,32%,54%,74%,100%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.25)}58%{opacity:1;transform:scale(1.42)}}
-.rf-wpn-plate{background:rgba(15,23,42,.84);border:1.5px solid rgba(253,224,71,.58);border-radius:8px;padding:4px 12px;text-align:center;backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.rf-wpn-name{font-weight:900;font-size:14px;color:#fef08a;line-height:1.2}
-.rf-wpn-stats{font-size:11.5px;color:#e2e8f0;margin-top:1px}
-.rf-wpn-stats b{color:#4ade80}
-.rf-footer{padding:9px 11px 11px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#e5edf9,#cfdcf0)}
-.rf-meta-strip{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rf-safe-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
-.rf-safe-badge.safe{background:#dcfce7;color:#166534;border:1px solid #86efac}
-.rf-safe-badge.danger{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
-.rf-safe-badge.maxed{background:#fef9c3;color:#854d0e;border:1px solid #fde047}
-.rf-mana-chip{font-size:12px;font-weight:900;color:#1d4ed8;background:#dbeafe;border:1px solid #93c5fd;padding:2px 9px;border-radius:999px;display:flex;align-items:center;gap:4px}
-.rf-ore-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rf-ore-tile{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;background:#f8fafc;border:2px solid #94a3b8;cursor:pointer;transition:all .14s;text-align:left;position:relative}
-.rf-ore-tile:hover:not(:disabled){border-color:#d97706;background:#fffbeb}
-.rf-ore-tile.active{background:linear-gradient(180deg,#fffbeb,#fef3c7);border-color:#d97706;box-shadow:0 0 0 2px rgba(245,158,11,.28)}
-.rf-ore-tile:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.6)}
-.rf-ore-hex{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:18px;flex-shrink:0;background:linear-gradient(180deg,#e2e8f0,#cbd5e1);border:1.5px solid #64748b}
-.rf-ore-tile.active .rf-ore-hex{background:linear-gradient(180deg,#fde68a,#f59e0b);border-color:#b45309}
-.rf-ore-info{display:flex;flex-direction:column;min-width:0}
-.rf-ore-name{font-size:11.5px;font-weight:900;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rf-ore-cost{font-size:11px;font-weight:800;color:#1d4ed8}
-.rf-actions{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
-.rf-btn{border-radius:8px;padding:9px 10px;font-weight:900;font-size:13px;cursor:pointer;transition:transform .12s,filter .12s;box-shadow:0 2px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.55)}
-.rf-btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
-.rf-btn:active:not(:disabled){transform:translateY(1px)}
-.rf-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
-.rf-btn.forge{background:linear-gradient(180deg,#fde047 0%,#eab308 55%,#ca8a04 100%);color:#291a00;border:1.5px solid #854d0e}
-.rf-btn.equip{background:linear-gradient(180deg,#60a5fa 0%,#2563eb 100%);color:#ffffff;border:1.5px solid #1d4ed8}
 
 /* === 4. CINEMATIC LOCATION WARP TRANSITION CUTSCENE === */
 /* === WUWA / HONKAI STAR RAIL ULTIMATE TERRITORY LIBERATION CUTSCENE === */
@@ -951,15 +870,6 @@ button{font-family:inherit;cursor:pointer}
 #turnTimerPill.urgent{border-color:#f87171;color:#fecaca;background:rgba(127,29,29,.92);animation:tfTick .5s ease-in-out infinite alternate}
 @keyframes tfTick{0%{transform:scale(1)}100%{transform:scale(1.09)}}
 
-/* Hand weapon refine indicator pill */
-.card.is-weapon.is-refined{box-shadow:0 8px 20px #000c,0 0 14px 2px rgba(251,191,36,.48),inset 0 1px 0 #ffe9b588}
-#forgeDropZone{position:absolute;left:1292px;top:506px;width:192px;height:148px;border-radius:20px;border:3px dashed rgba(251,191,36,.78);background:radial-gradient(circle at 50% 42%,rgba(245,158,11,.28),rgba(28,18,10,.92) 72%);box-shadow:0 12px 28px rgba(0,0,0,.78),inset 0 0 26px rgba(245,158,11,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:220;opacity:0;pointer-events:none;transform:scale(.86) translateY(8px);transition:opacity .18s ease,transform .18s ease,border-color .15s,box-shadow .15s}
-#forgeDropZone.on{opacity:1;transform:scale(1) translateY(0)}
-#forgeDropZone.hot{border-style:solid;border-color:#fef08a;background:radial-gradient(circle at 50% 42%,rgba(251,191,36,.52),rgba(46,24,8,.96) 72%);box-shadow:0 0 34px 8px rgba(251,191,36,.65),inset 0 0 32px rgba(254,240,138,.45);transform:scale(1.07)}
-#forgeDropZone .fdz-ico{font-size:38px;line-height:1;filter:drop-shadow(0 3px 8px #000);transition:transform .16s}
-#forgeDropZone.hot .fdz-ico{transform:scale(1.18) rotate(-14deg)}
-#forgeDropZone .fdz-title{font:900 14px/1.15 'SB Title',Georgia,'Noto Sans Thai',serif;letter-spacing:.7px;color:#fef08a;text-shadow:0 2px 6px #000;text-transform:uppercase}
-#forgeDropZone .fdz-sub{font:700 11px/1.2 system-ui,'Noto Sans Thai',sans-serif;color:#fed7aa;background:rgba(15,10,6,.7);padding:3px 10px;border-radius:10px;border:1px solid rgba(251,191,36,.4)}
 #jobBranchModal .jb-box{width:min(940px,94vw);background:linear-gradient(180deg,#1a1410,#0d0a08);border:3px solid #d4a64a;border-radius:22px;padding:24px 26px;box-shadow:0 24px 64px rgba(0,0,0,.92),0 0 42px rgba(245,180,60,.25);color:#f7efe0;text-align:center}
 #jobBranchModal .jb-kicker{font:800 12px/1 system-ui,'Noto Sans Thai',sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:#fbbf24;margin-bottom:6px}
 #jobBranchModal .jb-title{font:900 28px/1.15 'SB Title',Georgia,'Noto Sans Thai',serif;color:#fff4d2;text-shadow:0 3px 10px #000;margin-bottom:6px}
@@ -1352,26 +1262,6 @@ button{font-family:inherit;cursor:pointer}
 #preview.pv2 .pv-tips .pv-power{border-color:#ffd55a}
 
 /* === RO FORGE additions: big +N, level strip Safe/Risk/Break, ore icons, hit/fail feedback === */
-.rf-plus-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 40px/1 'SB Title',Georgia,'Noto Sans Thai',serif;color:#fff6c8;text-shadow:0 0 14px #ffb300,0 3px 0 #5a3200,-2px -2px 0 #5a3200,2px -2px 0 #5a3200,-2px 2px 0 #5a3200,2px 2px 0 #5a3200;pointer-events:none;z-index:8;transition:transform .2s}
-.rf-plus-big.hi{color:#d8fbff;text-shadow:0 0 16px #39b8ff,0 3px 0 #08265a,-2px -2px 0 #08265a,2px -2px 0 #08265a,-2px 2px 0 #08265a,2px 2px 0 #08265a}
-.rf-stage.is-ok .rf-plus-big{animation:rfPlusPop .6s ease-out}
-.rf-stage.is-fail .rf-plus-big{opacity:0}
-@keyframes rfPlusPop{0%{transform:translate(-50%,-50%) scale(.6)}45%{transform:translate(-50%,-50%) scale(1.5);filter:brightness(1.8)}100%{transform:translate(-50%,-50%) scale(1)}}
-.rf-stage.is-ok .rf-anvil-slot{box-shadow:0 0 0 3px #fde047,0 0 34px 12px #ffd54fcc}
-.rf-box.shake{animation:rfShake .42s ease-in-out}
-@keyframes rfShake{0%,100%{transform:translate(0)}15%{transform:translate(-9px,3px)}30%{transform:translate(8px,-3px)}45%{transform:translate(-6px,2px)}60%{transform:translate(5px,-2px)}80%{transform:translate(-2px,1px)}}
-.rf-levels{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
-.rf-lv{height:22px;border-radius:5px;display:grid;place-items:center;font:900 10px system-ui,'Noto Sans Thai',sans-serif;border:1.5px solid transparent}
-.rf-lv.safe{background:#dcfce7;color:#166534;border-color:#86efac}
-.rf-lv.risk{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
-.rf-lv.done{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#3a2200;border-color:#b45309}
-.rf-lv.next{outline:2px solid #2563eb;outline-offset:1px;transform:scale(1.08)}
-.rf-break-chip{font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
-.rf-break-chip.danger{background:#7f1d1d;color:#fee2e2;border-color:#ef4444}
-.rf-ore-hex.ore-normal{background:radial-gradient(circle at 35% 30%,#e0f2ff,#3b82f6 55%,#1e3a8a);border-color:#1e40af;box-shadow:inset 0 0 6px #fff8}
-.rf-ore-hex.ore-enriched{background:radial-gradient(circle at 35% 30%,#fff7d6,#facc15 45%,#a16207);border-color:#854d0e;box-shadow:inset 0 0 6px #fff,0 0 10px #facc15aa}
-.rf-ore-hex::after{content:'';width:14px;height:18px;background:#ffffffcc;clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%)}
-.rf-btn:disabled,.rf-ore-tile:disabled{pointer-events:none}
 
 /* === PACING: corpses, slow-mo trap, AI play reveal on the left, speed toggle === */
 #corpseLayer{position:absolute;inset:0;pointer-events:none;z-index:6}
@@ -2001,10 +1891,9 @@ button{font-family:inherit;cursor:pointer}
    A backdrop blur re-reads the whole screen every frame anything under it moves, and a filter on an animated element is
    re-rendered every frame. The panels get a denser background instead, glows become plain opacity. */
 @media (pointer:coarse){
-.overlay,#discoverOverlay,#dvInspect,#refineModal,#log,.rf-wpn-plate{backdrop-filter:none!important}
+.overlay,#discoverOverlay,#dvInspect,#log{backdrop-filter:none!important}
 .overlay{background:radial-gradient(ellipse at center,#0e1421f2,#04060bfa)}
 #discoverOverlay:not(.peek),#dvInspect{background:rgba(5,8,16,.9)}
-#refineModal{background:radial-gradient(ellipse at center,rgba(10,12,24,.93),rgba(4,5,12,.98))}
 .hm-gem.full{filter:none}
 .hm-gem.spend{animation-name:hmSpendLite}
 .badge.pv,.badge.pv.pv-up{animation-name:pvPulseLite}
@@ -2205,7 +2094,7 @@ button{font-family:inherit;cursor:pointer}
 /* ================= phones: windows are laid out in real px =================
    The board is scaled to about 0.4 on a phone; a window that shrank with it had 4 px letters and 10 px buttons.
    Nothing here is smaller than 12 px, nothing to press is lower than 44 px (mobile-qa.mjs measures it). */
-#clsRoot.compact > #clsModal > .overlay > :is(.branch-panel,.grave-panel),#clsRoot.compact > #refineModal > .rf-box{zoom:1;box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100dvh - 12px)}
+#clsRoot.compact > #clsModal > .overlay > :is(.branch-panel,.grave-panel){zoom:1;box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100dvh - 12px)}
 #clsRoot.compact .branch-panel{width:660px;padding:14px 16px 16px;border-width:2px;border-radius:16px;overflow:auto}
 #clsRoot.compact :is(.branch-panel,.grave-panel) .modal-title{font-size:24px;margin:0 0 4px}#clsRoot.compact .branch-panel .modal-sub{font-size:14px;line-height:1.4;margin:0 0 6px}#clsRoot.compact #clsModal .branch-panel .modal-timer{font-size:14px}
 #clsRoot.compact .branch-panel .mrow{gap:12px;margin:8px 0 0;flex-wrap:nowrap}
@@ -2215,18 +2104,16 @@ button{font-family:inherit;cursor:pointer}
 #clsRoot.compact #clsModal .grave{flex:1 1 auto;min-height:0;gap:20px 18px;padding:17px 14px 12px;overflow-y:auto;overscroll-behavior:contain}#clsRoot.compact #clsModal .grave .card.mc{zoom:1}
 #clsRoot.compact .grave-panel #graveX{align-self:center;flex:none;min-height:44px;min-width:140px;margin:6px 0 0;padding:0 20px;font-size:16px}
 #clsRoot.compact .predict-panel:not(:has(.mrow > :nth-child(4))) .card.mc{zoom:calc(var(--mk,1) * 1.18)}
-#clsRoot:not(.compact) > #refineModal > .rf-box{zoom:calc(var(--sc,1) * 1.3)} /* its letters were 8 px on a laptop */
-.rf-btn .rf-gem{display:inline-block;width:.78em;height:.78em;margin:0 .42em 0 .3em;rotate:45deg;translate:0 .06em;background:linear-gradient(135deg,#d6f3ff,#3aa0ff 60%,#1450c8);border:1.5px solid #fff;border-radius:3px;box-shadow:0 0 0 1.5px #0b2f7a}
 /* Weapon Forge: the furnace on the left, everything to press on the right */
-#clsRoot.compact .rf-box{width:720px;height:340px}
-#clsRoot.compact .rf-titlebar{font-size:16px;padding:2px 4px 2px 14px;min-height:48px;box-sizing:border-box}#clsRoot.compact .rf-titlebar .rf-lv-tag{font-size:13px;padding:3px 10px}#clsRoot.compact .rf-x-btn{width:48px;height:44px;font-size:24px}
-#clsRoot.compact .rf-rate-pill{font-size:16px;padding:3px 14px}#clsRoot.compact .rf-rate-pill .pct{font-size:22px}#clsRoot.compact .rf-mod{font-size:12px}
-#clsRoot.compact .rf-wpn-name{font-size:16px}#clsRoot.compact .rf-wpn-stats{font-size:13px}#clsRoot.compact .rf-anvil-slot{width:92px;height:92px}
-#clsRoot.compact .rf-lv{height:28px;font-size:12px}#clsRoot.compact :is(.rf-safe-badge,.rf-break-chip,.rf-mana-chip){font-size:13px}
-#clsRoot.compact .rf-footer{padding:10px;gap:9px;box-sizing:border-box}#clsRoot.compact .rf-ore-tile{min-height:52px}#clsRoot.compact .rf-ore-name{font-size:14px}#clsRoot.compact .rf-ore-cost{font-size:13px}
-#clsRoot.compact .rf-btn{min-height:50px;padding:0 6px;font-size:16px}
-@media (min-aspect-ratio:1/1){#clsRoot.compact .rf-box{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,.86fr) minmax(0,1fr)}#clsRoot.compact .rf-titlebar{grid-column:1/-1}#clsRoot.compact .rf-stage{height:auto;border-bottom:0;border-right:2px solid #6d83a8;box-sizing:border-box}#clsRoot.compact .rf-footer{justify-content:space-between}}
-@media (max-aspect-ratio:1/1){#clsRoot.compact .rf-box{height:auto}#clsRoot.compact .rf-stage{height:260px}#clsRoot.compact .branch-panel .mrow{flex-direction:column}}
+
+
+
+
+
+
+
+@media (min-aspect-ratio:1/1){}
+@media (max-aspect-ratio:1/1){#clsRoot.compact .branch-panel .mrow{flex-direction:column}}
 
 /* ---- the impact frame (stage/impact.js) and the film bars of the last blow (stage/finish.js) ---- */
 
@@ -2325,7 +2212,6 @@ button{font-family:inherit;cursor:pointer}
 .minion>.elem-pip{top:-18px;left:50%;transform:translateX(-50%);width:30px;height:30px}
 
 .minion .loc-tag{top:auto;bottom:-8px;z-index:8} /* it stood behind the element */
-.minion .refine-badge{left:50%;top:auto;bottom:-13px;right:auto;transform:translateX(-50%);z-index:8}.minion:has(.m-icons) .refine-badge{bottom:auto;top:16px;left:2px;transform:none}
 /* phones: a crowded row leaves every number clear of its neighbour's */
 #clsRoot.compact .minion{scale:var(--mz,1.32)}#clsRoot.compact #board-1{top:269px}#clsRoot.compact #board-0{top:491px} /* both rows fit between the two Heroes, frame, shield, element and charms included */
 #clsRoot.compact .minion>.elem-pip{top:-14px}#clsRoot.compact .minion .m-icons:not(.n2){bottom:-5px}

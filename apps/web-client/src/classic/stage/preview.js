@@ -67,7 +67,7 @@ export function mountPreview(X) {
     if (lgEl) { const d = cards[lgEl.dataset.card]; return d ? { d, main: cardBox(d), tips: titanTips(d) + cardKeywords(d).filter((k) => k !== 'titan').map((k) => kwTip(k)).join('') } : null; } // a card name in the combat log
     if (handEl) {
       const inst = g.players[0].hand[+handEl.dataset.hand]; if (!inst) return null; const d = cards[inst.id];
-      const kws = cardKeywords(d).filter((k) => k !== 'titan'); if (d.type === 'weapon') kws.push('weapon', ...(d.weaponLv ? ['forge'] : []));
+      const kws = cardKeywords(d).filter((k) => k !== 'titan'); if (d.type === 'weapon') kws.push('weapon');
       const cost = E.effectiveCost(g, 0, inst);
       const a = inst.atkBuff || 0, h = inst.hpBuff || 0, buff = d.type === 'minion' && (a || h) ? `<div class="pv-chips"><span class="chip ${a < 0 || h < 0 ? 'bad' : 'good'}">${U('Buffed in hand', 'บัฟบนมือ')} ${a < 0 ? '' : '+'}${a}/${h < 0 ? '' : '+'}${h}</span></div>` : '';
       const face = handFace(g, inst, d, cost), up = (face.nums || []).filter((x) => x.now !== x.base), sd = E.spellBonus(g, 0), sdTip = up.length && sd ? `<div><b>${U('Spell Damage', 'พลังเวท')} +${sd}</b> ${U('is already in the green numbers.', 'รวมอยู่ในตัวเลขสีเขียวแล้ว')}</div>` : '';
@@ -81,7 +81,6 @@ export function mountPreview(X) {
       }
       const st = [];
       if (m.hp < m.maxHp) st.push(`${U('Damaged', 'บาดเจ็บ')}: <b>${Math.max(0, m.hp)}/${m.maxHp}</b>`);
-      if (m.refine > 0) st.push(`${U('Refine', 'ตีบวก')} <b>+${m.refine}</b>`);
       if (m.sick && !m.charge && !m.rush && m.side === 0) st.push(U('Can attack next turn', 'โจมตีได้เทิร์นหน้า'));
       else if (m.sick && m.rush && !m.charge && m.side === 0) st.push(U('Minions only this turn', 'เทิร์นนี้ตีได้แค่มินเนี่ยน'));
       if (m.side === 0 && g.active === 0 && m.attacks > 1 && !m.sick) st.push(U(`Attacks left: ${m.attacks}`, `โจมตีได้อีก ${m.attacks} ครั้ง`));

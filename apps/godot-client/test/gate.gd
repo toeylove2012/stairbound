@@ -5,6 +5,15 @@ func _shot(n: String) -> void: await RenderingServer.frame_post_draw; get_viewpo
 func _ok(v: bool, t: String) -> void:
 	if not v: bad += 1; print("GATE wrong: ", t)
 func _w(t: float) -> void: await get_tree().create_timer(t).timeout
+func _tap(at: Vector2) -> void: # a real press, through the window
+	for d in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = d; e.position = main.pages.box.get_global_transform_with_canvas() * at; e.position = get_viewport().get_screen_transform() * e.position; e.global_position = e.position; Input.parse_input_event(e); await _w(0.08)
+	await _w(0.9)
+func _new() -> void: # somebody who has never been here: the first choice, a short lesson, the first match; and the button that opens everything
+	var P: Pages = main.pages; var old := Save.s; var keep: Variant = A.learnt.duplicate(true); Save.s = Save.fresh(); Save.heal(); A.learnt.clear(); Road.welcome(P); await _w(0.8); await _tap(Vector2(1230, 400)); _ok(Save.s.road.asked and Save.deck().classId == "archer", "the first Hero is not taken"); await _tap(Vector2(980, 535)); await _w(1.5); _ok(main.m != null and main.m.get("lesson") != null, "no lesson after SHOW ME HOW")
+	if main.m and main.m.get("lesson"): for k in ["taunt", "charge", "battlecry"]: A.learnt[k] = true
+	if main.m and main.m.get("lesson"): main._lesson_out("next"); await _w(1.0); _ok(main.foe == "thief", "after three lessons: a match"); await _shot("first_match"); await _tap(Vector2(1375, 812)); await _w(1.0); _ok(main.m != null and main.m.g.players[1].heroId == "thief", "the first match does not start")
+	if main.m and is_instance_valid(main.m): main.m.queue_free()
+	Save.s = Save.fresh(); Save.heal(); Road.welcome(P); await _w(0.8); await _tap(Vector2(800, 816)); _ok(not Save.beginner(), "the button that opens everything"); Save.s = old; A.learnt = keep; Save.write()
 func _ready() -> void:
 	var T := Title.open(main); while not T.is_processing(): await get_tree().process_frame
 	T.waits = false; _ok(A.held, "the song plays before the dark is cut")
@@ -21,4 +30,4 @@ func _ready() -> void:
 	await _w(0.14); await _shot("clash"); await _w(0.12); await _shot("clash2"); await _w(0.8); await _shot("after"); _ok(main.ui == null and main.layer.get_child_count() == 0, "the meeting stays on the table"); main.m.queue_free()
 	main.foe = Save.floors()[0]; main._go(); await _w(1.0); await _shot("boss"); while main.ui != null: await get_tree().process_frame
 	await _w(0.8); main.m.queue_free(); await get_tree().process_frame
-	P.goal = ""; P.landing(1, {}); await _w(0.5); await _shot("lost"); main.foe = "magician"; P.landing(0, {"items": [[A.L("Win", "ชนะ"), 20], [A.L("Errand", "ภารกิจ"), 50]]}); await _w(0.5); await _shot("won"); print("GATE bad ", bad); get_tree().quit()
+	P.goal = ""; P.landing(1, {}); await _w(0.5); await _shot("lost"); main.foe = "magician"; P.landing(0, {"items": [[A.L("Win", "ชนะ"), 20], [A.L("Errand", "ภารกิจ"), 50]]}); await _w(0.5); await _shot("won"); await _new(); print("GATE bad ", bad); get_tree().quit()

@@ -19,11 +19,10 @@ const KW_EN = {
   location: ['Location', 'Use it for free, then it rests 1 turn. Works as often as its Durability. Cannot be attacked.'],
   rush: ['Rush', 'Can attack at once, but only minions.'], lifesteal: ['Lifesteal', 'Its damage also heals your Hero.'],
   weapon: ['Weapon', 'Your Hero attacks with it. Each hit costs 1 Durability.'], discover: ['Find', 'Choose 1 of 3 cards for your hand.'],
-  forge: ['Forge', 'Hold-drag to the Forge on the right to refine (1 Mana).'],
   forgeUp: ['Forge', 'Drag it onto your deck and pay 2 Mana to make it stronger (once).'],
-  memory: ['Memory', 'The Clockwright\'s points (0–5). With at least X, the card is stronger and spends X.'],
+  memory: ['Memory', 'The Clockwright\'s points (0–5): 1 when your minion dies (once a turn). With X of them the card does more and spends X.'],
   predict: ['Predict', 'Look at the top X cards of your deck. Put 1 on top, the rest at the bottom.'],
-  contract: ['Contract', 'A price paid when played, for a stronger effect.']
+  contract: ['Contract', 'You pay this price first. The card is stronger for it.']
 };
 Object.assign(KW_EN, { silence: ['Silence', 'Removes text, buffs and keywords from a minion.'], freeze: ['Freeze', 'The target misses its next attack.'],
   hero: ['Job Card', 'Play it to change your job and get a new Hero Power.'],
@@ -36,18 +35,16 @@ Object.assign(KW_EN, { silence: ['Silence', 'Removes text, buffs and keywords fr
   overload: ['Strain', 'X of your Mana is locked next turn.'],
   outcast: ['Edge', 'Stronger at the left or right end of your hand.'],
   overheal: ['Overheal', 'Happens when healed past full Health.'],
-  lenses: ['Lenses', 'The Glasswright\'s points (0–3). Each of his Spells uses 1 to cost 1 less or to add its bonus.'],
-  domain: ['Spectacle', 'Lasts 2 turns behind a Barrier. Enemy damage to its caster\'s Hero breaks it: the breaker draws a card, the caster loses the next Hero Power. Two Spectacles clash: the higher Barrier stays.'],
-  tempered: ['Tempered Glass', 'Your Hero loses no Health from the next damage.'],
-  souls: ['Echoes', 'The Grave Conductor\'s points (0–10): 1 for each enemy minion that dies.'],
-  finger: ['Spice', 'The Infernal Chef\'s points (0–5). Every 2 add 1 damage to Grand Banquet.'],
+  lenses: ['Lenses', 'The Glasswright\'s points (0–3), mostly from his Hero Power. Each Spell uses 1: it costs 1 less, or does more if the card says so.'],
+  domain: ['Spectacle', 'Lasts 2 turns. Deal that much damage to its Hero to stop it early: you draw a card and he loses his next Hero Power. Of two, the higher number stays.'],
+  tempered: ['Tempered Glass', 'The next hit takes no Health from your Hero.'],
+  souls: ['Echoes', 'The Grave Conductor\'s points (0–10): 1 when an enemy minion dies. Some cards are stronger with them.'],
+  finger: ['Spice', 'The Infernal Chef\'s points (0–5). Only Grand Banquet uses them: 1 more damage for every 2.'],
   pierce: ['Piercing', 'Ignores Armor and Ward.'],
   frostTouch: ['Frost Touch', 'Freezes any minion it damages.'],
-  passive: ['Passive', 'Works by itself while on the board.'],
-  mark: ['Marks', 'Remembered for the rest of the match. Cobalt + Ruby empower White Light Prism; Dice + Slice empower Flambe for Everyone.'] });
+  passive: ['Passive', 'Works by itself while on the board.'] });
 const KW_TH_EXTRA = {
   forgeUp: ['หลอม', 'ลากใบนี้ไปที่เด็คแล้วจ่าย 2 มานา ใบนี้จะแรงขึ้น (ครั้งเดียว)'],
-  forge: ['ตีบวก', 'กดค้างแล้วลากไปที่เตาทางขวา จ่าย 1 มานา'],
   silence: ['ใบ้', 'ลบข้อความ บัฟ และคีย์เวิร์ดของมินเนี่ยน'],
   freeze: ['แช่แข็ง', 'เป้าหมายข้ามการโจมตีครั้งถัดไป'],
   hero: ['การ์ดอาชีพ', 'เล่นเพื่อเปลี่ยนอาชีพ ได้สกิลฮีโร่ใหม่'],
@@ -60,15 +57,14 @@ const KW_TH_EXTRA = {
   overload: ['ล้า', 'เทิร์นหน้ามานาถูกล็อก X'],
   outcast: ['ขอบมือ', 'แรงขึ้นถ้าใบนี้อยู่ซ้ายสุดหรือขวาสุดของมือ'],
   overheal: ['ฮีลเกิน', 'ทำงานเมื่อถูกฮีลเกินเลือดเต็ม'],
-  lenses: ['เลนส์', 'แต้มของ Glasswright (0–3) เวทของอาชีพนี้ใช้ 1 แต้มเพื่อถูกลง 1 หรือได้โบนัสบนการ์ด'],
-  domain: ['มหกรรม', 'อยู่ 2 เทิร์นหลังม่านพลัง ตีฮีโร่ผู้กางจนม่านแตก: ผู้ตีจั่ว 1 ใบ ผู้กางเสียสกิลฮีโร่ครั้งถัดไป ถ้ากางชนกัน ม่านที่สูงกว่าอยู่ต่อ'],
-  tempered: ['กระจกนิรภัย', 'ฮีโร่เราไม่เสียเลือดจากดาเมจครั้งถัดไป'],
-  souls: ['เสียงสะท้อน', 'แต้มของ Grave Conductor (0–10) ได้ 1 เมื่อมินเนี่ยนศัตรูตาย'],
-  finger: ['เครื่องเทศ', 'แต้มของ Infernal Chef (0–5) ทุก 2 แต้ม Grand Banquet แรงขึ้น 1'],
+  lenses: ['เลนส์', 'แต้มของ Glasswright (0–3) ได้จากสกิลฮีโร่เป็นหลัก ร่ายเวทใช้ทีละ 1 แต้ม: ถูกลง 1 หรือได้ผลเพิ่มตามที่การ์ดเขียน'],
+  domain: ['มหกรรม', 'อยู่ 2 เทิร์น ถ้าตีฮีโร่ฝ่ายนั้นรวมครบตามตัวเลข จะจบก่อน คนตีได้จั่ว 1 ใบ คนเปิดอดใช้สกิลฮีโร่ครั้งถัดไป ถ้าเปิดชนกัน เลขสูงกว่าอยู่ต่อ'],
+  tempered: ['กระจกนิรภัย', 'โดนตีครั้งถัดไป ฮีโร่เราไม่เสียเลือด'],
+  souls: ['เสียงสะท้อน', 'แต้มของ Grave Conductor (0–10) ได้ 1 ทุกครั้งที่มินเนี่ยนศัตรูตาย การ์ดบางใบแรงขึ้นเมื่อมีแต้มนี้'],
+  finger: ['เครื่องเทศ', 'แต้มของ Infernal Chef (0–5) ใช้กับ Grand Banquet ใบเดียว ทุก 2 แต้ม ดาเมจ +1'],
   pierce: ['ทะลวง', 'ทะลุเกราะและบาเรีย'],
   frostTouch: ['สัมผัสน้ำแข็ง', 'มินเนี่ยนที่โดนดาเมจจากตัวนี้ ถูกแช่แข็ง'],
   passive: ['ติดตัว', 'ทำงานเองตลอดที่อยู่บนสนาม'],
-  mark: ['บันทึก', 'จำไว้ตลอดแมตช์: Cobalt + Ruby ทำให้ White Light Prism แรงขึ้น, Dice + Slice ทำให้ Flambe for Everyone แรงขึ้น'],
 };
 export const kwOf = (k, th = isTH()) => (th ? KW_TH_EXTRA[k] || TH_KEYWORDS[k] || KW_EN[k] : KW_EN[k]); // [name, definition]
 export const kwTip = (k, struck) => { const p = kwOf(k); return p ? `<div${struck ? ' class="kw-struck"' : ''}>${signImg(k)}<b>${p[0]}</b>: ${p[1]}</div>` : ''; };
@@ -79,7 +75,7 @@ export const TEXT_KW = [['Taunt', 'taunt'], ['Ward', 'shield'], ['Charge', 'char
   ['Colossus', 'titan'], ['Freezes', 'freeze'], ['Crowns', 'crowns'], ['Coins?', 'coins'], ['Immune', 'immune'],
   ['Reborn', 'reborn'], ['Elusive', 'elusive'], ['Strain', 'overload'], ['Edge', 'outcast'], ['Overheal', 'overheal'],
   ['Memory', 'memory'], ['Predict', 'predict'], ['Contract', 'contract'],
-  ['Lens(?:es)?', 'lenses'], ['Tempered Glass', 'tempered'], ['Spectacle', 'domain'], ['Spice', 'finger'], ['Echo(?:es)?', 'souls'], ['Piercing', 'pierce'], ['Marks', 'mark']]; 
+  ['Lens(?:es)?', 'lenses'], ['Tempered Glass', 'tempered'], ['Spectacle', 'domain'], ['Spice', 'finger'], ['Echo(?:es)?', 'souls'], ['Piercing', 'pierce']]; 
 function effectKws(e, out) {
   if (!e || typeof e !== 'object') return;
   if (e.kind === 'silence' || e.silence || e.silenceAll) out.add('silence');

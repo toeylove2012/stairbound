@@ -77,7 +77,7 @@ export function mountTurns(M) {
   }
   function resolveOpenChoices() { let n = 10; while (g.pending && !g.over && n-- > 0) { E.resolvePending(g, E.aiPendingChoice(g)); afterAction(); } }
   function clearTimer() { S.fuse(null); const t = S.$('#timerPill'); if (t) t.innerHTML = ''; }
-  function endPlayerTurn() { st.forge = null; clearTimer(); st.left = TURN_SECONDS; enemyTurn(); }
+  function endPlayerTurn() { clearTimer(); st.left = TURN_SECONDS; enemyTurn(); }
   // the countdown inside an open choice (the top bar is behind it)
   function showTime() {
     const c = S.$('#pendTimer'); if (!c) return; if (!st.timer) { c.textContent = ''; return; }

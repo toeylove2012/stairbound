@@ -66,8 +66,8 @@ test('fuzz: 150 full matches through intents; no view ever names a hidden card',
     assert.ok(isOver(m)); const [a, b] = [viewFor(m, 0).result, viewFor(m, 1).result]; assert.ok((a === 'win' && b === 'loss') || (a === 'loss' && b === 'win') || (a === 'draw' && b === 'draw'));
   }
 });
-test('forge and refine by intent: Mana is needed, and the other player never learns which card it was', () => {
-  const FORGE = Object.keys(CARDS).filter((k) => CARDS[k].forge), SKL = Object.keys(CARDS).filter((k) => CARDS[k].weaponLv && !CARDS[k].token); assert.ok(FORGE.length && SKL.length);
+test('forge by intent: Mana is needed, and the other player never learns which card it was', () => {
+  const FORGE = Object.keys(CARDS).filter((k) => CARDS[k].forge); assert.ok(FORGE.length >= 14);
   for (const side of [0, 1]) {
     const turn = () => { const m = match(); if (m.g.active !== side) { submit(m, m.g.active, { type: 'endTurn' }); flush(m); } return m; };
     // nothing in the other view may name the card; its uid counts too, uids follow the deck list
@@ -78,12 +78,6 @@ test('forge and refine by intent: Mana is needed, and the other player never lea
       assert.equal(submit(m, side, { type: 'endTurn' }), ''); const views = flush(m); // both turns in one flush: the line still knows whose it was
       assert.ok(JSON.stringify(views[side].log).includes(CARDS[id].name)); assert.equal(views[side].events.find((e) => e.type === 'forged').id, CARDS[id].forge); hidden(views[1 - side], uid, [id, CARDS[id].forge]); assert.deepEqual(views[1 - side].events.find((e) => e.type === 'forged'), { type: 'forged', side: 1 });
     }
-    for (const [id, roll, done] of [[SKL[0], 0, true], [SKL[0], 0.9999, false]]) {
-      const m = turn(), uid = hand(m, side, id), p = m.g.players[side]; p.hand[0].refine = done ? 0 : 9; m.g.rng = () => roll; assert.equal(submit(m, side, { type: 'refine', uid }), ''); assert.equal(p.hand.length, done ? 1 : 0);
-      const views = flush(m); assert.ok(JSON.stringify(views[side].log).includes(CARDS[id].name)); assert.ok(!JSON.stringify(views[side].log).includes('\\u0001')); hidden(views[1 - side], uid, [id]); p.hand = []; assert.notEqual(submit(m, side, { type: 'refine', uid }), '');
-    }
-    // the bot's own refine event, should it ever play a seat on the server
-    const m = turn(); assert.deepEqual(viewFor(m, 1 - side, [{ type: 'refine', side, lv: 3, id: SKL[0], uid: 7 }]).events, [{ type: 'refine', side: 1, lv: 3 }]);
   }
 });
 test('a job change names both jobs in either view', () => {

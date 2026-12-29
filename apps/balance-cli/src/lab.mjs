@@ -12,7 +12,7 @@ import { clockCandidates, clockApply, clockEval, forgeIndex, titanStep, CLOCK_W 
 import { aiPendingChoice } from '../../../packages/game-engine/src/clockwright.js';
 import { resolvePending } from '../../../packages/game-engine/src/engine.js';
 import { previewCopy } from '../../../packages/game-engine/src/preview.js';
-import { canForge, forgeCard, doRefine } from '../../../packages/game-engine/src/forge.js';
+import { forgeCard } from '../../../packages/game-engine/src/forge.js';
 
 export const flat = (r) => Object.entries(r).flatMap(([id, n]) => Array(n).fill(id));
 export const swap = (r, m) => { const o = { ...r }; for (const [id, n] of Object.entries(m || {})) { o[id] = (o[id] || 0) + n; if (o[id] <= 0) delete o[id]; } return o; };
@@ -31,7 +31,7 @@ export function quickTurn(g, side) {
   for (let guard = 60; guard > 0 && !g.over && g.active === side; guard--) {
     if (g.pending && g.pending.side === side) resolvePending(g, aiPendingChoice(g)); if (g.pending) break; if (titanStep(g, side)) continue;
     let best = null, top = clockEval(g, side) + 0.25; for (const a of clockCandidates(g, side)) { const c = previewCopy(g, side, 101); c.ai0 = true; if (!clockApply(c, side, a)) continue; const v = clockEval(c, side) + (a.type === 'play' || a.type === 'power' ? CLOCK_W.tempo : 0); if (v > top) { top = v; best = a; } }
-    const i = forgeIndex(g, side, best); if (i >= 0 ? !(canForge(g, side, i) ? forgeCard(g, side, i) : doRefine(g, side, i, false)) : !best || !clockApply(g, side, best)) break;
+    const i = forgeIndex(g, side, best); if (i >= 0 ? !forgeCard(g, side, i) : !best || !clockApply(g, side, best)) break;
   }
   if (!g.over && g.active === side && !g.pending) E.endTurn(g);
 }

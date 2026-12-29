@@ -105,12 +105,6 @@ export function mountInput(M) {
     if ((el = c('[data-branch]'))) { E.resolvePending(g, +el.dataset.branch); return afterAction(); }
     if ((el = c('[data-pred]'))) { E.resolvePending(g, +el.dataset.pred); return afterAction(); }
     if ((el = c('[data-mull]'))) { if (el.dataset.mull === '') return; const i = +el.dataset.mull; st.mull.marked.has(i) ? st.mull.marked.delete(i) : st.mull.marked.add(i); return render(); }
-    if (c('#rfOreNormal')) { if (st.forge && !st.forge.busy) { st.forge.enriched = false; st.forge.fx = ''; M.forge.renderForge(); } return; }
-    if (c('#rfOreEnriched')) { if (st.forge && !st.forge.busy) { st.forge.enriched = true; st.forge.fx = ''; M.forge.renderForge(); } return; }
-    if (c('#rfForgeBtn')) { M.forge.forgeRefine(); return; }
-    if (c('#rfEquipBtn')) { const f = st.forge; if (f && !f.busy) { const i = g.players[0].hand.indexOf(f.inst); if (i >= 0 && E.canPlay(g, 0, i)) { st.forge = null; E.playCard(g, 0, i, null); return afterAction(); } } return; }
-    if (c('#rfCloseBtn')) return M.forge.closeForge();
-    if (c('#refineModal')) return; // clicks inside the Forge window never fall through to the board
     if ((el = c('[data-titan]'))) { const uid = st.titan, k = +el.dataset.titan, f = E.findMinion(g, uid); if (!f || !E.titanReady(g, f.m, k)) return; st.titan = null; S.setModal(''); E.useTitan(g, 0, uid, k); return afterAction(); }
     if (st.titan) { st.titan = null; return render(); } // a tap anywhere else closes the skill window
     if (c('#mullOk')) { E.mulligan(g, 0, [...st.mull.marked]); st.mull = null; afterAction(); if (g.active === 1) M.turns.goOn(); return; } // the enemy won the toss: its turn starts now
@@ -187,7 +181,7 @@ export function mountInput(M) {
   }
   const clearAim = () => { S.castAimEnd(); aimKey = ''; hintMode = null; S.arrow.set(null); S.lethal([]); S.elemBadges([]); S.elemHints([]); S.hpPreview([]); };
 
-  // drag a hand card: onto the board = play, onto a target = cast (arrow), onto the Forge = refine
+  // drag a hand card: onto the board = play, onto a target = cast (arrow), onto the own deck = forge
   S.root.addEventListener('pointerdown', (ev) => {
     let cardEl = ev.target.closest('#hand .card[data-hand]') || (ev.target.id === 'hand' && !S.handOpen() && S.$('#hand .card[data-hand]')); if (!cardEl || ev.button > 0 || other(ev)) return; // the whole docked fan is one big button, gaps included
     // Touch (or the phone layout) is a strict classic-mobile state machine — taps never play a card:
@@ -207,15 +201,14 @@ export function mountInput(M) {
     if (!canAct && !peekMode) return;
     held = ev.pointerId;
     let peeking = false; const holdT = peekMode ? setTimeout(() => { peeking = S.peekAt(x0, y0) || peeking; }, 200) : 0;
-    // Forge (Hold-Drag only). A weapon of the old trades below +10 is dropped on #forgeDropZone and opens the refine window (1 Mana a step);
-    // a card of another world is dropped on your own deck and is forged at once (2 Mana)
-    let inst, canForge, smash, tgts;
-    const take = () => { inst = g.players[0].hand[idx]; smash = !!inst && E.canForge(g, 0, idx); canForge = smash || (!!inst && E.canRefine(g, 0, idx));
+    // Forge (Hold-Drag only): the card is dropped on your own deck and is forged at once (2 Mana)
+    let inst, canForge, tgts;
+    const take = () => { inst = g.players[0].hand[idx]; canForge = !!inst && E.canForge(g, 0, idx);
       const spec = E.canPlay(g, 0, idx) ? E.needsTarget(g, 0, idx) : null; tgts = spec ? E.validTargets(g, 0, spec, isSpell(g, idx)) : []; };
     take();
-    const zone = () => S.$(smash ? '#deckForge' : '#forgeDropZone'), deckAt = () => { const r = S.$('#deck-0').getBoundingClientRect(), a = stageXY(r.left, r.top), b = stageXY(r.right, r.bottom); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, w: b.x - a.x, h: b.y - a.y }; };
+    const zone = () => S.$('#deckForge'), deckAt = () => { const r = S.$('#deck-0').getBoundingClientRect(), a = stageXY(r.left, r.top), b = stageXY(r.right, r.bottom); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, w: b.x - a.x, h: b.y - a.y }; };
     let fdz = null, deck = null;
-    const inForge = (p) => (smash ? Math.abs(p.x - deck.x) < deck.w / 2 + 70 && Math.abs(p.y - deck.y) < deck.h / 2 + 46 : p.x >= 1272 && p.x <= 1498 && p.y >= 488 && p.y <= 672); // #forgeDropZone box (1292,506 192x148) + margin
+    const inForge = (p) => Math.abs(p.x - deck.x) < deck.w / 2 + 70 && Math.abs(p.y - deck.y) < deck.h / 2 + 46;
     const forgeOff = () => { if (fdz) fdz.classList.remove('on', 'hot'); };
     const move = (e) => {
       if (e.pointerId !== ev.pointerId) return;
@@ -230,8 +223,7 @@ export function mountInput(M) {
       if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 10) return;
       if (!st.mode && aiming) { aiming = false; if (ghost) ghost.style.visibility = 'visible'; } // right-click cancelled the aim
       if (!moved) { moved = true; cancel(); S.setHandOpen(false); SFX.pick(); ghost = cardEl.cloneNode(true); ghost.id = 'dragGhost'; ghost.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:400;transition:none;opacity:.95;filter:drop-shadow(0 12px 18px #000c)'; S.$('#dragLayer').appendChild(ghost); cardEl.style.opacity = '.25'; S.$('#board-0').classList.add('dropzone');
-        fdz = zone(); if (smash) { deck = deckAt(); Object.assign(fdz.style, { left: deck.x + 'px', top: deck.y + 'px' }); fdz.style.setProperty('--w', Math.min(92, (1600 - deck.x) / 1.28) + 'px'); /* on a wide screen the deck stands close to the edge */ S.$('#dfTitle').innerHTML = L('Forge<br>2 Mana', 'หลอม<br>2 มานา'); fdz.classList.remove('hot'); fdz.classList.add('on'); }
-        else if (canForge && fdz) { S.$('#fdzTitle').textContent = L('FORGE', 'เตาตีบวก'); S.$('#fdzSub').textContent = L('Drop to Refine (1 Mana)', 'วางที่นี่เพื่อตีบวก (1 มานา)'); fdz.classList.remove('hot'); fdz.classList.add('on'); }
+        fdz = zone(); if (canForge) { deck = deckAt(); Object.assign(fdz.style, { left: deck.x + 'px', top: deck.y + 'px' }); fdz.style.setProperty('--w', Math.min(92, (1600 - deck.x) / 1.28) + 'px'); /* on a wide screen the deck stands close to the edge */ S.$('#dfTitle').innerHTML = L('Forge<br>2 Mana', 'หลอม<br>2 มานา'); fdz.classList.remove('hot'); fdz.classList.add('on'); }
       }
       const p = stageXY(e.clientX, e.clientY);
       // targeted card dragged above the hand: switch the ghost for the aiming arrow (classic style)
@@ -261,7 +253,7 @@ export function mountInput(M) {
       if (e.type === 'pointercancel') return render();
       if (peekMode && e.clientY - y0 > -PICKUP) return render(); // let go back down by the hand: cancelled
       const p = stageXY(e.clientX, e.clientY);
-      if (canForge && inForge(p)) { cancel(); if (smash) { E.forgeCard(g, 0, g.players[0].hand.indexOf(inst)); M.afterAction(); return; } M.forge.openForge(inst); return; } // the hammer, or the Forge window
+      if (canForge && inForge(p)) { cancel(); E.forgeCard(g, 0, g.players[0].hand.indexOf(inst)); M.afterAction(); return; }
       if (p.y > PLAY_Y) return render();
       S.dropAt = { x: p.x, y: p.y, t: performance.now() };
       const under = refUnder(e.clientX, e.clientY);
@@ -274,7 +266,7 @@ export function mountInput(M) {
   // hold-drag from Hero Power, an attacking minion or your armed hero; release on a target = act, elsewhere = cancel.
   // Plain clicks keep the click-then-pick-a-target flow (handled by the click listener).
   S.root.addEventListener('pointerdown', (ev) => {
-    if (ev.button > 0 || other(ev) || locked() || st.forge) return;
+    if (ev.button > 0 || other(ev) || locked()) return;
     const pEl = ev.target.closest('#power-0'), mEl = !pEl && ev.target.closest('#board-0 .minion:not(.is-location)'), hEl = !pEl && !mEl && ev.target.closest('#hero-0, #weapon-0');
     let kind = null, from = null, srcEl = null;
     if (pEl && E.powerUsable(g, 0)) { kind = 'power'; srcEl = pEl; }

@@ -65,7 +65,7 @@ async function mullReady(page) { await page.waitForSelector('#mullOk', { timeout
 async function uxChecks(page, vp) {
   if (!(await page.evaluate(() => !!(window.__T && window.__T.afterAction && !window.__T.g.over)))) return;
   const errBefore = failures.length;
-  const mk = (side, id) => `(() => { const T = window.__T, g = T.g, d = g.cards['${id}']; const m = { uid: g.uid++, id: '${id}', side: ${side}, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, taunt: !!d.taunt, shield: false, charge: false, rush: !!d.rush, lifesteal: false, cleave: false, thorns: 0, poison: false, stealth: false, windfury: false, spellDmg: 0, spellGrow: false, frozen: false, silenced: false, dr: d.deathrattle || null, sick: false, attacks: 1, refine: 0, durability: 0, cooldown: 0 }; g.players[${side}].board.push(m); return m.uid; })()`;
+  const mk = (side, id) => `(() => { const T = window.__T, g = T.g, d = g.cards['${id}']; const m = { uid: g.uid++, id: '${id}', side: ${side}, name: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, taunt: !!d.taunt, shield: false, charge: false, rush: !!d.rush, lifesteal: false, cleave: false, thorns: 0, poison: false, stealth: false, windfury: false, spellDmg: 0, spellGrow: false, frozen: false, silenced: false, dr: d.deathrattle || null, sick: false, attacks: 1, durability: 0, cooldown: 0 }; g.players[${side}].board.push(m); return m.uid; })()`;
   await page.evaluate(() => { const T = window.__T; for (const p of T.g.players) p.board.length = 0; T.g.players[0].secrets.length = 0; T.render(); });
   const a = await page.evaluate(mk(0, 'clk_pocketwatch_thief')), v = await page.evaluate(mk(1, 'tok_candle_wisp')), w = await page.evaluate(mk(1, 'tok_candle_wisp'));
   await page.evaluate(() => window.__T.render()); await page.waitForTimeout(900);
@@ -186,11 +186,10 @@ async function uxChecks(page, vp) {
   const cover = await page.evaluate(async () => {
     const full = (el) => { if (!el) return 'missing'; const r = el.getBoundingClientRect(); return Math.abs(r.left) < 1 && Math.abs(r.top) < 1 && Math.abs(r.width - innerWidth) < 1.5 && Math.abs(r.height - innerHeight) < 1.5 ? 'ok' : `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} vs ${innerWidth}x${innerHeight}`; };
     const out = { trap: full(document.getElementById('trapReveal')), loc: full(document.getElementById('locCutscene')) };
-    const rf = document.getElementById('refineModal'); rf.classList.remove('hidden'); out.refine = full(rf); rf.classList.add('hidden');
     const m = document.getElementById('clsModal'), keep = m.innerHTML; m.innerHTML = '<div class="overlay"><div class="modal-box" style="width:600px;height:300px"></div></div>';
     const ov = m.querySelector('.overlay'); out.result = full(ov); const box = ov.firstChild.getBoundingClientRect(); out.boxIn = box.left >= 0 && box.right <= innerWidth + 1 && box.top >= 0 && box.bottom <= innerHeight + 1; m.innerHTML = keep;
     out.outside = !document.querySelector('#stage #trapReveal, #stage #locCutscene, #stage .overlay'); return out; });
-  for (const k of ['trap', 'loc', 'refine', 'result']) if (cover[k] !== 'ok') fail(vp, 'overlay', `${k} does not fill the viewport: ${cover[k]}`);
+  for (const k of ['trap', 'loc', 'result']) if (cover[k] !== 'ok') fail(vp, 'overlay', `${k} does not fill the viewport: ${cover[k]}`);
   if (!cover.boxIn) fail(vp, 'overlay', 'overlay content is not inside the viewport');
   if (!cover.outside) fail(vp, 'overlay', 'a full-screen layer is still inside the scaled #stage');
   if (!/cls-/.test(trapCls || '')) fail(vp, 'feel', `trap reveal card has no class colour (${trapCls})`);
@@ -562,7 +561,6 @@ for (const vp of VIEWPORTS) {
   await uxChecks(page, vp);
   // windows over the board are laid out for the phone, not shrunk with the board: letters >= 12 px, things to press >= 44 px, all of it on screen
   for (const [name, sel, open, close] of [
-    ['Weapon Forge', '#rfBox', () => { const T = window.__T, g = T.g; const id = Object.keys(g.cards).find((i) => g.cards[i].weaponLv), inst = { uid: g.uid++, id, refine: 6, bonusAtk: 6, bonusDur: 0 }; g.players[0].hand.push(inst); T.st.forge = { inst, enriched: false, busy: false, fx: '' }; T.render(); }, () => { const T = window.__T; T.g.players[0].hand.pop(); T.st.forge = null; T.render(); }],
     ['job choice', '.branch-panel', () => { const T = window.__T, g = T.g, q = Object.values(g.quests).find((x) => (x.branches || []).length > 1); g.pending = { type: 'branch', side: 0, quest: q.id, choices: q.branches }; T.render(); }, () => { const T = window.__T; T.g.pending = null; T.render(); }],
     ['graveyard', '.grave-panel', () => { const T = window.__T; window.__gy = T.g.players[0].graveyard; T.g.players[0].graveyard = ['neu_medusa', 'neu_hornet', 'neu_chimera', 'neu_ghoul', 'neu_porcelain_violinist']; T.st.grave = 'you'; T.render(); }, () => { const T = window.__T; T.g.players[0].graveyard = window.__gy; T.st.grave = null; T.render(); }]
   ]) {

@@ -75,7 +75,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   const V = {}; // view state shared by every part: SCALE / LEFT / TOP, COMPACT_ON, SPEED, the last rendered game...
   // full-screen layers live OUTSIDE the scaled 1600x900 #stage, as viewport-level siblings: on 21:9 phones the stage
   // is letterboxed by its transform, and anything inside it stopped at the 16:9 box. Their content is zoomed by --sc.
-  for (const sel of ['#trapReveal', '#locCutscene', '#refineModal', '#clsModal']) { const el = rootEl.querySelector('#stage ' + sel); if (el) rootEl.appendChild(el); }
+  for (const sel of ['#trapReveal', '#locCutscene', '#clsModal']) { const el = rootEl.querySelector('#stage ' + sel); if (el) rootEl.appendChild(el); }
   const stage = $('#stage');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   V.SCALE = 1; V.LEFT = 0; V.TOP = 0;
@@ -191,9 +191,8 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
       return tag + `<div class="m-body"><img src="${cardArtImg(d)}" alt="" decoding="sync"></div>` + H.elemPipHTML(E.elementOf(d)) + H.badge('dur', Math.max(0, m.durability), m.durability < (d.durability || 3) ? 'damaged' : '');
     }
     const { show, more } = charmRow(m, d), main = mainAura(m), calm = (k) => (k === main ? '' : ' calm'); // the tokens on its lower edge; what it IS changes the whole frame (symbols.js)
-    const refBadge = m.refine > 0 ? `<div class="refine-badge${m.refine >= 7 ? ' high' : ''}">+${m.refine}</div>` : '';
     const pips = m.titan ? `<div class="titan-pips">${d.titan.map((s, k) => `<i class="${m.titanUsed & (1 << k) ? 'used' : ''}${s.last ? ' last' : ''}"></i>`).join('')}</div>` : '';
-    return (m.taunt ? '<div class="taunt-plate"></div>' : '') + refBadge + pips +
+    return (m.taunt ? '<div class="taunt-plate"></div>' : '') + pips +
       `<div class="m-body"><img src="${cardArtImg(d)}" alt="" decoding="sync"></div>` + H.elemPipHTML(E.elementOf(d)) +
       (m.elusive && !m.silenced ? `<div class="m-elusive${calm('elusive')}"></div>` : '') + (m.reborn && !m.silenced ? `<div class="m-reborn${calm('reborn')}"></div>` : '') + (m.shield ? '<div class="m-shield"></div>' : '') + (m.judged ? '<div class="m-judged" aria-hidden="true"></div>' : '') + (m.windfury && !m.silenced ? WIND((m.shield ? ' over-shield' : '') + calm('windfury')) : '') + (m.frozen && !pendingFreeze.has(m.uid) ? `<div class="m-frozen"></div>` : '') + (m.stealth ? `<div class="m-stealth${calm('stealth')}"></div>` : '') +
       (m.silenced ? '<div class="m-silence"></div>' : '') +
@@ -261,7 +260,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     if (g.active !== o) cls.push('sheathed'); // whether it can strike is shown on the Hero (weapon-ready), not here
     setClass(el, cls.join(' '));
     const d = cards[w.id] || { artKey: 'knight', name: w.name };
-    setHTML(el, `${w.refine > 0 ? `<div class="refine-badge${w.refine >= 7 ? ' high' : ''}">+${w.refine}</div>` : ''}<div class="weapon-art"><img src="${cardArtImg(d)}" alt=""></div><div class="wpn-atk">${w.atk}</div><div class="wpn-dur">${w.durability}</div>`);
+    setHTML(el, `<div class="weapon-art"><img src="${cardArtImg(d)}" alt=""></div><div class="wpn-atk">${w.atk}</div><div class="wpn-dur">${w.durability}</div>`);
   }
   function renderRes(g, o) {
     const P = g.players[o], el = $('#res-' + o);
@@ -388,8 +387,8 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     if (!v) peekOff();
     if (V.COMPACT_ON) { layoutCompactHand(); if (V.lastG) renderHand(V.lastG, V.lastSt || {}, V.lastActive); }
   }
-  // what a hand card shows right now: cost, hand buffs, refine, and the spell numbers with Spell Damage in them
-  const handFace = (g, c, d, cost) => (d.type === 'weapon' ? { cost, refine: c.refine || 0, bonusAtk: c.bonusAtk || 0, bonusDur: c.bonusDur || 0 } : d.type === 'minion' ? { cost, bonusAtk: c.atkBuff || 0, bonusHp: c.hpBuff || 0 } : { cost, nums: E.liveNumbers(g, 0, d) });
+  // what a hand card shows right now: cost, hand buffs, and the spell numbers with Spell Damage in them
+  const handFace = (g, c, d, cost) => (d.type === 'weapon' ? { cost, bonusAtk: c.bonusAtk || 0, bonusDur: c.bonusDur || 0 } : d.type === 'minion' ? { cost, bonusAtk: c.atkBuff || 0, bonusHp: c.hpBuff || 0 } : { cost, nums: E.liveNumbers(g, 0, d) });
   function renderHand(g, st, active) {
     const P = g.players[0], L = handLayout(P.hand.length);
     if (!P.hand.length && V.handOpen) setHandOpen(false);
@@ -493,7 +492,7 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
   const { setLogToggleLabel, renderLog } = combatLogPart;
   function playerHasMoves(g) {
     const P = g.players[0];
-    return P.hand.some((c, i) => E.canPlay(g, 0, i) || E.canRefine(g, 0, i) || E.canForge(g, 0, i)) || P.board.some((m) => (m.isLocation ? m.durability > 0 && m.cooldown === 0 : E.minionCanAttack(g, m) || E.titanReady(g, m))) || E.canHeroAttack(g, 0) || E.powerUsable(g, 0);
+    return P.hand.some((c, i) => E.canPlay(g, 0, i) || E.canForge(g, 0, i)) || P.board.some((m) => (m.isLocation ? m.durability > 0 && m.cooldown === 0 : E.minionCanAttack(g, m) || E.titanReady(g, m))) || E.canHeroAttack(g, 0) || E.powerUsable(g, 0);
   }
   let queuedSel = ''; // who has been told to act next, while the last action still plays (match/input.js)
   function markQueued(sel) { if (queuedSel) stage.querySelectorAll('.queued').forEach((e) => e.classList.remove('queued')); queuedSel = sel || ''; const e = queuedSel && $(queuedSel); if (e) e.classList.add('queued'); }

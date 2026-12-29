@@ -122,8 +122,10 @@ func _hero(s: int) -> void:
 	var q: Array = SLOTS[board][1 - s]; var b := Rect2(q[0], q[2], q[1] - q[0], q[3] - q[2]); var n := Node2D.new(); n.position = b.get_center(); low.add_child(n); var h: Dictionary = hero[s]; h["node"] = n; h["home"] = n.position; h["box"] = b
 	var p := Polygon2D.new(); var pts := shape(b.size.x, b.size.y); var uv := PackedVector2Array(); h["poly"] = p
 	for v in pts: uv.append(Vector2(0.5, 0.45) + (v - b.size * 0.5) / b.size.x * 0.84)
-	h["uv"] = uv; p.polygon = pts; p.position = -b.size * 0.5; p.color = Color.WHITE; n.add_child(p); _face(s, g.players[s].heroId)
+	h["uv"] = uv; p.polygon = pts; p.position = -b.size * 0.5; p.color = Color.WHITE; n.add_child(p); _face(s, g.players[s].heroId); var gold: bool = SB.T(g.players[s].get("goldenHero"))
+	if gold: p.material = Road.shine()
 	A.sprite(A.pic("ui/board/hero_%s_%s" % [kin(board), "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n).modulate = STONE.get(board, Color.WHITE)
+	if gold: var fr: Sprite2D = n.get_child(-1); fr.modulate = Color(1.0, 0.86, 0.50); fr.material = Road.shine()
 	var c := b.size * 0.5; h["hp_s"] = A.sprite(load("res://art/mf_hp.webp"), c + Vector2(-10, -26), Vector2(66, 74), n); h["hp"] = A.label(n, c + Vector2(-10, -27), 34, "30", Color.WHITE, 90)
 	h["elem"] = _layer(n); h.elem.position = Vector2(-c.x + 9, -c.y + 9); _sign(s)
 	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-10, -97), Vector2(56, 61), n); h["armor"] = A.label(n, c + Vector2(-10, -98), 28, "0", Color.WHITE, 90)
@@ -272,13 +274,13 @@ func _sync_hand() -> void:
 	var l: Array = g.players[0].hand; var here := {}
 	for c in l:
 		here[c.uid] = true
-		if hand.has(c.uid) and (hand[c.uid].id != c.id or hand[c.uid].get_meta("r", 0) != c.get("refine", 0)): hand[c.uid].queue_free(); hand.erase(c.uid)
+		if hand.has(c.uid) and hand[c.uid].id != c.id: hand[c.uid].queue_free(); hand.erase(c.uid)
 		if not hand.has(c.uid): _add_card(c)
 	for u in hand.keys():
 		if not here.has(u): hand[u].queue_free(); hand.erase(u)
 	_fan(); _foe_fan(g.players[1].hand.size())
 func _add_card(c: Dictionary) -> void:
-	var f := CardFace.make(c.id, g.cards, c); f.set_meta("r", c.get("refine", 0)); hand_l.add_child(f); hand[c.uid] = f; f.scale = Vector2.ONE * 0.16; _place(f, DECK[0])
+	var f := CardFace.make(c.id, g.cards, c); hand_l.add_child(f); hand[c.uid] = f; f.scale = Vector2.ONE * 0.16; _place(f, DECK[0])
 	if CardFace.pics(f.d, f.gold).any(func(k): return not A._pics.has(k)): _late(c) # its frame can be missing too
 func _soar(f: CardFace) -> void: # out of the well, up in an arc, turned over on the way, down into the hand
 	f.set_meta("fly", [DECK[0], 0.0, 0.36]); f.z_index = 25; var b := A.sprite(load(back(0)), CardFace.SIZE * 0.5, Vector2(CardFace.SIZE.x, CardFace.SIZE.x * 1.36), f); var w := f.create_tween()

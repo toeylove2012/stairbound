@@ -33,7 +33,7 @@ func _build(inst: Dictionary) -> void:
 	elif d.type in ["weapon", "location"]: _tex(load("res://art/badge_dur.webp"), Rect2(362, 590, 124, 132)); A.label(self, Vector2(424, 658), 58, str(h), Color.WHITE, 130)
 	var e = sign_of(d)
 	if A.ELEM.has(e): _tex(load("res://art/mf_el_%s.webp" % e), Rect2(376, 6, 92, 92))
-	_name = str(d.name).replace("&amp;", "&") if int(inst.get("refine", 0)) == 0 else "+%d %s" % [inst.refine, d.name]
+	_name = str(d.name).replace("&amp;", "&")
 	var over := Control.new(); over.size = SIZE; over.mouse_filter = MOUSE_FILTER_IGNORE; over.draw.connect(_draw_name.bind(over)); add_child(over)
 func _gild(pc: TextureRect, fr: TextureRect) -> void: # at once when its map is here, else as soon as it has come
 	var a := A.art_of(d); var need := pics(d, true)

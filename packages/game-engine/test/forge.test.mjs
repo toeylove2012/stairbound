@@ -1,9 +1,9 @@
-// Two forges: weapons of the old trades are refined (+1 ... +10), cards of other worlds are forged once by dragging them onto the deck
+// The forge: a card is dragged onto the deck, once, for 2 Mana. All weapons work the same way; nothing is refined and nothing breaks (the owner, 29 Dec 2026)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as E from '../src/index.js';
-import { canForge, canRefine, forgeCard, FORGE_COST, doRefine } from '../src/forge.js';
+import { canForge, forgeCard, FORGE_COST } from '../src/forge.js';
 import { CARDS, HEROES, QUESTS, LODESTAR_POOLS } from '../../shared-data/src/index.js';
 
 const FILL = Array(30).fill('neu_dune_gulper'), H = (side) => ({ side, kind: 'hero' }), FORGE = Object.values(CARDS).filter((c) => c.forge);
@@ -15,8 +15,8 @@ const hold = (g, side, id) => g.players[side].hand.push({ uid: g.uid++, id }) - 
 const foe = (g, side = 1) => { E.summonN(g, side, 'gls_master_of_measures', 1); return Object.assign(g.players[side].board.at(-1), { atk: 3, hp: 20, maxHp: 20 }); };
 
 test('every card with a Forge has a stronger self: a token with the same name, cost and picture, and no Forge of its own', () => {
-  assert.ok(FORGE.length >= 4);
-  for (const c of FORGE) { const f = CARDS[c.forge]; assert.ok(f, c.id); assert.ok(f.token && !f.forge && !c.weaponLv, c.id); for (const k of ['name', 'nameTH', 'cost', 'artKey', 'type', 'cardClass', 'rarity']) assert.equal(f[k], c[k], `${c.id} ${k}`); assert.notEqual(f.text, c.text); assert.match(c.text, /<b>Forge:<\/b>/); assert.match(c.textTH, /<b>หลอม:<\/b>/); }
+  assert.ok(FORGE.length >= 14);
+  for (const c of FORGE) { const f = CARDS[c.forge]; assert.ok(f, c.id); assert.ok(f.token && !f.forge, c.id); for (const k of ['name', 'nameTH', 'cost', 'artKey', 'type', 'cardClass', 'rarity']) assert.equal(f[k], c[k], `${c.id} ${k}`); assert.notEqual(f.text, c.text); assert.match(c.text, /<b>Forge:<\/b>/); assert.match(c.textTH, /<b>หลอม:<\/b>/); }
   assert.ok(existsSync(new URL('../../../apps/web-client/public/assets/ui/forge_hammer.webp', import.meta.url)));
 });
 test('forging: 2 Mana, once, the card stays in its place; never on the enemy turn, never without Mana', () => {
@@ -27,8 +27,10 @@ test('forging: 2 Mana, once, the card stays in its place; never on the enemy tur
     assert.equal(forgeCard(g, 0, i), false, 'only once'); assert.equal(p.mana, 8); assert.deepEqual(g.events.filter((e) => e.t === 'forged' || e.type === 'forged').length, 1);
   }
 });
-test('only weapons of the old trades are refined', () => {
-  for (const c of Object.values(CARDS).filter((c) => c.type === 'weapon')) { const g = game(), i = hold(g, 0, c.id); assert.equal(canRefine(g, 0, i), !!c.weaponLv, c.id); const r = doRefine(g, 0, i, false); assert.equal(!!r, !!c.weaponLv, c.id); if (r) assert.equal(g.players[0].hand[i].refine, 1); else assert.equal(g.players[0].mana, 10); }
+test('every weapon a player can put into a deck has a Forge; no trace of +1 ... +10 is left', () => {
+  for (const c of Object.values(CARDS)) { assert.ok(!('weaponLv' in c) && !('refine' in c), c.id); if (c.type === 'weapon' && !c.token) assert.ok(c.forge, c.id); }
+  for (const c of FORGE.filter((c) => c.id.startsWith('wpn_'))) { const f = CARDS[c.forge]; assert.equal(f.atk, c.atk + 2, c.id); for (const k of ['durability', 'elem', 'onEquip', 'comboAtk', 'lifesteal']) assert.deepEqual(f[k], c[k], `${c.id} ${k}`); }
+  const g = game('swordsman'), i = hold(g, 0, 'wpn_claymore'); forgeCard(g, 0, i); g.players[0].mana = 10; assert.ok(E.playCard(g, 0, i, null)); assert.deepEqual([g.players[0].weapon.atk, g.players[0].weapon.durability, g.players[0].weapon.name, g.players[0].armor], [5, 2, 'Claymore', 2]);
 });
 test('the forged effects are the ones on the card', () => {
   const hit = (id, hero, target) => { const g = game(hero), a = foe(g), b = foe(g), i = hold(g, 0, id); if (id === 'cnd_twin_drumsticks') a.taunt = true; forgeCard(g, 0, i); g.players[0].mana = 10; assert.ok(E.playCard(g, 0, i, null)); assert.ok(E.attack(g, 0, H(0), target === 'hero' ? H(1) : { side: 1, kind: 'minion', uid: a.uid })); return { g, a, b }; };

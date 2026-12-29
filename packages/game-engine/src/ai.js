@@ -7,7 +7,7 @@ import { effectiveCost, targetSpec, validTargets, attackTargets, canPlay, needsT
 import { isClockwright, memoryActive, aiPendingChoice } from './clockwright.js';
 import { MAX_BOARD, pick, foe, R, MR, sameRef, heroPower, findMinion, emit } from './state.js';
 import { endTurn } from './turns.js';
-import { FORGE_COST, canForge, canRefine, doRefine, forgeCard, refineProfile } from './forge.js';
+import { FORGE_COST, canForge, forgeCard } from './forge.js';
 
 // ---------- AI (scoring ported from the classic) ----------
 const blockOf = (g, m) => (m.block > 0 && m.blockTurn !== g.turn ? m.block : 0); // Block that still stands this turn
@@ -298,11 +298,11 @@ function decide(g, side) {
   let act; try { act = finishMove(g, side) || classicChoose(g, side); if (act && isBlow(act)) act = lookaheadChoose(g, side, isBlow); } catch { return () => autoStep(g, side); }
   return moveFor(g, side, act);
 }
-function moveFor(g, side, act) { const i = forgeIndex(g, side, act); return i >= 0 ? () => forge(g, side, i) : act ? () => doAiAction(g, side, act) : null; }
-// ---------- the forges, as a careful player uses them ----------
-// Refining only when it cannot fail, forging whenever it can be paid. Before a weapon is put on, with Mana that nothing else in the hand can use; and with
+function moveFor(g, side, act) { const i = forgeIndex(g, side, act); return i >= 0 ? () => forgeCard(g, side, i) : act ? () => doAiAction(g, side, act) : null; }
+// ---------- the forge, as a careful player uses it ----------
+// Before a weapon is put on, with Mana that nothing else in the hand can use; and with
 // what is left when there is nothing more to do. Returns the place in the hand of the card to work on, or -1
-const worked = (g, side, i) => { const c = g.players[side].hand[i]; return canForge(g, side, i) ? FORGE_COST : canRefine(g, side, i) && !refineProfile(g, side, c, false).isRisky ? 1 : 0; };
+const worked = (g, side, i) => canForge(g, side, i) ? FORGE_COST : 0;
 export function forgeIndex(g, side, act) {
   const p = g.players[side]; if (p.mana < 1 || g.pending) return -1;
   if (act) {
@@ -310,10 +310,6 @@ export function forgeIndex(g, side, act) {
     const left = p.mana - effectiveCost(g, side, c); return left >= n && !p.hand.some((o, j) => j !== act.i && effectiveCost(g, side, o) <= left && canPlay(g, side, j)) ? act.i : -1;
   }
   const uses = (c) => (canForge(g, side, p.hand.indexOf(c)) ? 9 : 0) + (g.cards[c.id].durability || 2) + (c.bonusDur || 0); let best = -1; p.hand.forEach((c, i) => { if (worked(g, side, i) && (best < 0 || uses(c) > uses(p.hand[best]))) best = i; }); return best;
-}
-function forge(g, side, i) {
-  if (canForge(g, side, i)) return forgeCard(g, side, i);
-  const c = g.players[side].hand[i], r = doRefine(g, side, i, false); if (!r) return false; emit(g, 'refine', { side, lv: c.refine, ...(side === 1 && !g.human1 ? {} : { id: c.id }) }); return true; // the enemy's hand stays secret
 }
 function doAiAction(g, side, act) {
   if (act.type === 'play') return !!playCard(g, side, act.i, act.target);
@@ -520,7 +516,7 @@ export function smartTurn(g, side) {
     if (g.pending && g.pending.side === side) resolvePending(g, aiPendingChoice(g));
     if (g.pending) break;
     if (titanStep(g, side)) continue;
-    const act = finishMove(g, side) || lookaheadChoose(g, side), i = forgeIndex(g, side, act); if (i >= 0 ? !forge(g, side, i) : !act || !doAiAction(g, side, act)) break;
+    const act = finishMove(g, side) || lookaheadChoose(g, side), i = forgeIndex(g, side, act); if (i >= 0 ? !forgeCard(g, side, i) : !act || !doAiAction(g, side, act)) break;
   }
   if (!g.over && g.active === side && !g.pending) endTurn(g);
 }

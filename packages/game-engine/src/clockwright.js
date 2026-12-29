@@ -180,7 +180,7 @@ const CLOCKWRIGHT_EFFECTS = {
   noon({ g, elem, p }) {
     if (p.totalMemorySpent >= (g.cards.clk_noon_blade_of_day || {}).memorySpentReq) {
       const w = g.cards.clk_noonday_blade;
-      p.weapon = { id: 'clk_noonday_blade', name: w.name, atk: w.atk, durability: w.durability, maxDurability: w.durability, refine: 0, elem: null, lifesteal: false, immuneAttack: true };
+      p.weapon = { id: 'clk_noonday_blade', name: w.name, atk: w.atk, durability: w.durability, maxDurability: w.durability, elem: null, lifesteal: false, immuneAttack: true };
       p.heroAttacks = p.heroAttacked ? 0 : 1;
       note(g, `${p.name} equips ${w.name}!`);
     }

@@ -2,6 +2,16 @@ extends Node
 # -- --economy: the pack rolls of save.gd against those of economy.js (tools/godot-engine/economy.mjs writes /tmp/economy.json), and the save on its own file.
 var main: Node; var bad := 0
 func ok(what: String, yes: bool) -> void: if not yes: bad += 1; print("WRONG: ", what)
+func _road() -> void: # a new player's way: what is shut, what opens it, and that nothing is ever taken away
+	ok("three Heroes", Save.beginner() and Save.classes().filter(func(k): return Save.opened(k)) == ["swordsman", "magician", "archer"]); Save.begin("magician"); ok("his choice", Save.deck().classId == "magician" and Save.playable(Save.deck()))
+	ok("only the balanced deck", Save.reached("magician", "balanced") and not Save.reached("magician", "aggro") and not Save.reached("magician", "build") and not Save.reached("thief", "balanced") and not Save.may_meet("infernal_chef")); var r := Save.reward(false, "thief", true, "magician"); ok("a lost match opens nothing but the first step", r.open.is_empty() and r.tasks.size() == 1 and not Save.opened("thief") and Save.wins("magician") == 0)
+	r = Save.reward(true, "thief", true, "magician"); ok("who is beaten is won", r.open == [["hero", "thief"]] and Save.opened("thief") and Save.s.deckList.any(func(d): return d.classId == "thief" and Save.playable(d))); r = Save.reward(true, "thief", true, "magician"); ok("two wins: the fast deck", r.open == [["aggro", "magician"]] and Save.reached("magician", "aggro") and not Save.reached("thief", "aggro")); var d := Save.new_deck("magician", "aggro"); ok("its cards are there", Save.playable(d)); Save.drop_deck(d.id)
+	for i in 4: r = Save.reward(true, "swordsman", true, "magician")
+	ok("six wins: decks of his own", r.open == [["build", "magician"]] and Save.reached("magician", "control")); for k in ["acolyte", "striker"]: Save.reward(true, k, true, "archer")
+	ok("six Heroes: the four others come", Save.s.road.open.size() == 6 and Save.may_meet("infernal_chef")); ok("a boss for practice counts for nothing", Save.reward(true, Save.floors()[0], true, "archer").open.is_empty() and Save.wins("archer") == 2)
+	Save.s.classWins["magician"] = 24; r = Save.reward(true, "swordsman", true, "magician"); ok("the Golden Hero", r.open == [["golden", "magician"]] and Save.reached("magician", "golden")); var c := Save.code(); Save.open_all(); ok("everything open", not Save.beginner() and Save.reached("ninja", "build") and Save.wins("magician") == 25); Save.take_code(c); ok("the way is in the save", Save.beginner() and Save.s.road.open.size() == 6)
+	Save.open_all(); Save.s.dust = 4000; var id := "sw_orc_warrior"; Save.s.collection[id] = {"normal": 2, "golden": 0}; ok("golden press", Save.gild(id) and Save.s.collection[id] == {"normal": 1, "golden": 1} and Save.s.dust == 4000 - Save.gold_price(id) + int(A.data.econ.dust.disenchant[Save.rarity(id)].normal)); ok("golden twice, then no more", Save.gild(id) and not Save.gild(id) and Save.owned(id) == 2)
+	Save.s = Save.fresh(); Save.s.erase("road"); Save.heal(); ok("a save from before: nothing is shut", not Save.beginner() and Save.classes().all(func(k): return Save.opened(k) and Save.reached(k, "build")))
 func _ready() -> void:
 	var j: Dictionary = SB.ints(JSON.parse_string(FileAccess.get_file_as_string(main.arg.get("file", "/tmp/economy.json")))); var st := {"collection": {}}; var n := 0; var dice: Array = j.dice; var at := [0]
 	for p in j.packs:
@@ -12,7 +22,8 @@ func _ready() -> void:
 	var F := "user://save_test.json"
 	for x in ["", ".prev", ".broken", ".new"]: DirAccess.remove_absolute(F + x)
 	Save.open(F); var s: Dictionary = Save.s
-	ok("a new player", s.gold == 300 and s.packs == 2 and s.deckList.size() == 2 and Save.playable(Save.deck()))
+	ok("a new player", s.gold == 300 and s.packs == 2 and s.deckList.size() == 3 and Save.playable(Save.deck()))
+	_road(); s = Save.s; s.gold = 300; s.packs = 2; s.dust = 0
 	for k in Save.classes():
 		for q in Save.recipes(k):
 			var d := Save.new_deck(k, q); ok("%s %s is playable" % [k, q], Save.playable(d)); Save.drop_deck(d.id)

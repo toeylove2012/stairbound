@@ -16,7 +16,7 @@ static func parse(t: String) -> Dictionary:
 	var j := JSON.new() # not JSON.parse_string: a broken text is an answer here, not an error
 	if j.parse(t) != OK or not j.data is Dictionary or int(j.data.get("schemaVersion", 0)) != 3: return {}
 	return SB.ints(j.data)
-func fresh() -> Dictionary: return {"schemaVersion": 3, "gold": 300, "dust": 0, "packs": 2, "winsTowardBonus": 0, "dailyWinGold": 0, "pityEpic": 0, "pityLeg": 0, "firstLegDone": false, "packsOpened": 0, "collection": {}, "overlordKills": {}, "etCleared": {}, "decks": {}, "stats": {}}
+func fresh() -> Dictionary: return {"schemaVersion": 3, "gold": 300, "dust": 0, "packs": 2, "winsTowardBonus": 0, "dailyWinGold": 0, "pityEpic": 0, "pityLeg": 0, "firstLegDone": false, "packsOpened": 0, "collection": {}, "overlordKills": {}, "etCleared": {}, "decks": {}, "stats": {}, "road": {"open": FIRST.duplicate(), "asked": false, "done": {}}}
 func open(path := FILE) -> void:
 	var t := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""; s = parse(t)
 	if s.is_empty():
@@ -44,9 +44,15 @@ func heal() -> void:
 		s.collection[id] = {"normal": maxi(0, int(e.get("normal", 0))), "golden": maxi(0, int(e.get("golden", 0)))}
 	for id in s.newCards.keys():
 		if not A.data.cards.has(id): s.newCards.erase(id)
-	for id in kept: # every card of the recommended decks belongs to the player
+	if s.has("road"):
+		if not s.road is Dictionary: s.erase("road")
+		else: s["road"] = {"open": classes().filter(func(k): return k in FIRST or (s.road.get("open") is Array and k in s.road.open)), "asked": SB.T(s.road.get("asked")), "done": s.road.get("done") if s.road.get("done") is Dictionary else {}}
+	var mine := given()
+	for id in mine: # every card of the ready-made decks that are open to him belongs to the player
 		var e: Dictionary = s.collection.get(id, {"normal": 0, "golden": 0})
-		if e.normal + e.golden < kept[id]: e.normal = kept[id] - e.golden; s.collection[id] = e
+		if e.normal + e.golden < mine[id]:
+			if e.normal + e.golden == 0 and beginner() and s.road.asked: s.newCards[id] = 1
+			e.normal = mine[id] - e.golden; s.collection[id] = e
 	var l := []
 	for d in s.get("deckList", []) if s.get("deckList") is Array else []:
 		if d is Dictionary and d.get("id") and d.get("cards") is Dictionary and d.get("classId", "") in classes():
@@ -55,7 +61,7 @@ func heal() -> void:
 			l.append(d)
 	s["deckList"] = l
 	if l.is_empty():
-		for k in ["swordsman", "clockwright"]: _starter(k)
+		for k in (FIRST if beginner() else ["swordsman", "clockwright"]): _starter(k)
 	if deck().is_empty(): s["selectedDeckId"] = s.deckList[0].id
 	var run = s.get("etRun")
 	if run and not (run is Dictionary and run.get("classId", "") in classes() and run.get("boss", "") in A.data.bosses): s.erase("etRun")
@@ -87,6 +93,15 @@ func can_grind(id: String) -> bool: return owned(id) > kept.get(id, 0)
 func make(id: String) -> bool:
 	if not can_make(id): return false
 	s.dust -= price(id); add(id); return write()
+# a golden copy: where all copies are owned already a plain one is melted down for it
+func gold_price(id: String) -> int: return E.dust.craft[rarity(id)].golden
+func gilded(id: String) -> int: var e = s.collection.get(id); return int(e.golden) if e else 0
+func can_gild(id: String) -> bool: return not A.data.cards[id].get("overlordDrop") and in_packs(id) and gilded(id) < cap(id) and s.dust >= gold_price(id)
+func gild(id: String) -> bool:
+	if not can_gild(id): return false
+	s.dust -= gold_price(id); var e: Dictionary = s.collection.get(id, {"normal": 0, "golden": 0})
+	if e.normal + e.golden >= cap(id): e.normal -= 1; s.dust += int(E.dust.disenchant[rarity(id)].normal)
+	e.golden += 1; s.collection[id] = e; return write()
 func grind(id: String) -> int:
 	if not can_grind(id): return 0
 	var g := worth(id); var e: Dictionary = s.collection[id]; e["normal" if e.normal > 0 else "golden"] -= 1; s.dust += g
@@ -95,6 +110,46 @@ func grind(id: String) -> int:
 			d.cards[id] = mini(d.cards[id], owned(id))
 			if d.cards[id] < 1: d.cards.erase(id)
 	write(); return g
+
+# ---------- the road of a new player (the owner, 29 Dec 2026) ----------
+# He begins with three easy Heroes and their balanced decks. Who is beaten is won. Wins with a Hero open his fast deck, his slow deck, building decks of one's own, and at 25 the Golden Hero (this one for everybody).
+# A save from before has no "road": everything is open, nothing is ever taken away. `open_all` makes a save like that ("I know card games").
+const FIRST := ["swordsman", "magician", "archer"]; const LATE := ["clockwright", "glasswright", "infernal_chef", "grave_conductor"]; const LATE_AT := 6 # these four have points of their own to learn: they come when six Heroes are won
+const STEPS := {"aggro": 2, "control": 4, "build": 6, "golden": 25}
+const TASKS := [["first", 0, 100], ["words", 1, 0], ["hero", 1, 0], ["aggro", 0, 100], ["floor", 2, 0], ["build", 3, 0]] # what, packs, gold
+func beginner() -> bool: return s.get("road") is Dictionary
+func opened(k: String) -> bool: return not beginner() or k in s.road.open
+func may_meet(k: String) -> bool: return opened(k) or not k in LATE or s.road.open.size() >= LATE_AT
+func wins(k: String) -> int: return int(s.classWins.get(k, 0))
+func reached(k: String, what: String) -> bool: # what: balanced, aggro, control, build, golden
+	if what == "golden": return wins(k) >= STEPS.golden
+	return opened(k) and (not beginner() or wins(k) >= STEPS.get(what, 0))
+func next_step(k: String) -> String: # "" = nothing more
+	for q in (["aggro", "control", "build", "golden"] if beginner() else ["golden"]):
+		if wins(k) < STEPS[q]: return q
+	return ""
+func given() -> Dictionary:
+	if not beginner(): return kept
+	var o := {}
+	for k in s.road.open:
+		for q in recipes(k):
+			if reached(k, q):
+				for id in recipes(k)[q]: o[id] = maxi(o.get(id, 0), int(recipes(k)[q][id]))
+	return o
+func open_all() -> void: s.erase("road"); heal(); write()
+func begin(k: String) -> void: # the first Hero is chosen
+	s.road["asked"] = true
+	for d in s.deckList:
+		if d.classId == k: s["selectedDeckId"] = d.id
+	write()
+func win_hero(k: String) -> void:
+	if opened(k): return
+	s.road.open.append(k); heal()
+	if s.deckList.size() < MAX_DECKS: _starter(k)
+func task(k: String) -> Dictionary: # one of the first steps is done: its reward, once
+	if not beginner() or s.road.done.has(k): return {}
+	var q: Array = TASKS.filter(func(x): return x[0] == k)[0]; s.road.done[k] = 1; s.packs += q[1]; s.gold += q[2]; write(); return {"name": task_name(k), "packs": q[1], "gold": q[2]}
+func task_name(k: String) -> String: return {"first": A.L("Play your first match", "เล่นแมตช์แรก"), "words": A.L("Learn 5 words in the training hall", "เรียน 5 คำในห้องฝึก"), "hero": A.L("Win a new Hero", "ปลดล็อคฮีโร่ตัวใหม่"), "aggro": A.L("Open a fast deck", "เปิดเด็คบุกเร็ว"), "floor": A.L("Beat a boss of the Long Stair", "ชนะบอสบันได 1 ตัว"), "build": A.L("Open deck building", "เปิดการจัดเด็คเอง")}[k]
 
 # ---------- card backs: earned on the way up, only for the eye ----------
 const BACKS := ["stair", "lantern", "rose", "ember", "frost", "clock", "summit"]
@@ -177,10 +232,18 @@ func fill(d: Dictionary) -> void: # the rest from the class's own starter list, 
 
 # ---------- after a match, and the Long Stair ----------
 const MARKS := [25, 50, 75, 100, 101]
-func reward(won: bool, foe: String, drill := false) -> Dictionary: # drill: a boss fought for practice
-	var r := {"gold": 0, "items": [], "card": ""}; var boss: bool = foe in A.data.bosses
-	if not won: return r
-	heal(); s.stats["wins"] = int(s.stats.get("wins", 0)) + 1
+func reward(won: bool, foe: String, drill := false, me := "") -> Dictionary: # drill: a boss fought for practice; me: with which Hero. open: what this match has opened [[what, Hero]]
+	var r := {"gold": 0, "items": [], "card": "", "open": [], "tasks": []}; var boss: bool = foe in A.data.bosses; r.tasks.append(task("first"))
+	if not won: r.tasks = r.tasks.filter(func(q): return q.size() > 0); return r
+	if me in classes() and not (boss and drill):
+		s.classWins[me] = wins(me) + 1
+		for q in STEPS:
+			if wins(me) == STEPS[q] and (beginner() or q == "golden"):
+				r.open.append([q, me])
+				if q in ["aggro", "build"]: r.tasks.append(task(q))
+	if beginner() and foe in classes() and not opened(foe): win_hero(foe); r.open.push_front(["hero", foe]); r.tasks.append(task("hero"))
+	if boss and not drill: r.tasks.append(task("floor"))
+	r.tasks = r.tasks.filter(func(q): return q.size() > 0); heal(); s.stats["wins"] = int(s.stats.get("wins", 0)) + 1
 	if not (boss and drill):
 		s.winsTowardBonus += 1
 		if s.winsTowardBonus >= 3:

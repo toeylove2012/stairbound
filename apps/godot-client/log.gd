@@ -1,7 +1,7 @@
 class_name CombatLog
 extends Control
 # What happened in this match, in words: the lines the rules write (g.log), newest at the bottom. Nothing of it is ever saved.
-const TURN := "^(Your turn · Turn \\d+|.+'s turn)$"; const QUEST := " POWER UP! |^(JOB CHANGE!|NEW QUEST:|QUEST )"; const LOUD := "^(The duel begins!|Overlord BOSS|TRAP ACTIVATED!|Refine )|is out of cards!|hand is full —"
+const TURN := "^(Your turn · Turn \\d+|.+'s turn)$"; const QUEST := " POWER UP! |^(JOB CHANGE!|NEW QUEST:|QUEST )"; const LOUD := "^(The duel begins!|Overlord BOSS|TRAP ACTIVATED!)|is out of cards!|hand is full —"
 const MINE := "ffd98a"; const FOE := "ff9c86"; const CARD := "bfe2ff"; const FS := 24
 var g := {}; var list: VBoxContainer; var sc: ScrollContainer; var seen := 0; var names: RegEx; var kinds := {}; var _rx := {}
 func rx(p: String) -> RegEx:

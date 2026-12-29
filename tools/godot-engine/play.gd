@@ -24,7 +24,6 @@ func act(g, a):
 		"attack": return SB.attack(g, s, a[1], a[2])
 		"titan": return SB.useTitan(g, s, a[1], a[2])
 		"forge": return SB.forgeCard(g, s, a[1])
-		"refine": return SB.doRefine(g, s, a[1], false)
 		"choose": return SB.resolvePending(g, a[1])
 		"end": return SB.endTurn(g)
 		"ai": return SB.aiStep(g, s)

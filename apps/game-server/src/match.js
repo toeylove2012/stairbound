@@ -63,7 +63,6 @@ export function submit(m, side, a) {
     case 'attack': { const from = realRef(side, a.from); return from && from.side === side && target && E.attack(g, side, from, target) ? '' : 'cannot attack'; }
     case 'location': return Number.isInteger(a.uid) && E.activateLocation(g, side, a.uid, target) ? '' : 'cannot use that Location';
     case 'titan': return Number.isInteger(a.uid) && E.useTitan(g, side, a.uid, a.k) ? '' : 'cannot use that skill';
-    case 'refine': { const i = handIdx(), who = g.players[side].name; return i >= 0 && atForge(g, side, (r) => (r.ok ? `${who} refines a weapon in hand.` : `${who} breaks a weapon at the Forge.`), () => E.doRefine(g, side, i, a.enriched === true)) ? '' : 'cannot refine that'; }
     case 'forge': { const i = handIdx(); return i >= 0 && atForge(g, side, () => `${g.players[side].name} forges a card.`, () => E.forgeCard(g, side, i)) ? '' : 'cannot forge that'; }
     case 'endTurn': E.endTurn(g); return '';
     default: return 'unknown action';
@@ -84,7 +83,7 @@ function viewEvent(you, e) {
   if (typeof e.side === 'number') v.side = mine ? 0 : 1;
   for (const k of ['ref', 'from', 'to', 'target']) if (e[k]) v[k] = viewRef(you, e[k]);
   if (e.type === 'over' && e.winner !== -1) v.winner = e.winner === you ? 0 : 1;
-  if (!mine && ['draw', 'forged', 'refine'].includes(e.type)) { delete v.id; delete v.uid; delete v.was; } // which card it is stays in that player's hand
+  if (!mine && ['draw', 'forged'].includes(e.type)) { delete v.id; delete v.uid; delete v.was; } // which card it is stays in that player's hand
   if (e.type === 'handbuff' && !mine) v.uids = []; // how many cards were buffed is public, which ones is not
   return v;
 }

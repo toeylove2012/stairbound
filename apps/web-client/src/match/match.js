@@ -1,4 +1,4 @@
-// One duel: creates the engine game and the stage, and connects turns, input, Forge and modals.
+// One duel: creates the engine game and the stage, and connects turns, input and modals.
 //   M (match context) = { g, st, S, E, cards, opts, mine, opp, nav } + the parts below; parts call each other through M.
 import { HAMMER } from '../classic/stage/forgeSmash.js';
 import { PROPS } from '../classic/stage/wreck.js';
@@ -19,7 +19,6 @@ import { matchLoadout, runLoadout } from './loadout.js';
 import { skinImages } from '../classic/cardSkin.js';
 import { BOARD_ART, CHARMS, SIGNS, STATE_ART } from '../classic/symbols.js';
 import { mountModals } from './modals.js';
-import { mountForge } from './forge.js';
 import { mountInput } from './input.js';
 import { mountTurns } from './turns.js';
 import { claimMatch, clearMatch, onTakenOver, ownsMatch, writeMatch } from './savedMatch.js';
@@ -49,7 +48,7 @@ export function startMatch({ box, mine, opp, deck, mastery, diff, opts = {}, nav
   const first = isBoss || coachT ? 0 : qaFirst === '0' || qaFirst === '1' ? +qaFirst : Math.random() < 0.5 ? 0 : 1;
   const g = resume ? E.loadGame(resume.g, data) : E.createGame({ ...data, hero0: mine, hero1: opp, deck0: deck, first, seed: (Math.random() * 2 ** 31) | 0, aiDiff: opts.diff || (isBoss ? 'overlord' : diff) });
   if (!g) return false;
-  const st = { mode: null, busy: false, recorded: false, reward: '', auto: resume ? !!resume.auto : !!opts.auto, left: (resume && resume.left) || TURN_SECONDS, mull: null, intro: !opts.auto && !resume, timer: false, forge: null, grave: false, powerHold: false, aimHold: false, cancelledAim: false, pendingFx: 0, snap: {}, fx: Promise.resolve(), gone: false, deeds: newDeeds(resume && resume.deeds, !!resume) };
+  const st = { mode: null, busy: false, recorded: false, reward: '', auto: resume ? !!resume.auto : !!opts.auto, left: (resume && resume.left) || TURN_SECONDS, mull: null, intro: !opts.auto && !resume, timer: false, grave: false, powerHold: false, aimHold: false, cancelledAim: false, pendingFx: 0, snap: {}, fx: Promise.resolve(), gone: false, deeds: newDeeds(resume && resume.deeds, !!resume) };
   g.ai0 = st.auto; if (coachT) setupTutorial(ENGINE, g);
   const cards = g.cards; // this match's card set (shared data + generated job cards)
   { const elig = g.players[0].hand.map((c, i) => i).filter((i) => E.mulliganable(g, g.players[0].hand[i])); if (!st.auto && !coachT && elig.length && (!resume || resume.mull)) st.mull = { marked: new Set() }; }
@@ -85,7 +84,7 @@ export function startMatch({ box, mine, opp, deck, mastery, diff, opts = {}, nav
   S.setBgm(isBgmOn());
 
   const M = { g, st, S, E, cards, opts, mine, opp, isBoss, nav, render, leave, save, asking: null };
-  M.modals = mountModals(M); M.forge = mountForge(M); M.turns = mountTurns(M); M.afterAction = M.turns.afterAction; M.input = mountInput(M);
+  M.modals = mountModals(M); M.turns = mountTurns(M); M.afterAction = M.turns.afterAction; M.input = mountInput(M);
   const offLang = onLang(() => { render(); });
   // written after every action (6 KB): what you did cannot be taken back by a reload, and nothing is lost by one either
   function save() { if (!coachT && !g.over && !st.gone && ownsMatch()) writeMatch({ mine, opp, opts, auto: st.auto, left: st.left, mull: !!st.mull, deeds: st.deeds, g: E.saveGame(g) }); }
@@ -96,7 +95,7 @@ export function startMatch({ box, mine, opp, deck, mastery, diff, opts = {}, nav
   function render() {
     if (st.gone) return;
     if (g.over && !st.recorded) { st.recorded = true; saveResult(); if (st.gone) return; } // saved at once: closing the app cannot lose (or dodge) a result
-    if (st.mullReady) soon(); S.render(g, st); S.setModal(M.modals.modalHTML()); M.forge.renderForge(); st.snap = S.snapshot(g);
+    if (st.mullReady) soon(); S.render(g, st); S.setModal(M.modals.modalHTML()); st.snap = S.snapshot(g);
     M.turns.showTime();
     if (g.over && !st.presented && !st.pendingFx) { st.presented = true; presentResult(); } // shown only after the last hit has played
   }

@@ -117,9 +117,9 @@ export function mountCompactHud(X) {
     syncReveal(); layoutCompactHand(); if (V.lastG) renderHand(V.lastG, V.lastSt || {}, V.lastActive);
   }
   // hide the HUD while a modal (mulligan, discover, game over, graveyard, Forge, Overlord drop) covers the board
-  const syncModalOpen = () => { const on = !!($('#clsModal').firstChild || !$('#refineModal').classList.contains('hidden') || rootEl.querySelector('#overlordDrop')); rootEl.classList.toggle('modal-open', on); if (on) { hidePreview(); peekOff(); setElemPop(false); } };
+  const syncModalOpen = () => { const on = !!($('#clsModal').firstChild || rootEl.querySelector('#overlordDrop')); rootEl.classList.toggle('modal-open', on); if (on) { hidePreview(); peekOff(); setElemPop(false); } };
   const modalObs = new MutationObserver(syncModalOpen);
-  modalObs.observe($('#clsModal'), { childList: true }); modalObs.observe($('#refineModal'), { attributes: true, attributeFilter: ['class'] }); modalObs.observe(stage, { childList: true }); modalObs.observe(rootEl, { childList: true });
+  modalObs.observe($('#clsModal'), { childList: true }); modalObs.observe(stage, { childList: true }); modalObs.observe(rootEl, { childList: true });
   // Phone hand, three states (stage.js + duel.js):
   //  A docked   — a small fan tucked into the bottom edge, right of the Hero Power; mana is one X/Y crystal
   //  B expanded — cards across the whole bottom edge, art + name showing, the board stays visible; the crystal slides open into the vertical mana tray on the right edge

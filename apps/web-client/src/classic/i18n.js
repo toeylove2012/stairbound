@@ -12,12 +12,12 @@ export const LOGR = [
   [/^QUEST COMPLETE! (.+) receives the (.+) Job Card\.$/, 'เควสต์สำเร็จ! $1 ได้รับการ์ดอาชีพ $2'],
   [/^NEW QUEST: (.+) \((.+)\)\.$/, (m, a, b) => `เควสต์ใหม่: ${a} (${thCardText(b)})`],
   [/^JOB CHANGE! (.+) evolved to (.+)! Hero Power upgraded to (.+)\.$/, 'เปลี่ยนอาชีพ! $1 วิวัฒน์เป็น $2! สกิลฮีโร่อัพเกรดเป็น $3'],
-  [/^Overlord BOSS ENCOUNTER! (.+) enters with (\d+) HP & (\d+) Armor!$/, 'พบบอส Overlord! $1 ปรากฏตัวพร้อม HP $2 และเกราะ $3'], [/^Refine SUCCESS! /, 'ตีบวกสำเร็จ! '], [/^Refine FAILED! (.+) shattered!/, 'ตีบวกล้มเหลว! $1 แตก!'],
+  [/^Overlord BOSS ENCOUNTER! (.+) enters with (\d+) HP & (\d+) Armor!$/, 'พบบอส Overlord! $1 ปรากฏตัวพร้อม HP $2 และเกราะ $3'],
   // Clockwright (Clockwright)
   [/^(.+): Echoes (\d+)\/(\d+)\.$/, '$1: เสียงสะท้อน $2/$3'], [/^(.+) returns to (.+)'s hand\.$/, '$1 กลับขึ้นมือของ $2'], [/^(.+) feeds: \+(\d+)\/\+(\d+)\.$/, '$1 กลืนเหยื่อ: +$2/+$3'],
   [/^(.+): Lenses (\d+)\/(\d+)\.$/, '$1: เลนส์ $2/$3'], [/^(.+): Spice (\d+)\/(\d+)\.$/, '$1: เครื่องเทศ $2/$3'], [/^(.+) opens (.+) \(Barrier (\d+)\)\.$/, '$1 กาง $2 (ม่านพลัง $3)'], [/^(.+)'s Spectacle is broken\.$/, 'มหกรรมของ $1 แตก'], [/^(.+)'s Spectacle closes\.$/, 'มหกรรมของ $1 ปิดลง'], [/^Spectacles clash: (\d+) against (\d+)\.$/, 'มหกรรมปะทะ: $1 ต่อ $2'],
   [/^Grand Banquet cuts again \((\d+) left\)\.$/, 'งานเลี้ยงเสิร์ฟซ้ำ (เหลืออีก $1 ครั้ง)'],
-  [/^(.+) adapts: \+(\d+)\/\+(\d+) and Ward\.$/, '$1 ปรับตัว: รับ +$2/+$3 และบาเรีย'], [/^(.+) copies a spell\.$/, '$1 ก๊อปปี้เวท 1 ใบ'], [/^(.+) refines a weapon in hand\.$/, '$1 ตีบวกอาวุธบนมือ'], [/^(.+) forges a card\.$/, '$1 หลอมการ์ด 1 ใบ'], [/^(.+) forges (.+)\.$/, '$1 หลอม $2'], [/^(.+) copies (.+)\.$/, '$1 ก๊อปปี้ $2'], [/^(.+) is transfigured\.$/, '$1 ถูกแปลงร่าง'],
+  [/^(.+) adapts: \+(\d+)\/\+(\d+) and Ward\.$/, '$1 ปรับตัว: รับ +$2/+$3 และบาเรีย'], [/^(.+) copies a spell\.$/, '$1 ก๊อปปี้เวท 1 ใบ'], [/^(.+) forges a card\.$/, '$1 หลอมการ์ด 1 ใบ'], [/^(.+) forges (.+)\.$/, '$1 หลอม $2'], [/^(.+) copies (.+)\.$/, '$1 ก๊อปปี้ $2'], [/^(.+) is transfigured\.$/, '$1 ถูกแปลงร่าง'],
   [/^(.+) gains (\d+) Memory \((\d+)\/(\d+)\)\.$/, '$1 ได้รับความทรงจำ $2 ($3/$4)'], [/^(.+) spends (\d+) Memory \((\d+)\/(\d+)\)\.$/, '$1 ใช้ความทรงจำ $2 ($3/$4)'],
   [/^(.+) deflects (.+)\.$/, '$1 ปัด $2 ทิ้ง'], [/^(.+) predicts the top (\d+) cards?\.$/, '$1 มองอนาคตการ์ด $2 ใบบนสุด'], [/^(.+) remembers: draws the chosen card and takes 1 damage\.$/, '$1 ย้อนความทรงจำ: จั่วใบที่เลือกและรับดาเมจ 1'], [/^(.+) remembers: draws the chosen card\.$/, '$1 ย้อนความทรงจำ: จั่วใบที่เลือก'],
   [/^(.+) gives (\d+) card\(s\) in hand \+(\d+)\/\+(\d+)\.$/, '$1 เพิ่ม +$3/+$4 ให้การ์ดบนมือ $2 ใบ'],
@@ -47,7 +47,7 @@ export const toggleLang = () => setLang(LANG === 'th' ? 'en' : 'th');
 // [English, Thai] pairs for UI text that has no L() / U() of its own.
 const PAIRS = [
   // static duel HTML (stageHtml.js)
-  ['View Enemy Graveyard', 'ดูสุสานของศัตรู'], ['View Your Graveyard', 'ดูสุสานของคุณ'], ['Drop to Refine (1 Mana)', 'วางที่นี่เพื่อตีบวก (1 มานา)'], ['Mute / unmute', 'ปิด / เปิดเสียง'],
+  ['View Enemy Graveyard', 'ดูสุสานของศัตรู'], ['View Your Graveyard', 'ดูสุสานของคุณ'], ['Mute / unmute', 'ปิด / เปิดเสียง'],
   ['Toggle Fantasy BGM', 'เปิด / ปิดเพลง'], ['Fullscreen', 'เต็มจอ'], ['Switch Language (English / ไทย)', 'เปลี่ยนภาษา (English / ไทย)'], ['Change Class', 'กลับเมนูหลัก'], ['Click to skip »', 'แตะเพื่อข้าม »'],
   ['Toggle Auto-Play (Bot plays your turns for bug testing)', 'เปิด / ปิด AUTO (บอทเล่นแทนคุณ)'], ['Gold', 'ทอง'],
   ['Your Graveyard (', 'สุสานของคุณ ('], ['Choose Class', 'เลือกคลาส'], ['(bot plays until it loses)', '(บอทเล่นแทนจนกว่าจะแพ้)'], ['Challenge', 'ท้าสู้'],
@@ -58,7 +58,7 @@ const PAIRS = [
   ['Pick the cards to replace (click to mark)', 'เลือกการ์ดที่จะเปลี่ยน (คลิกเพื่อทำเครื่องหมาย)'], ['Choose a boss to challenge (cleared = ✔)', 'เลือกบอสที่จะท้า (ชนะแล้วจะมีเครื่องหมาย ✔)'],
   ['Choose your branch', 'เลือกสายอาชีพ'], ['Play Again', 'เล่นอีกครั้ง'], ['Draw', 'เสมอ'], ['← Back', '← กลับ'], ['⚔ Equip (', '⚔ สวมอาวุธ ('],
   ['⚠ Risky · chance', '⚠ เสี่ยง · โอกาส'], ['✔ Safe 100%', '✔ ปลอดภัย 100%'], ['🏆 Victory!', '🏆 ชนะ!'], ['💀 Defeat', '💀 แพ้'],
-  ['🔇 Sound off', '🔇 เสียงปิด'], ['🔊 Sound on', '🔊 เสียงเปิด'], ['🔨 Refine (', '🔨 ตีบวก ('], ['mana)', 'มานา)'],
+  ['🔇 Sound off', '🔇 เสียงปิด'], ['🔊 Sound on', '🔊 เสียงเปิด'],
   ['Import failed:', 'Import ไม่สำเร็จ:'], ['Legendary: 1 copy max', 'Legendary ใส่ได้ 1 ใบ'], ['Invalid Save Code', 'Save Code ไม่ถูกต้อง'],
   ['Overlord cards must drop from the Tower (0.01%) before they can be used', 'การ์ด Overlord ต้องดรอปจากบันได (0.01%) ก่อนจึงจะใส่เด็คได้'], ['Wrong class', 'คนละคลาส'],
   ['Craft (', 'คราฟต์ ('], ['Craft golden (', 'คราฟต์ทอง ('],

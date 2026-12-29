@@ -4646,11 +4646,33 @@
     "cardClass": "swordsman",
     "name": "Claymore",
     "type": "weapon",
-    "weaponLv": 3,
     "cost": 3,
     "atk": 3,
     "durability": 2,
-    "refine": 0,
+    "rarity": "rare",
+    "artKey": "art_claymore",
+    "elem": "fire",
+    "onEquip": {
+      "kind": "gainArmor",
+      "amount": 2
+    },
+    "text": "<b>Arrival:</b> Gain <b>2 Armor</b>. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "blade",
+      "c1": "#ffd27a",
+      "c2": "#5a1c08"
+    },
+    "textTH": "<b>ลงสนาม:</b> รับเกราะ <b>+2</b> <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_claymore_forged"
+  },
+  "wpn_claymore_forged": {
+    "id": "wpn_claymore_forged",
+    "cardClass": "swordsman",
+    "name": "Claymore",
+    "type": "weapon",
+    "cost": 3,
+    "atk": 5,
+    "durability": 2,
     "rarity": "rare",
     "artKey": "art_claymore",
     "elem": "fire",
@@ -4663,18 +4685,41 @@
       "icon": "blade",
       "c1": "#ffd27a",
       "c2": "#5a1c08"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> รับเกราะ <b>+2</b>",
+    "token": true,
+    "forged": true
   },
   "wpn_punch_dagger": {
     "id": "wpn_punch_dagger",
     "cardClass": "thief",
     "name": "Punch Dagger",
     "type": "weapon",
-    "weaponLv": 2,
     "cost": 2,
     "atk": 2,
     "durability": 3,
-    "refine": 0,
+    "rarity": "rare",
+    "combo": true,
+    "artKey": "art_punch_dagger",
+    "elem": "shadow",
+    "comboAtk": 1,
+    "text": "<b>Combo:</b> +1 Attack. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "dagger",
+      "c1": "#d498ff",
+      "c2": "#2a0c4a"
+    },
+    "textTH": "<b>คอมโบ:</b> พลังโจมตี +1 <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_punch_dagger_forged"
+  },
+  "wpn_punch_dagger_forged": {
+    "id": "wpn_punch_dagger_forged",
+    "cardClass": "thief",
+    "name": "Punch Dagger",
+    "type": "weapon",
+    "cost": 2,
+    "atk": 4,
+    "durability": 3,
     "rarity": "rare",
     "combo": true,
     "artKey": "art_punch_dagger",
@@ -4685,18 +4730,43 @@
       "icon": "dagger",
       "c1": "#d498ff",
       "c2": "#2a0c4a"
-    }
+    },
+    "textTH": "<b>คอมโบ:</b> พลังโจมตี +1",
+    "token": true,
+    "forged": true
   },
   "wpn_lawmans_revolver": {
     "id": "wpn_lawmans_revolver",
     "cardClass": "gunslinger",
     "name": "Lawman's Revolver",
     "type": "weapon",
-    "weaponLv": 2,
     "cost": 3,
     "atk": 3,
     "durability": 2,
-    "refine": 0,
+    "rarity": "rare",
+    "artKey": "art_lawmans_revolver",
+    "elem": "fire",
+    "onEquip": {
+      "kind": "gainCoins",
+      "n": 2
+    },
+    "text": "<b>Arrival:</b> +2 Coins. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "gun",
+      "c1": "#ff9a72",
+      "c2": "#4a140c"
+    },
+    "textTH": "<b>ลงสนาม:</b> +2 Coins <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_lawmans_revolver_forged"
+  },
+  "wpn_lawmans_revolver_forged": {
+    "id": "wpn_lawmans_revolver_forged",
+    "cardClass": "gunslinger",
+    "name": "Lawman's Revolver",
+    "type": "weapon",
+    "cost": 3,
+    "atk": 5,
+    "durability": 2,
     "rarity": "rare",
     "artKey": "art_lawmans_revolver",
     "elem": "fire",
@@ -4709,18 +4779,40 @@
       "icon": "gun",
       "c1": "#ff9a72",
       "c2": "#4a140c"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> +2 Coins",
+    "token": true,
+    "forged": true
   },
   "wpn_cathedral_mace": {
     "id": "wpn_cathedral_mace",
     "cardClass": "acolyte",
     "name": "Cathedral Mace",
     "type": "weapon",
-    "weaponLv": 4,
     "cost": 4,
     "atk": 3,
     "durability": 2,
-    "refine": 0,
+    "rarity": "epic",
+    "lifesteal": true,
+    "artKey": "art_cathedral_mace",
+    "elem": "holy",
+    "text": "<b>Lifesteal</b>. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "sun",
+      "c1": "#fff2a6",
+      "c2": "#5e4408"
+    },
+    "textTH": "<b>ดูดเลือด</b> <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_cathedral_mace_forged"
+  },
+  "wpn_cathedral_mace_forged": {
+    "id": "wpn_cathedral_mace_forged",
+    "cardClass": "acolyte",
+    "name": "Cathedral Mace",
+    "type": "weapon",
+    "cost": 4,
+    "atk": 5,
+    "durability": 2,
     "rarity": "epic",
     "lifesteal": true,
     "artKey": "art_cathedral_mace",
@@ -4730,18 +4822,43 @@
       "icon": "sun",
       "c1": "#fff2a6",
       "c2": "#5e4408"
-    }
+    },
+    "textTH": "<b>ดูดเลือด</b>",
+    "token": true,
+    "forged": true
   },
   "wpn_archmages_staff": {
     "id": "wpn_archmages_staff",
     "cardClass": "magician",
     "name": "Archmage's Staff",
     "type": "weapon",
-    "weaponLv": 4,
     "cost": 3,
     "atk": 2,
     "durability": 3,
-    "refine": 0,
+    "rarity": "rare",
+    "artKey": "art_archmages_staff",
+    "elem": "wind",
+    "onEquip": {
+      "kind": "draw",
+      "n": 1
+    },
+    "text": "<b>Arrival:</b> Draw a card. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "nova",
+      "c1": "#9ad0ff",
+      "c2": "#162864"
+    },
+    "textTH": "<b>ลงสนาม:</b> จั่วการ์ด 1 ใบ <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_archmages_staff_forged"
+  },
+  "wpn_archmages_staff_forged": {
+    "id": "wpn_archmages_staff_forged",
+    "cardClass": "magician",
+    "name": "Archmage's Staff",
+    "type": "weapon",
+    "cost": 3,
+    "atk": 4,
+    "durability": 3,
     "rarity": "rare",
     "artKey": "art_archmages_staff",
     "elem": "wind",
@@ -4754,18 +4871,45 @@
       "icon": "nova",
       "c1": "#9ad0ff",
       "c2": "#162864"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> จั่วการ์ด 1 ใบ",
+    "token": true,
+    "forged": true
   },
   "wpn_hunter_bow": {
     "id": "wpn_hunter_bow",
     "cardClass": "archer",
     "name": "Hunter Bow",
     "type": "weapon",
-    "weaponLv": 3,
     "cost": 3,
     "atk": 3,
     "durability": 2,
-    "refine": 0,
+    "rarity": "rare",
+    "artKey": "art_hunter_bow",
+    "elem": "wind",
+    "onEquip": {
+      "kind": "randomMulti",
+      "hits": 2,
+      "amount": 1,
+      "style": "arrow"
+    },
+    "text": "<b>Arrival:</b> Fire 2 random arrows (1 dmg). <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "bow",
+      "c1": "#a2f088",
+      "c2": "#184a1a"
+    },
+    "textTH": "<b>ลงสนาม:</b> ยิงสุ่ม <b>2</b> นัด (นัดละ 1 ดาเมจ) <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_hunter_bow_forged"
+  },
+  "wpn_hunter_bow_forged": {
+    "id": "wpn_hunter_bow_forged",
+    "cardClass": "archer",
+    "name": "Hunter Bow",
+    "type": "weapon",
+    "cost": 3,
+    "atk": 5,
+    "durability": 2,
     "rarity": "rare",
     "artKey": "art_hunter_bow",
     "elem": "wind",
@@ -4780,18 +4924,43 @@
       "icon": "bow",
       "c1": "#a2f088",
       "c2": "#184a1a"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> ยิงสุ่ม <b>2</b> นัด (นัดละ 1 ดาเมจ)",
+    "token": true,
+    "forged": true
   },
   "wpn_foundry_axe": {
     "id": "wpn_foundry_axe",
     "cardClass": "merchant",
     "name": "Foundry Axe",
     "type": "weapon",
-    "weaponLv": 4,
     "cost": 3,
     "atk": 3,
     "durability": 2,
-    "refine": 0,
+    "rarity": "epic",
+    "artKey": "art_foundry_axe",
+    "elem": "fire",
+    "onEquip": {
+      "kind": "gainCrowns",
+      "n": 2
+    },
+    "text": "<b>Arrival:</b> +2 Crowns. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "hammer",
+      "c1": "#ffd278",
+      "c2": "#5a2808"
+    },
+    "textTH": "<b>ลงสนาม:</b> +2 Crowns <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_foundry_axe_forged"
+  },
+  "wpn_foundry_axe_forged": {
+    "id": "wpn_foundry_axe_forged",
+    "cardClass": "merchant",
+    "name": "Foundry Axe",
+    "type": "weapon",
+    "cost": 3,
+    "atk": 5,
+    "durability": 2,
     "rarity": "epic",
     "artKey": "art_foundry_axe",
     "elem": "fire",
@@ -4804,18 +4973,43 @@
       "icon": "hammer",
       "c1": "#ffd278",
       "c2": "#5a2808"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> +2 Crowns",
+    "token": true,
+    "forged": true
   },
   "wpn_novice_cutter": {
     "id": "wpn_novice_cutter",
     "cardClass": "novice",
     "name": "Novice Cutter",
     "type": "weapon",
-    "weaponLv": 1,
     "cost": 2,
     "atk": 3,
     "durability": 2,
-    "refine": 0,
+    "rarity": "rare",
+    "artKey": "art_novice_cutter",
+    "elem": "holy",
+    "onEquip": {
+      "kind": "addRandomClassSpell",
+      "n": 1
+    },
+    "text": "<b>Arrival:</b> Add random Spell. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "blade",
+      "c1": "#ffb8e0",
+      "c2": "#5a1a40"
+    },
+    "textTH": "<b>ลงสนาม:</b> สุ่มรับเวท 1 ใบ <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_novice_cutter_forged"
+  },
+  "wpn_novice_cutter_forged": {
+    "id": "wpn_novice_cutter_forged",
+    "cardClass": "novice",
+    "name": "Novice Cutter",
+    "type": "weapon",
+    "cost": 2,
+    "atk": 5,
+    "durability": 2,
     "rarity": "rare",
     "artKey": "art_novice_cutter",
     "elem": "holy",
@@ -4828,18 +5022,43 @@
       "icon": "blade",
       "c1": "#ffb8e0",
       "c2": "#5a1a40"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> สุ่มรับเวท 1 ใบ",
+    "token": true,
+    "forged": true
   },
   "wpn_sun_and_moon_book": {
     "id": "wpn_sun_and_moon_book",
     "cardClass": "striker",
     "name": "Sun &amp; Moon Book",
     "type": "weapon",
-    "weaponLv": 3,
     "cost": 3,
     "atk": 2,
     "durability": 3,
-    "refine": 0,
+    "rarity": "rare",
+    "artKey": "art_sun_and_moon_book",
+    "elem": "fire",
+    "onEquip": {
+      "kind": "gainArmor",
+      "amount": 2
+    },
+    "text": "<b>Arrival:</b> +2 Armor. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "sun",
+      "c1": "#ffe08a",
+      "c2": "#5a2408"
+    },
+    "textTH": "<b>ลงสนาม:</b> รับเกราะ +2 <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_sun_and_moon_book_forged"
+  },
+  "wpn_sun_and_moon_book_forged": {
+    "id": "wpn_sun_and_moon_book_forged",
+    "cardClass": "striker",
+    "name": "Sun &amp; Moon Book",
+    "type": "weapon",
+    "cost": 3,
+    "atk": 4,
+    "durability": 3,
     "rarity": "rare",
     "artKey": "art_sun_and_moon_book",
     "elem": "fire",
@@ -4852,18 +5071,43 @@
       "icon": "sun",
       "c1": "#ffe08a",
       "c2": "#5a2408"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> รับเกราะ +2",
+    "token": true,
+    "forged": true
   },
   "wpn_folding_shuriken": {
     "id": "wpn_folding_shuriken",
     "cardClass": "ninja",
     "name": "Folding Shuriken",
     "type": "weapon",
-    "weaponLv": 3,
     "cost": 3,
     "atk": 3,
     "durability": 2,
-    "refine": 0,
+    "rarity": "rare",
+    "artKey": "art_folding_shuriken",
+    "elem": "shadow",
+    "onEquip": {
+      "kind": "addCard",
+      "card": "tok_red_throwing_knife"
+    },
+    "text": "<b>Arrival:</b> Add a 0-cost Red Throwing Knife. <b>Forge:</b> +2 Attack.",
+    "art": {
+      "icon": "shuriken",
+      "c1": "#a4c8ff",
+      "c2": "#162244"
+    },
+    "textTH": "<b>ลงสนาม:</b> รับ Red Throwing Knife ค่าร่าย 0 ขึ้นมือ <b>หลอม:</b> พลังโจมตี +2",
+    "forge": "wpn_folding_shuriken_forged"
+  },
+  "wpn_folding_shuriken_forged": {
+    "id": "wpn_folding_shuriken_forged",
+    "cardClass": "ninja",
+    "name": "Folding Shuriken",
+    "type": "weapon",
+    "cost": 3,
+    "atk": 5,
+    "durability": 2,
     "rarity": "rare",
     "artKey": "art_folding_shuriken",
     "elem": "shadow",
@@ -4876,7 +5120,10 @@
       "icon": "shuriken",
       "c1": "#a4c8ff",
       "c2": "#162244"
-    }
+    },
+    "textTH": "<b>ลงสนาม:</b> รับ Red Throwing Knife ค่าร่าย 0 ขึ้นมือ",
+    "token": true,
+    "forged": true
   },
   "neu_dusty_card_album": {
     "id": "neu_dusty_card_album",
@@ -6530,8 +6777,8 @@
     "cost": 3,
     "rarity": "rare",
     "cardClass": "glasswright",
-    "text": "Deal 3 damage to an enemy minion and 1 to its neighbors. Marks Cobalt.",
-    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรู และ 1 ใส่ตัวข้างเคียง (บันทึก Cobalt)",
+    "text": "Deal 3 damage to an enemy minion and 1 to its neighbors.",
+    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรู และ 1 ใส่ตัวข้างเคียง",
     "art": {
       "icon": "nova",
       "c1": "#7fc4ff",
@@ -6646,8 +6893,8 @@
     "cost": 4,
     "rarity": "rare",
     "cardClass": "glasswright",
-    "text": "Deal 4 damage to an enemy minion and 2 to the enemy Hero. Marks Ruby.",
-    "textTH": "ทำดาเมจ 4 ใส่มินเนี่ยนศัตรู และ 2 ใส่ฮีโร่ศัตรู (บันทึก Ruby)",
+    "text": "Deal 4 damage to an enemy minion and 2 to the enemy Hero.",
+    "textTH": "ทำดาเมจ 4 ใส่มินเนี่ยนศัตรู และ 2 ใส่ฮีโร่ศัตรู",
     "art": {
       "icon": "nova",
       "c1": "#ff7a6a",
@@ -6794,8 +7041,8 @@
     "cost": 8,
     "rarity": "legend",
     "cardClass": "glasswright",
-    "text": "Deal 6 <b>Piercing</b> damage to ALL enemies. If you cast Cobalt and Ruby this match, deal 10 instead.",
-    "textTH": "ทำดาเมจ<b>ทะลวง</b> 6 ใส่ศัตรูทั้งหมด ถ้าเคยร่ายทั้ง Cobalt และ Ruby ในแมตช์นี้ ทำดาเมจ 10 แทน",
+    "text": "Deal 6 damage to ALL enemies, ignoring Armor and Ward. 10 if you cast Cobalt and Ruby Pour.",
+    "textTH": "ทำดาเมจ 6 ทะลุเกราะและบาเรียใส่ศัตรูทั้งหมด ถ้าเคยร่าย Cobalt และ Ruby Pour ครบ เป็น 10",
     "art": {
       "icon": "nova",
       "c1": "#e09aff",
@@ -6816,8 +7063,8 @@
     "cost": 9,
     "rarity": "legend",
     "cardClass": "glasswright",
-    "text": "<b>Spectacle</b> 10: Enemy cards cost (1) more. <b>Freeze</b> their minions. +3 <b>Lenses</b>. Draw 2.",
-    "textTH": "<b>มหกรรม</b> 10: การ์ดศัตรูแพงขึ้น (1) <b>แช่แข็ง</b>มินเนี่ยนศัตรูทุกตัว ได้<b>เลนส์</b> 3 จั่ว 2 ใบ",
+    "text": "<b>Freeze</b> all enemy minions. +3 <b>Lenses</b>. Draw 2. Enemy cards cost (1) more. <b>Spectacle 10</b>.",
+    "textTH": "<b>แช่แข็ง</b>มินเนี่ยนศัตรูทุกตัว ได้<b>เลนส์</b> 3 จั่ว 2 ใบ การ์ดศัตรูแพงขึ้น (1) <b>มหกรรม 10</b>",
     "art": {
       "icon": "nova",
       "c1": "#c8f0ff",
@@ -6903,8 +7150,8 @@
     "cost": 2,
     "rarity": "common",
     "cardClass": "infernal_chef",
-    "text": "Deal 2 damage to 2 random enemies. Marks Dice.",
-    "textTH": "ทำดาเมจ 2 ใส่ศัตรูแบบสุ่ม 2 เป้าหมาย (บันทึก Dice)",
+    "text": "Deal 2 damage to 2 random enemies.",
+    "textTH": "ทำดาเมจ 2 ใส่ศัตรูแบบสุ่ม 2 เป้าหมาย",
     "art": {
       "icon": "blade",
       "c1": "#ff8a8a",
@@ -6974,8 +7221,8 @@
     "cost": 3,
     "rarity": "rare",
     "cardClass": "infernal_chef",
-    "text": "Deal 3 damage to an enemy minion and <b>Bleed 1</b>. If it is damaged, deal 6 instead. Marks Slice.",
-    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรูและ<b>เลือดออก 1</b> ถ้าบาดเจ็บอยู่ ทำดาเมจ 6 แทน (บันทึก Slice)",
+    "text": "Deal 3 damage to an enemy minion and <b>Bleed 1</b>. If it is damaged, deal 6 instead.",
+    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรูและ<b>เลือดออก 1</b> ถ้าบาดเจ็บอยู่แล้ว ทำดาเมจ 6 แทน",
     "art": {
       "icon": "blade",
       "c1": "#ff9a90",
@@ -6997,8 +7244,8 @@
     "cost": 2,
     "rarity": "rare",
     "cardClass": "infernal_chef",
-    "text": "<b>Silence</b> an enemy. Strip <b>Ward</b>, <b>Tempered Glass</b> and 4 Barrier. Deal 2 damage to it.",
-    "textTH": "<b>ใบ้</b>ศัตรู ล้าง<b>บาเรีย</b> <b>กระจกนิรภัย</b> และม่านพลัง 4 แล้วทำดาเมจ 2 ใส่เป้าหมาย",
+    "text": "<b>Silence</b> an enemy and break its shields. Deal 2 damage to it.",
+    "textTH": "<b>ใบ้</b>ศัตรูและทำลายสิ่งที่ป้องกันมันอยู่ แล้วทำดาเมจ 2",
     "art": {
       "icon": "sunshield",
       "c1": "#8fe8ff",
@@ -7218,8 +7465,8 @@
     "cost": 7,
     "rarity": "legend",
     "cardClass": "infernal_chef",
-    "text": "Deal 5 damage to ALL enemies. If you cast Dice and Slice this match, deal 9 instead.",
-    "textTH": "ทำดาเมจ 5 ใส่ศัตรูทั้งหมด ถ้าเคยร่ายทั้ง Dice และ Slice ในแมตช์นี้ ทำดาเมจ 9 แทน",
+    "text": "Deal 5 damage to ALL enemies, or 9 if you cast both Dice and Slice this match.",
+    "textTH": "ทำดาเมจ 5 ใส่ศัตรูทั้งหมด ถ้าแมตช์นี้เคยร่าย Dice และ Slice ครบ ทำดาเมจ 9 แทน",
     "art": {
       "icon": "flame",
       "c1": "#ffb84a",
@@ -7241,8 +7488,8 @@
     "cost": 8,
     "rarity": "legend",
     "cardClass": "infernal_chef",
-    "text": "Destroy an enemy minion. Deal 6 <b>Piercing</b> damage to the enemy Hero, even through <b>Tempered Glass</b>.",
-    "textTH": "ทำลายมินเนี่ยนศัตรู 1 ตัว และทำดาเมจ<b>ทะลวง</b> 6 ใส่ฮีโร่ศัตรู ไม่สน<b>กระจกนิรภัย</b>",
+    "text": "Destroy an enemy minion. Deal 6 damage to the enemy Hero. Nothing can block it.",
+    "textTH": "ทำลายมินเนี่ยนศัตรู 1 ตัว แล้วทำดาเมจ 6 ใส่ฮีโร่ศัตรู ไม่มีอะไรกันได้",
     "art": {
       "icon": "blade",
       "c1": "#ff9aa8",
@@ -7265,8 +7512,8 @@
     "cost": 9,
     "rarity": "legend",
     "cardClass": "infernal_chef",
-    "text": "<b>Spectacle</b> 12: Deal 3 damage (+1 per 2 <b>Spice</b>) to ALL enemies. Repeats at your next 2 turn ends.",
-    "textTH": "<b>มหกรรม</b> 12: ทำดาเมจ 3 (+1 ต่อ<b>เครื่องเทศ</b> 2) ใส่ศัตรูทั้งหมด ซ้ำตอนจบเทิร์นเราอีก 2 เทิร์น",
+    "text": "Deal 3 damage (+1 per 2 <b>Spice</b>) to ALL enemies, now and at your next 2 turn ends. <b>Spectacle 12</b>.",
+    "textTH": "ทำดาเมจ 3 (+1 ต่อ<b>เครื่องเทศ</b> 2) ใส่ศัตรูทั้งหมด ตอนนี้และตอนจบเทิร์นเราอีก 2 เทิร์น <b>มหกรรม 12</b>",
     "art": {
       "icon": "crown",
       "c1": "#ff6a6a",

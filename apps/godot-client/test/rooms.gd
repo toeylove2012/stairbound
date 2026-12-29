@@ -3,8 +3,17 @@ extends Node
 var main: Node; var n := 0
 func shot(k: String) -> void:
 	await get_tree().create_timer(0.7).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%02d_%s.jpg" % [main.arg.get("out", "."), n, k], 0.9); n += 1; print("room ", k)
+func _road(P: Pages) -> void: # --rooms --road: the way of a new player, page by page
+	main._menu(); await shot("menu"); Road.welcome(P); await shot("welcome"); Save.begin("magician"); Road.ready_(P, "magician"); await shot("ready"); main.foe = Road.rival(); P.play(); await shot("play"); Road.heroes(P); await shot("heroes"); Road.track(P, "magician"); await shot("track"); Road.track(P, "infernal_chef"); await shot("track_shut"); P.new_deck(); await shot("new_deck"); P._style("magician"); await shot("style"); P.library(); await shot("library"); Road.steps(P); await shot("steps")
+	main.me = "magician"; main.foe = "thief"; Save.s.classWins["magician"] = 1; P.goal = ""; P.landing(0, Save.reward(true, "thief", true, "magician")); await shot("won"); for k in Save.STEPS.golden: Save.s.classWins["magician"] = k; 
+	P.landing(0, Save.reward(true, "swordsman", true, "magician")); await shot("golden"); Road.track(P, "magician"); await shot("track_golden"); P.press("mg_fire_ball", true); await shot("press_gold"); main._menu(); await shot("menu2")
+	main.foe = "swordsman"; main.arg["auto"] = "1"; main.duel(Save.deck(), "swordsman", ""); await get_tree().create_timer(0.5).timeout
+	while main.ui != null: await get_tree().process_frame
+	await get_tree().create_timer(9.0).timeout; await shot("table_golden"); print("ROOMS ", n); get_tree().quit()
 func _ready() -> void:
 	var P: Pages = main.pages; A.th = main.arg.has("th"); A.tune = false; var F := "user://save_rooms.json"; DirAccess.remove_absolute(F); Save.open(F); Save.s.gold = 640; Save.s.packs = 3; Save.s.dust = 2100; seed(4)
+	if main.arg.has("road"): await _road(P); return
+	Save.open_all()
 	if main.arg.has("climb"): # the whole way: deck, boss, landing, next floor, by the bot
 		P.stair(); await shot("stair"); P.play("climb"); await shot("deck")
 		for i in 2:

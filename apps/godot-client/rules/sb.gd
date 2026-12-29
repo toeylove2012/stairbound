@@ -340,7 +340,6 @@ static func boot():
 	EFFECTS["clock"] = EFFECTS_clock
 	EFFECTS["rewindPower"] = EFFECTS_rewindPower
 	FORGE_COST = 2
-	REFINE_RATES = {1: {"safe": 7, "ore": "Phracon", "normal": [0, 100, 100, 100, 100, 100, 100, 100, 60, 40, 19], "enriched": [0, 100, 100, 100, 100, 100, 100, 100, 90, 70, 30]}, 2: {"safe": 6, "ore": "Emveretarcon", "normal": [0, 100, 100, 100, 100, 100, 100, 60, 40, 20, 19], "enriched": [0, 100, 100, 100, 100, 100, 100, 90, 70, 40, 30]}, 3: {"safe": 5, "ore": "Oridecon", "normal": [0, 100, 100, 100, 100, 100, 60, 50, 20, 20, 19], "enriched": [0, 100, 100, 100, 100, 100, 90, 80, 40, 40, 30]}, 4: {"safe": 4, "ore": "Oridecon", "normal": [0, 100, 100, 100, 100, 60, 40, 40, 20, 20, 9], "enriched": [0, 100, 100, 100, 100, 90, 70, 70, 40, 40, 20]}}
 	TITAN_ALL = 7
 	SPELL_NUMBERS = {}
 	SPELL_NUMBERS["damage"] = withCombo("amount")
@@ -1311,7 +1310,7 @@ static func tribeOf(d = null) -> Variant:
 static func makeMinion(g = null, id = null, side = null) -> Variant:
 	var d = g.cards.get(id)
 	var loc = (d.get("type") == "location")
-	return _merge([{"uid": _inc(g, "uid", 1, true), "id": id, "side": side, "name": d.get("name"), "isLocation": loc, "durability": ((d.get("durability") if T(d.get("durability")) else 3) if T(loc) else 0), "cooldown": 0, "atk": (0 if T(loc) else d.get("atk")), "hp": ((d.get("durability") if T(d.get("durability")) else 3) if T(loc) else d.get("hp")), "maxHp": ((d.get("durability") if T(d.get("durability")) else 3) if T(loc) else d.get("hp")), "taunt": (not (not T(d.get("taunt")))), "shield": (not (not T(d.get("shield")))), "charge": (not (not T(d.get("charge")))), "rush": (not (not T(d.get("rush")))), "lifesteal": (not (not T(d.get("lifesteal")))), "cleave": (not (not T(d.get("cleave")))), "thorns": (d.get("thorns") if T(d.get("thorns")) else 0), "block": (d.get("block") if T(d.get("block")) else 0), "blockTurn": 0, "dodge": (not (not T(d.get("dodge")))), "parry": (not (not T(d.get("parry")))), "deflect": (not (not T(d.get("deflect")))), "poison": (not (not T(d.get("poison")))), "stealth": (not (not T(d.get("stealth")))), "windfury": (not (not T(d.get("windfury")))), "spellDmg": (d.get("spellDmg") if T(d.get("spellDmg")) else 0), "spellGrow": (not (not T(d.get("spellGrow")))), "spellShuriken": (not (not T(d.get("spellShuriken")))), "freezeAttacker": (not (not T(d.get("freezeAttacker")))), "reborn": (not (not T(d.get("reborn")))), "elusive": (not (not T(d.get("elusive")))), "overheal": (d.get("overheal") if T(d.get("overheal")) else null), "frozen": false, "frozenTurn": 0, "attackedTurn": 0, "bleed": 0, "bleedIn": 0, "bleedLeft": 0, "silenced": false, "dr": (d.get("deathrattle") if T(d.get("deathrattle")) else null), "sick": (not T(loc)), "attacks": (0 if T(loc) else (2 if T(d.get("windfury")) else 1)), "refine": (d.get("refine") if T(d.get("refine")) else 0)}, ({"titan": true, "titanUsed": 0, "titanTurn": (-1)} if T(d.get("titan")) else {}), {"golden": (not (not T(g.get("goldCtx"))))}])
+	return _merge([{"uid": _inc(g, "uid", 1, true), "id": id, "side": side, "name": d.get("name"), "isLocation": loc, "durability": ((d.get("durability") if T(d.get("durability")) else 3) if T(loc) else 0), "cooldown": 0, "atk": (0 if T(loc) else d.get("atk")), "hp": ((d.get("durability") if T(d.get("durability")) else 3) if T(loc) else d.get("hp")), "maxHp": ((d.get("durability") if T(d.get("durability")) else 3) if T(loc) else d.get("hp")), "taunt": (not (not T(d.get("taunt")))), "shield": (not (not T(d.get("shield")))), "charge": (not (not T(d.get("charge")))), "rush": (not (not T(d.get("rush")))), "lifesteal": (not (not T(d.get("lifesteal")))), "cleave": (not (not T(d.get("cleave")))), "thorns": (d.get("thorns") if T(d.get("thorns")) else 0), "block": (d.get("block") if T(d.get("block")) else 0), "blockTurn": 0, "dodge": (not (not T(d.get("dodge")))), "parry": (not (not T(d.get("parry")))), "deflect": (not (not T(d.get("deflect")))), "poison": (not (not T(d.get("poison")))), "stealth": (not (not T(d.get("stealth")))), "windfury": (not (not T(d.get("windfury")))), "spellDmg": (d.get("spellDmg") if T(d.get("spellDmg")) else 0), "spellGrow": (not (not T(d.get("spellGrow")))), "spellShuriken": (not (not T(d.get("spellShuriken")))), "freezeAttacker": (not (not T(d.get("freezeAttacker")))), "reborn": (not (not T(d.get("reborn")))), "elusive": (not (not T(d.get("elusive")))), "overheal": (d.get("overheal") if T(d.get("overheal")) else null), "frozen": false, "frozenTurn": 0, "attackedTurn": 0, "bleed": 0, "bleedIn": 0, "bleedLeft": 0, "silenced": false, "dr": (d.get("deathrattle") if T(d.get("deathrattle")) else null), "sick": (not T(loc)), "attacks": (0 if T(loc) else (2 if T(d.get("windfury")) else 1))}, ({"titan": true, "titanUsed": 0, "titanTurn": (-1)} if T(d.get("titan")) else {}), {"golden": (not (not T(g.get("goldCtx"))))}])
 static func findMinion(g = null, uid = null) -> Variant:
 	for p in _it(g.players):
 		var i = _findIndex(p.get("board"), (func(m = null): return _eq(m.get("uid"), uid)))
@@ -1924,7 +1923,7 @@ static func CLOCKWRIGHT_EFFECTS_noon(_a96 = null) -> Variant:
 	var p = _a96.get("p")
 	if _ge(p.get("totalMemorySpent"), (g.cards.get("clk_noon_blade_of_day") if T(g.cards.get("clk_noon_blade_of_day")) else {}).get("memorySpentReq")):
 		var w = g.cards.get("clk_noonday_blade")
-		p["weapon"] = {"id": "clk_noonday_blade", "name": w.get("name"), "atk": w.get("atk"), "durability": w.get("durability"), "maxDurability": w.get("durability"), "refine": 0, "elem": null, "lifesteal": false, "immuneAttack": true}
+		p["weapon"] = {"id": "clk_noonday_blade", "name": w.get("name"), "atk": w.get("atk"), "durability": w.get("durability"), "maxDurability": w.get("durability"), "elem": null, "lifesteal": false, "immuneAttack": true}
 		p["heroAttacks"] = (0 if T(p.get("heroAttacked")) else 1)
 		note(g, ("" + S(p.get("name")) + " equips " + S(w.get("name")) + "!"))
 	return null
@@ -3621,7 +3620,6 @@ static func startTurn(g = null, side = null) -> Variant:
 	p["played"] = 0
 	p["spellDiscount"] = 0
 	p["heroAttacked"] = false
-	p["riskyRefines"] = 0
 	p["heroAttacks"] = weaponSwings(p.get("weapon"))
 	clockwrightTurnStart(g, side)
 	kilnTurnStart(g, side)
@@ -3684,11 +3682,6 @@ static func mulligan(g = null, side = null, handIdxs = null) -> Variant:
 	return null
 # ---------- forge.js ----------
 static var FORGE_COST
-static func canRefine(g = null, side = null, i = null) -> Variant:
-	var p = g.players[side]
-	var c = _at(p.get("hand"), i)
-	var d = (g.cards.get(c.get("id")) if T(c) else c)
-	return ((((((((not (not T(d))) and (d.get("type") == "weapon")) and (not (not T(d.get("weaponLv"))))) and _lt((c.get("refine") if T(c.get("refine")) else 0), 10)) and (p.get("mana") >= 1)) and (not T(g.get("over")))) and (not T(g.get("pending")))) and _eq(g.get("active"), side))
 static func canForge(g = null, side = null, i = null) -> Variant:
 	var p = g.players[side]
 	var c = _at(p.get("hand"), i)
@@ -3706,67 +3699,6 @@ static func forgeCard(g = null, side = null, i = null) -> Variant:
 	note(g, (("" + S(p.get("name")) + " forges a card.") if T(secret) else ("" + S(p.get("name")) + " forges " + S(g.cards.get(was).get("name")) + ".")))
 	emit(g, "forged", _merge([{"side": side}, ({} if T(secret) else {"uid": c.get("uid"), "was": was, "id": c.get("id")})]))
 	return true
-static var REFINE_RATES
-static func refineProfile(g = null, side = null, inst = null, enriched = null) -> Variant:
-	var p = g.players[side]
-	var e = g.players[foe(side)]
-	var d = g.cards.get(inst.get("id"))
-	var lv = (d.get("weaponLv") if T(d.get("weaponLv")) else 3)
-	var tbl = (_at(REFINE_RATES, lv) if T(_at(REFINE_RATES, lv)) else _at(REFINE_RATES, 3))
-	var cur = (inst.get("refine") if T(inst.get("refine")) else 0)
-	var next = min(10, (cur + 1))
-	var safe = tbl.get("safe")
-	var isRisky = _gt(next, safe)
-	var base = ((_at(tbl.get("enriched"), next) if T(enriched) else _at(tbl.get("normal"), next)) if T((_at(tbl.get("enriched"), next) if T(enriched) else _at(tbl.get("normal"), next))) else 0)
-	var mods = [("Lv." + S(lv) + " " + S(("Enriched" if T(enriched) else "Normal")) + ": " + S(base) + "%")]
-	var rate = base
-	if T(isRisky):
-		if (p.get("baseHeroId") == "merchant"):
-			rate += 10
-			mods.append("Whitesmith +10%")
-		var hasHoly = ((p.get("baseHeroId") == "acolyte") or p.get("board").any((func(m = null): return ((not T(m.get("isLocation"))) and (_eq(elementOf(g.cards.get(m.get("id"))), "holy") or _eq(tribeOf(g.cards.get(m.get("id"))), "Angel"))))))
-		if T(hasHoly):
-			rate += 5
-			mods.append("Blessing +5%")
-		var rc = (p.get("riskyRefines") if T(p.get("riskyRefines")) else 0)
-		if _eq(rc, 0):
-			rate += 5
-			mods.append("Fresh Anvil +5%")
-		else:
-			var pen = min(20, (rc * 5))
-			rate -= pen
-			mods.append(("Overheat -" + S(pen) + "%"))
-		if e.get("board").any((func(m_2 = null): return ((not T(m_2.get("isLocation"))) and _has(["Demon", "Undead"], tribeOf(g.cards.get(m_2.get("id"))))))):
-			rate -= 5
-			mods.append("Demon/Undead Curse -5%")
-	rate = (max(5, min(100, rate)) if T(isRisky) else 100)
-	return {"lv": lv, "ore": tbl.get("ore"), "safe": safe, "cur": cur, "next": next, "isRisky": isRisky, "rate": rate, "mods": mods, "manaCost": (2 if T(enriched) else 1)}
-static func doRefine(g = null, side = null, handIdx = null, enriched = null) -> Variant:
-	var p = g.players[side]
-	var inst = _at(p.get("hand"), handIdx)
-	if ((((not T(inst)) or T(g.get("over"))) or T(g.get("pending"))) or (not _eq(g.get("active"), side))):
-		return null
-	var d = g.cards.get(inst.get("id"))
-	if (((d.get("type") != "weapon") or (not T(d.get("weaponLv")))) or _ge((inst.get("refine") if T(inst.get("refine")) else 0), 10)):
-		return null
-	var prof = refineProfile(g, side, inst, enriched)
-	if _lt(p.get("mana"), prof.get("manaCost")):
-		return null
-	p["mana"] -= prof.get("manaCost")
-	if T(prof.get("isRisky")):
-		p["riskyRefines"] = ((p.get("riskyRefines") if T(p.get("riskyRefines")) else 0) + 1)
-	var roll = (g.get("rng").call() * 100)
-	var ok = ((not T(prof.get("isRisky"))) or _lt(roll, prof.get("rate")))
-	if T(ok):
-		inst["refine"] = ((inst.get("refine") if T(inst.get("refine")) else 0) + 1)
-		inst["bonusAtk"] = ((inst.get("bonusAtk") if T(inst.get("bonusAtk")) else 0) + 1)
-		if ((inst.get("refine") == 7) or (inst.get("refine") == 10)):
-			inst["bonusDur"] = ((inst.get("bonusDur") if T(inst.get("bonusDur")) else 0) + 1)
-		note(g, (("" + S(p.get("name")) + " refines a weapon in hand.") if (_eq(side, 1) and (not T(g.get("human1")))) else ("Refine SUCCESS! +" + S(inst.get("refine")) + " " + S(d.get("name")) + " [" + S(prof.get("rate")) + "%]")))
-	else:
-		_splice(p.get("hand"), handIdx, 1, [])
-		note(g, ("Refine FAILED! " + S(d.get("name")) + " shattered! [" + S(prof.get("rate")) + "%]"))
-	return {"ok": ok, "rate": prof.get("rate")}
 # ---------- actions.js ----------
 static func triggerSecrets(g = null, defSide = null, kind = null, ctx = null) -> Variant:
 	if ctx == null: ctx = {}
@@ -3891,10 +3823,9 @@ static func playResolve(g = null, side = null, p = null, inst = null, c = null, 
 		resolveQuests(g)
 		return true
 	if (c.get("type") == "weapon"):
-		var lv = (inst.get("refine") if T(inst.get("refine")) else 0)
 		var atk = ((c.get("atk") + (c.get("comboAtk") if (T(combo) and T(c.get("comboAtk"))) else 0)) + (inst.get("bonusAtk") if T(inst.get("bonusAtk")) else 0))
 		var dur = ((c.get("durability") if T(c.get("durability")) else 2) + (inst.get("bonusDur") if T(inst.get("bonusDur")) else 0))
-		p["weapon"] = {"id": inst.get("id"), "name": (S((("+" + S(lv) + " ") if _gt(lv, 0) else "")) + S(c.get("name"))), "atk": atk, "durability": dur, "maxDurability": dur, "refine": lv, "elem": (c.get("elem") if T(c.get("elem")) else null), "lifesteal": (not (not T(c.get("lifesteal")))), "immuneAttack": (not (not T(c.get("immuneAttack")))), "windfury": (not (not T(c.get("windfury"))))}
+		p["weapon"] = {"id": inst.get("id"), "name": c.get("name"), "atk": atk, "durability": dur, "maxDurability": dur, "elem": (c.get("elem") if T(c.get("elem")) else null), "lifesteal": (not (not T(c.get("lifesteal")))), "immuneAttack": (not (not T(c.get("immuneAttack")))), "windfury": (not (not T(c.get("windfury"))))}
 		p["heroAttacks"] = (0 if T(p.get("heroAttacked")) else weaponSwings(p.get("weapon")))
 		if T(c.get("onEquip")):
 			runEffect(g, c.get("onEquip"), side, null, null, combo, false)
@@ -4911,10 +4842,9 @@ static func decide(g = null, side = null) -> Variant:
 	return moveFor(g, side, act_2)
 static func moveFor(g = null, side = null, act = null) -> Variant:
 	var i = forgeIndex(g, side, act)
-	return ((func(): return forge(g, side, i)) if _ge(i, 0) else ((func(): return doAiAction(g, side, act)) if T(act) else null))
+	return ((func(): return forgeCard(g, side, i)) if _ge(i, 0) else ((func(): return doAiAction(g, side, act)) if T(act) else null))
 static func worked(g = null, side = null, i = null) -> Variant:
-	var c = _at(g.players[side].get("hand"), i)
-	return (FORGE_COST if T(canForge(g, side, i)) else (1 if (T(canRefine(g, side, i)) and (not T(refineProfile(g, side, c, false).get("isRisky")))) else 0))
+	return (FORGE_COST if T(canForge(g, side, i)) else 0)
 static func forgeIndex(g = null, side = null, act = null) -> Variant:
 	var p = g.players[side]
 	if ((p.get("mana") < 1) or T(g.get("pending"))):
@@ -4934,15 +4864,6 @@ static func forgeIndex(g = null, side = null, act = null) -> Variant:
 		if (T(worked(g, side, i)) and (_lt(best, 0) or _gt(uses.call(c_3), uses.call(_at(p.get("hand"), best))))):
 			best = i
 	return best
-static func forge(g = null, side = null, i = null) -> Variant:
-	if T(canForge(g, side, i)):
-		return forgeCard(g, side, i)
-	var c = _at(g.players[side].get("hand"), i)
-	var r = doRefine(g, side, i, false)
-	if (not T(r)):
-		return false
-	emit(g, "refine", _merge([{"side": side, "lv": c.get("refine")}, ({} if (_eq(side, 1) and (not T(g.get("human1")))) else {"id": c.get("id")})]))
-	return true
 static func doAiAction(g = null, side = null, act = null) -> Variant:
 	if (act.get("type") == "play"):
 		return (not (not T(playCard(g, side, act.get("i"), act.get("target")))))
@@ -5265,7 +5186,7 @@ static func smartTurn(g = null, side = null) -> Variant:
 			continue
 		var act = _orL(finishMove(g, side), func(): return lookaheadChoose(g, side))
 		var i = forgeIndex(g, side, act)
-		if T(((not T(forge(g, side, i))) if _ge(i, 0) else ((not T(act)) or (not T(doAiAction(g, side, act)))))):
+		if T(((not T(forgeCard(g, side, i))) if _ge(i, 0) else ((not T(act)) or (not T(doAiAction(g, side, act)))))):
 			break
 		guard -= 1
 	if (((not T(g.get("over"))) and _eq(g.get("active"), side)) and (not T(g.get("pending")))):
