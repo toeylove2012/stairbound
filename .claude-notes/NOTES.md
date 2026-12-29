@@ -161,4 +161,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - GOLD: `Save.gild` + `hero_gold.gdshader`. PITFALL (second time): in Godot 4 `COLOR` already holds the texture; `texture(TEXTURE, UV) * COLOR` doubles it and the picture goes dark.
   - Pages that use a room picture must `await P.want([...])` first, or the room is black.
 
-- 29 Dec 13:52: published as v2.0.16 (commit b51589c), the opening and the way of a new player together. APK 0.23.
+- 29 Dec about 13:45: published as v2.0.16 (commit b51589c), the opening and the way of a new player together. APK 0.23.
