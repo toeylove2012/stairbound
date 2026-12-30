@@ -3,6 +3,7 @@ extends Node
 var main: Node
 func _ready() -> void:
 	if main.arg.promo == "logo": await _logo()
+	elif main.arg.promo == "units": await _units()
 	else: await _play()
 	print("FILMEND ", Engine.get_frames_drawn()); get_tree().quit()
 func _logo() -> void: # the name is cut open and stays
@@ -37,3 +38,12 @@ func _act(m: Match, f: Callable) -> void:
 		await get_tree().process_frame
 		if m.stage.on and m.stage.move and m.stage.move.waiting and m.stage.move.held > 0.3: m.stage.tap()
 	await m.wait(0.12)
+func _units() -> void: # --promo=units --ids=a,b,c --out= : minions as they stand on the table, close and at their true size
+	main.me = "magician"; main.foe = "swordsman"; main.table = "mg_fire_ball"; main._go()
+	while main.m == null or main.m.stage == null: await get_tree().process_frame
+	var m: Match = main.m; await m.ready_now; var g := m.g; var ids: Array = str(main.arg.ids).split(","); var need := []
+	for k in ids: need.append_array(CardFace.pics(g.cards[k]))
+	await A.want(need); g.players[0].hand = []; g.players[1].board = [SB.makeMinion(g, ids[1], 1), SB.makeMinion(g, ids[2], 1)]; g.players[0].board = ids.map(func(k): return SB.makeMinion(g, k, 0))
+	for s in 2: for x in g.players[s].board: x.sick = false
+	g["active"] = 1; m.busy = true; m.sync(); m._sync_hand(); await get_tree().create_timer(1.2).timeout
+	for z in [1.0, 3.2]: m.zoom_at = Vector2(800, 575) if z > 1.0 else Vector2(800, 450); m.zoom = z; await get_tree().create_timer(0.3).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/units_%d.png" % [main.arg.out, int(z)])
