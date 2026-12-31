@@ -29,6 +29,6 @@ console.log(JSON.stringify({
   quests: Object.fromEntries(Object.entries(QUESTS).map(([k, q]) => [k, cut(q.descTH || thCardText(q.desc || ''))])),
   bosses: Object.fromEntries(Object.entries(HEROES).filter(([, h]) => h.p2DescTH).map(([k, h]) => [k, cut(h.p2DescTH)])),
   kw: Object.fromEntries([...KEYS].map((k) => [k, [...kwOf(k, false), kwOf(k, true)[0], cut(kwOf(k, true)[1])]])), kws,
-  lessons: JSON.parse(fs.readFileSync(new URL('./lessons.json', import.meta.url), 'utf8')).map((l) => ({ ...l, end: [l.end[0], cut(l.end[1])], steps: l.steps.map((s) => ({ ...s, t: [s.t[0], cut(s.t[1])] })) })), // the training hall
+  lessons: JSON.parse(fs.readFileSync(new URL('./lessons.json', import.meta.url), 'utf8')).map((l) => ({ ...l, ...(l.say ? { say: [l.say[0], cut(l.say[1])] } : {}), end: [l.end[0], cut(l.end[1])], steps: l.steps.map((s) => ({ ...s, t: [s.t[0], cut(s.t[1])] })) })), // the training hall
   terms: TERMS, tribes: TRIBE_TH, log, logEnd: LOG_END.map(([rx, to]) => [rx.source, to]),
 }));

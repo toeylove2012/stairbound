@@ -5,7 +5,7 @@ const read = (p) => JSON.parse(fs.readFileSync(new URL('../../../' + p, import.m
 const lessons = read('tools/godot-engine/lessons.json'), data = read('apps/godot-client/data/game.json');
 const see = (g, path) => { let v = g.players; for (const k of path.split('.')) v = v === null || v === undefined ? null : v[k]; return v === undefined ? null : v; }; // '1.board.0.hp'
 test('every word of the game has a lesson, and no lesson is about nothing', () => {
-  const have = lessons.flatMap((l) => [l.k, ...(l.also || [])]); assert.deepEqual([...have].sort(), Object.keys(data.thai.kw).sort());
+  const have = lessons.filter((l) => !l.name).flatMap((l) => [l.k, ...(l.also || [])]); assert.deepEqual([...have].sort(), Object.keys(data.thai.kw).sort());
   assert.deepEqual([...new Set(lessons.map((l) => l.g))], ['attack', 'guard', 'magic', 'cards', 'jobs']);
 });
 for (const l of lessons) test(`lesson: ${l.k}`, () => {

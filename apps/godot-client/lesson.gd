@@ -9,7 +9,17 @@ static func after_(k: String) -> String: # the next one not yet done, going roun
 	for n in range(1, ks.size()):
 		if not A.learnt.has(ks[(i + n) % ks.size()]): return ks[(i + n) % ks.size()]
 	return ks[(i + 1) % ks.size()]
-static func title(k: String) -> String: var q: Array = A.data.thai.kw[k]; return q[2] if A.th else q[0]
+static func title(k: String) -> String: # the elements are a rule, not a word: that lesson brings its own name
+	var o: Dictionary = find(k); if o.has("name"): return A.L(o.name[0], o.name[1])
+	var q: Array = A.data.thai.kw[k]; return q[2] if A.th else q[0]
+static func ring() -> Control: # who beats whom, in one picture
+	var c := Control.new(); c.custom_minimum_size = Vector2(398, 236); c.mouse_filter = MOUSE_FILTER_IGNORE; var ks := ["fire", "wood", "wind", "earth", "lightning", "water"]; var mid := Vector2(134, 118); var at := func(i: int) -> Vector2: return mid + Vector2.from_angle(-PI * 0.5 + TAU * i / 6.0) * 88.0
+	var arrow := func(a: Vector2, b: Vector2) -> void:
+		var d := (b - a).normalized(); var p := a + d * 29.0; var e := b - d * 30.0; c.draw_line(p, e - d * 7.0, A.GOLD, 4.0, true); c.draw_colored_polygon([e, e - d * 11.0 + d.orthogonal() * 7.0, e - d * 11.0 - d.orthogonal() * 7.0], A.GOLD)
+	c.draw.connect(func(): for i in 6: arrow.call(at.call(i), at.call((i + 1) % 6)))
+	c.draw.connect(func(): arrow.call(Vector2(325, 48), Vector2(325, 188)); arrow.call(Vector2(325, 188), Vector2(325, 48)))
+	for i in 6: A.sprite(load("res://art/el8_%s.webp" % ks[i]), at.call(i), Vector2(48, 48), c)
+	A.sprite(load("res://art/el8_holy.webp"), Vector2(325, 48), Vector2(48, 48), c); A.sprite(load("res://art/el8_shadow.webp"), Vector2(325, 188), Vector2(48, 48), c); return c
 static func make(mt: Match, x: Dictionary) -> Lesson:
 	var c := Lesson.new(); c.m = mt; c.l = x; c.mouse_filter = MOUSE_FILTER_IGNORE; c.set_anchors_preset(PRESET_FULL_RECT); mt.top.add_child(c); c._build(); return c
 func _build() -> void:
@@ -22,7 +32,8 @@ func _line(t: String, fs: int, c: Color, f: Font = A.body) -> Label:
 func next() -> void: # the thing asked for has happened
 	at += 1
 	for c in words.get_children(): c.queue_free(); words.remove_child(c)
-	var q: Array = A.data.thai.kw[l.k]; done = at >= l.steps.size(); _line(title(l.k), 36, A.GOLD, A.title); _line(q[3] if A.th else q[1], 22, Color("cfc3ad")); var bar := ColorRect.new(); bar.color = Color("8a6a3a"); bar.custom_minimum_size = Vector2(398, 2); words.add_child(bar)
+	var q: Array = A.data.thai.kw.get(l.k, ["", l.get("say", [""])[0], "", l.get("say", [""])[-1]]); done = at >= l.steps.size(); _line(title(l.k), 36, A.GOLD, A.title); (_line(q[3] if A.th else q[1], 22, Color("cfc3ad")) if not (done and l.k == "elements") else null); var bar := ColorRect.new(); bar.color = Color("8a6a3a"); bar.custom_minimum_size = Vector2(398, 2); words.add_child(bar)
+	if l.k == "elements": words.add_child(ring())
 	if not done:
 		_line(A.L(step().t[0], step().t[1]), 28, Color("fff8ea")); _line(A.L("Step %d of %d", "ขั้นที่ %d จาก %d") % [at + 1, l.steps.size()], 22, Color("a89a80"))
 		if at > 0: A.sound("coin_ring", 0.45)

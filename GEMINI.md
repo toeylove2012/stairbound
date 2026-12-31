@@ -478,3 +478,8 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - `createGame({ calm: true })` (Godot `match.gd`, every match: duels, tower, Weekly Run): every enemy, whatever his Hero, thinks with `calmChoose` in `ai.js`: one move at a time, a rough guess (`GUESS`), sees a winning turn only now and then (`SEES`). Same cards and Health, no cheating either way.
 - AUTO of the player and all balance tools keep the strong bot (`smartTurn`). Never measure decks with the calm one.
 - `node apps/balance-cli/src/calm.mjs [n]` = how often he beats the strong bot. 1 Jan 2027: 18 % (8-27 % per Hero). Before: ordinary Heroes about 22 %, but Chef 46, Clockwright 50, Conductor 54, Glasswright 73 %, because those four thought two moves ahead.
+
+## 2cd. What a minion sounds like (Godot `game.gd`: `landing`, `falling`, `voices`; check `-- --voice`)
+- Two or three layers of sounds we already have: weight by Cost (knock, body, thud, slam + deep drop, Colossus), then blade or element, then rarity (Legendary a short fanfare unless it has a film, Epic a glint). It reads the card, so new cards need nothing.
+- Loudness of all landings lies within 6 dB, small to big; no more than three voices when many fall at once. `tools/audio/voices.py` mixes a sample to listen to.
+- The lesson `elements` (first of the group Magic) shows the ring. It is a rule, not a word: it brings its own `name` and `say`, nothing was added to the word panel.

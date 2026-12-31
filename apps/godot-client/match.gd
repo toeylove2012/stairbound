@@ -258,7 +258,7 @@ func _spawn(m: Dictionary, show_: bool) -> Unit:
 	for k in g.players[m.side].board.size():
 		if g.players[m.side].board[k].uid == m.uid: i = k
 	u.home = Vector2(800 + (i - 3) * 100.0 if i >= 0 else 1200.0, ROW[m.side] + 0.1); u.position = u.home; _row(m.side)
-	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.sound("shock_debris" if u.d.get("titan") else "hit_body", 0.7); _dust(u.home); _chips(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
+	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.voices(A.landing(u.d, u.id, Stage.made_for(u.id))); _dust(u.home); _chips(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
 	return u
 func _gold_land(u: Unit) -> void: # a golden one comes down in its own light: a ring runs out, gold dust stays in the air, and a flash goes over it
 	A.sound("sparkle", 0.7); _burst(u.home, Color("ffd36a"), 34); var r := Node2D.new(); r.position = u.home; r.material = add_mat(); mid.add_child(r); mid.move_child(r, 0); r.scale = Vector2.ONE * 0.35
@@ -333,7 +333,7 @@ func _hover(p: Vector2) -> void:
 	hov = u; _close_peek(); _fan()
 	if u >= 0: A.sound("card_brush", 0.25, 1.4)
 func _fan_desk() -> void:
-	var l: Array = g.players[0].hand; var n := l.size(); var q := _lane(); var k := hi(hov)
+	var l: Array = g.players[0].hand.duplicate(); var n := l.size(); var q := _lane(); var k := hi(hov)
 	for i in n:
 		var f: CardFace = hand.get(l[i].uid)
 		if f == null or held.get("uid") == l[i].uid and src.has("card"): continue
@@ -345,7 +345,7 @@ func _fan_desk() -> void:
 	_tip()
 func _fan() -> void:
 	if desk: _fan_desk(); return
-	var l: Array = g.players[0].hand; var n := l.size(); var w := minf(206.0, 1190.0 / maxf(1, n)) if open_ else minf(104.0, (442.0 + ext * 0.85 - 163.0) / maxf(1, n - 1)); var aside := maxf(0.0, 250.0 - ext) if log_ else 0.0 # beside the open log
+	var l: Array = g.players[0].hand.duplicate(); var n := l.size(); var w := minf(206.0, 1190.0 / maxf(1, n)) if open_ else minf(104.0, (442.0 + ext * 0.85 - 163.0) / maxf(1, n - 1)); var aside := maxf(0.0, 250.0 - ext) if log_ else 0.0 # beside the open log
 	if open_ and aside > 0.0: w = minf(w, (1180.0 - aside * 1.2) / maxf(1, n))
 	var cx := 800.0 + aside if open_ else 1478.0 + ext * 0.85 - 82.0 - (n - 1) * w * 0.5 # between the Hero Power and the mana, whole cards: cost, Attack and Health are seen without a tap
 	for i in n:
@@ -701,11 +701,12 @@ func _round(_e: Dictionary) -> void:
 		if u.z_index == 20: var w := create_tween(); w.tween_property(u, "position:x", 800.0 + (u.home.x - 800.0) * 0.72, 0.07).set_ease(Tween.EASE_IN); w.tween_property(u, "position:x", u.home.x, 0.16).set_ease(Tween.EASE_OUT)
 	A.any(A.DUEL, 0.8, randf_range(0.95, 1.1)); await wait(0.07)
 func _die(ev: Array, i: int) -> void:
-	A.sound("fall_debris", 0.6)
+	var heard := 0
 	while i < ev.size() and ev[i].type == "die":
 		var u: Unit = units.get(ev[i].uid); i += 1
 		if u == null: continue
 		units.erase(u.uid); u.dead = true; graves[u.uid] = {"home": u.home, "id": u.id, "side": u.side}
+		if heard < 3: heard += 1; A.voices(A.falling(u.d, u.id)) # many at once: three voices are enough
 		if u.has_meta("gone"): u.queue_free(); continue
 		var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
 		u.back.visible = false; u.over.visible = false; _burst(u.home, Color("ff8a3a"), 16)
@@ -893,8 +894,9 @@ func card_at(p: Vector2) -> int:
 	return -1
 func _over(f: CardFace, p: Vector2) -> bool: var z := CardFace.SIZE * f.scale; return Rect2(f.position + CardFace.SIZE * 0.5 - z * 0.5, z).has_point(p)
 func hi(uid) -> int:
-	for i in g.players[0].hand.size():
-		if g.players[0].hand[i].uid == uid: return i
+	var l: Array = g.players[0].hand.duplicate() # the rules may take a card out meanwhile (AUTO thinks beside the picture): count on a copy
+	for i in l.size():
+		if l[i].uid == uid: return i
 	return -1
 func _down(p: Vector2) -> void:
 	press_at = p; moved = false; slide = null; _close_peek(); var mine: bool = not busy and g.active == 0 and not over

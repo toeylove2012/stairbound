@@ -134,6 +134,24 @@ func sound(n: String, v := 1.0, pitch := 1.0) -> void:
 	if mine.size() >= 4: mine.sort_custom(old); p = mine[0]
 	elif p == null: var all := _players.duplicate(); all.sort_custom(old); p = all[0]
 	p.stream = _sounds[n]; p.set_meta("kin", k); p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * (1.0 if n in STILL else randf_range(0.97, 1.03) if n.begins_with("ronin") or n.begins_with("film") else randf_range(0.94, 1.06)); p.play()
+# What a minion sounds like when it comes down and when it falls: first its weight, then what it is made of, then how rare it is. Each line: sound, volume, pitch, seconds later.
+# Only what a card already says (Cost, element, tribe, blade, rarity): a new card has its sound at once. Checked by `-- --voice`.
+const STUFF := {"fire": ["el_fire", 0.36, 1.0], "water": ["el_water", 0.42, 1.0], "wind": ["el_wind", 0.3, 1.1], "holy": ["el_holy", 0.42, 1.0], "shadow": ["el_shadow", 0.38, 0.95], "earth": ["quake", 0.36, 1.1], "wood": ["crunch", 0.42, 0.85], "lightning": ["burst_light", 0.4, 1.2]}
+const ENDS := {"fire": ["fire_burst", 0.5, 0.75], "water": ["ward_break", 0.5, 0.85], "wind": ["swing_air", 0.6, 0.8], "holy": ["glitter", 0.42, 0.85], "shadow": ["hush", 0.65, 0.75], "earth": ["quake", 0.5, 0.9], "wood": ["crunch", 0.7, 0.75], "lightning": ["cast_out", 0.6, 1.25]}
+func landing(d: Dictionary, id: String, filmed := false) -> Array:
+	var c: int = d.get("cost", 0); var l: Array = [["shock_debris", 0.7, 0.95, 0.0], ["sub_drop", 0.65, 1.0, 0.02]] if d.get("titan") else [["slam", 0.8, 1.0, 0.0], ["sub_drop", 0.42, 1.0, 0.02]] if c >= 7 else [["thud", 0.8, 1.0, 0.0], ["hit_body2", 0.3, 0.9, 0.0]] if c >= 4 else [["hit_body", 0.62, 1.0, 0.0]] if c >= 2 else [["knock", 0.62, 0.9, 0.0]]
+	var s: Array = ["sheath", 0.42, 1.0] if steel(id) else STUFF.get(d.get("elem"), []); if s: l.append(s + [0.05])
+	if d.get("elem") and steel(id): l.append([STUFF[d.elem][0], STUFF[d.elem][1] * 0.6, STUFF[d.elem][2], 0.09])
+	var r := CardFace.rarity(d, id); if r == "legend" and not filmed and not d.get("titan"): l.append(["fanfare_rare", 0.42, 1.0, 0.12])
+	elif r == "epic": l.append(["glint", 0.3, 0.9, 0.14])
+	return l
+func falling(d: Dictionary, id: String) -> Array:
+	var c: int = d.get("cost", 0); var deep := lerpf(1.2, 0.8, clampf(c / 8.0, 0.0, 1.0)); if d.get("titan"): return [["quake_far", 0.45, 1.0, 0.0], ["shock_debris", 0.65, 0.85, 0.0]]
+	var s: Array = ENDS.get(d.get("elem"), ["metal_break", 0.55, 1.0] if steel(id) else []); return [["fall_debris", 0.3 if s else 0.55, deep, 0.0]] + ([[s[0], s[1], s[2] * lerpf(1.08, 0.94, clampf(c / 8.0, 0.0, 1.0)), 0.02]] if s else [])
+func voices(l: Array) -> void:
+	for q in l:
+		if q[3] <= 0.0: sound(q[0], q[1], q[2])
+		else: get_tree().create_timer(q[3]).timeout.connect(sound.bind(q[0], q[1], q[2]))
 # a blow stands still for a moment (real time, whatever the speed of the match): 40-60 ms
 var _stop := 0
 func hitch(ms: int) -> void:

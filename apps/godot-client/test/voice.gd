@@ -1,0 +1,14 @@
+extends Node
+# -- --voice [--out=/dir] : every minion has a sound of its weight and kind when it lands and when it falls; files exist, volumes stay in bounds. --out writes voices.json (tools/audio/voices.py mixes a sample to listen to)
+var main: Node
+func _ready() -> void:
+	var bad := 0; var lands := {}; var falls := {}; var all := {}
+	for id in A.data.cards:
+		var d: Dictionary = A.data.cards[id]
+		if d.type != "minion": continue
+		var a: Array = A.landing(d, id); var b: Array = A.falling(d, id); all[id] = {"name": d.name, "land": a, "fall": b}; lands[str(a.map(func(q): return q[0]))] = true; falls[str(b.map(func(q): return q[0]))] = true
+		for q in a + b:
+			if not ResourceLoader.exists("res://sfx/%s.mp3" % q[0]) or q[1] <= 0.0 or q[1] > 0.85 or q[2] < 0.6 or q[2] > 1.5: bad += 1; print("VOICE wrong: ", id, " ", q)
+		if a.size() > 5 or b.size() > 2: bad += 1; print("VOICE too many: ", id)
+	if main.arg.has("out"): FileAccess.open(main.arg.out + "/voices.json", FileAccess.WRITE).store_string(JSON.stringify(all))
+	print("VOICE minions %d landings %d falls %d bad %d" % [all.size(), lands.size(), falls.size(), bad + (1 if lands.size() < 20 else 0)]); get_tree().quit()
