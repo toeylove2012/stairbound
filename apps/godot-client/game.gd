@@ -151,7 +151,7 @@ func falling(d: Dictionary, id: String) -> Array:
 func voices(l: Array) -> void:
 	for q in l:
 		if q[3] <= 0.0: sound(q[0], q[1], q[2])
-		else: get_tree().create_timer(q[3]).timeout.connect(sound.bind(q[0], q[1], q[2]))
+		else: get_tree().create_timer(q[3], true, false, true).timeout.connect(sound.bind(q[0], q[1], q[2]))
 # a blow stands still for a moment (real time, whatever the speed of the match): 40-60 ms
 var _stop := 0
 func hitch(ms: int) -> void:

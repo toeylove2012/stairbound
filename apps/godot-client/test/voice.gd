@@ -10,5 +10,7 @@ func _ready() -> void:
 		for q in a + b:
 			if not ResourceLoader.exists("res://sfx/%s.mp3" % q[0]) or q[1] <= 0.0 or q[1] > 0.85 or q[2] < 0.6 or q[2] > 1.5: bad += 1; print("VOICE wrong: ", id, " ", q)
 		if a.size() > 5 or b.size() > 2: bad += 1; print("VOICE too many: ", id)
+	A.sfx = true; A._heard.clear(); Engine.time_scale = 0.04; A.voices([["thud", 0.1, 1.0, 0.0], ["glint", 0.1, 1.0, 0.1]]); await get_tree().create_timer(0.4, true, false, true).timeout; Engine.time_scale = 1.0 # slow motion must not pull the layers of one sound apart
+	if not A._heard.has("glint"): bad += 1; print("VOICE late in slow motion")
 	if main.arg.has("out"): FileAccess.open(main.arg.out + "/voices.json", FileAccess.WRITE).store_string(JSON.stringify(all))
 	print("VOICE minions %d landings %d falls %d bad %d" % [all.size(), lands.size(), falls.size(), bad + (1 if lands.size() < 20 else 0)]); get_tree().quit()
