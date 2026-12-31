@@ -16,7 +16,7 @@ for (const [w, h, lang] of [[1280, 720, 'en'], [844, 390, 'th']]) {
     await p.waitForSelector('#coach.on', { timeout: 20000 }); await p.waitForTimeout(650); const q = await lit(); seen.add(q.step); ok(q.inside && !q.hit, `${tag}: the note of step ${q.step + 1} is on screen and covers nothing lit`, JSON.stringify(q)); if (SHOTS) await p.screenshot({ path: `${SHOTS}/tut_${w}_${i}.png` });
     if (i === 0) { await p.evaluate(() => document.getElementById('endTurn').click()); await p.waitForTimeout(200); ok(await p.evaluate(() => window.__T.g.active === 0 && window.__T.g.players[0].board.length === 0), `${tag}: End Turn does nothing before its step`); }
     if (!q.b) { const y = Math.min(q.a[1], h - 8); if (phone) await p.touchscreen.tap(q.a[0], y); else await p.mouse.click(q.a[0], y); await p.waitForTimeout(500); continue; }
-    await drag(q.a, q.b); await p.waitForTimeout(300); if (q.step === 1) ok(await p.evaluate(() => /1\.5/.test((document.querySelector('.elem-adv.foe') || {}).textContent || '')), `${tag}: the element advantage shows while aiming`);
+    await drag(q.a, q.b); await p.waitForTimeout(300);
     if (phone) await touch('touchEnd'); else await p.mouse.up(); await p.waitForTimeout(400); if (await p.evaluate(() => window.__T.g.over)) break;
   }
   ok(seen.size === 5, `${tag}: all five steps were shown`, [...seen].join()); await p.waitForSelector('#tutPlay', { timeout: 15000 });

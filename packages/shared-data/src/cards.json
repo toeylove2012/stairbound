@@ -7342,7 +7342,7 @@
     "cost": 4,
     "rarity": "epic",
     "cardClass": "infernal_chef",
-    "text": "After your Hero attacks, deal 2 Lightning damage to a random enemy minion. <b>Forge:</b> to all of them.",
+    "text": "After your Hero attacks: 2 Lightning dmg to a random enemy minion. <b>Forge:</b> to all of them.",
     "textTH": "หลังฮีโร่โจมตี ทำดาเมจสายฟ้า 2 ใส่มินเนี่ยนศัตรูแบบสุ่ม <b>หลอม:</b> ใส่ทุกตัว",
     "art": {
       "icon": "bolt",
