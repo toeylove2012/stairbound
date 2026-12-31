@@ -161,15 +161,25 @@ func hitch(ms: int) -> void:
 var tune := true; var sfx := true; var asked := ""; var _now := ""; var _band: AudioStreamPlayer
 # Songs that start in the middle: a quiet run-up from `enter`, the great moment at `drop` (the table answers it), then round and round between `from` and `to`.
 signal drop
-const SONGS := {"hero": {"file": "hero", "enter": 2.0, "drop": 10.0, "from": 12.56, "to": 76.56}, # we are getting the better of him
-	"climax": {"file": "hero", "enter": 72.0, "drop": 74.0, "from": 71.86, "to": 103.86}, # the next turn can end it: the same song, its last part, on the beat (a bar is 2 seconds)
-	"turn": {"file": "turn", "enter": 47.25, "drop": 53.4, "from": 13.43, "to": 157.40}} # we were losing, and now we are not
+const SONGS := {"hero": {"file": "hero", "beat": 0.5, "enter": 2.0, "drop": 10.0, "from": 12.56, "to": 76.56}, # we are getting the better of him
+	"climax": {"file": "hero", "beat": 0.5, "enter": 72.0, "drop": 74.0, "from": 71.86, "to": 103.86}, # the next turn can end it: the same song, its last part, on the beat (a bar is 2 seconds)
+	"turn": {"file": "turn", "beat": 0.41667, "enter": 47.25, "drop": 53.4, "from": 18.4, "to": 135.067}} # 144 beats a minute; from..to are 70 bars, so it goes round without a stumble # we were losing, and now we are not
 var part := {}; var _fell := false
 func _process(_d: float) -> void:
 	if part.is_empty() or not is_instance_valid(_band) or not _band.playing: return
 	var t := _band.get_playback_position()
 	if not _fell and t >= part.drop and t < part.drop + 1.0: _fell = true; drop.emit()
 	if t >= part.to: _start(part.file, part.from + t - part.to, 0.06)
+func beat() -> float: # 1 on the beat of a song of the great hour, then down to 0 until the next one; 0 when no such song plays
+	if part.is_empty() or not _fell or not is_instance_valid(_band) or not _band.playing: return 0.0
+	return pow(1.0 - fposmod(_band.get_playback_position() - part.drop - 0.05, part.beat) / part.beat, 3.0)
+func snap(n: String) -> void: # the match turns over at one blow: the old song is cut off, a breath of silence, and the new one comes in with its great moment
+	asked = n; var has := tune and not held; _now = n; part = {}
+	if _band and has: var old := _band; _band = null; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -60.0, 0.04); w.tween_callback(old.queue_free)
+	sound("bell_toll", 0.5, 1.2); await get_tree().create_timer(0.38, true, false, true).timeout
+	if asked != n: return
+	if has: part = SONGS[n]; _fell = true; _start(part.file, part.drop - 0.03, 0.04)
+	drop.emit()
 func _start(file: String, at: float, fade: float, loop := false) -> void:
 	var old := _band; _band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -15.0 if part.is_empty() else -12.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(old): var w := create_tween(); w.tween_property(old, "volume_db", -50.0, maxf(fade, 0.06)); w.tween_callback(old.queue_free)

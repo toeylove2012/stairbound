@@ -483,3 +483,10 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - Two or three layers of sounds we already have: weight by Cost (knock, body, thud, slam + deep drop, Colossus), then blade or element, then rarity (Legendary a short fanfare unless it has a film, Epic a glint). It reads the card, so new cards need nothing.
 - Loudness of all landings lies within 6 dB, small to big; no more than three voices when many fall at once. `tools/audio/voices.py` mixes a sample to listen to.
 - The lesson `elements` (first of the group Magic) shows the ring. It is a rule, not a word: it brings its own `name` and `say`, nothing was added to the word panel.
+
+## 2ce. The great moments of a match (Godot `match.gd` `_feel`, `can_end`, `_aim_lock`, `_flash`, `_mighty`; `game.gd` `SONGS`, `snap`, `beat`; check `-- --mood`, film `-- --promo=hour`)
+- **Lock**: red ring round the enemy Hero when the blows on the table can end the match now. `can_end` plays it on a copy with the real rules, so it is never a false promise; Spells in the hand are not counted (the player finds those). Behind the picture, Health stays readable. Cue once a turn. Not in lessons, not with AUTO.
+- **Turning point**: from behind to the front in one turn (swing 10, or 18 without having been behind): song cut, 0.38 s of silence, one SOFT warm light (0.34, never hard white, never flicker: owner agreed it must not hurt the eyes), then the song from its great moment. About every third match.
+- **Far ahead** (lead 30, off below 22): light grows, the other side turns pale. The light of the Hero beats with the song (`A.beat`).
+- On the web a player can not `seek`, only `play(at)`; its clock runs true. No bus effects there (samples): never build on a low-pass filter.
+- `turn.mp3` is 144 beats a minute, `hero.mp3` 120. A loop must be whole bars: check a new song before it goes into `SONGS`. A pool of songs waits for new songs.

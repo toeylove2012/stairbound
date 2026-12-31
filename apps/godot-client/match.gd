@@ -796,12 +796,55 @@ func _feel() -> void:
 	if mood == "" and g.turn >= 5 and (l >= 10.0 or near): want = "turn" if lowest <= -8.0 else "climax" if near else "hero"
 	elif mood == "hero" and near: want = "climax"
 	elif mood != "" and l <= -2.0 and not near: want = ""; lowest = l
+	var strong := mood != "" and l >= (22.0 if might else 30.0); if strong != might: might = strong; _mighty()
 	if want == mood: return
-	mood = want; print("MOOD ", mood, " turn ", g.turn, " lead ", snappedf(l, 0.1)); A.music(mood if mood != "" else "boss" if A.data.heroes[g.players[1].baseHeroId].get("boss") else "battle"); _shine()
+	var swing := l - turn_lead if g.active == 0 else 0.0; var over_ := mood == "" and (swing >= 10.0 if want == "turn" else swing >= 18.0) # in one turn from behind to the front: about every third match (tuned on 260)
+	mood = want; print("MOOD ", mood, " turn ", g.turn, " lead ", snappedf(l, 0.1), " SNAP" if over_ else "")
+	if over_: _shine(); _flash(); A.snap(mood); return
+	A.music(mood if mood != "" else "boss" if A.data.heroes[g.players[1].baseHeroId].get("boss") else "battle"); _shine()
+var turn_lead := 0.0; var might := false # how the match stood when my turn began; far ahead
+func _flash() -> void: # one soft warm light over the table: no hard white, never twice in a row (it must not hurt the eyes)
+	var f := ColorRect.new(); f.color = Color(1.0, 0.9, 0.72); f.modulate.a = 0.0; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.size = Vector2(2800, 1500); f.position = Vector2(-600, -300); top.add_child(f); f.name = "Flash"; A.hitch(60)
+	var w := create_tween().set_ignore_time_scale(); w.tween_property(f, "modulate:a", 0.34, 0.07); w.tween_property(f, "modulate:a", 0.0, 0.5).set_trans(Tween.TRANS_SINE); w.tween_callback(f.queue_free)
+func _mighty() -> void: # far ahead: my light grows and the other side turns pale
+	_shine(); embers.speed_scale = 1.6 if might else 1.0; _to(hero[1].node, "modulate", Color(0.78, 0.8, 0.9) if might else Color.WHITE, 0.8)
+# ---------- the last blow is there: what stands on the table can end it now (only blows at the Hero; Spells in the hand are for the player to find)
+var lock: Node2D; var lock_w: Tween; var locked := false; var lock_turn := -1
+func can_end() -> bool: # played on a copy with the real rules, so it is never a false promise (a Secret stays a secret)
+	if g.over or g.active != 0 or g.get("pending"): return false
+	var most := int(g.players[0].weapon.atk) * 2 if g.players[0].weapon else 0
+	for x in g.players[0].board: most += 0 if SB.T(x.isLocation) else int(x.atk) * maxi(1, int(x.attacks))
+	if most * 2 < g.players[1].hp + g.players[1].armor: return false
+	var c: Dictionary = SB.previewCopy(g, 0, 5); c["ai0"] = true; var foe_ = SB.R(1)
+	for k in 24:
+		var did := false
+		if SB.T(SB.canHeroAttack(c, 0)) and SB.attackTargets(c, 0).any(func(r): return r.kind == "hero"): did = SB.T(SB.attack(c, 0, SB.R(0), foe_))
+		else:
+			for x in c.players[0].board:
+				if SB.T(SB.minionCanAttack(c, x)) and SB.minionTargets(c, x).any(func(r): return r.kind == "hero"): did = SB.T(SB.attack(c, 0, SB.MR(x), foe_)); break
+		if SB.T(c.over): return c.winner == 0
+		if not did or c.get("pending"): return false
+	return false
+func _aim_lock() -> void:
+	var now := not lesson and not auto and not over and can_end()
+	if now == locked: return
+	locked = now
+	if lock_w: lock_w.kill()
+	if now:
+		if lock == null:
+			lock = Node2D.new(); hero[1].node.add_child(lock); hero[1].node.move_child(lock, 0); lock.draw.connect(func():
+				var r := 126.0 + 5.0 * sin(clock * 4.0) # behind the picture: his Health and his Power stay readable
+				for i in 4:
+					var a := clock * 0.35 + TAU * i / 4.0
+					for q in [[17.0, Color(0.2, 0.02, 0.0, 0.85)], [10.0, Color("ff4a2e")], [3.5, Color("ffe0a0")]]: lock.draw_arc(Vector2.ZERO, r, a, a + 0.95, 20, q[1], q[0], true)
+					var d := Vector2.from_angle(a + 0.475); lock.draw_colored_polygon([d * (r - 26.0), d * (r - 3.0) + d.orthogonal() * 13.0, d * (r - 3.0) - d.orthogonal() * 13.0], Color("ff4a2e")))
+		lock.scale = Vector2.ONE * 1.9; lock.modulate.a = 0.0; _to(lock, "scale", Vector2.ONE, 0.32, Tween.TRANS_BACK); lock_w = _to(lock, "modulate:a", 1.0, 0.18)
+		if lock_turn != g.turn: lock_turn = g.turn; print("LOCK turn ", g.turn); A.sound("ronin_click", 0.7)
+	else: lock_w = _to(lock, "modulate:a", 0.0, 0.2)
 func _shine() -> void: # the hero of this hour stands in his own light
 	if halo == null:
 		var n: Node2D = hero[0].node; halo = Node2D.new(); halo.material = add_mat(); halo.modulate.a = 0.0; n.add_child(halo); n.move_child(halo, 0); halo.draw.connect(func():
-			var b: Vector2 = hero[0].box.size * (3.3 + 0.12 * sin(clock * 2.6)); halo.draw_texture_rect(dot(), Rect2(-b * 0.5, b), false, Color(1.0, 0.55, 0.16, 0.85)); halo.draw_texture_rect(dot(), Rect2(-b * 0.32, b * 0.64), false, Color(1.0, 0.8, 0.4, 0.7)))
+			var b: Vector2 = hero[0].box.size * (3.3 + (0.5 if might else 0.0) + (0.34 * A.beat() if A.beat() > 0.0 else 0.12 * sin(clock * 2.6))); halo.draw_texture_rect(dot(), Rect2(-b * 0.5, b), false, Color(1.0, 0.55, 0.16, 0.85)); halo.draw_texture_rect(dot(), Rect2(-b * 0.32, b * 0.64), false, Color(1.0, 0.8, 0.4, 0.7)))
 		embers = CPUParticles2D.new(); embers.texture = dot(); embers.material = add_mat(); embers.amount = 26; embers.lifetime = 2.4; embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE; embers.emission_rect_extents = Vector2(120, 20); embers.position = Vector2(0, 80); embers.direction = Vector2(0, -1); embers.spread = 14.0; embers.gravity = Vector2(0, -26); embers.initial_velocity_min = 40; embers.initial_velocity_max = 110; embers.scale_amount_min = 0.12; embers.scale_amount_max = 0.38; embers.color = Color(1.0, 0.75, 0.35, 0.9); embers.emitting = false; hero[0].node.add_child(embers); A.drop.connect(_drop)
 	_to(halo, "modulate:a", 1.0 if mood != "" else 0.0, 1.2); embers.emitting = mood != ""
 func _drop() -> void: # the great moment of the song: the table feels it
@@ -814,12 +857,12 @@ func after() -> void: # after anything that happened: play it, then whoever is n
 	await play()
 	if not is_inside_tree() or over: return
 	_feel()
-	if g.active == 1: await _foe_turn()
+	if g.active == 1: _aim_lock(); await _foe_turn()
 	elif g.get("pending") and not auto:
 		if lesson: lesson.next()
 		_choice()
 	else:
-		busy = false; sync()
+		busy = false; sync(); _aim_lock()
 		if lesson: lesson.next()
 		_auto()
 func _foe_turn() -> void:
@@ -838,7 +881,7 @@ func _foe_turn() -> void:
 		await wait(0.18)
 	if over or not is_inside_tree(): return
 	if g.active == 1: SB.endTurn(g)
-	await after()
+	turn_lead = lead(); await after()
 func _auto() -> void:
 	if not auto or busy or over or g.active != 0: return
 	busy = true; _cancel(); var did = await think(func(): return SB.aiStep(g, 0))
@@ -865,6 +908,7 @@ func _process(dt: float) -> void:
 	if aim.visible: aim.queue_redraw()
 	if anvil.visible: anvil.queue_redraw()
 	if halo and halo.modulate.a > 0.0: halo.queue_redraw()
+	if lock and lock.modulate.a > 0.0: lock.visible = not over; lock.queue_redraw()
 	if not busy and g.active == 0 and not over and modal == null and lesson == null:
 		left -= dt / Engine.time_scale; timer_bar.visible = left < 20.0; timer_bar.size.x = 600.0 * clampf(left / 20.0, 0.0, 1.0)
 		if left <= 0.0: _end_turn()

@@ -5,6 +5,7 @@ func _ready() -> void:
 	if main.arg.promo == "logo": await _logo()
 	elif main.arg.promo == "units": await _units()
 	elif main.arg.promo == "story": await _story()
+	elif main.arg.promo == "hour": await _hour()
 	else: await _play()
 	print("FILMEND ", Engine.get_frames_drawn()); get_tree().quit()
 func _logo() -> void: # the name is cut open and stays
@@ -61,6 +62,26 @@ func _story() -> void: # --promo=story --out= : elements on cards, on numbers an
 	g.players[1].board = [SB.makeMinion(g, "chf_pantry_raven", 1), SB.makeMinion(g, "neu_ice_colossus", 1)]; for x in g.players[0].board + g.players[1].board: x.sick = false; x.attacksLeft = 1; x.canAttack = true
 	m.sync(); await m.wait(0.5); await _act(m, func(): return SB.attack(g, 0, SB.MR(g.players[0].board[0]), SB.MR(g.players[1].board[0])))
 	m._tell([{"type": "turn", "side": 1}]); g.active = 1; m.sync(); await _act(m, func(): return SB.attack(g, 1, SB.MR(g.players[1].board[-1]), SB.R(0))); await m.wait(0.6); await _pic("log3")
+func _hour() -> void: # --promo=hour : behind, then the match turns over in one turn, and the last blow is there
+	A.tune = true; A.sfx = true
+	main.me = "magician"; main.foe = "swordsman"; main.table = "mg_fire_ball"; main._go()
+	while main.m == null or main.m.stage == null: await get_tree().process_frame
+	var m: Match = main.m; await m.ready_now; var g := m.g; var hand := ["mg_howling_blizzard", "neu_ice_colossus", "neu_orc_veteran"]; var foes := ["nv_big_mossling", "neu_orc_veteran", "sw_orc_warrior", "chf_pantry_raven"]; var need := []
+	for k in hand + foes + ["neu_kobold_archer", "sw_crimson_knight"]: need.append_array(CardFace.pics(g.cards[k]))
+	await A.want(need); var me: Dictionary = g.players[0]; var he: Dictionary = g.players[1]
+	me.board = ["neu_kobold_archer", "sw_crimson_knight"].map(func(k): return SB.makeMinion(g, k, 0)); he.board = foes.map(func(k): return SB.makeMinion(g, k, 1)); me.hand = hand.map(func(k): return SB.mk(g, k)); me.hp = 9; he.hp = 7; g["turn"] = 8; g.active = 0; g.events = []; m.practice = false
+	for x in me.board + he.board: x.sick = false; x.taunt = false; x.hp = mini(x.hp, 3) if x.side == 1 else x.hp; x.reborn = false
+	m.busy = false; m.sync(); m._sync_hand(); m.turn_lead = m.lead(); m.lowest = minf(m.turn_lead, -10.0); m.turn_lead = minf(m.turn_lead, -10.0); await m.wait(1.0); print("FILM ", Engine.get_frames_drawn())
+	for i in 3:
+		me.mana = 10; m.do(func(): return SB.playCard(g, 0, 0, null)); await get_tree().process_frame
+		while m.busy: await get_tree().process_frame
+		await m.wait(0.5 if i else 2.4)
+	await m.wait(1.6)
+	for x in me.board.filter(func(q): return SB.T(SB.minionCanAttack(g, q))):
+		if g.over: break
+		var to: Dictionary = SB.R(1) if SB.minionTargets(g, x).any(func(r): return r.kind == "hero") else SB.minionTargets(g, x)[0]; m.do(func(): return SB.attack(g, 0, SB.MR(x), to)); await get_tree().process_frame
+		while m.busy and not m.over: await get_tree().process_frame
+	await get_tree().create_timer(2.5).timeout
 func _late(n: String) -> void:
 	for i in 30: await get_tree().create_timer(0.1).timeout; await _pic("%s_%02d" % [n, i])
 func _pic(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/story_%s.jpg" % [main.arg.out, n], 0.92)
