@@ -10,13 +10,13 @@ func _enter_tree() -> void:
 	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
 	title = load("res://art/bitter-card.woff"); body = load("res://art/Loma.otf"); bold = load("res://art/Loma-Bold.otf"); title.fallbacks = [bold]
 	var c := ConfigFile.new()
-	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true); sfx = c.get_value("a", "sfx", true); learnt = c.get_value("a", "learnt", {})
+	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true); sfx = c.get_value("a", "sfx", true); last_songs = c.get_value("a", "songs", ["", ""]); learnt = c.get_value("a", "learnt", {})
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
 	for f in ResourceLoader.list_directory("res://sfx/"):
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for i in 18: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
-func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.set_value("a", "sfx", sfx); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
+func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.set_value("a", "sfx", sfx); c.set_value("a", "songs", last_songs); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
 var learnt := {} # lessons of the training hall that were played to the end
 func learn(k: String) -> void: learnt[k] = true; save()
 func L(en: String, thai: String) -> String: return thai if th else en
@@ -159,11 +159,56 @@ func hitch(ms: int) -> void:
 	if me == _stop: Engine.time_scale = speed
 
 var tune := true; var sfx := true; var asked := ""; var _now := ""; var _band: AudioStreamPlayer
-# Songs that start in the middle: a quiet run-up from `enter`, the great moment at `drop` (the table answers it), then round and round between `from` and `to`.
+# The songs of a match. A cut: a quiet run-up from `enter`, the great moment at `drop` (the table answers it), then round and round between `from` and `to`. `bar` = four beats, in seconds.
+# Every number was measured on the song itself (tools/audio/songs.py): `drop`, `from` and `to` lie on the beat, from..to are whole bars, and the music sounds alike at both ends. The numbers that came with
+# music pack 2 and 3 (30 Dec 2026) had the wrong tempo for eight of eleven songs. A new song: measure first, then a line here; packages/game-engine/test/songs.test.mjs checks the table.
 signal drop
-const SONGS := {"hero": {"file": "hero", "beat": 0.5, "enter": 2.0, "drop": 10.0, "from": 12.56, "to": 76.56}, # we are getting the better of him
-	"climax": {"file": "hero", "beat": 0.5, "enter": 72.0, "drop": 74.0, "from": 71.86, "to": 103.86}, # the next turn can end it: the same song, its last part, on the beat (a bar is 2 seconds)
-	"turn": {"file": "turn", "beat": 0.41667, "enter": 47.25, "drop": 53.4, "from": 18.4, "to": 135.067}} # 144 beats a minute; from..to are 70 bars, so it goes round without a stumble # we were losing, and now we are not
+const TRACKS := {
+	"hero_default": {"file": "hero", "bar": 2.0, "hero": {"enter": 2.0, "drop": 10.0, "from": 12.56, "to": 76.56}, "climax": {"enter": 72.0, "drop": 74.0, "from": 71.86, "to": 103.86}},
+	"hero_iron_banner": {"file": "hero_iron_banner", "bar": 1.9682, "hero": {"enter": 9.79, "drop": 15.69, "from": 14.213, "to": 104.749}, "climax": {"enter": 103.76, "drop": 105.73, "from": 102.781, "to": 165.763}},
+	"hero_horizon": {"file": "hero_horizon", "bar": 1.6, "hero": {"enter": 3.59, "drop": 9.99, "from": 61.188, "to": 137.988}, "climax": {"enter": 79.59, "drop": 81.19, "from": 61.188, "to": 137.988}},
+	"hero_gambit": {"file": "hero_gambit", "bar": 1.71429, "hero": {"enter": 13.25, "drop": 20.11, "from": 56.972, "to": 91.258}, "climax": {"enter": 51.4, "drop": 53.11, "from": 56.972, "to": 91.258}},
+	"hero_fallen_sun": {"file": "hero_fallen_sun", "bar": 1.71429, "hero": {"enter": 124.3, "drop": 131.16, "from": 63.022, "to": 145.308}, "climax": {"enter": 89.6, "drop": 91.31, "from": 58.308, "to": 113.165}},
+	"hero_gravity": {"file": "hero_gravity", "bar": 3.2, "hero": {"enter": 5.52, "drop": 11.92, "from": 18.323, "to": 82.323}, "climax": {"enter": 47.92, "drop": 51.12, "from": 66.323, "to": 130.323}},
+	"hero_sakura_steel": {"file": "hero_sakura_steel", "bar": 1.50041, "hero": {"enter": 3.73, "drop": 9.73, "from": 27.355, "to": 75.368}, "climax": {"enter": 77.99, "drop": 79.49, "from": 48.736, "to": 96.749}},
+	"turn_default": {"file": "turn", "bar": 1.66667, "turn": {"enter": 47.25, "drop": 53.4, "from": 18.4, "to": 135.067}},
+	"turn_steel_sky": {"file": "turn_steel_sky", "bar": 3.2, "turn": {"enter": 82.76, "drop": 89.16, "from": 39.562, "to": 109.962}},
+	"turn_vow_gale": {"file": "turn_vow_gale", "bar": 1.81818, "turn": {"enter": 10.94, "drop": 18.21, "from": 43.663, "to": 105.481}},
+	"turn_crimson_skies": {"file": "turn_crimson_skies", "bar": 2.0, "turn": {"enter": 64.0, "drop": 72.0, "from": 98.003, "to": 162.003}},
+	"boss_giants": {"file": "boss_giants", "bar": 2.49761, "boss": {"enter": 17.51, "drop": 20.01, "from": 3.779, "to": 143.645}},
+	"menu_stride_sun": {"file": "menu_stride_sun", "bar": 1.81818, "menu": {"enter": 0.0, "drop": 6.84, "from": 84.564, "to": 144.564}}}
+const HERO_POOL := ["hero_default", "hero_iron_banner", "hero_horizon", "hero_fallen_sun", "hero_gravity", "hero_sakura_steel"]
+const TURN_POOL := ["turn_default", "turn_steel_sky", "turn_vow_gale", "turn_crimson_skies"]
+const BOSS_POOL := ["boss", "boss_giants"] # the first plays from the start, the second comes when the boss grows stronger
+const CLASS_HERO_TRACK := {"clockwright": "hero_gambit", "glasswright": "hero_gambit"} # six times out of ten his own song
+const CUTS := {"hero": "hero", "climax": "hero", "turn": "turn", "boss2": "boss", "menu2": "menu"} # what is asked for -> whose track
+var tracks := {"hero": "hero_default", "turn": "turn_default", "boss": "boss_giants", "menu": "menu_stride_sun"}; var used := {}; var lobby := "menu" # chosen for this match; already heard in it; the song of the menu
+func pick_match_tracks(me: String, boss := false) -> void: # never the song of the match before
+	var own: String = CLASS_HERO_TRACK.get(me, ""); used = {}
+	var of := func(l: Array, last: String) -> String: return l.filter(func(k): return k != last).pick_random()
+	tracks.hero = own if own != "" and randf() < 0.6 else of.call(HERO_POOL, last_songs[0]); tracks.turn = of.call(TURN_POOL, last_songs[1]); last_songs = [tracks.hero, tracks.turn]; save()
+	lobby = "menu2" if lobby == "menu" else "menu"; var need := [tracks.hero, tracks.turn, tracks.menu] + ([tracks.boss] if boss else []); print("TRACKS ", tracks.hero, " ", tracks.turn, " bar ", TRACKS[tracks.hero].bar)
+	for f in _songs.keys(): if "_" in f and not f in need: _songs.erase(f)
+	for k in need: await _bring(TRACKS[k].file)
+# The eleven newer songs (their names have a "_") are not in the package of the web game, 21 MB would keep everybody waiting: a match brings its own two or three while it is played. Until one is here the old song plays.
+var _songs := {}; var _coming := {}; var last_songs := ["", ""]
+func _bring(f: String) -> void:
+	if _songs.has(f) or _coming.has(f) or not (OS.has_feature("web") and "_" in f): return
+	if base == "": base = str(JavaScriptBridge.eval("new URL('pics/', location.href).href"))
+	_coming[f] = true; var r := HTTPRequest.new(); add_child(r)
+	if r.request(base.replace("/pics/", "/music/") + f + ".mp3") == OK:
+		var a: Array = await r.request_completed
+		if a[1] == 200 and a[3].size() > 100000: var st := AudioStreamMP3.new(); st.data = a[3]; _songs[f] = st; print("TRACK here ", f)
+	_coming.erase(f); r.queue_free()
+func _song(f: String) -> AudioStreamMP3:
+	if _songs.has(f): return _songs[f]
+	var p := "res://music/%s.mp3" % f; return load(p) if ResourceLoader.exists(p) else null
+func _cut(n: String) -> Dictionary: # the cut for what is asked; the same song all through a match; {} when it is not here
+	var w: String = CUTS[n]; var k: String = used.get(w, tracks[w])
+	if _song(TRACKS[k].file) == null: k = w + "_default"
+	if not TRACKS.has(k): return {}
+	used[w] = k; var q: Dictionary = TRACKS[k][{"boss2": "boss", "menu2": "menu"}.get(n, n)].duplicate(); q["file"] = TRACKS[k].file; q["bar"] = TRACKS[k].bar; return q
+func bar() -> float: return part.get("bar", 0.0) # four beats of the song that plays now; 0 when it has no cut
 var part := {}; var _fell := false
 func _process(_d: float) -> void:
 	if part.is_empty() or not is_instance_valid(_band) or not _band.playing: return
@@ -172,16 +217,16 @@ func _process(_d: float) -> void:
 	if t >= part.to: _start(part.file, part.from + t - part.to, 0.06)
 func beat() -> float: # 1 on the beat of a song of the great hour, then down to 0 until the next one; 0 when no such song plays
 	if part.is_empty() or not _fell or not is_instance_valid(_band) or not _band.playing: return 0.0
-	return pow(1.0 - fposmod(_band.get_playback_position() - part.drop - 0.05, part.beat) / part.beat, 3.0)
+	return pow(1.0 - fposmod(_band.get_playback_position() - part.drop - 0.05, part.bar * 0.25) / (part.bar * 0.25), 3.0)
 func snap(n: String) -> void: # the match turns over at one blow: the old song is cut off, a breath of silence, and the new one comes in with its great moment
 	asked = n; var has := tune and not held; _now = n; part = {}
 	if _band and has: var old := _band; _band = null; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -60.0, 0.04); w.tween_callback(old.queue_free)
 	sound("bell_toll", 0.5, 1.2); await get_tree().create_timer(0.38, true, false, true).timeout
 	if asked != n: return
-	if has: part = SONGS[n]; _fell = true; _start(part.file, part.drop - 0.03, 0.04)
+	if has: part = _cut(n); _fell = true; _start(part.file, part.drop - 0.03, 0.04)
 	drop.emit()
 func _start(file: String, at: float, fade: float, loop := false) -> void:
-	var old := _band; _band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -15.0 if part.is_empty() else -12.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	var old := _band; _band = AudioStreamPlayer.new(); var st := _song(file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -15.0 if part.is_empty() else -12.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(old): var w := create_tween(); w.tween_property(old, "volume_db", -50.0, maxf(fade, 0.06)); w.tween_callback(old.queue_free)
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
 var held := false # the opening wants silence: the song comes when the dark is cut
@@ -191,8 +236,12 @@ func music(n: String) -> void:
 	if not tune: n = ""
 	elif n in ["victory", "defeat"] and not ResourceLoader.exists("res://music/%s.mp3" % n): n = "menu"
 	if n == _now: return
-	if SONGS.has(n):
-		var same: bool = part.get("file") == SONGS[n].file and is_instance_valid(_band); var now: float = _band.get_playback_position() if same else 0.0; part = SONGS[n]; _now = n; _fell = false; _start(part.file, part.enter + (fposmod(now - part.enter, 2.0) if same else 0.0), 0.35 if same else 1.4); return
+	var cut := _cut(n) if CUTS.has(n) else {}
+	if n == "menu2" and cut.is_empty(): n = "menu"
+	if n == "boss2" and cut.is_empty(): n = "boss"
+	if n == _now: return
+	if not cut.is_empty():
+		var same: bool = part.get("file") == cut.file and is_instance_valid(_band); var now: float = _band.get_playback_position() if same else 0.0; part = cut; _now = n; _fell = false; _start(part.file, part.enter + (fposmod(now - part.enter, part.bar) if same else 0.0), 0.35 if same else 1.4); return
 	_now = n; part = {}
 	if _band: var old := _band; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_linear", 0.0, 0.75).set_trans(Tween.TRANS_SINE); w.tween_callback(old.queue_free); _band = null # the old one goes while the new one comes
 	if n == "" or not ResourceLoader.exists("res://music/%s.mp3" % n): return

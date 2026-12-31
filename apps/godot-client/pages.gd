@@ -225,7 +225,7 @@ func _done() -> void:
 # ---------- choosing a deck, then the enemy ----------
 var goal := "" # "" = an ordinary duel, "climb" = the weekly climb, else the boss to practise against
 func play(to := "") -> void:
-	A.music("menu")
+	A.music(A.lobby)
 	goal = to; var ks := Save.classes(); await want(["ui/room_bindery"] + ks.map(func(k): return A.face(k))); room("ui/room_bindery", 0.62); head(A.L("Choose your deck", "เลือกเด็ค"), main._menu if to == "" else stair); plate(Rect2(40, 90, 560, 790)); var sc := _scroll(Rect2(54, 104, 532, 762)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); sc.add_child(v); var cur := Save.deck()
 	for d in Save.s.deckList: tome(v, d, 526, func(): Save.pick(d.id); play(goal), d.id == cur.id)
 	var room_left: int = Save.MAX_DECKS - Save.s.deckList.size()
@@ -296,7 +296,7 @@ func _sit() -> void:
 # ---------- the Long Stair ----------
 var floor_ := ""
 func stair() -> void:
-	A.music("menu")
+	A.music(A.lobby)
 	var o := Save.floors(); var c := Save.climb(); var done: Dictionary = Save.s.etCleared
 	if floor_ == "": floor_ = Save.next_floor()
 	await want(["ui/room_stairwell"] + o.map(func(k): return A.face(k))); room("ui/room_stairwell", 0.75); head(A.L("The Long Stair", "บันไดไร้สิ้นสุด"), main._menu)

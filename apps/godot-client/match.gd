@@ -28,7 +28,7 @@ var stage: Stage; var film := {}; var log_: CombatLog; var spoke := A.th
 var slide = null; var said: Node; var tip: Control; var tip_of = null; var tip_x := 0.0; var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
-	board = where if where != "" else SLOTS.keys().pick_random()
+	board = where if where != "" else SLOTS.keys().pick_random(); A.pick_match_tracks(me, SB.T(A.data.heroes[foe].get("boss")))
 	g = SB.createGame({"calm": true, "cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
@@ -498,7 +498,7 @@ func play() -> void:
 			"forged":
 				if e.side == 0: _burst(DECK[0], Color("ffb347"), 60); A.sound("clash_heavy", 0.8); shake = 0.5; _sync_hand(); _number(DECK[0], A.L("Forged!", "หลอมแล้ว!"), A.GOLD); await wait(0.5)
 			"jobchange": await A.want([A.face(e.to), A.art_of(A.data.heroes[e.to].power)]); A.sound("fanfare_win", 0.7); _burst(hero[e.side].home, A.GOLD, 50); _face(e.side, e.to); _power(e.side); await _banner(A.L("JOB CHANGE: ", "เปลี่ยนอาชีพ: ") + str(A.data.heroes[e.to].name), 1.0)
-			"phase2": A.sound("quake_far", 1.0); shake = 0.9; await _banner(str(A.data.heroes[g.players[1].heroId].get("p2Name", "PHASE 2")), 1.1)
+			"phase2": risen = true; (A.music("boss2") if mood == "" else null); A.sound("quake_far", 1.0); shake = 0.9; await _banner(str(A.data.heroes[g.players[1].heroId].get("p2Name", "PHASE 2")), 1.1)
 			"domain":
 				if e.on:
 					A.sound("bell_toll", 0.8)
@@ -801,7 +801,7 @@ func _feel() -> void:
 	var swing := l - turn_lead if g.active == 0 else 0.0; var over_ := mood == "" and (swing >= 10.0 if want == "turn" else swing >= 18.0) # in one turn from behind to the front: about every third match (tuned on 260)
 	mood = want; print("MOOD ", mood, " turn ", g.turn, " lead ", snappedf(l, 0.1), " SNAP" if over_ else "")
 	if over_: _shine(); _flash(); A.snap(mood); return
-	A.music(mood if mood != "" else "boss" if A.data.heroes[g.players[1].baseHeroId].get("boss") else "battle"); _shine()
+	A.music(mood if mood != "" else _ground()); _shine()
 var turn_lead := 0.0; var might := false # how the match stood when my turn began; far ahead
 func _flash() -> void: # one soft warm light over the table: no hard white, never twice in a row (it must not hurt the eyes)
 	var f := ColorRect.new(); f.color = Color(1.0, 0.9, 0.72); f.modulate.a = 0.0; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.size = Vector2(2800, 1500); f.position = Vector2(-600, -300); top.add_child(f); f.name = "Flash"; A.hitch(60)
@@ -841,6 +841,8 @@ func _aim_lock() -> void:
 		lock.scale = Vector2.ONE * 1.9; lock.modulate.a = 0.0; _to(lock, "scale", Vector2.ONE, 0.32, Tween.TRANS_BACK); lock_w = _to(lock, "modulate:a", 1.0, 0.18)
 		if lock_turn != g.turn: lock_turn = g.turn; print("LOCK turn ", g.turn); A.sound("ronin_click", 0.7)
 	else: lock_w = _to(lock, "modulate:a", 0.0, 0.2)
+var risen := false # the boss is in his second phase
+func _ground() -> String: return "battle" if not A.data.heroes[g.players[1].baseHeroId].get("boss") else "boss2" if risen else "boss"
 func _shine() -> void: # the hero of this hour stands in his own light
 	if halo == null:
 		var n: Node2D = hero[0].node; halo = Node2D.new(); halo.material = add_mat(); halo.modulate.a = 0.0; n.add_child(halo); n.move_child(halo, 0); halo.draw.connect(func():
