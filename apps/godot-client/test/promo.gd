@@ -4,6 +4,7 @@ var main: Node
 func _ready() -> void:
 	if main.arg.promo == "logo": await _logo()
 	elif main.arg.promo == "units": await _units()
+	elif main.arg.promo == "story": await _story()
 	else: await _play()
 	print("FILMEND ", Engine.get_frames_drawn()); get_tree().quit()
 func _logo() -> void: # the name is cut open and stays
@@ -47,3 +48,26 @@ func _units() -> void: # --promo=units --ids=a,b,c --out= : minions as they stan
 	for s in 2: for x in g.players[s].board: x.sick = false
 	g["active"] = 1; m.busy = true; m.sync(); m._sync_hand(); await get_tree().create_timer(1.2).timeout
 	for z in [1.0, 3.2]: m.zoom_at = Vector2(800, 575) if z > 1.0 else Vector2(800, 450); m.zoom = z; await get_tree().create_timer(0.3).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/units_%d.png" % [main.arg.out, int(z)])
+func _story() -> void: # --promo=story --out= : elements on cards, on numbers and in the log
+	main.me = "magician"; main.foe = "swordsman"; main.table = "mg_fire_ball"; main._go()
+	while main.m == null or main.m.stage == null: await get_tree().process_frame
+	var m: Match = main.m; await m.ready_now; var g := m.g; var hand := ["neu_kobold_archer", "mg_fire_ball", "mg_lightning_bolt", "mg_icy_grasp", "lord_ifrit"]; var foes := ["nv_fern_mossling", "neu_ice_colossus", "chf_pantry_raven", "nv_big_mossling"]; var need := []
+	for k in hand + foes + ["gs_mine_ghoul"]: need.append_array(CardFace.pics(g.cards[k]))
+	await A.want(need); g.players[0].board = [SB.makeMinion(g, "gs_mine_ghoul", 0)]; g.players[1].board = foes.map(func(k): return SB.makeMinion(g, k, 1)); g.players[0].hand = hand.map(func(k): return SB.mk(g, k)); g.players[0].board[0].sick = false
+	g.players[1].board[0].hp = 7; g.active = 0; g.events = []; m.busy = false; m.sync(); m._sync_hand(); m.open_ = true; m._fan(); await m.wait(1.0); await _faces(m, ["mg_fire_ball", "mg_thunder_sphere", "mg_howling_blizzard", "ac_heal", "sig_reclaim_the_ground", "nj_petals_of_flame", "nv_second_bottle"]); m.open_ = false; m._fan(); m._tell([{"type": "turn", "side": 0}])
+	var b: Array = g.players[1].board; await _act(m, func(): return SB.playCard(g, 0, 0, null)); _late("number"); await _act(m, func(): return SB.playCard(g, 0, 0, null)); await _act(m, func(): return SB.playCard(g, 0, 0, SB.MR(b.filter(func(x): return x.id == "neu_ice_colossus")[0]))); await _act(m, func(): return SB.attack(g, 0, SB.MR(g.players[0].board[0]), SB.MR(b.filter(func(x): return x.id == "neu_ice_colossus")[0]))); m._tell([{"type": "turn", "side": 1}])
+	m._log(); await m.wait(0.6); await _pic("log"); m._tell([{"type": "turn", "side": 0}]); await _act(m, func(): return SB.playCard(g, 0, g.players[0].hand.size() - 1, null)); await m.wait(0.6); await _pic("log2")
+	# an attack with a blow back, the enemy's own turn
+	g.players[1].board = [SB.makeMinion(g, "chf_pantry_raven", 1), SB.makeMinion(g, "neu_ice_colossus", 1)]; for x in g.players[0].board + g.players[1].board: x.sick = false; x.attacksLeft = 1; x.canAttack = true
+	m.sync(); await m.wait(0.5); await _act(m, func(): return SB.attack(g, 0, SB.MR(g.players[0].board[0]), SB.MR(g.players[1].board[0])))
+	m._tell([{"type": "turn", "side": 1}]); g.active = 1; m.sync(); await _act(m, func(): return SB.attack(g, 1, SB.MR(g.players[1].board[-1]), SB.R(0))); await m.wait(0.6); await _pic("log3")
+func _late(n: String) -> void:
+	for i in 30: await get_tree().create_timer(0.1).timeout; await _pic("%s_%02d" % [n, i])
+func _pic(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/story_%s.jpg" % [main.arg.out, n], 0.92)
+func _faces(m: Match, l: Array) -> void:
+	for k in l: await A.want(CardFace.pics(m.g.cards[k]))
+	for t in [true, false]:
+		A.th = t; var o := Control.new(); m.top.add_child(o); var b := ColorRect.new(); b.color = Color("241a14"); b.size = Vector2(2400, 1200); b.position = Vector2(-300, -100); o.add_child(b)
+		for i in l.size(): var c := CardFace.make(l[i], m.g.cards); c.pivot_offset = Vector2.ZERO; c.scale = Vector2.ONE * 0.82; c.position = Vector2(60 + (i % 4) * 400, 30 + (i / 4) * 430) if false else Vector2(20 + i * 274, 200); c.scale = Vector2.ONE * 0.58; o.add_child(c)
+		await m.wait(0.3); await _pic("faces_" + ("th" if t else "en")); o.queue_free()
+	A.th = main.arg.has("th")

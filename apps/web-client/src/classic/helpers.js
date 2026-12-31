@@ -50,7 +50,7 @@ export function vfxStyleOf(d){
   if (!d) return 'arcane';
   if (!STRIKE[unforged(d.id)] && /^pow_(glasswright|infernal_chef)$/.test(d.artKey || '')) return STRIKE[d.artKey][0];
   if (STRIKE[unforged(d.id)]) return STRIKE[unforged(d.id)][0];
-  const n = (d.name||'').toLowerCase(), ic = d.art ? d.art.icon : '', el = { fire: 'fire', water: 'ice', wind: 'lightning', holy: 'holy', shadow: 'shadow' }[d.elem]; // el: when neither name nor icon says it, its element does
+  const n = (d.name||'').toLowerCase(), ic = d.art ? d.art.icon : '', el = { fire: 'fire', water: 'ice', wind: 'wind', wood: 'wind', earth: 'physical', lightning: 'lightning', holy: 'holy', shadow: 'shadow' }[d.elem]; // el: when neither name nor icon says it, its element does
   if (ic==='frost' || ic==='wave' || /cold|ice|storm gust|watery|snare|sandman/.test(n)) return 'ice';
   if (ic==='bolt' || /lightning|jupitel|stormCall|soul|mystical/.test(n)) return 'lightning';
   if (ic==='flame' || /fire|meteor|magnum|dragon|warm|solar|crimson/.test(n)) return 'fire';
@@ -121,7 +121,10 @@ export function costGem(v){ return `<div class="c-cost"><svg viewBox="0 0 40 40"
 export const ELEM_META = {
   fire:   {icon:'&#128293;', label:'Fire'},
   water:  {icon:'&#10052;',  label:'Water'},
-  wind:   {icon:'&#9889;',   label:'Wind'},
+  wind:   {icon:'&#127744;', label:'Wind'},
+  wood:   {icon:'&#127811;', label:'Wood'},
+  earth:  {icon:'&#9968;',   label:'Earth'},
+  lightning: {icon:'&#9889;', label:'Lightning'},
   holy:   {icon:'&#10024;',  label:'Holy'},
   shadow: {icon:'&#9790;', label:'Shadow'}
 };

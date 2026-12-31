@@ -49,7 +49,7 @@ function playCardInner(g, side, idx, target, pos) {
   const prevUp = g.clockUp, prevEyes = g.lensUp; g.clockUp = memUp; g.lensUp = kilnPay(g, side, c, before);
   try {
     const ok = playResolve(g, side, p, inst, c, useTarget, combo, pos);
-    if (outer && !g.over && ok !== 'deflected') { runEffect(g, c.outcast, side, useTarget, null, combo, c.type === 'spell', undefined, c.elem); resolveDeaths(g); resolveQuests(g); }
+    if (outer && !g.over && ok !== 'deflected') { runEffect(g, c.outcast, side, useTarget, null, combo, c.type === 'spell'); resolveDeaths(g); resolveQuests(g); }
     return !!ok;
   } finally { g.clockUp = prevUp; g.lensUp = prevEyes; }
 }
@@ -77,13 +77,13 @@ function playResolve(g, side, p, inst, c, useTarget, combo, pos) {
     const m = makeMinion(g, inst.id, side);
     if (inst.atkBuff || inst.hpBuff) { m.atk = Math.max(0, m.atk + (inst.atkBuff || 0)); m.maxHp = m.hp = Math.max(1, m.hp + (inst.hpBuff || 0)); m.ench = [{ n: '*hand', a: inst.atkBuff || 0, h: inst.hpBuff || 0, kw: [], c: 1 }]; enchSeen(m); } // buffed while in hand
     enterBoard(g, side, m, pos);
-    if (c.battlecry) runEffect(g, c.battlecry, side, useTarget, MR(m), combo, false, undefined, c.elem);
+    if (c.battlecry) runEffect(g, c.battlecry, side, useTarget, MR(m), combo, false);
     resolveDeaths(g);
     if (m.hp > 0 && !g.over) triggerSecrets(g, foe(side), 'enemy_play_minion', { target: MR(m) });
   } else {
     trackQuest(g, side, 'play_spell');
     if (isDamageSpell(c)) { triggerSecrets(g, foe(side), 'enemy_damage_spell', { target: R(side) }); if (g.over) return true; }
-    const off = deflects(g, side, useTarget, c.name); if (!off) runEffect(g, c.effect, side, useTarget, null, combo, true, undefined, c.elem);
+    const off = deflects(g, side, useTarget, c.name); if (!off) runEffect(g, c.effect, side, useTarget, null, combo, true);
     onSpellCast(g, side); if (off) { resolveDeaths(g); resolveQuests(g); return 'deflected'; }
   }
   resolveDeaths(g); resolveQuests(g);
@@ -138,7 +138,7 @@ export function useTitan(g, side, uid, k) {
   note(g, `${m.name} uses ${s.name}.`);
   emit(g, 'titan', { side, uid, id: m.id, k, last: !!s.last });
   const prevGold = g.goldCtx; g.goldCtx = !!m.golden;
-  try { withSource(g, s.name, () => runEffect(g, s.effect, side, s.self ? MR(m) : null, MR(m), false, false, undefined, d.elem)); } finally { g.goldCtx = prevGold; }
+  try { withSource(g, s.name, () => runEffect(g, s.effect, side, s.self ? MR(m) : null, MR(m), false, false)); } finally { g.goldCtx = prevGold; }
   resolveDeaths(g); resolveQuests(g);
   return true;
 }
@@ -227,7 +227,7 @@ export function activateLocation(g, side, uid, target) {
   if (d.locTarget) { const vt = validTargets(g, side, d.locTarget); if (!target || !vt.some((r) => sameRef(r, target))) return false; }
   m.durability--; m.hp = m.durability; m.cooldown = 2;
   note(g, `${g.players[side].name} activates ${m.name} (${m.durability} left).`);
-  withSource(g, m.name, () => runEffect(g, d.locEffect, side, d.locTarget ? target : null, MR(m), false, false, undefined, d.elem));
+  withSource(g, m.name, () => runEffect(g, d.locEffect, side, d.locTarget ? target : null, MR(m), false, false));
   resolveDeaths(g); resolveQuests(g);
   return true;
 }

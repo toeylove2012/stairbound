@@ -11,11 +11,11 @@ import { MAX_MANA, MAX_HAND, credit, emit, buildJobCards, note, withSource, shuf
 // spells a random "spell of another class" may be
 export const spellPool = (cards) => Object.keys(cards).filter((id) => { const c = cards[id]; return c.type === 'spell' && !c.token && !c.isSecret && c.effect && !/^(nv_|mc_|gs_|clk_|gls_|chf_|cnd_)/.test(id); });
 // first: the side that starts. The other one gets a third card and The Coin
-export function createGame({ cards, heroes, quests = {}, lodestar = {}, hero0, hero1, seed = Date.now(), deck0, deck1, aiDiff, first = 0 }) {
+export function createGame({ cards, heroes, quests = {}, lodestar = {}, hero0, hero1, seed = Date.now(), deck0, deck1, aiDiff, calm = false, first = 0 }) {
   const rng = createSeededRng(seed);
   const g = {
     cards: { ...cards, ...buildJobCards(heroes, quests) }, heroes, quests, lodestar, rng, uid: 1, turn: 0, active: 0, over: false, winner: null,
-    log: [], logSeq: 0, events: [], pending: null, pendingQ: [], players: [null, null], aiDiff: aiDiff || (heroes[hero1] && heroes[hero1].boss ? 'overlord' : 'normal'),
+    log: [], logSeq: 0, events: [], pending: null, pendingQ: [], players: [null, null], aiDiff: aiDiff || (heroes[hero1] && heroes[hero1].boss ? 'overlord' : 'normal'), calm: calm ? seed % 100000 + 1 : 0, // his dice, see calmChoose in ai.js
     otherSpells: spellPool(cards)
   };
   g.players[0] = makePlayer(g, 0, hero0, deck0);

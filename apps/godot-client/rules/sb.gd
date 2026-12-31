@@ -175,7 +175,7 @@ static func boot():
 	if _up: return
 	_up = true
 	GAME_RULES = {"DECK_SIZE": 30, "MAX_HAND": 10, "MAX_BOARD": 7, "MAX_MANA": 10, "TURN_SECONDS": 60, "ARMOR_COUNTS_AS_DAMAGE_DEALT": true, "TURN_TIMER_PAUSES_ON_GRAVEYARD": false, "PHASE2_HP_THRESHOLD": 0.5, "TOWER_FATIGUE_CAP": 3, "JOB_CARD_COST": 2, "GOLDEN_HERO_WINS": 25, "MEMORY_MAX": 5, "LENS_MAX": 3, "ECHO_MAX": 10, "SPICE_MAX": 5, "DOMAIN_TURNS": 2, "DOMAIN_BARRIER": {"kaleido": 10, "banquet": 12}, "DOMAIN_POWER_BARRIER": {"kaleido": 4, "banquet": 7}, "DOMAIN_CHARGE": 5, "FINAL_LOOP_BASE": 6, "FINAL_LOOP_CAP": 16, "TOWER_RUN_COOLDOWN_DAYS": 7}
-	ELEMENT_ADVANTAGE = {"fire": "wind", "wind": "water", "water": "fire", "holy": "shadow", "shadow": "holy"}
+	ELEMENT_ADVANTAGE = {"fire": "wood", "wood": "wind", "wind": "earth", "earth": "lightning", "lightning": "water", "water": "fire", "holy": "shadow", "shadow": "holy"}
 	ECHO_MAX = 10
 	ECHO_VIOLIN = 3
 	INFANTRY = "tok_bone_fiddler"
@@ -368,6 +368,8 @@ static func boot():
 	AI["value"] = AI_value
 	CLOCK_W = {"myHp": 0.9, "myHpLow": 1.7, "enHp": 1.05, "board": 1, "hand": 2.5, "enHand": 0.6, "memory": 1.1, "spent": 0.25, "weapon": 1, "tempo": 0.4, "atk": 1.2, "body": 1, "foeAtk": 1.2, "foeBody": 1, "reply": 1, "chain": 1}
 	BLOWS = 8
+	GUESS = 13
+	SEES = 0.25
 	clockwrightChoose = lookaheadChoose
 	STATIC = ["cards", "heroes", "quests", "lodestar", "otherSpells", "rng", "events", "src"]
 # ---------- rules.js ----------
@@ -540,7 +542,7 @@ static func MUSIC_EFFECTS_organist(_a10 = null) -> Variant:
 	var hit = _a10.get("hit")
 	var enemyMin = _a10.get("enemyMin")
 	for m in enemyMin.call():
-		hit.call(MR(m), 2, {"elem": "fire"})
+		hit.call(MR(m), 2)
 	return null
 static func MUSIC_EFFECTS_first_violin(_a11 = null) -> Variant:
 	var p = _a11.get("p")
@@ -1118,11 +1120,7 @@ static var MAX_HAND
 static var MAX_BOARD
 static var MAX_MANA
 static func elementOf(d = null) -> Variant:
-	if (not T(d)):
-		return null
-	if T(d.get("elem")):
-		return d.get("elem")
-	return (d.get("elemIcon") if T(d.get("elemIcon")) else null)
+	return ((d.get("elem") if T(d) else d) if (T(d) and T(d.get("elem"))) else null)
 static func emit(g = null, type = null, data = null) -> Variant:
 	if data == null: data = {}
 	g.get("events").append(_merge([{"type": type}, data]))
@@ -2338,9 +2336,9 @@ static func phase2(g = null, fx = null, p = null, e = null) -> Variant:
 			m_5["atk"] = lowerAtk(m_5.get("atk"), 1)
 	if T(fx.get("aoe")):
 		for m_6 in liveMinions(g, 0):
-			dealDamage(g, MR(m_6), fx.get("aoe"), 1, {"elem": (fx.get("elem") if T(fx.get("elem")) else "shadow")})
+			dealDamage(g, MR(m_6), fx.get("aoe"), 1, {"elem": (fx.get("elem") if T(fx.get("elem")) else null)})
 	if T(fx.get("heroDmg")):
-		dealDamage(g, R(0), fx.get("heroDmg"), 1, {"elem": (fx.get("elem") if T(fx.get("elem")) else "shadow")})
+		dealDamage(g, R(0), fx.get("heroDmg"), 1, {"elem": (fx.get("elem") if T(fx.get("elem")) else null)})
 	if T(fx.get("summonToken")):
 		enterBoard(g, 1, makeMinion(g, fx.get("summonToken"), 1))
 	return null
@@ -2426,7 +2424,7 @@ static func EFFECTS_holdTribe(_a107 = null) -> Variant:
 		return null
 	var holding = p.get("hand").any((func(c = null): return _eq(tribeOf(g.cards.get(c.get("id"))), e.get("tribe"))))
 	if T(holding):
-		hit.call(target, e.get("amount"), {"elem": "water"})
+		hit.call(target, e.get("amount"))
 	if T(e.get("freeze")):
 		freezeRef(g, target)
 	return null
@@ -2534,7 +2532,7 @@ static func EFFECTS_acidVolley(_a113 = null) -> Variant:
 			bonus = min(5, int(floor((float((f.get("m").get("maxHp") if T(f.get("m").get("maxHp")) else f.get("m").get("hp"))) / 2))))
 	else:
 		bonus = min(5, int(floor((float(((g.players[target.get("side")].get("armor") if T(g.players[target.get("side")].get("armor")) else 0) + 4)) / 2))))
-	hit.call(target, (((e.get("base") if T(e.get("base")) else 3) + bonus) + sd), {"elem": "shadow"})
+	hit.call(target, (((e.get("base") if T(e.get("base")) else 3) + bonus) + sd))
 	if T(e.get("crowns")):
 		gainCrowns(g, p, e.get("crowns"))
 	return null
@@ -2547,7 +2545,7 @@ static func EFFECTS_shatterArmor(_a114 = null) -> Variant:
 	var elem = _a114.get("elem")
 	var hit = _a114.get("hit")
 	o["armor"] = 0
-	hit.call(R(foe(side)), ((e.get("amount") if T(e.get("amount")) else 3) + sd), {"elem": "shadow"})
+	hit.call(R(foe(side)), ((e.get("amount") if T(e.get("amount")) else 3) + sd))
 	return null
 static func EFFECTS_sinkMire(_a115 = null) -> Variant:
 	var g = _a115.get("g")
@@ -3167,7 +3165,7 @@ static func EFFECTS_freezeEnemy(_a151 = null) -> Variant:
 	if T(e.get("all")):
 		for m in enemyMin.call():
 			if T(e.get("amount")):
-				hit.call(MR(m), (e.get("amount") + sd), {"freeze": true, "elem": "water"})
+				hit.call(MR(m), (e.get("amount") + sd), {"freeze": true})
 			setFrozen(g, m)
 		return null
 	var t = pick(g, enemyMin.call().filter((func(m_2 = null): return (not T(m_2.get("frozen"))))))
@@ -3365,7 +3363,7 @@ static func EFFECTS_locRuins(_a165 = null) -> Variant:
 	gainCoins(g, p, 2)
 	var t = pick(g, enemyCands(g, side))
 	if T(t):
-		hit.call(t, 2, {"elem": "fire"})
+		hit.call(t, 2)
 	return null
 static func EFFECTS_kiln(ctx = null) -> Variant:
 	runKiln(ctx)
@@ -3390,13 +3388,13 @@ static func EFFECTS_rewindPower(_a167 = null) -> Variant:
 	var P = g.players[side]
 	predict(g, side, 2, {"kind": "remember", "drawInstead": (not (not T(P.get("minionDiedSinceLastTurn"))))})
 	return null
-static func runEffect(g = null, e = null, side = null, target = null, source = null, isCombo_2 = null, isSpell = null, at = null, elemHint = null) -> Variant:
+static func runEffect(g = null, e = null, side = null, target = null, source = null, isCombo_2 = null, isSpell = null, at = null) -> Variant:
 	if ((not T(e)) or T(g.get("over"))):
 		return null
 	var p = g.players[side]
 	var o = g.players[foe(side)]
 	var sd = (spellBonus(g, side) if (T(isSpell) or T(e.get("isSpell"))) else 0)
-	var elem = ((e.get("elem") if T(e.get("elem")) else elemHint) if (T(e.get("elem")) or T(elemHint)) else null)
+	var elem = (e.get("elem") if T(e.get("elem")) else null)
 	var _f168 = func(ref = null, amt = null, op = null):
 		if op == null: op = {}
 		return dealDamage(g, ref, amt, side, _merge([{"elem": elem}, op]))
@@ -3577,9 +3575,10 @@ static func createGame(_a171 = null) -> Variant:
 	var deck0 = _a171.get("deck0")
 	var deck1 = _a171.get("deck1")
 	var aiDiff = _a171.get("aiDiff")
+	var calm = _nn(_a171.get("calm"), false)
 	var first = _nn(_a171.get("first"), 0)
 	var rng = createSeededRng(seed_2)
-	var g = {"cards": _merge([cards, buildJobCards(heroes, quests)]), "heroes": heroes, "quests": quests, "lodestar": lodestar, "rng": rng, "uid": 1, "turn": 0, "active": 0, "over": false, "winner": null, "log": [], "logSeq": 0, "events": [], "pending": null, "pendingQ": [], "players": [null, null], "aiDiff": (aiDiff if T(aiDiff) else ("overlord" if (T(_at(heroes, hero1)) and T(_at(heroes, hero1).get("boss"))) else "normal")), "otherSpells": spellPool(cards)}
+	var g = {"cards": _merge([cards, buildJobCards(heroes, quests)]), "heroes": heroes, "quests": quests, "lodestar": lodestar, "rng": rng, "uid": 1, "turn": 0, "active": 0, "over": false, "winner": null, "log": [], "logSeq": 0, "events": [], "pending": null, "pendingQ": [], "players": [null, null], "aiDiff": (aiDiff if T(aiDiff) else ("overlord" if (T(_at(heroes, hero1)) and T(_at(heroes, hero1).get("boss"))) else "normal")), "calm": (((seed_2 % 100000) + 1) if T(calm) else 0), "otherSpells": spellPool(cards)}
 	g.players[0] = makePlayer(g, 0, hero0, deck0)
 	g.players[1] = makePlayer(g, 1, hero1, deck1)
 	for p in g.players:
@@ -3801,7 +3800,7 @@ static func playCardInner(g = null, side = null, idx = null, target = null, pos 
 	g["lensUp"] = kilnPay(g, side, c, before)
 	var ok = playResolve(g, side, p, inst, c, useTarget, combo, pos)
 	if ((T(outer) and (not T(g.get("over")))) and (not _eq(ok, "deflected"))):
-		runEffect(g, c.get("outcast"), side, useTarget, null, combo, (c.get("type") == "spell"), null, c.get("elem"))
+		runEffect(g, c.get("outcast"), side, useTarget, null, combo, (c.get("type") == "spell"))
 		resolveDeaths(g)
 		resolveQuests(g)
 	var _r178 = (not (not T(ok)))
@@ -3860,7 +3859,7 @@ static func playResolve(g = null, side = null, p = null, inst = null, c = null, 
 					enchSeen(m)
 				enterBoard(g, side, m, pos)
 				if T(c.get("battlecry")):
-					runEffect(g, c.get("battlecry"), side, useTarget, MR(m), combo, false, null, c.get("elem"))
+					runEffect(g, c.get("battlecry"), side, useTarget, MR(m), combo, false)
 				resolveDeaths(g)
 				if ((m.get("hp") > 0) and (not T(g.get("over")))):
 					triggerSecrets(g, foe(side), "enemy_play_minion", {"target": MR(m)})
@@ -3872,7 +3871,7 @@ static func playResolve(g = null, side = null, p = null, inst = null, c = null, 
 						return true
 				var off = deflects(g, side, useTarget, c.get("name"))
 				if (not T(off)):
-					runEffect(g, c.get("effect"), side, useTarget, null, combo, true, null, c.get("elem"))
+					runEffect(g, c.get("effect"), side, useTarget, null, combo, true)
 				onSpellCast(g, side)
 				if T(off):
 					resolveDeaths(g)
@@ -3964,7 +3963,7 @@ static func useTitan(g = null, side = null, uid = null, k = null) -> Variant:
 	var prevGold = g.get("goldCtx")
 	g["goldCtx"] = (not (not T(m.get("golden"))))
 	var _f184 = func():
-		var _r183 = runEffect(g, s.get("effect"), side, (MR(m) if T(s.get("self")) else null), MR(m), false, false, null, d.get("elem"))
+		var _r183 = runEffect(g, s.get("effect"), side, (MR(m) if T(s.get("self")) else null), MR(m), false, false)
 		g["goldCtx"] = prevGold
 		return _r183
 	withSource(g, s.get("name"), _f184)
@@ -4122,7 +4121,7 @@ static func activateLocation(g = null, side = null, uid = null, target = null) -
 	m["hp"] = m.get("durability")
 	m["cooldown"] = 2
 	note(g, ("" + S(g.players[side].get("name")) + " activates " + S(m.get("name")) + " (" + S(m.get("durability")) + " left)."))
-	withSource(g, m.get("name"), (func(): return runEffect(g, d.get("locEffect"), side, (target if T(d.get("locTarget")) else null), MR(m), false, false, null, d.get("elem"))))
+	withSource(g, m.get("name"), (func(): return runEffect(g, d.get("locEffect"), side, (target if T(d.get("locTarget")) else null), MR(m), false, false)))
 	resolveDeaths(g)
 	resolveQuests(g)
 	return true
@@ -4849,14 +4848,18 @@ static func aiPlan(g = null, side = null) -> Variant:
 		return _f199
 	return decide(g, side)
 static func decide(g = null, side = null) -> Variant:
+	if (T(g.get("calm")) and _eq(side, 1)):
+		var act = [null]
+		act[0] = calmChoose(g, side)
+		return ((func(): return doAiAction(g, side, act[0])) if T(act[0]) else null)
 	if ((((_eq(side, 0) or (g.get("aiDiff") == "overlord")) or T(isClockwright(g, side))) or T(isKiln(g, side))) or T(isConductor(g, side))):
-		var act = _orL(finishMove(g, side), func(): return lookaheadChoose(g, side))
-		return moveFor(g, side, act)
-	var act_2 = null
-	act_2 = _orL(finishMove(g, side), func(): return classicChoose(g, side))
-	if (T(act_2) and T(isBlow(act_2))):
-		act_2 = lookaheadChoose(g, side, isBlow)
-	return moveFor(g, side, act_2)
+		var act_2 = _orL(finishMove(g, side), func(): return lookaheadChoose(g, side))
+		return moveFor(g, side, act_2)
+	var act_3 = null
+	act_3 = _orL(finishMove(g, side), func(): return classicChoose(g, side))
+	if (T(act_3) and T(isBlow(act_3))):
+		act_3 = lookaheadChoose(g, side, isBlow)
+	return moveFor(g, side, act_3)
 static func moveFor(g = null, side = null, act = null) -> Variant:
 	var i = forgeIndex(g, side, act)
 	return ((func(): return forgeCard(g, side, i)) if _ge(i, 0) else ((func(): return doAiAction(g, side, act)) if T(act) else null))
@@ -5135,6 +5138,29 @@ static func lookaheadChoose(g = null, side = null, only = null) -> Variant:
 			v += 0.4
 		if (act.get("type") == "play"):
 			v += ((out.get("blow") if T(out.get("blow")) else 0) - tooEarly(g, side, act))
+		if ((not T(best)) or _gt(v, best.get("v"))):
+			best = {"v": v, "act": act}
+	return (best.get("act") if (T(best) and _gt(best.get("v"), (base + 0.25))) else null)
+static var GUESS
+static var SEES
+static func calmChoose(g = null, side = null) -> Variant:
+	if _lt(createSeededRng(((g.get("turn") * 7919) + g.get("calm"))).call(), SEES):
+		var win = finishMove(g, side)
+		if T(win):
+			return win
+	var acts = clockCandidates(g, side)
+	if (not T(acts.size())):
+		return null
+	var base = clockEval(previewCopy(g, side, 5), side)
+	var out = {}
+	var dice = createSeededRng(((__rngState(g.get("rng")) % 1000003) + 17))
+	var best = null
+	for act in _it(acts):
+		var sure = clockSimulate(g, side, act, 101, 1, out)
+		var guess = ((dice.call() - 0.5) * GUESS)
+		if ((sure == null) or _le(sure, (base - 2))):
+			continue
+		var v = (((sure + ((out.get("blow") if T(out.get("blow")) else 0) if (act.get("type") == "play") else 0)) + (0.4 if ((act.get("type") == "play") or (act.get("type") == "power")) else 0)) + guess)
 		if ((not T(best)) or _gt(v, best.get("v"))):
 			best = {"v": v, "act": act}
 	return (best.get("act") if (T(best) and _gt(best.get("v"), (base + 0.25))) else null)

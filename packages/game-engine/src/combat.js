@@ -187,7 +187,7 @@ function phase2(g, fx, p, e) {
   if (fx.buffAllies) { const [a, b] = fx.buffAllies; p.board.filter((m) => m.hp > 0 && !m.isLocation).forEach((m) => { m.atk += a; m.hp += b; m.maxHp += b; }); }
   if (fx.silenceEnemies) liveMinions(g, 0).forEach((m) => silenceMinion(g, MR(m)));
   if (fx.freezeEnemies) liveMinions(g, 0).forEach((m) => { setFrozen(g, m); m.atk = lowerAtk(m.atk, 1); });
-  if (fx.aoe) liveMinions(g, 0).forEach((m) => dealDamage(g, MR(m), fx.aoe, 1, { elem: fx.elem || 'shadow' }));
-  if (fx.heroDmg) dealDamage(g, R(0), fx.heroDmg, 1, { elem: fx.elem || 'shadow' });
+  if (fx.aoe) liveMinions(g, 0).forEach((m) => dealDamage(g, MR(m), fx.aoe, 1, { elem: fx.elem || null }));
+  if (fx.heroDmg) dealDamage(g, R(0), fx.heroDmg, 1, { elem: fx.elem || null });
   if (fx.summonToken) enterBoard(g, 1, makeMinion(g, fx.summonToken, 1));
 }

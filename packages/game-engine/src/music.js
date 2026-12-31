@@ -55,7 +55,7 @@ const MUSIC_EFFECTS = {
   sharp_note({ g, side, target, sd, hit }) { const e = target.kind === 'hero' ? g.players[target.side] : (findMinion(g, target.uid) || {}).m, whole = !!e && e.hp >= e.maxHp; hit(target, (whole ? 4 : 3) + sd); if (whole) gainEchoes(g, side, 1); },
   staccato({ g, side, o, sd, hit }) { for (let k = 0; k < 4 && o.hp > 0; k++) { sweepDeaths(g); const t = pick(g, enemyCands(g, side)); if (t) hit(t, 2 + sd); } },
   pause({ g, side, sd, hit, enemyMin }) { const t = enemyMin().map(MR); t.forEach((r) => hit(r, 3 + sd)); t.forEach((r) => freezeRef(g, r)); gainEchoes(g, side, 2); },
-  organist({ hit, enemyMin }) { enemyMin().forEach((m) => hit(MR(m), 2, { elem: 'fire' })); },
+  organist({ hit, enemyMin }) { enemyMin().forEach((m) => hit(MR(m), 2)); },
   first_violin({ p, self }) { if (self && p.echoes >= ECHO_VIOLIN) grantWindfury(self.m); },
   bellows({ g, side, p, draw }) { // the topmost Spell or minion comes up first
     for (let i = p.deck.length - 1; i >= 0; i--) if (['spell', 'minion'].includes(g.cards[p.deck[i].id].type)) { const [c] = p.deck.splice(i, 1); p.deck.push(c); const got = draw(g, side); if (got) got.costMod = (got.costMod || 0) - 2; return; }

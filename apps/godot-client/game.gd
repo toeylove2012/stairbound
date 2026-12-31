@@ -3,7 +3,8 @@ extends Node
 var data := {}; var th := false; var speed := 1.0; var title: Font; var body: Font; var bold: Font
 var _pics := {}; var _sounds := {}; var _players: Array[AudioStreamPlayer] = []
 const INK := Color("2b1a0a"); const GOLD := Color("ffe2a0"); const DARK := Color(0.04, 0.05, 0.1)
-const ELEM := {"fire": Color("ff7a2a"), "water": Color("58b8ff"), "wind": Color("7df0a0"), "holy": Color("ffe58a"), "shadow": Color("b06bff")}
+const ELEM := {"fire": Color("ff7a2a"), "wood": Color("6fce3c"), "wind": Color("4fe0cc"), "earth": Color("c08a4e"), "lightning": Color("ffe21a"), "water": Color("4a9dff"), "holy": Color("fff0c4"), "shadow": Color("b06bff")} # in the order of the ring: each beats the next; light and shadow beat each other
+const ELEM_NAME := {"fire": ["Fire", "ไฟ"], "wood": ["Wood", "ไม้"], "wind": ["Wind", "ลม"], "earth": ["Earth", "ดิน"], "lightning": ["Lightning", "สายฟ้า"], "water": ["Water", "น้ำ"], "holy": ["Holy", "แสง"], "shadow": ["Shadow", "เงา"]}
 
 func _enter_tree() -> void:
 	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
@@ -74,7 +75,20 @@ func living(art_: String, box: Vector2, oval := false) -> ShaderMaterial: # box:
 	return m
 func gilt(k: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://shaders/gilt.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("seed", fmod(absf(float(k.hash())), 1000.0) / 1000.0); return m
 func face(hero: String) -> String: return data.faces.get(hero, data.faces["swordsman"])
-func text_of(d: Dictionary) -> String: return clean(d.get("textTH", d.get("text", "")) if th else d.get("text", ""))
+func text_of(d: Dictionary, plain := false) -> String: var t := clean(d.get("textTH", d.get("text", "")) if th else d.get("text", "")); return t if plain else signs(t)
+# "Deal 2 Fire dmg" is printed as "Deal (sign of fire)2 dmg": a sign before the number means that the element counts, no sign means exactly this number. In the text the sign is one letter (U+E100 and on) until its size is known.
+var _said: Array = []
+func signs(t: String) -> String:
+	if _said.is_empty():
+		var en := "|".join(PackedStringArray(ELEM_NAME.values().map(func(v): return v[0]))); var thai_ := "|".join(PackedStringArray(ELEM_NAME.values().map(func(v): return v[1]))); _said = [RegEx.create_from_string("(?:\\[b\\])?([\\d–]+)(?:\\[/b\\])? (AoE )?(?:\\[b\\])?(%s)(?:\\[/b\\])? (AoE )?(dmg|damage)(?:\\[/b\\])?" % en), RegEx.create_from_string("ดาเมจ\\x{200b}*(หมู่)?\\x{200b}*(%s)[ \\x{200b}\\x{a0}]*(?:\\[b\\])?([\\d–]+)(?:\\[/b\\])?" % thai_)]
+	var m: RegExMatch = _said[0].search(t); var ks := ELEM_NAME.keys()
+	if m: return signs(t.substr(0, m.get_start()) + char(0xE100 + ks.find(ks.filter(func(k): return ELEM_NAME[k][0] == m.get_string(3))[0])) + "[b]" + m.get_string(1) + "[/b] " + m.get_string(2) + m.get_string(4) + m.get_string(5) + t.substr(m.get_end()))
+	m = _said[1].search(t)
+	if m: return signs(t.substr(0, m.get_start()) + "ดาเมจ" + m.get_string(1) + " " + char(0xE100 + ks.find(ks.filter(func(k): return ELEM_NAME[k][1] == m.get_string(2))[0])) + "[b]" + m.get_string(3) + "[/b]" + t.substr(m.get_end()))
+	return t
+func drawn(t: String, fs: int) -> String: # the letters become pictures
+	for i in ELEM.size(): t = t.replace(char(0xE100 + i), "[img=%dx%d,center]res://art/el8_%s.webp[/img]" % [int(fs * 1.12), int(fs * 1.12), ELEM.keys()[i]])
+	return t
 func clean(t: String) -> String: return t.replace("&amp;", "&").replace("<b>", "[b]").replace("</b>", "[/b]").replace("<br>", "\n").replace("<i>", "").replace("</i>", "")
 
 # Lines are broken by hand: the engine does not know our loan words and cuts them in half ("มิ|นเนี่ยน"). A line may end at a space or at a U+200B (tools/godot-engine/thai.mjs).
@@ -87,7 +101,10 @@ func pieces(t: String, f: Font) -> Array: # [[text, width at size 100, width wit
 		if out.size(): out.append(null)
 		for m in _bits.search_all(l):
 			var s := m.get_string().replace("\u200b", "").replace("\u00a0", " ")
-			if s != "": var p := _tags.sub(s, "", true); out.append([s, f.get_string_size(p, 0, -1, 100).x, f.get_string_size(p.strip_edges(false), 0, -1, 100).x])
+			if s == "": continue
+			var p := _tags.sub(s, "", true)
+			for i in ELEM.size(): p = p.replace(char(0xE100 + i), "00")
+			out.append([s, f.get_string_size(p, 0, -1, 100).x, f.get_string_size(p.strip_edges(false), 0, -1, 100).x])
 	return out
 func fold(l: Array, w: float, fs: int) -> PackedStringArray:
 	var out := PackedStringArray([""]); var x := 0.0; var k := fs / 100.0

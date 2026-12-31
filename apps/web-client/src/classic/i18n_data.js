@@ -5,7 +5,7 @@ export const TRIBE_TH = {
   Brute:'สัตว์ป่า', Demon:'ปีศาจ', Dragon:'มังกร', Undead:'ผีดิบ',
   Angel:'ทูตสวรรค์', Formless:'ไร้รูปร่าง', Plant:'พืช', Insect:'แมลง', 'Demi-Human':'กึ่งมนุษย์'
 };
-export const ELEM_LABEL_TH = { fire:'ไฟ', water:'น้ำ', wind:'ลม', holy:'ศักดิ์สิทธิ์', shadow:'มืด' };
+export const ELEM_LABEL_TH = { fire:'ไฟ', water:'น้ำ', wind:'ลม', wood:'ไม้', earth:'ดิน', lightning:'สายฟ้า', holy:'แสง', shadow:'เงา' };
 export function thCardText(raw){
   if (!raw || !isTH()) return raw || '';
   let t = String(raw);
@@ -175,13 +175,14 @@ export function thCardText(raw){
     [/\band\b/gi, 'และ'],
     [/\bArmor\b/g, 'เกราะ'],
     [/\bdmg\b/gi, 'ดาเมจ'],
-    [/ดาเมจFire/g, 'ดาเมจไฟ'], [/ดาเมจWater/g, 'ดาเมจน้ำ'], [/ดาเมจWind/g, 'ดาเมจลม'], [/ดาเมจHoly/g, 'ดาเมจแสง'], [/ดาเมจShadow/g, 'ดาเมจมืด'], [/ดาเมจArcane/g, 'ดาเมจเวท'], [/ดาเมจPoison/g, 'ดาเมจพิษ'],
+    [/ดาเมจFire/g, 'ดาเมจไฟ'], [/ดาเมจWater/g, 'ดาเมจน้ำ'], [/ดาเมจWind/g, 'ดาเมจลม'], [/ดาเมจHoly/g, 'ดาเมจแสง'], [/ดาเมจShadow/g, 'ดาเมจเงา'], [/ดาเมจArcane/g, 'ดาเมจเวท'], [/ดาเมจPoison/g, 'ดาเมจพิษ'],
     [/หมู่Fire/g, 'หมู่ไฟ'], [/หมู่Water/g, 'หมู่น้ำ'], [/หมู่Wind/g, 'หมู่ลม'], [/หมู่Holy/g, 'หมู่แสง'], [/หมู่Shadow/g, 'หมู่มืด'], [/หมู่Arcane/g, 'หมู่เวท'],
     [/\bFire\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจไฟ'],
     [/\bWater\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจน้ำ'],
     [/\bWind\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจลม'],
     [/\bHoly\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจแสง'],
-    [/\bShadow\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจมืด'],
+    [/\bShadow\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจเงา'],
+    [/\bEarth\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจดิน'],
     [/\bArcane\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจเวท'],
     [/\bPoison\s+(?:dmg|ดาเมจ)/gi, 'ดาเมจพิษ'],
     // 9. Catch remaining <b>-wrapped & Hero Power edge phrases

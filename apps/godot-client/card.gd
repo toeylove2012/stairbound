@@ -24,7 +24,7 @@ func _build(inst: Dictionary) -> void:
 	while _fs > 18 and (A.fold(cut, tw, _fs).size() * (A.bold.get_height(_fs) - 1.0) > TEXT_H or cut.any(func(q): return q != null and q[2] * _fs > tw * 100.0)): _fs -= 1
 	var t := "\n".join(A.fold(cut, tw, _fs))
 	var r := RichTextLabel.new(); r.bbcode_enabled = true; r.scroll_active = false; r.fit_content = false; r.mouse_filter = MOUSE_FILTER_IGNORE; r.add_theme_font_override("normal_font", A.body); r.add_theme_font_override("bold_font", A.bold); r.add_theme_font_size_override("normal_font_size", _fs); r.add_theme_font_size_override("bold_font_size", _fs); r.add_theme_color_override("default_color", Color("f7ecd2") if gold else A.INK); r.add_theme_constant_override("line_separation", -1)
-	r.text = "[center]" + t.replace("[b]", "[b][color=#ffd36a]" if gold else "[b][color=#6e1606]").replace("[/b]", "[/color][/b]") + "[/center]"; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(226.5 - 190, 483); r.size = Vector2(380, 154); add_child(r)
+	r.text = "[center]" + A.drawn(t, _fs).replace("[b]", "[b][color=#ffd36a]" if gold else "[b][color=#6e1606]").replace("[/b]", "[/color][/b]") + "[/center]"; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(226.5 - 190, 483); r.size = Vector2(380, 154); add_child(r)
 	A.label(self, Vector2(226, 666), 28, kind(d), A.GOLD, 200)
 	_tex(load("res://art/badge_mana.webp"), Rect2(-18, -4, 104, 118)); cost_l = A.label(self, Vector2(34, 54), 62, str(int(d.get("cost", 0))), Color.WHITE, 130)
 	var a: int = d.get("atk", 0) + inst.get("bonusAtk", 0) + inst.get("atkBuff", 0); var h: int = d.get("hp", d.get("durability", 2)) + inst.get("bonusDur", 0) + inst.get("hpBuff", 0)
@@ -32,7 +32,7 @@ func _build(inst: Dictionary) -> void:
 	if d.type == "minion": _tex(load("res://art/mf_hp.webp"), Rect2(362, 588, 122, 136)); _n(A.label(self, Vector2(423, 664), 58, str(h), Color.WHITE, 130), h, d.get("hp", 0))
 	elif d.type in ["weapon", "location"]: _tex(load("res://art/badge_dur.webp"), Rect2(362, 590, 124, 132)); A.label(self, Vector2(424, 658), 58, str(h), Color.WHITE, 130)
 	var e = sign_of(d)
-	if A.ELEM.has(e): _tex(load("res://art/mf_el_%s.webp" % e), Rect2(376, 6, 92, 92))
+	if A.ELEM.has(e): _tex(load("res://art/el8_%s.webp" % e), Rect2(376, 6, 92, 92))
 	_name = str(d.name).replace("&amp;", "&")
 	var over := Control.new(); over.size = SIZE; over.mouse_filter = MOUSE_FILTER_IGNORE; over.draw.connect(_draw_name.bind(over)); add_child(over)
 func _gild(pc: TextureRect, fr: TextureRect) -> void: # at once when its map is here, else as soon as it has come
@@ -55,13 +55,16 @@ func _draw_name(o: Control) -> void: # the letters follow the painted ribbon
 	o.draw_set_transform(Vector2.ZERO)
 static func rarity(x: Dictionary, id_ := "") -> String: var r = A.data.rarity.get(id_, x.get("rarity", "common")); return "legend" if x.get("overlordDrop") or r == "legendary" else str(r)
 static func kind(x: Dictionary) -> String:
-	var k: String = {"minion": x.get("tribe", "Minion") if x.get("tribe") else "Minion", "spell": "Secret" if x.get("isSecret") else "Spell", "weapon": "Weapon", "location": "Location", "hero": "Job Card", "quest": "Job Quest"}.get(x.type, "")
+	var k: String = {"minion": x.get("tribe", "Minion") if x.get("tribe") else "Minion", "spell": "Secret" if x.get("isSecret") else A.ELEM_NAME[x.elem][0] if x.get("elem") else "Spell", "weapon": "Weapon", "location": "Location", "hero": "Job Card", "quest": "Job Quest"}.get(x.type, "")
+	if A.th and x.type == "spell" and x.get("elem") and not x.get("isSecret"): return A.ELEM_NAME[x.elem][1] # the school of a Spell (the owner, 1 Jan 2027)
 	return TRIBE_TH.get(k, A.data.thai.tribes.get(k, k)) if A.th else k
 func set_cost(now: int) -> void: var was: int = d.get("cost", 0); cost_l.text = str(now); cost_l.add_theme_color_override("font_color", Color("8dff7a") if now < was else Color("ff8a78") if now > was else Color.WHITE)
 # ---------- what the words on the card mean: one line each, beside it ----------
 const LIVE := ["taunt", "shield", "charge", "rush", "lifesteal", "cleave", "thorns", "block", "dodge", "parry", "deflect", "poison", "stealth", "windfury", "reborn", "elusive", "frozen", "bleed"]
 static func sign_of(d: Dictionary) -> Variant: # its element; what it hits with is what the sign says
-	var e = d.get("elem", d.get("elemIcon")); return e if e != null else (d.effect if d.get("effect") else d.get("battlecry") if d.get("battlecry") else {}).get("elem")
+	if d.get("type") in ["minion", "weapon"]: return d.get("elem")
+	for k in ["effect", "battlecry", "locEffect"]: if d.get(k) is Dictionary and d[k].get("elem"): return d[k].elem # a spell wears a sign only when its damage has an element
+	return null
 static func words_of(k: String, m = null) -> Array: # k: a card or the name of a Hero Power; m: the minion as it stands there now
 	var l: Array = (A.data.thai.kws.get(k, []) as Array).duplicate()
 	if m != null:

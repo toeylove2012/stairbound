@@ -14,25 +14,25 @@
       ],
       "startQuest": "q_trial_of_the_knight",
       "deck": {
-        "sw_young_ridgebird": 1,
+        "sw_young_ridgebird": 2,
         "sw_sword_drill": 2,
         "neu_kobold_archer": 2,
         "neu_lodestar_storage": 1,
-        "sw_orc_warrior": 2,
+        "sw_orc_warrior": 1,
         "sw_loud_insult": 2,
         "sw_haunted_armor": 2,
         "sw_ridgebird_egg": 2,
-        "sw_iron_guard": 1,
+        "sw_iron_guard": 2,
         "wpn_claymore": 2,
         "sw_crimson_knight": 1,
-        "sw_crested_ridgebird": 2,
+        "sw_crested_ridgebird": 1,
         "sw_quick_greatsword": 2,
         "sw_blazing_sweep": 2,
-        "sw_rider_of_the_deep": 1,
         "neu_dune_gulper": 1,
         "neu_ghoul": 1,
         "neu_ice_colossus": 1,
-        "sw_sir_aldous_lord_knight": 2
+        "sw_sir_aldous_lord_knight": 2,
+        "sw_frostbound_guard": 1
       },
       "power": {
         "name": "Iron Bash",
@@ -516,7 +516,8 @@
       "startQuest": "q_forge_of_blacksmith",
       "deck": {
         "loc_gearfall_ruins": 1,
-        "wpn_foundry_axe": 2,
+        "wpn_foundry_axe": 1,
+        "mc_bram_master_smith": 1,
         "mc_trusty_cart": 2,
         "mc_money_talks": 2,
         "mc_hammer_rhythm": 2,
@@ -525,8 +526,7 @@
         "mc_bubbling_flask": 2,
         "mc_cart_spin": 2,
         "mc_scrap_spider": 2,
-        "mc_bram_master_smith": 1,
-        "mc_everything_must_go": 1,
+        "mc_everything_must_go": 2,
         "mc_iron_apostle": 2,
         "mc_runaway_cart": 2,
         "mc_iron_war_gear": 2,
@@ -1168,8 +1168,7 @@
         "effect": {
           "kind": "damage",
           "amount": 2,
-          "crowns": 2,
-          "elem": "poison"
+          "crowns": 2
         },
         "art": {
           "icon": "tonic",
@@ -1338,7 +1337,7 @@
       "faction": "boss",
       "selectable": false,
       "boss": true,
-      "elem": "fire",
+      "elem": "earth",
       "bossHp": 30,
       "bossArmor": 0,
       "tier": 3,
@@ -1360,7 +1359,7 @@
           1,
           2
         ],
-        "elem": "fire"
+        "elem": "earth"
       },
       "deck": {
         "neu_ghoul": 2,
@@ -1511,8 +1510,8 @@
       "etTierTH": "ชั้นเริ่มต้น",
       "p2Name": "Empress's Wrath",
       "p2NameTH": "Empress's Wrath",
-      "p2Desc": "Gains +3 Armor, deals 2 damage to your minions & buffs allies +1/+2",
-      "p2DescTH": "รับเกราะ +3, ทำดาเมจ 2 ใส่มินเนี่ยนเราทุกตัว และบัฟลูกน้อง +1/+2",
+      "p2Desc": "Gains +3 Armor, deals 2 Earth damage to your minions & buffs allies +1/+2",
+      "p2DescTH": "รับเกราะ +3, ทำดาเมจดิน 2 ใส่มินเนี่ยนเราทุกตัว และบัฟลูกน้อง +1/+2",
       "p2Effect": {
         "armor": 3,
         "aoe": 2,
@@ -1559,7 +1558,7 @@
       "phase2Power": {
         "name": "Empress's Wrath",
         "cost": 2,
-        "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE dmg.",
+        "text": "<b>PHASE 2:</b> Summon a 2/2 <b>Taunt Old Bear</b> &amp; deal 1 AoE Earth dmg.",
         "target": null,
         "artKey": "pow_boss_antlion_empress",
         "effect": {
@@ -1841,8 +1840,8 @@
       "etTierTH": "ชั้นกลาง",
       "p2Name": "General's Charge",
       "p2NameTH": "General's Charge",
-      "p2Desc": "Deals 1 Water damage to your minions, gains +3 Armor & buffs allies +1/+1",
-      "p2DescTH": "ทำดาเมจน้ำ 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
+      "p2Desc": "Deals 1 Earth damage to your minions, gains +3 Armor & buffs allies +1/+1",
+      "p2DescTH": "ทำดาเมจดิน 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -1850,7 +1849,7 @@
           1,
           1
         ],
-        "elem": "water"
+        "elem": "earth"
       },
       "deck": {
         "sw_orc_warrior": 2,
@@ -1872,13 +1871,13 @@
       "power": {
         "name": "Shell Fortress",
         "cost": 2,
-        "text": "Deal 1 AoE Water dmg &amp; gain 1 Armor.",
+        "text": "Deal 1 AoE Earth dmg &amp; gain 1 Armor.",
         "target": null,
         "artKey": "pow_boss_general_stoneback",
         "effect": {
           "kind": "aoe",
           "amount": 1,
-          "elem": "water",
+          "elem": "earth",
           "armor": 1
         },
         "art": {
@@ -1890,14 +1889,14 @@
       "phase2Power": {
         "name": "General's Charge",
         "cost": 2,
-        "text": "<b>PHASE 2:</b> Gain <b>2 Armor</b> &amp; deal 1 AoE Water dmg.",
+        "text": "<b>PHASE 2:</b> Gain <b>2 Armor</b> &amp; deal 1 AoE Earth dmg.",
         "target": null,
         "artKey": "pow_boss_general_stoneback",
         "effect": {
           "kind": "aoe",
           "amount": 1,
           "armor": 2,
-          "elem": "water"
+          "elem": "earth"
         },
         "art": {
           "icon": "shield",
@@ -1924,7 +1923,7 @@
       "p2Name": "Last Duel",
       "p2NameTH": "Last Duel",
       "p2Desc": "Deals 1 Shadow damage to your minions & gains +1 Armor",
-      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว และรับเกราะ +1",
+      "p2DescTH": "ทำดาเมจเงา 1 ใส่มินเนี่ยนเราทุกตัว และรับเกราะ +1",
       "p2Effect": {
         "aoe": 1,
         "armor": 1,
@@ -2237,7 +2236,7 @@
       "p2Name": "Crimson Double",
       "p2NameTH": "Crimson Double",
       "p2Desc": "Deals 1 Shadow damage to your minions, gains +3 Armor & buffs allies +1/+1",
-      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
+      "p2DescTH": "ทำดาเมจเงา 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -2317,7 +2316,7 @@
       "p2Name": "Moonlit Fury",
       "p2NameTH": "Moonlit Fury",
       "p2Desc": "Deals 1 Shadow damage to your minions, gains +3 Armor & buffs allies +1/+1",
-      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
+      "p2DescTH": "ทำดาเมจเงา 1 ใส่มินเนี่ยนเราทุกตัว, รับเกราะ +3 และบัฟลูกน้อง +1/+1",
       "p2Effect": {
         "aoe": 1,
         "armor": 3,
@@ -2563,7 +2562,7 @@
       "p2Name": "Horned Verdict, Final",
       "p2NameTH": "Horned Verdict, Final",
       "p2Desc": "Deals 1 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
-      "p2DescTH": "ทำดาเมจมืด 1 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
+      "p2DescTH": "ทำดาเมจเงา 1 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "aoe": 1,
         "heroDmg": 1,
@@ -2642,7 +2641,7 @@
       "p2Name": "Fallen Judgment",
       "p2NameTH": "Fallen Judgment",
       "p2Desc": "Silences your minions, deals 2 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
-      "p2DescTH": "ใบ้มินเนี่ยนเราทุกตัว, ทำดาเมจมืด 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
+      "p2DescTH": "ใบ้มินเนี่ยนเราทุกตัว, ทำดาเมจเงา 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "silenceEnemies": true,
         "aoe": 2,
@@ -2881,7 +2880,7 @@
       "p2Name": "Lord of the Flies",
       "p2NameTH": "Lord of the Flies",
       "p2Desc": "Silences your minions, deals 2 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
-      "p2DescTH": "ใบ้มินเนี่ยนเราทุกตัว, ทำดาเมจมืด 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
+      "p2DescTH": "ใบ้มินเนี่ยนเราทุกตัว, ทำดาเมจเงา 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "silenceEnemies": true,
         "aoe": 2,
@@ -2961,7 +2960,7 @@
       "p2Name": "Thorn Apocalypse",
       "p2NameTH": "Thorn Apocalypse",
       "p2Desc": "Destroys your Locations, deals 2 Shadow damage to your minions, deals 1 damage to your Hero & gains +3 Armor",
-      "p2DescTH": "ทำลายสถานที่ของเรา, ทำดาเมจมืด 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
+      "p2DescTH": "ทำลายสถานที่ของเรา, ทำดาเมจเงา 2 ใส่มินเนี่ยนเราทุกตัว, ทำดาเมจ 1 ใส่ฮีโร่เรา และรับเกราะ +3",
       "p2Effect": {
         "destroyLocations": true,
         "aoe": 2,

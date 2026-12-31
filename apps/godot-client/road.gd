@@ -63,7 +63,7 @@ static func heroes(P: Pages) -> void:
 		P.touch(r, func(): A.sound("card_brush", 0.7); track(P, k))
 static func track(P: Pages, k: String) -> void: # the way of one Hero
 	await P.want(["ui/room_bindery", A.face(k)]); P.room("ui/room_bindery", 0.5); P.head(P.name_of(k), func(): heroes(P)); portrait(P, k, Rect2(120, 130, 330, 330)); stars(P, Vector2(286, 500), k, 34.0); P.text(Vector2(286, 540), 23, A.L("How much there is to learn", "ความยากในการเล่น"), Color("cbbba0"), 400); P.lines(Rect2(520, 130, 960, 100), 34, how(k), Color("fff0d8")); var h: Dictionary = A.data.heroes[k]
-	P.plate(Rect2(520, 250, 960, 120)); P.lines(Rect2(544, 262, 912, 100), 24, "%s  —  %s" % [A.L("Hero Power: %s", "สกิลฮีโร่: %s") % h.power.name, RegEx.create_from_string("<[^>]+>").sub(A.text_of(h.power).replace("[b]", "").replace("[/b]", "").replace("\n", " "), "", true)], Color("f3e6cd")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	P.plate(Rect2(520, 250, 960, 120)); P.lines(Rect2(544, 262, 912, 100), 24, "%s  —  %s" % [A.L("Hero Power: %s", "สกิลฮีโร่: %s") % h.power.name, RegEx.create_from_string("<[^>]+>").sub(A.text_of(h.power, true).replace("[b]", "").replace("[/b]", "").replace("\n", " "), "", true)], Color("f3e6cd")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var w: String = HOW[k][3]; P.btn(Rect2(520, 392, 470, 72), A.L("Learn the word: %s", "เรียนคำของตัวนี้: %s") % Lesson.title(w), func(): P.main.lesson(w), 24); var n := Save.wins(k)
 	if Save.opened(k): P.lead(P.btn(Rect2(1010, 392, 470, 72), A.L("Play this Hero", "เล่นด้วยตัวนี้"), func(): _take(P, k), 26))
 	else: P.lead(P.btn(Rect2(1010, 392, 470, 72), A.L("Challenge", "ท้าสู้เพื่อปลดล็อค"), func(): P.main.foe = k; P.play(), 26)).disabled = not Save.may_meet(k)

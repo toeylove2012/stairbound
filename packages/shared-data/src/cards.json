@@ -102,7 +102,7 @@
       "c2": "#1a4a20"
     },
     "tribe": "Brute",
-    "elemIcon": "wind"
+    "elem": "wind"
   },
   "tok_poison_cloud": {
     "name": "Poison Cloud",
@@ -129,13 +129,13 @@
     "stealth": true,
     "token": true,
     "artKey": "art_smoke_double",
-    "elemIcon": "shadow",
     "text": "<b>Stealth</b>",
     "art": {
       "icon": "dagger",
       "c1": "#9aa8c0",
       "c2": "#182030"
-    }
+    },
+    "elem": "shadow"
   },
   "tok_trap_spark": {
     "name": "Trap Spark",
@@ -161,13 +161,13 @@
     "taunt": true,
     "token": true,
     "artKey": "art_holy_spirit",
-    "elemIcon": "holy",
     "text": "<b>Taunt</b>",
     "art": {
       "icon": "sprite",
       "c1": "#fff8c4",
       "c2": "#6a5a18"
-    }
+    },
+    "elem": "holy"
   },
   "tok_woolly_helper": {
     "name": "Woolly Helper",
@@ -199,7 +199,8 @@
       "c1": "#ffb8d8",
       "c2": "#7a224a"
     },
-    "tribe": "Plant"
+    "tribe": "Plant",
+    "elem": "wood"
   },
   "tok_kick_spirit": {
     "name": "Kick Spirit",
@@ -210,13 +211,13 @@
     "windfury": true,
     "token": true,
     "artKey": "art_kick_spirit",
-    "elemIcon": "wind",
     "text": "<b>Flurry</b>",
     "art": {
       "icon": "sun",
       "c1": "#ffd27a",
       "c2": "#6a280a"
-    }
+    },
+    "elem": "lightning"
   },
   "tok_mine_bomb": {
     "name": "Mine Bomb",
@@ -230,13 +231,13 @@
     },
     "token": true,
     "artKey": "art_trap_spark",
-    "elemIcon": "fire",
     "text": "<b>Last Breath:</b> Deal 2 dmg to a random enemy.",
     "art": {
       "icon": "nova",
       "c1": "#ff9860",
       "c2": "#4a1408"
-    }
+    },
+    "elem": "fire"
   },
   "tok_goat_imp": {
     "name": "Goat Imp",
@@ -269,7 +270,8 @@
       "c1": "#d89860",
       "c2": "#4a240a"
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "wood"
   },
   "tok_dawn_maiden": {
     "name": "Dawn Maiden",
@@ -280,14 +282,14 @@
     "shield": true,
     "token": true,
     "artKey": "art_dawn_maiden",
-    "elemIcon": "holy",
     "text": "<b>Ward</b>.",
     "art": {
       "icon": "crown",
       "c1": "#fff3b0",
       "c2": "#6a4a08"
     },
-    "tribe": "Angel"
+    "tribe": "Angel",
+    "elem": "holy"
   },
   "tok_dark_illusion": {
     "name": "Dark Illusion",
@@ -298,13 +300,13 @@
     "stealth": true,
     "token": true,
     "artKey": "art_dark_illusion",
-    "elemIcon": "shadow",
     "text": "<b>Stealth</b>.",
     "art": {
       "icon": "hornskull",
       "c1": "#c878ff",
       "c2": "#260638"
-    }
+    },
+    "elem": "shadow"
   },
   "tok_ember_fox": {
     "name": "Ember Fox",
@@ -315,14 +317,14 @@
     "charge": true,
     "token": true,
     "artKey": "art_ember_fox",
-    "elemIcon": "fire",
     "text": "<b>Charge</b>.",
     "art": {
       "icon": "flame",
       "c1": "#ffbe60",
       "c2": "#5a1a06"
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "fire"
   },
   "q_trial_of_the_knight": {
     "name": "Trial of the Knight",
@@ -685,9 +687,9 @@
   "sig_reclaim_the_ground": {
     "name": "Reclaim the Ground",
     "type": "spell",
+    "elem": "wood",
     "cost": 3,
     "token": true,
-    "elem": "arcane",
     "artKey": "art_reclaim_the_ground",
     "effect": {
       "kind": "reclaimGround",
@@ -748,7 +750,6 @@
     "type": "spell",
     "cost": 4,
     "token": true,
-    "elem": "wind",
     "artKey": "art_three_point_shot",
     "effect": {
       "kind": "randomMulti",
@@ -788,7 +789,6 @@
     "type": "spell",
     "cost": 5,
     "token": true,
-    "elem": "wind",
     "artKey": "art_storm_of_arrows",
     "effect": {
       "kind": "randomMulti",
@@ -910,7 +910,6 @@
     "type": "spell",
     "cost": 4,
     "token": true,
-    "elem": "arcane",
     "artKey": "art_spirit_barrage",
     "effect": {
       "kind": "randomMulti",
@@ -950,7 +949,6 @@
     "type": "spell",
     "cost": 2,
     "token": true,
-    "elem": "shadow",
     "artKey": "rogue",
     "effect": {
       "kind": "disarmTrick",
@@ -977,10 +975,11 @@
       "kind": "disarmTrick",
       "steal": true,
       "fallbackDmg": 4,
-      "silenceFallback": true
+      "silenceFallback": true,
+      "elem": "shadow"
     },
     "text": "Steal enemy Weapon. None? Deal 4 Shadow dmg and <b>Silence</b> a random enemy minion.",
-    "textTH": "ขโมยอาวุธศัตรู ถ้าไม่มี ทำดาเมจมืด 4 และ<b>ใบ้</b>มินเนี่ยนศัตรูแบบสุ่ม 1 ตัว",
+    "textTH": "ขโมยอาวุธศัตรู ถ้าไม่มี ทำดาเมจเงา 4 และ<b>ใบ้</b>มินเนี่ยนศัตรูแบบสุ่ม 1 ตัว",
     "art": {
       "icon": "dagger",
       "c1": "#e698ff",
@@ -1058,7 +1057,7 @@
     "type": "spell",
     "cost": 3,
     "token": true,
-    "elem": "water",
+    "elem": "earth",
     "artKey": "art_sinking_mire",
     "effect": {
       "kind": "sinkMire",
@@ -1078,7 +1077,6 @@
     "type": "spell",
     "cost": 5,
     "token": true,
-    "elem": "arcane",
     "artKey": "art_four_element_vortex",
     "effect": {
       "kind": "fourVortex",
@@ -1098,7 +1096,6 @@
     "type": "spell",
     "cost": 2,
     "token": true,
-    "elem": "shadow",
     "artKey": "art_deadly_coating",
     "target": "friendlyMinion",
     "effect": {
@@ -1119,7 +1116,6 @@
     "type": "spell",
     "cost": 2,
     "token": true,
-    "elem": "water",
     "artKey": "art_snare_wire",
     "target": "enemyMinion",
     "effect": {
@@ -1140,7 +1136,6 @@
     "type": "spell",
     "cost": 3,
     "token": true,
-    "elem": "wind",
     "artKey": "art_loosen_the_string",
     "effect": {
       "kind": "looseString",
@@ -1210,7 +1205,8 @@
       "fallbackDmg": 4,
       "alwaysDmg": true,
       "crowns": 2,
-      "draw": 1
+      "draw": 1,
+      "elem": "fire"
     },
     "text": "Destroy enemy Weapon. Deal 4 Fire dmg to a random enemy. <b>+2 Crowns</b>. Draw 1.",
     "textTH": "ทำลายอาวุธศัตรู ทำดาเมจไฟ 4 ใส่ศัตรูแบบสุ่ม รับ <b>+2 Crowns</b> จั่วการ์ด 1 ใบ",
@@ -1305,7 +1301,6 @@
     "type": "spell",
     "cost": 2,
     "token": true,
-    "elem": "fire",
     "artKey": "art_disarm",
     "effect": {
       "kind": "disarmTrick",
@@ -1368,7 +1363,7 @@
       "amount": 2,
       "freeze": true
     },
-    "text": "<b>Location (3):</b> Deal <b>2 Arcane dmg</b> to an enemy minion &amp; <b>Freeze</b> it.",
+    "text": "<b>Location (3):</b> Deal <b>2 dmg</b> to an enemy minion &amp; <b>Freeze</b> it.",
     "art": {
       "icon": "bolt",
       "c1": "#98d8ff",
@@ -1535,7 +1530,8 @@
       "c1": "#f09a58",
       "c2": "#4a1808"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "earth"
   },
   "sw_haunted_armor": {
     "id": "sw_haunted_armor",
@@ -1556,7 +1552,8 @@
       "c1": "#f09a58",
       "c2": "#4a1808"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "shadow"
   },
   "sw_ridgebird_egg": {
     "id": "sw_ridgebird_egg",
@@ -1603,7 +1600,6 @@
     "name": "Frostbound Guard",
     "type": "minion",
     "artKey": "art_frostbound_guard",
-    "elemIcon": "water",
     "cost": 3,
     "atk": 3,
     "hp": 4,
@@ -1615,12 +1611,14 @@
       "icon": "lance",
       "c1": "#f09a58",
       "c2": "#4a1808"
-    }
+    },
+    "elem": "water"
   },
   "sw_blazing_sweep": {
     "id": "sw_blazing_sweep",
     "name": "Blazing Sweep",
     "type": "spell",
+    "elem": "fire",
     "cost": 3,
     "artKey": "art_blazing_sweep",
     "effect": {
@@ -1663,7 +1661,6 @@
     "name": "Rider of the Deep",
     "type": "minion",
     "artKey": "art_rider_of_the_deep",
-    "elemIcon": "water",
     "cost": 4,
     "atk": 4,
     "hp": 4,
@@ -1675,7 +1672,8 @@
       "c1": "#f09a58",
       "c2": "#4a1808"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "water"
   },
   "sw_crimson_knight": {
     "id": "sw_crimson_knight",
@@ -1694,7 +1692,8 @@
       "c1": "#f09a58",
       "c2": "#4a1808"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "fire"
   },
   "sw_sir_aldous_lord_knight": {
     "id": "sw_sir_aldous_lord_knight",
@@ -1735,7 +1734,7 @@
       "c2": "#4a1808"
     },
     "tribe": "Dragon",
-    "elemIcon": "fire"
+    "elem": "fire"
   },
   "mg_icy_grasp": {
     "id": "mg_icy_grasp",
@@ -1747,21 +1746,24 @@
     "effect": {
       "kind": "damage",
       "amount": 2,
-      "freeze": true
+      "freeze": true,
+      "elem": "water"
     },
-    "text": "Deal 2 damage to a minion and <b>Freeze</b> it.",
+    "text": "Deal 2 Water damage to a minion and <b>Freeze</b> it.",
     "cardClass": "magician",
     "art": {
       "icon": "frost",
       "c1": "#88b8ff",
       "c2": "#14245a"
     },
-    "elemIcon": "water"
+    "elem": "water",
+    "textTH": "ทำดาเมจน้ำ 2 ใส่มินเนี่ยน และ<b>แช่แข็ง</b>"
   },
   "mg_mantle_of_sparks": {
     "id": "mg_mantle_of_sparks",
     "name": "Mantle of Sparks",
     "type": "spell",
+    "elem": "lightning",
     "artKey": "art_mantle_of_sparks",
     "cost": 1,
     "effect": {
@@ -1812,7 +1814,7 @@
       "c2": "#14245a"
     },
     "tribe": "Plant",
-    "elemIcon": "wind"
+    "elem": "wood"
   },
   "mg_clocktower_witch": {
     "id": "mg_clocktower_witch",
@@ -1833,7 +1835,8 @@
       "c1": "#88b8ff",
       "c2": "#14245a"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "shadow"
   },
   "mg_ice_wall": {
     "id": "mg_ice_wall",
@@ -1852,7 +1855,7 @@
       "c1": "#88b8ff",
       "c2": "#14245a"
     },
-    "elemIcon": "water"
+    "elem": "water"
   },
   "mg_lantern_flame": {
     "id": "mg_lantern_flame",
@@ -1862,7 +1865,6 @@
     "atk": 2,
     "hp": 3,
     "artKey": "art_lantern_flame",
-    "elemIcon": "fire",
     "spellGrow": true,
     "text": "Gains <b>+1/+1</b> whenever you cast a Spell.",
     "cardClass": "magician",
@@ -1871,7 +1873,8 @@
       "c1": "#88b8ff",
       "c2": "#14245a"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "fire"
   },
   "mg_fire_ball": {
     "id": "mg_fire_ball",
@@ -1881,23 +1884,24 @@
     "artKey": "fire",
     "effect": {
       "kind": "aoe",
-      "amount": 2
+      "amount": 2,
+      "elem": "fire"
     },
-    "text": "Deal 2 damage to all enemy minions.",
+    "text": "Deal 2 Fire damage to all enemy minions.",
     "cardClass": "magician",
     "art": {
       "icon": "flame",
       "c1": "#ff8a4a",
       "c2": "#4a1008"
     },
-    "elemIcon": "fire"
+    "elem": "fire",
+    "textTH": "ทำดาเมจไฟ 2 ใส่มินเนี่ยนศัตรูทุกตัว"
   },
   "mg_ysolde_high_wizard": {
     "id": "mg_ysolde_high_wizard",
     "name": "Ysolde, High Wizard",
     "type": "minion",
     "artKey": "art_ysolde_high_wizard",
-    "elemIcon": "water",
     "cost": 3,
     "atk": 3,
     "hp": 4,
@@ -1909,7 +1913,8 @@
       "icon": "book",
       "c1": "#88b8ff",
       "c2": "#14245a"
-    }
+    },
+    "elem": "water"
   },
   "mg_lightning_bolt": {
     "id": "mg_lightning_bolt",
@@ -1920,16 +1925,18 @@
     "target": "any",
     "effect": {
       "kind": "damage",
-      "amount": 3
+      "amount": 3,
+      "elem": "lightning"
     },
-    "text": "Deal 3 damage.",
+    "text": "Deal 3 Lightning damage.",
     "cardClass": "magician",
     "art": {
       "icon": "bolt",
       "c1": "#88b8ff",
       "c2": "#14245a"
     },
-    "elemIcon": "wind"
+    "elem": "lightning",
+    "textTH": "ทำดาเมจสายฟ้า 3"
   },
   "mg_pillar_of_safety": {
     "id": "mg_pillar_of_safety",
@@ -1953,14 +1960,16 @@
     "id": "mg_thunder_sphere",
     "name": "Thunder Sphere",
     "type": "spell",
+    "elem": "lightning",
     "artKey": "art_thunder_sphere",
     "cost": 4,
     "target": "any",
     "effect": {
       "kind": "damage",
-      "amount": 5
+      "amount": 5,
+      "elem": "lightning"
     },
-    "text": "Deal 5 damage. <b>Strain (1)</b>.",
+    "text": "Deal 5 Lightning damage. <b>Strain (1)</b>.",
     "cardClass": "magician",
     "art": {
       "icon": "bolt",
@@ -1968,14 +1977,13 @@
       "c2": "#0e2c52"
     },
     "overload": 1,
-    "textTH": "ทำดาเมจ 5 <b>ล้า (1)</b>"
+    "textTH": "ทำดาเมจสายฟ้า 5 <b>ล้า (1)</b>"
   },
   "mg_storm_wraith": {
     "id": "mg_storm_wraith",
     "name": "Storm Wraith",
     "type": "minion",
     "artKey": "art_storm_wraith",
-    "elemIcon": "wind",
     "cost": 4,
     "atk": 3,
     "hp": 5,
@@ -1990,7 +1998,8 @@
       "icon": "nova",
       "c1": "#88b8ff",
       "c2": "#14245a"
-    }
+    },
+    "elem": "lightning"
   },
   "mg_tempest_rider": {
     "id": "mg_tempest_rider",
@@ -1999,7 +2008,6 @@
     "cost": 5,
     "atk": 4,
     "hp": 5,
-    "elemIcon": "wind",
     "artKey": "art_tempest_rider",
     "taunt": true,
     "battlecry": {
@@ -2011,20 +2019,23 @@
       "icon": "golem",
       "c1": "#88b8ff",
       "c2": "#14245a"
-    }
+    },
+    "elem": "lightning"
   },
   "mg_howling_blizzard": {
     "id": "mg_howling_blizzard",
     "name": "Howling Blizzard",
     "type": "spell",
+    "elem": "water",
     "cost": 5,
     "artKey": "art_howling_blizzard",
     "effect": {
       "kind": "aoe",
       "amount": 3,
-      "freeze": true
+      "freeze": true,
+      "elem": "water"
     },
-    "text": "Deal 3 dmg to all enemy minions &amp; <b>Freeze</b> them. <b>Strain (2)</b>.",
+    "text": "Deal 3 Water dmg to all enemy minions &amp; <b>Freeze</b> them. <b>Strain (2)</b>.",
     "cardClass": "magician",
     "art": {
       "icon": "wave",
@@ -2032,7 +2043,7 @@
       "c2": "#14245a"
     },
     "overload": 2,
-    "textTH": "ทำดาเมจ 3 ใส่มินเนี่ยนศัตรูทุกตัวและ<b>แช่แข็ง</b> <b>ล้า (2)</b>"
+    "textTH": "ทำดาเมจน้ำ 3 ใส่มินเนี่ยนศัตรูทุกตัวและ<b>แช่แข็ง</b> <b>ล้า (2)</b>"
   },
   "th_desert_viper": {
     "id": "th_desert_viper",
@@ -2050,7 +2061,8 @@
       "c1": "#c888ff",
       "c2": "#260c42"
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "earth"
   },
   "th_pitchfork_imp": {
     "id": "th_pitchfork_imp",
@@ -2158,14 +2170,14 @@
       "c1": "#c888ff",
       "c2": "#260c42"
     },
-    "tribe": "Insect"
+    "tribe": "Insect",
+    "elem": "wood"
   },
   "th_whisper": {
     "id": "th_whisper",
     "name": "Whisper",
     "type": "minion",
     "artKey": "art_whisper",
-    "elemIcon": "shadow",
     "cost": 2,
     "atk": 3,
     "hp": 2,
@@ -2177,7 +2189,8 @@
       "c1": "#c888ff",
       "c2": "#260c42"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "shadow"
   },
   "th_temple_serpent": {
     "id": "th_temple_serpent",
@@ -2245,7 +2258,6 @@
     "name": "Horned Stalker",
     "type": "minion",
     "artKey": "art_horned_stalker",
-    "elemIcon": "shadow",
     "cost": 3,
     "atk": 3,
     "hp": 4,
@@ -2258,7 +2270,8 @@
       "c1": "#c888ff",
       "c2": "#260c42"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "shadow"
   },
   "th_toxic_bloom": {
     "id": "th_toxic_bloom",
@@ -2282,7 +2295,8 @@
       "c1": "#c888ff",
       "c2": "#260c42"
     },
-    "tribe": "Plant"
+    "tribe": "Plant",
+    "elem": "wood"
   },
   "th_eightfold_slash": {
     "id": "th_eightfold_slash",
@@ -2310,7 +2324,6 @@
     "name": "Bell Wraith",
     "type": "minion",
     "artKey": "art_bell_wraith",
-    "elemIcon": "shadow",
     "cost": 4,
     "atk": 5,
     "hp": 5,
@@ -2322,14 +2335,14 @@
       "c1": "#c888ff",
       "c2": "#260c42"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "shadow"
   },
   "th_corvin_master_assassin": {
     "id": "th_corvin_master_assassin",
     "name": "Corvin, Master Assassin",
     "type": "minion",
     "artKey": "art_corvin_master_assassin",
-    "elemIcon": "shadow",
     "cost": 6,
     "atk": 7,
     "hp": 6,
@@ -2342,7 +2355,8 @@
       "c1": "#c888ff",
       "c2": "#260c42"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "shadow"
   },
   "ar_gargoyle": {
     "id": "ar_gargoyle",
@@ -2361,7 +2375,8 @@
     },
     "tribe": "Demon",
     "flavor": "Keen marksman.",
-    "flavorTH": "พลซุ่มยิงตาเหยี่ยว"
+    "flavorTH": "พลซุ่มยิงตาเหยี่ยว",
+    "elem": "earth"
   },
   "ar_snare_wire": {
     "id": "ar_snare_wire",
@@ -2410,6 +2425,7 @@
     "id": "ar_falcon_whistle",
     "name": "Falcon Whistle",
     "type": "spell",
+    "elem": "wind",
     "artKey": "art_falcon_whistle",
     "cost": 2,
     "effect": {
@@ -2451,7 +2467,7 @@
       "n": 1
     },
     "textTH": "<b>ลงสนาม:</b> จั่ว 1 ใบ <b>ขอบมือ:</b> จั่วเพิ่มอีก 1 ใบ",
-    "elemIcon": "wind"
+    "elem": "wind"
   },
   "ar_sleep_dust_trap": {
     "id": "ar_sleep_dust_trap",
@@ -2515,14 +2531,14 @@
       "c1": "#8ee078",
       "c2": "#143d16"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "shadow"
   },
   "ar_condor_blitz": {
     "id": "ar_condor_blitz",
     "name": "Condor Blitz",
     "type": "minion",
     "artKey": "art_condor_blitz",
-    "elemIcon": "wind",
     "cost": 3,
     "atk": 3,
     "hp": 3,
@@ -2539,7 +2555,8 @@
       "c1": "#8ee078",
       "c2": "#143d16"
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "wind"
   },
   "ar_falling_arrows": {
     "id": "ar_falling_arrows",
@@ -2565,6 +2582,7 @@
     "id": "ar_borrowed_breeze",
     "name": "Borrowed Breeze",
     "type": "spell",
+    "elem": "wind",
     "artKey": "art_borrowed_breeze",
     "cost": 2,
     "target": "friendlyMinion",
@@ -2589,7 +2607,6 @@
     "name": "Linnea, Eagle Eye",
     "type": "minion",
     "artKey": "art_linnea_eagle_eye",
-    "elemIcon": "wind",
     "cost": 4,
     "atk": 4,
     "hp": 5,
@@ -2604,7 +2621,8 @@
       "icon": "drake",
       "c1": "#8ee078",
       "c2": "#143d16"
-    }
+    },
+    "elem": "wind"
   },
   "ar_focused_volley": {
     "id": "ar_focused_volley",
@@ -2679,7 +2697,7 @@
       "c1": "#8ee078",
       "c2": "#143d16"
     },
-    "elemIcon": "wind"
+    "elem": "wood"
   },
   "ar_sky_full_of_arrows": {
     "id": "ar_sky_full_of_arrows",
@@ -2705,6 +2723,7 @@
     "id": "ac_vow_of_silence",
     "name": "Vow of Silence",
     "type": "spell",
+    "elem": "holy",
     "artKey": "art_vow_of_silence",
     "cost": 1,
     "target": "minion",
@@ -2724,6 +2743,7 @@
     "id": "ac_heal",
     "name": "Heal",
     "type": "spell",
+    "elem": "holy",
     "artKey": "holy",
     "cost": 1,
     "target": "any",
@@ -2744,7 +2764,6 @@
     "name": "Halo Moth",
     "type": "minion",
     "artKey": "art_halo_moth",
-    "elemIcon": "holy",
     "cost": 1,
     "atk": 1,
     "hp": 2,
@@ -2756,12 +2775,14 @@
       "c1": "#ffe898",
       "c2": "#5c440a"
     },
-    "tribe": "Angel"
+    "tribe": "Angel",
+    "elem": "holy"
   },
   "ac_blessing": {
     "id": "ac_blessing",
     "name": "Blessing",
     "type": "spell",
+    "elem": "holy",
     "artKey": "art_blessing",
     "cost": 2,
     "target": "friendlyMinion",
@@ -2804,7 +2825,6 @@
     "name": "Wind Ward",
     "type": "minion",
     "artKey": "art_wind_ward",
-    "elemIcon": "wind",
     "cost": 2,
     "atk": 1,
     "hp": 4,
@@ -2820,14 +2840,14 @@
       "kind": "gainArmor",
       "amount": 2
     },
-    "textTH": "<b>ยั่วยุ</b> <b>ฮีลเกิน:</b> รับเกราะ +2"
+    "textTH": "<b>ยั่วยุ</b> <b>ฮีลเกิน:</b> รับเกราะ +2",
+    "elem": "wind"
   },
   "ac_lantern_moth": {
     "id": "ac_lantern_moth",
     "name": "Lantern Moth",
     "type": "minion",
     "artKey": "art_lantern_moth",
-    "elemIcon": "holy",
     "cost": 2,
     "atk": 2,
     "hp": 3,
@@ -2843,12 +2863,14 @@
       "c1": "#ffe898",
       "c2": "#5c440a"
     },
-    "tribe": "Angel"
+    "tribe": "Angel",
+    "elem": "holy"
   },
   "ac_resurrection": {
     "id": "ac_resurrection",
     "name": "Resurrection",
     "type": "spell",
+    "elem": "holy",
     "artKey": "art_resurrection",
     "cost": 4,
     "effect": {
@@ -2884,7 +2906,8 @@
       "c1": "#ffe898",
       "c2": "#5c440a"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "holy"
   },
   "ac_great_exorcism": {
     "id": "ac_great_exorcism",
@@ -2918,6 +2941,7 @@
     "id": "ac_shared_chant",
     "name": "Shared Chant",
     "type": "spell",
+    "elem": "holy",
     "artKey": "art_shared_chant",
     "cost": 2,
     "effect": {
@@ -2939,7 +2963,6 @@
     "name": "Little Shield Angel",
     "type": "minion",
     "artKey": "art_little_shield_angel",
-    "elemIcon": "holy",
     "cost": 4,
     "atk": 3,
     "hp": 3,
@@ -2952,7 +2975,8 @@
       "c1": "#ffe898",
       "c2": "#5c440a"
     },
-    "tribe": "Angel"
+    "tribe": "Angel",
+    "elem": "holy"
   },
   "ac_falling_radiance": {
     "id": "ac_falling_radiance",
@@ -3002,7 +3026,6 @@
     "name": "Clemence, High Priestess",
     "type": "minion",
     "artKey": "art_clemence_high_priestess",
-    "elemIcon": "holy",
     "cost": 6,
     "atk": 4,
     "hp": 5,
@@ -3018,14 +3041,14 @@
       "c1": "#ffe898",
       "c2": "#5c440a"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "holy"
   },
   "ac_seraph_of_dawn": {
     "id": "ac_seraph_of_dawn",
     "name": "Seraph of Dawn",
     "type": "minion",
     "artKey": "art_seraph_of_dawn",
-    "elemIcon": "holy",
     "cost": 7,
     "atk": 5,
     "hp": 6,
@@ -3040,7 +3063,8 @@
       "c1": "#ffe898",
       "c2": "#5c440a"
     },
-    "tribe": "Angel"
+    "tribe": "Angel",
+    "elem": "holy"
   },
   "mc_discount_coin": {
     "id": "mc_discount_coin",
@@ -3162,7 +3186,8 @@
       "c1": "#ffb068",
       "c2": "#4e260a"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "lightning"
   },
   "mc_bubbling_flask": {
     "id": "mc_bubbling_flask",
@@ -3225,14 +3250,14 @@
       "c1": "#ffb068",
       "c2": "#4e260a"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "lightning"
   },
   "mc_bram_master_smith": {
     "id": "mc_bram_master_smith",
     "name": "Bram, Master Smith",
     "type": "minion",
     "artKey": "art_bram_master_smith",
-    "elemIcon": "fire",
     "cost": 3,
     "atk": 3,
     "hp": 3,
@@ -3248,7 +3273,8 @@
       "c1": "#ffb068",
       "c2": "#4e260a"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "fire"
   },
   "mc_everything_must_go": {
     "id": "mc_everything_must_go",
@@ -3288,7 +3314,8 @@
     },
     "tribe": "Formless",
     "overload": 1,
-    "textTH": "จักรกลศึก <b>ยั่วยุ</b> <b>บาเรีย</b> <b>ล้า (1)</b>"
+    "textTH": "จักรกลศึก <b>ยั่วยุ</b> <b>บาเรีย</b> <b>ล้า (1)</b>",
+    "elem": "lightning"
   },
   "mc_runaway_cart": {
     "id": "mc_runaway_cart",
@@ -3331,7 +3358,8 @@
       "c1": "#ffb068",
       "c2": "#4e260a"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "fire"
   },
   "mc_cannon_unit_six": {
     "id": "mc_cannon_unit_six",
@@ -3355,13 +3383,13 @@
       "c1": "#ffb068",
       "c2": "#4e260a"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "fire"
   },
   "mc_unstable_core": {
     "id": "mc_unstable_core",
     "name": "Unstable Core",
     "type": "minion",
-    "elemIcon": "fire",
     "artKey": "art_unstable_core",
     "cost": 7,
     "atk": 7,
@@ -3378,7 +3406,8 @@
       "c1": "#ffb068",
       "c2": "#4e260a"
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "fire"
   },
   "nv_first_aid": {
     "id": "nv_first_aid",
@@ -3434,7 +3463,8 @@
       "c1": "#ffa8d8",
       "c2": "#5a1840"
     },
-    "tribe": "Plant"
+    "tribe": "Plant",
+    "elem": "wood"
   },
   "nv_copycat_scroll": {
     "id": "nv_copycat_scroll",
@@ -3483,7 +3513,6 @@
     "atk": 2,
     "hp": 2,
     "artKey": "art_tide_mossling",
-    "elemIcon": "water",
     "taunt": true,
     "text": "<b>Taunt</b>. <b>Reborn</b>.",
     "cardClass": "novice",
@@ -3494,7 +3523,8 @@
     },
     "tribe": "Plant",
     "reborn": true,
-    "textTH": "<b>ยั่วยุ</b> <b>คืนชีพ</b>"
+    "textTH": "<b>ยั่วยุ</b> <b>คืนชีพ</b>",
+    "elem": "water"
   },
   "nv_big_mossling": {
     "id": "nv_big_mossling",
@@ -3517,7 +3547,8 @@
       "c1": "#ffa8d8",
       "c2": "#5a1840"
     },
-    "tribe": "Plant"
+    "tribe": "Plant",
+    "elem": "wood"
   },
   "nv_cricket_fiddler": {
     "id": "nv_cricket_fiddler",
@@ -3535,14 +3566,14 @@
       "c1": "#ffa8d8",
       "c2": "#5a1840"
     },
-    "tribe": "Insect"
+    "tribe": "Insect",
+    "elem": "wood"
   },
   "nv_fern_mossling": {
     "id": "nv_fern_mossling",
     "name": "Fern Mossling",
     "type": "minion",
     "artKey": "art_fern_mossling",
-    "elemIcon": "wind",
     "cost": 3,
     "atk": 3,
     "hp": 3,
@@ -3557,7 +3588,8 @@
       "c1": "#ffa8d8",
       "c2": "#5a1840"
     },
-    "tribe": "Plant"
+    "tribe": "Plant",
+    "elem": "wood"
   },
   "nv_chaos_tome": {
     "id": "nv_chaos_tome",
@@ -3603,7 +3635,6 @@
     "atk": 3,
     "hp": 4,
     "artKey": "art_moth_guardian",
-    "elemIcon": "holy",
     "taunt": true,
     "shield": true,
     "text": "<b>Taunt</b>. <b>Ward</b>.",
@@ -3613,7 +3644,8 @@
       "c1": "#ffa8d8",
       "c2": "#5a1840"
     },
-    "tribe": "Angel"
+    "tribe": "Angel",
+    "elem": "holy"
   },
   "nv_jack_of_all_trades": {
     "id": "nv_jack_of_all_trades",
@@ -3663,7 +3695,6 @@
     "atk": 5,
     "hp": 5,
     "artKey": "art_grand_halo_moth",
-    "elemIcon": "holy",
     "taunt": true,
     "shield": true,
     "battlecry": {
@@ -3677,7 +3708,8 @@
       "c1": "#ffa8d8",
       "c2": "#5a1840"
     },
-    "tribe": "Angel"
+    "tribe": "Angel",
+    "elem": "holy"
   },
   "tk_paper_charm_girl": {
     "id": "tk_paper_charm_girl",
@@ -3740,6 +3772,7 @@
     "id": "tk_southern_breeze",
     "name": "Southern Breeze",
     "type": "spell",
+    "elem": "wind",
     "artKey": "art_southern_breeze",
     "cost": 2,
     "target": "friendlyMinion",
@@ -3763,7 +3796,6 @@
     "name": "Moon-Gate Spirit",
     "type": "minion",
     "artKey": "art_moon_gate_spirit",
-    "elemIcon": "holy",
     "cost": 2,
     "atk": 2,
     "hp": 3,
@@ -3778,7 +3810,8 @@
       "c1": "#ffd26a",
       "c2": "#5a2208"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "holy"
   },
   "tk_old_bear": {
     "id": "tk_old_bear",
@@ -3798,7 +3831,8 @@
     },
     "tribe": "Brute",
     "reborn": true,
-    "textTH": "<b>ยั่วยุ</b> <b>คืนชีพ</b>"
+    "textTH": "<b>ยั่วยุ</b> <b>คืนชีพ</b>",
+    "elem": "wood"
   },
   "tk_paper_charm_boy": {
     "id": "tk_paper_charm_boy",
@@ -3827,7 +3861,6 @@
     "name": "Ember Fox",
     "type": "minion",
     "artKey": "art_ember_fox",
-    "elemIcon": "fire",
     "cost": 3,
     "atk": 3,
     "hp": 2,
@@ -3840,7 +3873,8 @@
       "c1": "#ffd26a",
       "c2": "#5a2208"
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "fire"
   },
   "tk_club_goblin": {
     "id": "tk_club_goblin",
@@ -3911,7 +3945,6 @@
     "name": "Nine-Tailed Prowler",
     "type": "minion",
     "artKey": "art_nine_tailed_prowler",
-    "elemIcon": "fire",
     "cost": 4,
     "atk": 3,
     "hp": 4,
@@ -3924,7 +3957,8 @@
       "c1": "#ffd26a",
       "c2": "#5a2208"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "fire"
   },
   "tk_high_noon_burst": {
     "id": "tk_high_noon_burst",
@@ -3950,7 +3984,6 @@
     "name": "Sunfist Champion",
     "type": "minion",
     "artKey": "art_sunfist_champion",
-    "elemIcon": "fire",
     "cost": 6,
     "atk": 4,
     "hp": 6,
@@ -3962,7 +3995,8 @@
       "icon": "crown",
       "c1": "#ffd26a",
       "c2": "#5a2208"
-    }
+    },
+    "elem": "fire"
   },
   "nj_shinobi": {
     "id": "nj_shinobi",
@@ -4071,6 +4105,7 @@
     "id": "nj_puddle_step",
     "name": "Puddle Step",
     "type": "spell",
+    "elem": "water",
     "cost": 2,
     "artKey": "art_puddle_step",
     "target": "enemyMinion",
@@ -4078,22 +4113,23 @@
       "kind": "damage",
       "amount": 2,
       "freeze": true,
-      "armor": 3
+      "armor": 3,
+      "elem": "water"
     },
-    "text": "<b>Ninjutsu:</b> 2 dmg, <b>Freeze</b> minion &amp; +3 Armor.",
+    "text": "<b>Ninjutsu:</b> 2 Water dmg, <b>Freeze</b> minion &amp; +3 Armor.",
     "cardClass": "ninja",
     "art": {
       "icon": "wave",
       "c1": "#78a8d8",
       "c2": "#142038"
-    }
+    },
+    "textTH": "<b>วิชานินจา:</b> ทำดาเมจน้ำ 2, <b>แช่แข็ง</b>มินเนี่ยน และรับเกราะ +3"
   },
   "nj_smoke_double": {
     "id": "nj_smoke_double",
     "name": "Smoke Double",
     "type": "minion",
     "artKey": "art_smoke_double",
-    "elemIcon": "shadow",
     "cost": 2,
     "atk": 2,
     "hp": 2,
@@ -4109,7 +4145,8 @@
       "icon": "dagger",
       "c1": "#78a8d8",
       "c2": "#142038"
-    }
+    },
+    "elem": "shadow"
   },
   "nj_tengu": {
     "id": "nj_tengu",
@@ -4127,41 +4164,47 @@
       "c1": "#78a8d8",
       "c2": "#142038"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "wind"
   },
   "nj_petals_of_flame": {
     "id": "nj_petals_of_flame",
     "name": "Petals of Flame",
     "type": "spell",
+    "elem": "fire",
     "cost": 3,
     "artKey": "art_petals_of_flame",
     "effect": {
       "kind": "aoe",
       "amount": 2,
-      "addCard": "tok_red_throwing_knife"
+      "addCard": "tok_red_throwing_knife",
+      "elem": "fire"
     },
-    "text": "<b>Ninjutsu:</b> 2 AoE dmg &amp; add a 0-cost Red Throwing Knife.",
+    "text": "<b>Ninjutsu:</b> 2 Fire dmg to all enemy minions &amp; add a 0-cost Red Throwing Knife.",
     "cardClass": "ninja",
     "art": {
       "icon": "flame",
       "c1": "#78a8d8",
       "c2": "#142038"
-    }
+    },
+    "textTH": "<b>วิชานินจา:</b> ทำดาเมจไฟ 2 ใส่มินเนี่ยนศัตรูทุกตัว และรับ Red Throwing Knife ค่าร่าย 0 ขึ้นมือ"
   },
   "nj_great_wind_shuriken": {
     "id": "nj_great_wind_shuriken",
     "name": "Great Wind Shuriken",
     "type": "spell",
+    "elem": "wind",
     "artKey": "art_great_wind_shuriken",
     "cost": 3,
     "effect": {
       "kind": "randomMulti",
       "hits": 5,
       "amount": 1,
-      "style": "shadow"
+      "style": "shadow",
+      "elem": "wind"
     },
-    "text": "<b>Shuriken:</b> Throw 5 spinning shurikens (1 dmg).",
-    "textTH": "<b>ดาวกระจาย:</b> ปาดาวกระจายหมุน 5 อัน (อันละ 1 ดาเมจ)",
+    "text": "<b>Shuriken:</b> Throw 5 spinning shurikens (1 Wind dmg each).",
+    "textTH": "<b>ดาวกระจาย:</b> ปาดาวกระจายหมุน 5 อัน (อันละ ดาเมจลม 1)",
     "cardClass": "ninja",
     "art": {
       "icon": "shuriken",
@@ -4237,11 +4280,11 @@
     "atk": 3,
     "hp": 3,
     "artKey": "art_seal_of_the_ember_dragon",
-    "elemIcon": "fire",
     "battlecry": {
       "kind": "damage",
       "amount": 3,
-      "target": "any"
+      "target": "any",
+      "elem": "fire"
     },
     "text": "<b>Ninjutsu Arrival:</b> Deal 3 Fire damage.",
     "cardClass": "ninja",
@@ -4250,14 +4293,14 @@
       "c1": "#78a8d8",
       "c2": "#142038"
     },
-    "tribe": "Dragon"
+    "tribe": "Dragon",
+    "elem": "fire"
   },
   "nj_shadowmaster": {
     "id": "nj_shadowmaster",
     "name": "Shadowmaster",
     "type": "minion",
     "artKey": "art_shadowmaster",
-    "elemIcon": "shadow",
     "cost": 6,
     "atk": 5,
     "hp": 6,
@@ -4269,7 +4312,8 @@
       "icon": "shuriken",
       "c1": "#78a8d8",
       "c2": "#142038"
-    }
+    },
+    "elem": "shadow"
   },
   "nj_cursed_ronin": {
     "id": "nj_cursed_ronin",
@@ -4292,7 +4336,8 @@
       "icon": "nova",
       "c1": "#78a8d8",
       "c2": "#142038"
-    }
+    },
+    "elem": "fire"
   },
   "gs_heads_or_tails": {
     "id": "gs_heads_or_tails",
@@ -4336,7 +4381,8 @@
       "kind": "draw",
       "n": 1
     },
-    "textTH": "<b>ลงสนาม:</b> รับ <b>+2 Coins</b> <b>ขอบมือ:</b> จั่ว 1 ใบ"
+    "textTH": "<b>ลงสนาม:</b> รับ <b>+2 Coins</b> <b>ขอบมือ:</b> จั่ว 1 ใบ",
+    "elem": "earth"
   },
   "gs_rapid_fire": {
     "id": "gs_rapid_fire",
@@ -4384,7 +4430,6 @@
     "name": "Obsidian Shard",
     "type": "minion",
     "artKey": "art_obsidian_shard",
-    "elemIcon": "shadow",
     "cost": 2,
     "atk": 1,
     "hp": 3,
@@ -4400,7 +4445,8 @@
       "c1": "#ff8e6e",
       "c2": "#4a140c"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "shadow"
   },
   "gs_sentry_turret": {
     "id": "gs_sentry_turret",
@@ -4467,7 +4513,8 @@
       "icon": "gun",
       "c1": "#ff8e6e",
       "c2": "#4a140c"
-    }
+    },
+    "elem": "earth"
   },
   "gs_scrap_gunner": {
     "id": "gs_scrap_gunner",
@@ -4490,7 +4537,8 @@
       "c1": "#ff8e6e",
       "c2": "#4a140c"
     },
-    "tribe": "Formless"
+    "tribe": "Formless",
+    "elem": "fire"
   },
   "gs_bullet_storm": {
     "id": "gs_bullet_storm",
@@ -4516,6 +4564,7 @@
     "id": "gs_red_hot_barrel",
     "name": "Red-Hot Barrel",
     "type": "spell",
+    "elem": "fire",
     "artKey": "art_red_hot_barrel",
     "cost": 2,
     "effect": {
@@ -4538,7 +4587,6 @@
     "name": "Ruin Sentinel",
     "type": "minion",
     "artKey": "art_ruin_sentinel",
-    "elemIcon": "water",
     "cost": 4,
     "atk": 3,
     "hp": 4,
@@ -4551,7 +4599,8 @@
       "c1": "#ff8e6e",
       "c2": "#4a140c"
     },
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "water"
   },
   "gs_marked_shot": {
     "id": "gs_marked_shot",
@@ -4639,7 +4688,8 @@
       "c1": "#ff8e6e",
       "c2": "#4a140c"
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "lightning"
   },
   "wpn_claymore": {
     "id": "wpn_claymore",
@@ -4837,7 +4887,7 @@
     "durability": 3,
     "rarity": "rare",
     "artKey": "art_archmages_staff",
-    "elem": "wind",
+    "elem": "lightning",
     "onEquip": {
       "kind": "draw",
       "n": 1
@@ -4861,7 +4911,7 @@
     "durability": 3,
     "rarity": "rare",
     "artKey": "art_archmages_staff",
-    "elem": "wind",
+    "elem": "lightning",
     "onEquip": {
       "kind": "draw",
       "n": 1
@@ -4886,7 +4936,7 @@
     "durability": 2,
     "rarity": "rare",
     "artKey": "art_hunter_bow",
-    "elem": "wind",
+    "elem": "wood",
     "onEquip": {
       "kind": "randomMulti",
       "hits": 2,
@@ -4912,7 +4962,7 @@
     "durability": 2,
     "rarity": "rare",
     "artKey": "art_hunter_bow",
-    "elem": "wind",
+    "elem": "wood",
     "onEquip": {
       "kind": "randomMulti",
       "hits": 2,
@@ -5133,7 +5183,6 @@
     "cost": 2,
     "rarity": "epic",
     "artKey": "art_dusty_card_album",
-    "elem": "holy",
     "effect": {
       "kind": "discover",
       "pool": "minion"
@@ -5153,7 +5202,6 @@
     "cost": 1,
     "rarity": "rare",
     "artKey": "art_slip_of_the_tongue",
-    "elem": "wind",
     "effect": {
       "kind": "discover",
       "pool": "spell"
@@ -5202,7 +5250,7 @@
     "rarity": "rare",
     "taunt": true,
     "artKey": "art_stalactite_golem",
-    "elem": "water",
+    "elem": "earth",
     "battlecry": {
       "kind": "buffTribe",
       "tribes": [
@@ -5230,7 +5278,7 @@
     "rarity": "epic",
     "rush": true,
     "artKey": "art_dune_gulper",
-    "elem": "fire",
+    "elem": "earth",
     "battlecry": {
       "kind": "buffTribe",
       "tribes": [
@@ -5313,7 +5361,7 @@
     "overlordBossKey": "boss_gilded_scarab",
     "overlordFloor": "5F",
     "artKey": "art_gilded_scarab",
-    "elem": "fire",
+    "elem": "earth",
     "battlecry": {
       "kind": "reclaimGround",
       "armor": 4
@@ -5363,7 +5411,7 @@
     "overlordBossKey": "boss_antlion_empress",
     "overlordFloor": "15F",
     "artKey": "art_antlion_empress",
-    "elem": "wind",
+    "elem": "earth",
     "battlecry": {
       "kind": "aoe",
       "amount": 2
@@ -5462,7 +5510,7 @@
     "overlordBossKey": "boss_general_stoneback",
     "overlordFloor": "35F",
     "artKey": "art_general_stoneback",
-    "elem": "water",
+    "elem": "earth",
     "battlecry": {
       "kind": "aoe",
       "amount": 2
@@ -5666,7 +5714,7 @@
     "overlordBossKey": "boss_warchief_ugarth",
     "overlordFloor": "70F",
     "artKey": "art_warchief_ugarth",
-    "elem": "fire",
+    "elem": "earth",
     "battlecry": {
       "kind": "gainArmor",
       "amount": 5
@@ -5761,10 +5809,11 @@
     "elem": "fire",
     "battlecry": {
       "kind": "aoe",
-      "amount": 3
+      "amount": 3,
+      "elem": "fire"
     },
-    "text": "<b>Rush</b>. <b>Arrival:</b> Deal <b>3 damage</b> to all enemy minions.",
-    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ทำดาเมจ <b>3</b> ใส่มินเนี่ยนศัตรูทุกตัว"
+    "text": "<b>Rush</b>. <b>Arrival:</b> Deal 3 Fire damage to all enemy minions.",
+    "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> ทำดาเมจไฟ 3 ใส่มินเนี่ยนศัตรูทุกตัว"
   },
   "lord_valkyrie_of_dawn": {
     "id": "lord_valkyrie_of_dawn",
@@ -6075,7 +6124,6 @@
     },
     "target": "enemyMinion",
     "memory": 1,
-    "elem": "shadow",
     "effect": {
       "kind": "clock",
       "key": "smoke"
@@ -6224,7 +6272,8 @@
     "battlecry": {
       "kind": "clock",
       "key": "bruiser"
-    }
+    },
+    "elem": "earth"
   },
   "clk_shattered_dial": {
     "id": "clk_shattered_dial",
@@ -6242,7 +6291,6 @@
       "c2": "#0a3050"
     },
     "memory": 3,
-    "elem": "water",
     "effect": {
       "kind": "clock",
       "key": "shattered_dial"
@@ -6403,7 +6451,8 @@
     "battlecry": {
       "kind": "clock",
       "key": "captain"
-    }
+    },
+    "elem": "holy"
   },
   "clk_fog_of_forgetting": {
     "id": "clk_fog_of_forgetting",
@@ -6498,7 +6547,6 @@
     "name": "The Hour That Ate the Sun",
     "type": "minion",
     "artKey": "art_hour_that_ate_the_sun",
-    "elemIcon": "fire",
     "cost": 8,
     "rarity": "legend",
     "cardClass": "clockwright",
@@ -6517,14 +6565,14 @@
       "kind": "clock",
       "key": "sun_eater"
     },
-    "relatedCard": "tok_turn_back_the_clock"
+    "relatedCard": "tok_turn_back_the_clock",
+    "elem": "fire"
   },
   "clk_noon_blade_of_day": {
     "id": "clk_noon_blade_of_day",
     "name": "Noon, Blade of Day",
     "type": "minion",
     "artKey": "art_noon_blade_of_day",
-    "elemIcon": "holy",
     "cost": 8,
     "rarity": "legend",
     "cardClass": "clockwright",
@@ -6545,7 +6593,8 @@
       "kind": "clock",
       "key": "noon"
     },
-    "relatedCard": "clk_noonday_blade"
+    "relatedCard": "clk_noonday_blade",
+    "elem": "holy"
   },
   "clk_thirteenth_strike": {
     "id": "clk_thirteenth_strike",
@@ -6657,7 +6706,6 @@
     "nameTH": "เด็กสูบลมเตา",
     "type": "minion",
     "artKey": "gls_bellows_boy",
-    "elemIcon": "fire",
     "cost": 1,
     "rarity": "common",
     "cardClass": "glasswright",
@@ -6672,7 +6720,8 @@
     "hp": 3,
     "rush": true,
     "afterAttack": 1,
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "fire"
   },
   "gls_keeper_of_glass_hounds": {
     "id": "gls_keeper_of_glass_hounds",
@@ -7030,7 +7079,8 @@
       "key": "giant"
     },
     "relatedCard": "gls_cobalt_pour",
-    "tribe": "Demi-Human"
+    "tribe": "Demi-Human",
+    "elem": "holy"
   },
   "gls_white_light_prism": {
     "id": "gls_white_light_prism",
@@ -7292,8 +7342,8 @@
     "cost": 4,
     "rarity": "epic",
     "cardClass": "infernal_chef",
-    "text": "After your Hero attacks, deal 2 damage to a random enemy minion. <b>Forge:</b> to all of them.",
-    "textTH": "หลังฮีโร่โจมตี ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูแบบสุ่ม <b>หลอม:</b> ใส่ทุกตัว",
+    "text": "After your Hero attacks, deal 2 Lightning damage to a random enemy minion. <b>Forge:</b> to all of them.",
+    "textTH": "หลังฮีโร่โจมตี ทำดาเมจสายฟ้า 2 ใส่มินเนี่ยนศัตรูแบบสุ่ม <b>หลอม:</b> ใส่ทุกตัว",
     "art": {
       "icon": "bolt",
       "c1": "#ffe890",
@@ -7301,7 +7351,7 @@
     },
     "atk": 4,
     "durability": 3,
-    "elem": "wind",
+    "elem": "lightning",
     "afterHeroAttack": 2,
     "hp": 4,
     "forge": "chf_sparking_ladle_forged"
@@ -7315,8 +7365,8 @@
     "cost": 4,
     "rarity": "epic",
     "cardClass": "infernal_chef",
-    "text": "After your Hero attacks, deal 2 damage to all enemy minions.",
-    "textTH": "หลังฮีโร่โจมตี ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูทุกตัว",
+    "text": "After your Hero attacks, deal 2 Lightning damage to all enemy minions.",
+    "textTH": "หลังฮีโร่โจมตี ทำดาเมจสายฟ้า 2 ใส่มินเนี่ยนศัตรูทุกตัว",
     "art": {
       "icon": "bolt",
       "c1": "#ffe890",
@@ -7324,7 +7374,7 @@
     },
     "atk": 4,
     "durability": 3,
-    "elem": "wind",
+    "elem": "lightning",
     "afterHeroAttack": 2,
     "hp": 4,
     "afterHeroAll": true,
@@ -7380,7 +7430,8 @@
       "kind": "kiln",
       "key": "golem"
     },
-    "tribe": "Demon"
+    "tribe": "Demon",
+    "elem": "wood"
   },
   "chf_grease_fire": {
     "id": "chf_grease_fire",
@@ -7391,8 +7442,8 @@
     "cost": 5,
     "rarity": "epic",
     "cardClass": "infernal_chef",
-    "text": "<b>Arrival:</b> Deal 2 damage to ALL other minions.",
-    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนอื่นทุกตัว",
+    "text": "<b>Arrival:</b> Deal 2 Fire damage to ALL other minions.",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจไฟ 2 ใส่มินเนี่ยนอื่นทุกตัว",
     "art": {
       "icon": "flame",
       "c1": "#ffb040",
@@ -7403,7 +7454,8 @@
     "elem": "fire",
     "battlecry": {
       "kind": "kiln",
-      "key": "grease_fire"
+      "key": "grease_fire",
+      "elem": "fire"
     },
     "tribe": "Demon"
   },
@@ -7413,7 +7465,6 @@
     "nameTH": "หม้อซุปไร้ก้น",
     "type": "minion",
     "artKey": "chf_bottomless_stockpot",
-    "elemIcon": "fire",
     "cost": 6,
     "rarity": "epic",
     "cardClass": "infernal_chef",
@@ -7433,7 +7484,8 @@
       "selfHero": true,
       "amount": 3
     },
-    "tribe": "Brute"
+    "tribe": "Brute",
+    "elem": "fire"
   },
   "chf_elder_sourdough": {
     "id": "chf_elder_sourdough",
@@ -7465,8 +7517,8 @@
     "cost": 7,
     "rarity": "legend",
     "cardClass": "infernal_chef",
-    "text": "Deal 5 damage to ALL enemies, or 9 if you cast both Dice and Slice this match.",
-    "textTH": "ทำดาเมจ 5 ใส่ศัตรูทั้งหมด ถ้าแมตช์นี้เคยร่าย Dice และ Slice ครบ ทำดาเมจ 9 แทน",
+    "text": "Deal 5 Fire damage to ALL enemies, or 9 if you cast both Dice and Slice this match.",
+    "textTH": "ทำดาเมจไฟ 5 ใส่ศัตรูทั้งหมด ถ้าแมตช์นี้เคยร่าย Dice และ Slice ครบ ทำดาเมจ 9 แทน",
     "art": {
       "icon": "flame",
       "c1": "#ffb84a",
@@ -7476,7 +7528,8 @@
     "elem": "fire",
     "effect": {
       "kind": "kiln",
-      "key": "flambe"
+      "key": "flambe",
+      "elem": "fire"
     }
   },
   "chf_last_cut": {
@@ -7653,7 +7706,8 @@
     "atk": 3,
     "hp": 2,
     "spellDmg": 1,
-    "tribe": "Undead"
+    "tribe": "Undead",
+    "elem": "wind"
   },
   "tok_snare_ghoul": {
     "id": "tok_snare_ghoul",
@@ -7923,7 +7977,8 @@
     "taunt": true,
     "shield": true,
     "armorOnHit": 1,
-    "tribe": "Undead"
+    "tribe": "Undead",
+    "elem": "lightning"
   },
   "cnd_staccato": {
     "id": "cnd_staccato",
@@ -7973,7 +8028,6 @@
     "nameTH": "นักออร์แกนเถ้าถ่าน",
     "type": "minion",
     "artKey": "art_organist_of_ash",
-    "elemIcon": "fire",
     "cost": 5,
     "rarity": "epic",
     "cardClass": "grave_conductor",
@@ -7990,8 +8044,10 @@
     "tribe": "Demi-Human",
     "battlecry": {
       "kind": "music",
-      "key": "organist"
-    }
+      "key": "organist",
+      "elem": "fire"
+    },
+    "elem": "fire"
   },
   "cnd_first_violin": {
     "id": "cnd_first_violin",
@@ -8025,7 +8081,6 @@
     "nameTH": "มังกรหีบเพลง",
     "type": "minion",
     "artKey": "art_bellows_drake",
-    "elemIcon": "fire",
     "cost": 6,
     "rarity": "legend",
     "cardClass": "grave_conductor",
@@ -8043,7 +8098,8 @@
     "battlecry": {
       "kind": "music",
       "key": "bellows"
-    }
+    },
+    "elem": "fire"
   },
   "cnd_baton_of_last_nights": {
     "id": "cnd_baton_of_last_nights",
@@ -8119,7 +8175,6 @@
     "nameTH": "หัวหน้าคณะประสานเสียงกระดูก",
     "type": "minion",
     "artKey": "art_choirmaster_of_bones",
-    "elemIcon": "shadow",
     "cost": 9,
     "rarity": "legend",
     "cardClass": "grave_conductor",
@@ -8139,7 +8194,8 @@
       "kind": "music",
       "key": "choirmaster"
     },
-    "relatedCard": "tok_grave_cellist"
+    "relatedCard": "tok_grave_cellist",
+    "elem": "shadow"
   },
   "cnd_midnight_symphony": {
     "id": "cnd_midnight_symphony",
@@ -8198,7 +8254,7 @@
     "hp": 3,
     "rarity": "common",
     "tribe": "Brute",
-    "elem": "fire",
+    "elem": "earth",
     "artKey": "art_desert_wolf",
     "text": "<b>Rush</b>. <b>Arrival:</b> Give all other friendly <b>Brutes</b> +1 Attack.",
     "textTH": "<b>จู่โจม</b> <b>ลงสนาม:</b> <b>สัตว์ป่า</b>ฝั่งเราตัวอื่น พลังโจมตี +1",
@@ -8363,7 +8419,8 @@
       "icon": "skull",
       "c1": "#b8c8a0",
       "c2": "#20281a"
-    }
+    },
+    "elem": "shadow"
   },
   "neu_hailstone_archer": {
     "id": "neu_hailstone_archer",
@@ -8384,7 +8441,8 @@
       "kind": "damage",
       "amount": 1,
       "freeze": true,
-      "target": "enemyMinion"
+      "target": "enemyMinion",
+      "elem": "water"
     },
     "art": {
       "icon": "frost",
@@ -8436,7 +8494,8 @@
       "icon": "bramble",
       "c1": "#b0e890",
       "c2": "#1a3018"
-    }
+    },
+    "elem": "earth"
   },
   "neu_ice_colossus": {
     "id": "neu_ice_colossus",
@@ -8503,11 +8562,12 @@
     "tribe": "Brute",
     "elem": "fire",
     "artKey": "art_chimera",
-    "text": "<b>Arrival:</b> Deal 2 dmg to all enemy minions.",
-    "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูทุกตัว",
+    "text": "<b>Arrival:</b> Deal 2 Fire dmg to all enemy minions.",
+    "textTH": "<b>ลงสนาม:</b> ทำดาเมจไฟ 2 ใส่มินเนี่ยนศัตรูทุกตัว",
     "battlecry": {
       "kind": "aoe",
-      "amount": 2
+      "amount": 2,
+      "elem": "fire"
     },
     "art": {
       "icon": "drake",
@@ -8527,7 +8587,6 @@
     "rarity": "rare",
     "tribe": "Brute",
     "artKey": "art_recast_figurine",
-    "elemIcon": "fire",
     "text": "<b>Rush</b>. <b>Reborn</b>.",
     "textTH": "<b>จู่โจม</b> <b>คืนชีพ</b>",
     "rush": true,
@@ -8536,7 +8595,8 @@
       "icon": "beast",
       "c1": "#f0f4ff",
       "c2": "#20242c"
-    }
+    },
+    "elem": "fire"
   },
   "gls_molten_thread": {
     "id": "gls_molten_thread",
@@ -8550,7 +8610,6 @@
     "rarity": "epic",
     "tribe": "Demi-Human",
     "artKey": "art_molten_thread",
-    "elemIcon": "fire",
     "text": "<b>Arrival:</b> Deal 3 damage to the enemy Hero, or 1 to a minion and <b>Bleed 2</b>.",
     "textTH": "<b>ลงสนาม:</b> ทำดาเมจ 3 ใส่ฮีโร่ศัตรู หรือทำดาเมจ 1 และ<b>เลือดออก 2</b> ใส่มินเนี่ยน",
     "battlecry": {
@@ -8564,7 +8623,8 @@
       "icon": "lance",
       "c1": "#ff7a7a",
       "c2": "#3a0810"
-    }
+    },
+    "elem": "fire"
   },
   "gls_pane_bearer": {
     "id": "gls_pane_bearer",
@@ -8647,7 +8707,6 @@
     "rarity": "epic",
     "tribe": "Brute",
     "artKey": "art_charging_roast",
-    "elemIcon": "fire",
     "text": "<b>Charge</b>.",
     "textTH": "<b>พุ่งชน</b>",
     "charge": true,
@@ -8655,7 +8714,8 @@
       "icon": "hornskull",
       "c1": "#ffb0a0",
       "c2": "#380c08"
-    }
+    },
+    "elem": "fire"
   },
   "chf_kettle_walker": {
     "id": "chf_kettle_walker",
@@ -8696,12 +8756,13 @@
     "tribe": "Brute",
     "elem": "water",
     "artKey": "art_sink_leviathan",
-    "text": "<b>Taunt</b>. <b>Arrival:</b> Deal 2 dmg to all enemy minions.",
-    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนศัตรูทุกตัว",
+    "text": "<b>Taunt</b>. <b>Arrival:</b> Deal 2 Water dmg to all enemy minions.",
+    "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ทำดาเมจน้ำ 2 ใส่มินเนี่ยนศัตรูทุกตัว",
     "taunt": true,
     "battlecry": {
       "kind": "aoe",
-      "amount": 2
+      "amount": 2,
+      "elem": "water"
     },
     "art": {
       "icon": "wave",
@@ -8768,7 +8829,6 @@
     "rarity": "rare",
     "tribe": "Undead",
     "artKey": "art_drowned_harpist",
-    "elemIcon": "water",
     "text": "<b>Taunt</b>. <b>Arrival:</b> Deal 2 damage to an enemy minion.",
     "textTH": "<b>ยั่วยุ</b> <b>ลงสนาม:</b> ทำดาเมจ 2 ใส่มินเนี่ยนศัตรู 1 ตัว",
     "taunt": true,
@@ -8781,7 +8841,8 @@
       "icon": "lance",
       "c1": "#8cb4ff",
       "c2": "#0c1838"
-    }
+    },
+    "elem": "water"
   },
   "cnd_giant_contrabass": {
     "id": "cnd_giant_contrabass",

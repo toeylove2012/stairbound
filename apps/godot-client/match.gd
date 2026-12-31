@@ -29,7 +29,7 @@ var slide = null; var said: Node; var tip: Control; var tip_of = null; var tip_x
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
 	board = where if where != "" else SLOTS.keys().pick_random()
-	g = SB.createGame({"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
+	g = SB.createGame({"calm": true, "cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
 # a lesson of the training hall: its own small table, one step at a time
@@ -101,7 +101,7 @@ func _table() -> void:
 	hud = Hud.make(self)
 func _log() -> void: # opens and shuts; the game goes on beside it
 	if log_: log_.queue_free(); log_ = null; _fan(); return
-	log_ = CombatLog.make(g, Rect2(20 + Hud.inset(), 112, 480, get_viewport().get_visible_rect().size.y - 132)); top.add_child(log_); log_.show_all(); _fan()
+	log_ = CombatLog.make(story, Rect2(20 + Hud.inset(), 112, 480, get_viewport().get_visible_rect().size.y - 132)); top.add_child(log_); log_.show_all(); _fan()
 func tongue() -> void: # the other language, in the middle of a match
 	if not busy: sync()
 func _side() -> float: return 330.0 if log_ == null else maxf(330.0, 640.0 - ext) # where a card is shown large: beside the log
@@ -140,7 +140,7 @@ func _face(s: int, id: String) -> void:
 func _sign(s: int) -> void: # bosses have an element too
 	for q in hero[s].elem.get_children(): q.queue_free()
 	var el = A.data.heroes[hero[s].id].get("elem")
-	if A.ELEM.has(el): A.sprite(load("res://art/mf_el_%s.webp" % el), Vector2.ZERO, Vector2(52, 52), hero[s].elem)
+	if A.ELEM.has(el): A.sprite(load("res://art/el8_%s.webp" % el), Vector2.ZERO, Vector2(52, 52), hero[s].elem)
 func _power(s: int) -> void:
 	var n: Node2D = hero[s].power; var pw: Dictionary = SB.heroPower(g, s)
 	if hero[s].get("pw") == pw.name: return
@@ -206,7 +206,6 @@ func sync() -> void:
 		if tip: tip.queue_free(); tip = null
 		tip_of = null
 	_sync_hand(); mana.queue_redraw(); _ready_marks()
-	if log_: log_.show_all()
 func _ready_marks() -> void:
 	var mine: bool = not busy and g.active == 0 and not over
 	for u in units.values():
@@ -385,8 +384,45 @@ func pos(r) -> Vector2:
 	return units[r.uid].home if units.has(r.uid) else graves[r.uid].home if graves.has(r.uid) else Vector2(800, ROW[r.get("side", 0)])
 var cast := {}
 var swing := {} # the blow that is being struck: { steel, foe, atk }
+# ---------- the story of the match: one row for every deed, for the log ----------
+var story := [] # {"turn": side, "n"} | {"say": text} | {"side", "id", "verb", "back": its own hits, "hits": [{"key", "side", "id", "n", "el", "dead", "word"}]}
+var _who := {} # uid -> [id, side]: also of those who have left the table
+func _tell(ev: Array) -> void:
+	for s in 2: for m in g.players[s].board: _who[int(m.uid)] = [m.id, s]
+	for e in ev: if e.type == "summon": _who[int(e.uid)] = [e.id, e.side]
+	var row := {}; var own := -1
+	for e in ev:
+		var fresh := {}
+		match e.type:
+			"turn": story.append({"turn": e.side, "n": int(g.get("turn", 0))}); row = {}; own = -1
+			"play": if not (e.get("id") and g.cards[e.id].type == "hero"): fresh = {"side": e.side, "id": e.id if e.get("id") else "", "verb": "secret" if not e.get("id") else str(g.cards[e.id].type)}
+			"cast", "secret": fresh = {"side": e.side, "id": e.id, "verb": "spell" if e.type == "cast" else "trap"}
+			"power": fresh = {"side": e.side, "id": "power", "hero": g.players[e.side].heroId, "verb": "power"}
+			"titan": fresh = {"side": e.side, "id": e.id, "verb": "power"}
+			"attack": fresh = {"side": e.from.side, "id": "hero" if e.from.kind == "hero" else _who.get(int(e.from.uid), ["", 0])[0], "hero": g.players[e.from.side].heroId, "verb": "attack", "by": _key(e.from)}
+			"dmg", "heal":
+				var by := _whose(e)
+				if by >= 0 and by != own and _who.has(by) and (row.is_empty() or row.get("id") != _who[by][0]): row = {"side": _who[by][1], "id": _who[by][0], "verb": "itself", "hits": []}; story.append(row)
+				if by >= 0: own = by
+				if row.is_empty(): row = {"side": e.ref.side, "id": "", "verb": "itself", "hits": []}; story.append(row)
+				var h := _told(row, e.ref); h.n += e.amt if e.type == "heal" else -e.amt
+				if e.get("adv"): h["el"] = [e.adv.ae, e.adv.te, e.adv.amt - e.adv.base if e.adv.has("amt") else 0]
+			"die": if _who.has(int(e.uid)) and row: _told(row, {"kind": "minion", "uid": e.uid, "side": e.side})["dead"] = true
+			"dodge", "parry", "deflect", "pop", "freeze", "silence": if row: _told(row, e.ref if e.get("ref") else {"kind": "minion", "uid": e.uid, "side": _who.get(int(e.uid), ["", 0])[1]})["word"] = {"dodge": A.L("dodged", "หลบ"), "parry": A.L("parried", "ปัดสวน"), "deflect": A.L("deflected", "ปัดเวท"), "pop": A.L("Ward", "บาเรีย"), "freeze": A.L("frozen", "แช่แข็ง"), "silence": A.L("silenced", "ใบ้")}[e.type]
+			"questdone": story.append({"say": A.L("Quest complete", "เควสต์สำเร็จ")})
+			"jobchange": story.append({"say": A.L("Job change", "เปลี่ยนอาชีพ")})
+			"phase2": story.append({"say": A.L("The boss grows stronger!", "บอสเข้าสู่เฟส 2!")})
+			"forged": story.append({"say": A.L("Forged a Weapon", "หลอมอาวุธแล้ว") if e.side == 0 else A.L("The enemy forged a Weapon", "ศัตรูหลอมอาวุธ")})
+			"fatigue": story.append({"say": A.L("No cards left: -%d", "การ์ดหมดเด็ค: -%d") % e.dmg})
+		if fresh: fresh["hits"] = []; row = fresh; own = -1; story.append(row)
+	while story.size() > 90: story.pop_front()
+	if log_: log_.show_all()
+func _told(row: Dictionary, ref: Dictionary) -> Dictionary: # what happened to one of them in this row
+	var k := _key(ref)
+	for h in row.hits: if h.key == k: return h
+	var h := {"key": k, "side": ref.side, "id": "hero" if ref.kind == "hero" else _who.get(int(ref.uid), ["", 0])[0], "hero": g.players[ref.side].heroId, "n": 0}; row.hits.append(h); return h
 func play() -> void:
-	busy = true; hot = {}; _ready_marks(); var ev: Array = g.events; g["events"] = []; cast = {}; arrive = {}; var i := 0
+	busy = true; hot = {}; _ready_marks(); var ev: Array = g.events; g["events"] = []; _tell(ev); cast = {}; arrive = {}; var i := 0
 	for u in units.values(): # a Location says nothing when it is used: it is seen by its rest
 		if u.d.type == "location": var lm = _m(u.uid); (_cast({"kind": "minion", "side": u.side, "uid": u.uid}, u.id, u.side) if lm and lm.get("cooldown", 0) == 2 and u.state.get("cooldown", 0) == 0 else null)
 	while i < ev.size():
@@ -546,7 +582,7 @@ func _damage(all: Array, quiet := false) -> void:
 	for e in all:
 		var at := pos(e.ref); most = maxi(most, e.amt); var x = cast.get("fx") if not cast.is_empty() else swing.get("back") if swing.has("by") and _key(e.ref) == swing.by else swing.get("fx") # its own look: what a spell is made of, how he strikes, how the other strikes back
 		if x: Vfx.hit(self, at, x, e.amt, -way if swing.get("by") == _key(e.ref) else way, e.ref.kind == "hero", 0.86 if swing.get("by") == _key(e.ref) else 1.0)
-		_number(at + Vector2(0, 30 if x else 0), "-%d" % e.amt, Color("ffcf5a") if SB.T(e.get("weak")) else Color("ff5a48"), (0.78 if e.amt <= 2 else 0.92 if e.amt <= 4 else 1.0 + minf(0.6, e.amt * 0.05)), 0.09 if x else 0.0); _hp(e.ref, e.hp); _burst(at, Vfx.paint(x.paint)[3] if x else Color("ffd9a0"), (3 if x else 10) + mini(24, e.amt * 3))
+		_number(at + Vector2(0, 30 if x else 0), "-%d" % e.amt, Color("ffcf5a") if SB.T(e.get("weak")) else Color("ff5a48"), (0.98 if e.get("adv") else 0.78 if e.amt <= 2 else 0.92 if e.amt <= 4 else 1.0 + minf(0.6, e.amt * 0.05)), 0.09 if x else 0.0, e.adv.ae if e.get("adv") else ""); _hp(e.ref, e.hp); _burst(at, Vfx.paint(x.paint)[3] if x else Color("ffd9a0"), (3 if x else 10) + mini(24, e.amt * 3))
 		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt, way)
 		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85 if not x else minf(0.7, 0.14 + e.amt * 0.06), 0.0, 0.28 if not x else 0.12); _knock(u, u.home, e.amt, way)
 	if quiet: return
@@ -715,8 +751,10 @@ func _reveal(id: String, side: int, t: float, note := "", goes := false) -> void
 	_to(n, "modulate:a", 0.0, 0.18).tween_callback(n.queue_free)
 
 # ---------- effects ----------
-func _number(at: Vector2, t: String, c: Color, k := 1.0, late := 0.0) -> void: # late: first one sees the blow, then what it did
-	var l := A.label(fx, at, 58, t, c); l.z_index = 40; l.scale = Vector2.ONE * 2.1 * k; var w := l.create_tween(); (func(): l.visible = false; w.tween_interval(late); w.tween_callback(l.show)).call() if late > 0.0 else null; w.tween_property(l, "scale", Vector2.ONE * k, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(0.5); w.tween_property(l, "position:y", l.position.y - 36, 0.3); w.parallel().tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
+func _number(at: Vector2, t: String, c: Color, k := 1.0, late := 0.0, el := "") -> void: # late: first one sees the blow, then what it did
+	var l := A.label(fx, at, 58, t, c); l.z_index = 40
+	if el: A.sprite(load("res://art/el8_%s.webp" % el), l.size * 0.5 - Vector2(A.title.get_string_size(t, 0, -1, 58).x * 0.5 + 34, 0), Vector2(56, 56), l) # more than the card says: this is why
+	l.scale = Vector2.ONE * 2.1 * k; var w := l.create_tween(); (func(): l.visible = false; w.tween_interval(late); w.tween_callback(l.show)).call() if late > 0.0 else null; w.tween_property(l, "scale", Vector2.ONE * k, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(0.5); w.tween_property(l, "position:y", l.position.y - 36, 0.3); w.parallel().tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
 func _word(r, t: String, c: Color) -> void: var l := A.label(fx, pos(r) + Vector2(0, -30), 30, t, c); var w := create_tween(); w.tween_property(l, "position:y", l.position.y - 44, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.tween_property(l, "modulate:a", 0.0, 0.2); w.tween_callback(l.queue_free)
 static var _dot: GradientTexture2D
 func dot() -> Texture2D:
@@ -1017,7 +1055,7 @@ var adv := [] # who takes more damage because of the elements, if I let go now
 func _draw_adv(at: Vector2, x: Dictionary) -> void:
 	var mine: bool = x.ref.side == 0; var t := (A.L("Element disadvantage", "แพ้ธาตุ") if mine else A.L("Element advantage", "ชนะธาตุ")) + "  %d > %d" % [x.base, x.amt]; var w := A.title.get_string_size(t, 0, -1, 26).x; var c := Color("ff8a70") if mine else Color("ffe07a"); var q := Vector2(clampf(at.x, w * 0.5 + 60.0, 1540.0 - w * 0.5), maxf(40.0, at.y - 128.0))
 	var b := StyleBoxFlat.new(); b.bg_color = Color(0.09, 0.05, 0.03, 0.94); b.border_color = c; b.set_border_width_all(2); b.set_corner_radius_all(12); aim.draw_style_box(b, Rect2(q - Vector2(w * 0.5 + 40, 24), Vector2(w + 80, 48))); aim.draw_string(A.title, q + Vector2(-w * 0.5, 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, c)
-	for i in 2: aim.draw_texture_rect(load("res://art/mf_el_%s.webp" % [x.ae, x.te][i]), Rect2(q + Vector2((-w * 0.5 - 42) if i == 0 else (w * 0.5 + 4), -19), Vector2(38, 38)), false)
+	for i in 2: aim.draw_texture_rect(load("res://art/el8_%s.webp" % [x.ae, x.te][i]), Rect2(q + Vector2((-w * 0.5 - 42) if i == 0 else (w * 0.5 + 4), -19), Vector2(38, 38)), false)
 func _draw_aim() -> void:
 	if not src.has("at"): return
 	if not hot.is_empty():
@@ -1095,5 +1133,5 @@ func _choice() -> void:
 func _titan(uid) -> void:
 	var m = _m(uid); var list: Array = SB.titanSkills(g, m); var v := _dialog(str(m.name), A.L("One skill each turn", "ใช้ได้เทิร์นละ 1 สกิล")); var r := HBoxContainer.new(); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_theme_constant_override("separation", 24); v.add_child(r)
 	for k in list.size():
-		var t: String = str(list[k].name) + "\n" + A.wrap(RegEx.create_from_string("\\[.*?\\]").sub(A.text_of(list[k]), "", true), 300, 23); var b := A.button(r, t, Vector2(330, 190), func(): _close(); do(func(): return SB.useTitan(g, 0, uid, k), ["titan", uid, k]), 23); b.disabled = not SB.T(SB.titanReady(g, m, k))
+		var t: String = str(list[k].name) + "\n" + A.wrap(RegEx.create_from_string("\\[.*?\\]").sub(A.text_of(list[k], true), "", true), 300, 23); var b := A.button(r, t, Vector2(330, 190), func(): _close(); do(func(): return SB.useTitan(g, 0, uid, k), ["titan", uid, k]), 23); b.disabled = not SB.T(SB.titanReady(g, m, k))
 	var c := CenterContainer.new(); v.add_child(c); A.button(c, A.L("Back", "กลับ"), Vector2(160, 62), func(): _close(), 22)

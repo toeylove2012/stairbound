@@ -1,16 +1,16 @@
-// The first duel: a scripted two-turn fight that teaches by doing. (1) play a minion, (2) attack with the element advantage,
+// The first duel: a scripted two-turn fight that teaches by doing. (1) play a minion, (2) attack a minion,
 // (3) Hero Power and End Turn, then the finishing blow. The rules are the real ones: only what may be done NEXT is limited, by handing
 // the stage and the input a copy of the engine's questions (tutorialRules) that answers "no" to everything else.
 import { L } from './shared.js';
 import { SFX } from './sound.js';
 
 export const TUTORIAL = { mine: 'swordsman', foe: 'archer' };
-const HERO = 'neu_dune_gulper', PREY = 'ar_steel_falcon', LATER = 'ar_gargoyle'; // fire beats wind; Dune Gulper has Rush, so it can hit at once
+const HERO = 'neu_dune_gulper', PREY = 'ar_steel_falcon', LATER = 'ar_gargoyle'; // Dune Gulper has Rush, so it can hit at once
 const mineOf = (g) => g.players[0].board.find((m) => m.id === HERO), preyOf = (g) => g.players[1].board.find((m) => m.id === PREY);
 
 const STEPS = [
   { id: 'play', done: (g) => !!mineOf(g), t: () => L('Play your minion', 'ลงมินเนี่ยน'), s: () => L('Drag Dune Gulper onto the board. It costs 4 Mana.', 'ลาก Dune Gulper ลงกระดาน ใช้ 4 มานา') },
-  { id: 'attack', done: (g) => !preyOf(g), t: () => L('Attack the Falcon', 'โจมตี Steel Falcon'), s: () => L('beats', 'ชนะ'), elem: ['fire', 'wind'], more: () => L('so you hit harder', 'เลยตีแรงขึ้น') },
+  { id: 'attack', done: (g) => !preyOf(g), t: () => L('Attack the Falcon', 'โจมตี Steel Falcon'), s: () => L('Drag Dune Gulper onto the Falcon. Both hit each other.', 'ลาก Dune Gulper ไปที่ Falcon ทั้งคู่ตีกัน') },
   { id: 'power', done: (g) => g.players[0].powerUsed, t: () => L('Use your Hero Power', 'ใช้พลังฮีโร่'), s: () => L('Aim it at the enemy Hero. 2 Mana, once a turn.', 'เล็งไปที่ฮีโร่ศัตรู ใช้ 2 มานา เทิร์นละครั้ง') },
   { id: 'end', done: (g) => g.active === 1, t: () => L('End your turn', 'จบเทิร์น'), s: () => L('Your Mana is spent. The enemy goes next.', 'มานาหมดแล้ว ถึงตาศัตรู') },
   { id: 'finish', done: (g) => g.over, t: () => L('Finish the enemy Hero', 'ปิดเกมเลย'), s: () => L('Bring their Health to 0 and you win.', 'ตีฮีโร่ศัตรูให้เลือดเหลือ 0 ก็ชนะ') }
@@ -75,8 +75,8 @@ export function mountCoach(M, T, { onSkip }) {
     const p = at.find((r) => !lit.some((q) => meet(r, q))) || at[at.length - 1]; tip.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px)`;
   }
   function say(step, over) {
-    const t = `${step.id}|${over || ''}|${step.t()}`; if (t === text) return; text = t; tip.querySelector('b').textContent = step.t(); const s = tip.querySelector('span'), pip = (e) => `<em class="co-el ${e}">${L({ fire: 'Fire', wind: 'Wind' }[e], { fire: 'ไฟ', wind: 'ลม' }[e])}</em>`;
-    if (over) s.textContent = over; else if (step.elem) s.innerHTML = `${pip(step.elem[0])} ${step.s()} ${pip(step.elem[1])} ${step.more()}`; else s.textContent = step.s();
+    const t = `${step.id}|${over || ''}|${step.t()}`; if (t === text) return; text = t; tip.querySelector('b').textContent = step.t(); const s = tip.querySelector('span');
+    s.textContent = over || step.s();
     el.querySelector('.co-skip').textContent = L('Skip tutorial', 'ข้ามบทเรียน'); el.querySelectorAll('.co-dots i').forEach((d, i) => { d.className = i < k ? 'ok' : i === k ? 'now' : ''; });
   }
   function frame(now) {

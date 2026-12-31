@@ -464,3 +464,17 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - **Parry**: the attacker takes his own blow. Gold, eye goes in to 1.5, slow motion, steel, "PARRY! / The blow goes back". Only Parry may zoom that far.
 - **Deflect**: the spell breaks on glass and flies off to the side, blue. Dodge pale, side step, shadows left behind.
 - Who shoots stays where he is and is still hit back: first his shot lands, then the other leaps over or shoots too. Never let a number appear on somebody without the blow being seen. In Thai: the usual blow back = "ตีกลับ", "ปัดสวน" is Parry only.
+
+## 2cb. The ring of eight elements, and "what is written is what happens" (the owner, 30 Dec 2026)
+- fire > wood > wind > earth > lightning > water > fire; holy <> shadow. The stronger one does +50 %, at least +1. No reactions, nothing sticks to a minion (his decision).
+- A blow of a minion, Hero or Weapon carries the element of the coin on the card. An EFFECT carries one only if the text names it: then `effect.elem` (or `battlecry.elem`, `power.effect.elem`) stands in the data and the text says "2 Fire damage". No name in the text = exactly that number (Kobold Archer: 1 each, always). Never set one without the other: a test compares them.
+- `A.text_of` turns the name into the picture of the element in front of the number, in EN and TH (in the data a no-break space stands before the number).
+- When an element counts, its picture stands beside the number at the moment of the hit; the log shows "fire › wood" under the number.
+- The tag at the foot of a Spell is its school (`elem`: Fire, Lightning, ...); without one it says Spell, a Secret says Secret (the owner, 1 Jan 2027: later cards may ask "did you cast a Lightning Spell before?"). A damage Spell with a school does its damage with it; a Spell without damage may have a school and then shows the tag only, no coin. A test keeps both in step. No card asks for the school yet, and the engine does not count schools.
+- Icons `art/el8_*.webp` (`tools/elements/icons.py`). The element follows the PICTURE of the card. The old `mf_el_*` files stay untouched.
+- Log (`log.gd`, rows from `match.gd` `_tell`): who (round picture) → whom (round pictures with the number), a red cross for the dead. Pictures, no sentences. See it with `-- --promo=story`.
+
+## 2cc. The opponent people meet is calm (the owner, 1 Jan 2027: "every bot normal, the brutal one is for testing the balance")
+- `createGame({ calm: true })` (Godot `match.gd`, every match: duels, tower, Weekly Run): every enemy, whatever his Hero, thinks with `calmChoose` in `ai.js`: one move at a time, a rough guess (`GUESS`), sees a winning turn only now and then (`SEES`). Same cards and Health, no cheating either way.
+- AUTO of the player and all balance tools keep the strong bot (`smartTurn`). Never measure decks with the calm one.
+- `node apps/balance-cli/src/calm.mjs [n]` = how often he beats the strong bot. 1 Jan 2027: 18 % (8-27 % per Hero). Before: ordinary Heroes about 22 %, but Chef 46, Clockwright 50, Conductor 54, Glasswright 73 %, because those four thought two moves ahead.

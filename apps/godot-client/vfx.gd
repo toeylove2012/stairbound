@@ -56,7 +56,7 @@ static func paint(n: String) -> Array:
 	if not paints.has(n): paints[n] = Array(PAINT.get(n, PAINT.steel).split(" ")).map(func(c): return Color(c))
 	return paints[n]
 static func plain(d: Dictionary) -> Dictionary: # a card without a line (none today): what its element says
-	return {"way": "dart", "mark": "shot", "paint": {"fire": "fire", "water": "water", "wind": "wind", "holy": "holy", "shadow": "shadow"}.get(d.get("elem", ""), "cream"), "chip": "spark", "thing": "ball"}
+	return {"way": "dart", "mark": "shot", "paint": {"fire": "fire", "water": "water", "wind": "wind", "wood": "leaf", "earth": "earth", "lightning": "volt", "holy": "holy", "shadow": "shadow"}.get(d.get("elem", ""), "cream"), "chip": "spark", "thing": "ball"}
 static func weight(dmg: int) -> int: return 0 if dmg <= 2 else 1 if dmg <= 4 else 2 if dmg <= 6 else 3
 static func mesh(n: String) -> Dictionary: # points, paints and corners of a thing, once
 	if meshes.has(n): return meshes[n]

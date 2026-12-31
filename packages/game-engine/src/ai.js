@@ -7,6 +7,7 @@ import { effectiveCost, targetSpec, validTargets, attackTargets, canPlay, needsT
 import { isClockwright, memoryActive, aiPendingChoice } from './clockwright.js';
 import { MAX_BOARD, pick, foe, R, MR, sameRef, heroPower, findMinion, emit } from './state.js';
 import { endTurn } from './turns.js';
+import { createSeededRng } from './rng.js';
 import { FORGE_COST, canForge, forgeCard } from './forge.js';
 
 // ---------- AI (scoring ported from the classic) ----------
@@ -292,6 +293,7 @@ export function aiPlan(g, side) {
   return decide(g, side);
 }
 function decide(g, side) {
+  if (g.calm && side === 1) { let act = null; try { act = calmChoose(g, side); } catch { return null; } return act ? () => doAiAction(g, side, act) : null; }
   // AUTO (the player's side) always uses the look-ahead AI; the enemy uses it for the crossover classes, whose cards build on each other
   if (side === 0 || g.aiDiff === 'overlord' || isClockwright(g, side) || isKiln(g, side) || isConductor(g, side)) { const act = finishMove(g, side) || lookaheadChoose(g, side); return moveFor(g, side, act); }
   // the classic bot picks its cards by table, but who hits whom is thought through like everybody else's: an order of attacks cannot be read from a table
@@ -478,6 +480,22 @@ export function lookaheadChoose(g, side, only = null) {
     let v = (a + b) / 2;
     if (act.type === 'play' || act.type === 'power') v += CLOCK_W.tempo; // spending mana this turn is worth a little on its own
     if (act.type === 'play') v += (out.blow || 0) - tooEarly(g, side, act);
+    if (!best || v > best.v) best = { v, act };
+  }
+  return best && best.v > base + 0.25 ? best.act : null;
+}
+// ---------- the opponent people meet ----------
+// The bots above play like a very strong player: they read two moves ahead and never miss a win. Right for measuring the cards, wrong for an evening's game (the owner, 1 Jan 2027:
+// "every bot normal, the brutal one is for testing the balance"). So with `calm` every enemy, whatever his class, looks at one move at a time, judges it roughly (GUESS), and sees a win
+// only now and then (SEES). He has the same cards and the same Health as before. The dice are his own, read off the state of the match, so a saved match goes on the same way.
+const GUESS = 13, SEES = 0.25;
+export function calmChoose(g, side) {
+  if (createSeededRng(g.turn * 7919 + g.calm)() < SEES) { const win = finishMove(g, side); if (win) return win; }
+  const acts = clockCandidates(g, side); if (!acts.length) return null;
+  const base = clockEval(previewCopy(g, side, 5), side), out = {}, dice = createSeededRng(g.rng.state() % 1000003 + 17); let best = null;
+  for (const act of acts) {
+    const sure = clockSimulate(g, side, act, 101, 1, out); const guess = (dice() - 0.5) * GUESS; if (sure === null || sure <= base - 2) continue; // rough, but never a move that plainly hurts himself
+    const v = sure + (act.type === 'play' ? out.blow || 0 : 0) + (act.type === 'play' || act.type === 'power' ? CLOCK_W.tempo : 0) + guess;
     if (!best || v > best.v) best = { v, act };
   }
   return best && best.v > base + 0.25 ? best.act : null;

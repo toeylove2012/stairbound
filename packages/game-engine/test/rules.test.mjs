@@ -1,6 +1,7 @@
 // Core rule regressions (classic parity). Each test plays real actions through the public API.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as E from '../src/index.js';
 import { CARDS, HEROES, QUESTS } from '../../shared-data/src/index.js';
 import { newGame } from './fuzz-lib.mjs';
@@ -130,11 +131,26 @@ test('a Deathrattle summons where its minion stood, in order, also when neighbou
 });
 test('the aim preview explains the element bonus on both sides, and matches the real hit', () => {
   const by = (el) => Object.keys(CARDS).find((k) => CARDS[k].type === 'minion' && E.elementOf(CARDS[k]) === el && !CARDS[k].thorns);
-  const g = setup(), fire = put(g, 0, { atk: 4, hp: 20 }, by('fire')), wind = put(g, 1, { atk: 3, hp: 20 }, by('wind')), water = put(g, 1, { atk: 3, hp: 20 }, by('water'));
+  const g = setup(), fire = put(g, 0, { atk: 4, hp: 20 }, by('fire')), wood = put(g, 1, { atk: 3, hp: 20 }, by('wood')), water = put(g, 1, { atk: 3, hp: 20 }, by('water'));
   const look = (t) => E.previewAction(g, 0, { type: 'attack', from: ref(fire), target: ref(t) }).adv;
-  assert.deepEqual(look(wind), [{ ref: ref(wind), ae: 'fire', te: 'wind', base: 4, amt: 6 }], 'fire beats wind');
+  assert.deepEqual(look(wood), [{ ref: ref(wood), ae: 'fire', te: 'wood', base: 4, amt: 6 }], 'fire beats wood');
   assert.deepEqual(look(water), [{ ref: ref(fire), ae: 'water', te: 'fire', base: 3, amt: 5 }], 'water strikes back harder');
-  swing(g, fire, ref(wind)); assert.equal(wind.hp, 14); assert.equal(fire.hp, 17);
+  swing(g, fire, ref(wood)); assert.equal(wood.hp, 14); assert.equal(fire.hp, 17);
+});
+test('the ring of eight elements, and "what is written is what happens": an effect has an element exactly when its text names one', () => {
+  let k = 'fire'; const ring = []; do { ring.push(k); k = E.ELEMENT_ADVANTAGE[k]; } while (k !== 'fire');
+  assert.deepEqual(ring, ['fire', 'wood', 'wind', 'earth', 'lightning', 'water']); assert.equal(E.ELEMENT_ADVANTAGE.holy, 'shadow'); assert.equal(E.ELEMENT_ADVANTAGE.shadow, 'holy');
+  const said = (t = '') => (t.replace(/<[^>]+>/g, '').match(/[\d–]+ (?:AoE )?(Fire|Wood|Wind|Earth|Lightning|Water|Holy|Shadow|Arcane|Poison) (?:AoE )?(?:dmg|damage)/) || [])[1]?.toLowerCase();
+  const wrong = []; const look = (id, text, l) => { for (const e of l) if (e && (e.elem || undefined) !== said(text)) wrong.push(`${id}: text ${said(text)}, effect ${e.elem}`); };
+  for (const [id, c] of Object.entries(CARDS)) { if (c.elem) assert.ok(E.ELEMENT_ADVANTAGE[c.elem], `${id}: ${c.elem}`); look(id, c.text, [c.effect, c.battlecry, c.locEffect, c.outcast]); if (c.afterHeroAttack) look(id, c.text, [{ elem: c.elem }]); }
+  for (const [id, h] of Object.entries(HEROES)) for (const p of [h.power, h.phase2Power]) if (p) look(id, p.text, [p.effect]);
+  assert.deepEqual(wrong, []);
+  const g = setup(), wood = put(g, 1, { hp: 9 }, 'nv_fern_mossling'); play(g, 'neu_kobold_archer'); assert.equal(30 - g.players[1].hp + 9 - wood.hp, 2, 'two arrows are two damage'); // a fire minion, but its arrows say nothing of fire
+  wood.hp = 9; play(g, 'mg_fire_ball'); assert.equal(wood.hp, 6, 'a Fire spell burns wood');
+});
+test('a Spell with an element in its tag that does damage does it with that element, and the other way round', () => {
+  const wrong = []; for (const [id, c] of Object.entries(CARDS)) if (c.type === 'spell') { const el = c.effect?.elem || null; if (el ? c.elem !== el : c.elem && /\d+ (?:AoE )?(?:dmg|damage)/.test(c.text.replace(/<[^>]+>/g, ''))) wrong.push(`${id}: tag ${c.elem}, damage ${el}`); }
+  assert.deepEqual(wrong, []);
 });
 test('the aim preview shows the Health everyone will have, and stays silent about random results', () => {
   const g = setup(), a = put(g, 0, { atk: 6, hp: 5 }), t = put(g, 1, { atk: 2, hp: 9 }), other = put(g, 1, { hp: 4 });
@@ -164,7 +180,7 @@ test('Elusive: no Spell or Hero Power can aim at it, attacks and Arrivals can', 
   const g = setup({ me: 'magician' }), m = put(g, 1, { hp: 9, elusive: true }), a = put(g, 0, { atk: 2, hp: 5 });
   assert.equal(play(g, 'mg_lightning_bolt', ref(m)), false); assert.equal(E.usePower(g, 0, ref(m)), false); assert.equal(m.hp, 9);
   assert.ok(play(g, 'mc_bram_master_smith', ref(m))); assert.equal(m.hp, 7); assert.ok(swing(g, a, ref(m))); assert.equal(m.hp, 5);
-  play(g, 'mg_fire_ball'); assert.equal(m.hp, 3, 'an area spell still hits it');
+  m.hp = 9; play(g, 'mg_fire_ball'); assert.ok(m.hp < 9, 'an area spell still hits it');
 });
 test('Strain: the Mana is locked for the next turn only', () => {
   const g = setup(); play(g, 'mg_howling_blizzard'); const p = g.players[0], n = CARDS.mg_howling_blizzard.overload; assert.equal(p.overload, n);
@@ -245,4 +261,15 @@ test('damage of a minion\'s own effect names the minion (it flies from there), d
   assert.equal(hits.length, 2); for (const e of hits) assert.deepEqual(e.by, { side: 0, kind: 'minion', uid: me.uid });
   g.events = []; play(g, 'mg_fire_ball'); assert.ok(g.events.some((e) => e.type === 'dmg')); assert.ok(g.events.every((e) => !e.by));
   const h = setup(), a = put(h, 0, { hp: 5 }), b = put(h, 1, { hp: 5 }); swing(h, a, ref(b)); assert.ok(h.events.filter((e) => e.type === 'dmg').every((e) => !e.by));
+});
+
+test('the opponent people meet (calm) loses clearly to the strong bot with every Hero, always ends his turn, and the game asks for him', () => {
+  assert.match(readFileSync(new URL('../../../apps/godot-client/match.gd', import.meta.url), 'utf8'), /createGame\(\{"calm": true/);
+  let won = 0, n = 0; const keys = ['infernal_chef', 'glasswright', 'clockwright', 'grave_conductor', 'swordsman'];
+  for (const k of keys) for (let i = 0; i < 6; i++) {
+    const g = E.createGame({ cards: CARDS, heroes: HEROES, quests: QUESTS, hero0: 'archer', hero1: k, seed: 500 + i, first: i % 2, calm: true }); g.ai0 = true;
+    for (let t = 0; t < 140 && !g.over; t++) { const s = g.active; if (s) E.aiTurn(g, 1); else E.smartTurn(g, 0); g.events.length = 0; assert.ok(g.over || g.active !== s, `${k}: the turn did not end`); }
+    n++; if (g.winner === 1) won++;
+  }
+  assert.ok(won / n < 0.45, `won ${won} of ${n}`);
 });

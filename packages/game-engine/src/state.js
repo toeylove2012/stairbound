@@ -4,11 +4,7 @@ import { musicState } from './music.js';
 import { GAME_RULES } from './rules.js';
 
 export const MAX_HAND = GAME_RULES.MAX_HAND, MAX_BOARD = GAME_RULES.MAX_BOARD, MAX_MANA = GAME_RULES.MAX_MANA;
-export function elementOf(d) {
-  if (!d) return null;
-  if (d.elem) return d.elem;
-  return d.elemIcon || null; // drawn on the card, and what it hits with in a fight; a spell or an Arrival gets the bonus only with `elem`
-}
+export function elementOf(d) { return (d && d.elem) || null; } // the sign on the card: what a minion or a Weapon hits with, and what it is weak to
 export const emit = (g, type, data = {}) => { g.events.push({ type, ...data }); };
 // ---------- job cards (classic-style hero cards) ----------
 // A finished Job Quest puts a job card in hand; playing it (mana) performs the job change.

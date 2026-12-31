@@ -18,7 +18,7 @@ export function mountPlayback(X) {
     minionInner, pace, pendingSummons, portraitOf, ptOfRef, pushHistory, refKey, refLabel, reflow, releaseHold, renderEnv, renderHistory, sameRef,
     canFilm, playFilm, showReveal, shown, sleep, stage, stagePt, tgtOf, triggerShake, V } = X;
 
-  const ICON = { fire: '\u{1F525}', water: '\u2744', wind: '\u26A1', holy: '\u2728', shadow: '\u263E' }; // same marks as H.ELEM_META
+  const ICON = { fire: '\u{1F525}', water: '\u2744', wind: '\u{1F300}', wood: '\u{1F343}', earth: '\u26F0', lightning: '\u26A1', holy: '\u2728', shadow: '\u263E' }; // same marks as H.ELEM_META
   const STYLE_COL = { fire: '#ff7a2a', ice: '#7fd8ff', lightning: '#a9b8ff', holy: '#ffe06a', heal: '#7dff9a', poison: '#a4f04a', shadow: '#b45cff', arrow: '#c8f08a', bullet: '#ffa94a', physical: '#ffcf7a', arcane: '#c08cff' };
   // Replays engine events as a paced animation queue. `refresh` re-renders the (already final) state at the
   // right moments; minions that died are kept as corpses until their own death animation.

@@ -25,7 +25,7 @@ func _build(m: Dictionary) -> void:
 		if k[0] != "taunt":
 			_ring(k[0], body_)
 	_wind(true); before = Node2D.new(); body_.add_child(before); over = Node2D.new(); over.draw.connect(_draw_over); body_.add_child(over); charms = Node2D.new(); body_.add_child(charms)
-	if A.ELEM.has(el): A.sprite(load("res://art/mf_el_%s.webp" % el), Vector2(-45, -56), Vector2(46, 46), body_) # the same sign as on its card
+	if A.ELEM.has(el): A.sprite(load("res://art/el8_%s.webp" % el), Vector2(-45, -56), Vector2(46, 46), body_) # the same sign as on its card
 	if not loc: A.sprite(load("res://art/mf_atk.webp"), Vector2(-47, 62), Vector2(56, 56), body_); atk_l = A.label(body_, Vector2(-46, 60), 29, "", Color.WHITE, 90)
 	A.sprite(load("res://art/badge_dur.webp" if loc else "res://art/mf_hp.webp"), Vector2(48, 60), Vector2(50, 56), body_); hp_l = A.label(body_, Vector2(48, 61), 29, "", Color.WHITE, 90); show_state(m)
 func _ring(k: String, p: Node) -> void:

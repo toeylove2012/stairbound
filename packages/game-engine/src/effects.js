@@ -55,7 +55,7 @@ const EFFECTS = {
   holdTribe({ g, e, target, p, elem, hit }) {
     if (!target) return;
     const holding = p.hand.some((c) => tribeOf(g.cards[c.id]) === e.tribe);
-    if (holding) hit(target, e.amount, { elem: 'water' });
+    if (holding) hit(target, e.amount);
     if (e.freeze) freezeRef(g, target); // an enemy hero can be Frozen too
   },
   discover({ g, e, side, p }) {
@@ -101,12 +101,12 @@ const EFFECTS = {
     let bonus = 0;
     if (target.kind === 'minion') { const f = findMinion(g, target.uid); if (f) bonus = Math.min(5, Math.floor((f.m.maxHp || f.m.hp) / 2)); }
     else bonus = Math.min(5, Math.floor(((g.players[target.side].armor || 0) + 4) / 2));
-    hit(target, (e.base || 3) + bonus + sd, { elem: 'shadow' });
+    hit(target, (e.base || 3) + bonus + sd);
     if (e.crowns) gainCrowns(g, p, e.crowns);
   },
   shatterArmor({ e, side, target, o, sd, elem, hit }) { // no target: strip the enemy Hero's Armor, then hit the enemy Hero
     o.armor = 0;
-    hit(R(foe(side)), (e.amount || 3) + sd, { elem: 'shadow' });
+    hit(R(foe(side)), (e.amount || 3) + sd);
   },
   sinkMire({ g, e, side, enemyMin }) {
     enemyMin().forEach((m) => { setFrozen(g, m); m.atk = lowerAtk(m.atk, e.atkDebuff || 1); });
@@ -288,7 +288,7 @@ const EFFECTS = {
     for (let i = 0; i < (e.n || 1) && p.board.length < MAX_BOARD; i++) enterBoard(g, side, { ...f.m, uid: g.uid++, side, sick: true, attacks: f.m.windfury ? 2 : 1, attackedTurn: 0 });
   },
   freezeEnemy({ g, e, sd, elem, hit, enemyMin }) {
-    if (e.all) { enemyMin().forEach((m) => { if (e.amount) hit(MR(m), e.amount + sd, { freeze: true, elem: 'water' }); setFrozen(g, m); }); return; }
+    if (e.all) { enemyMin().forEach((m) => { if (e.amount) hit(MR(m), e.amount + sd, { freeze: true }); setFrozen(g, m); }); return; }
     const t = pick(g, enemyMin().filter((m) => !m.frozen)); if (t) setFrozen(g, t);
   },
   gainCrowns({ g, e, side, p }) { gainCrowns(g, p, e.n); if (e.draw) for (let i = 0; i < e.draw; i++) draw(g, side); },
@@ -321,17 +321,17 @@ const EFFECTS = {
   },
   locRuins({ g, side, p, elem, hit }) {
     gainCrowns(g, p, 2); gainCoins(g, p, 2);
-    const t = pick(g, enemyCands(g, side)); if (t) hit(t, 2, { elem: 'fire' });
+    const t = pick(g, enemyCands(g, side)); if (t) hit(t, 2);
   },
   kiln(ctx) { runKiln(ctx); }, ...KILN_POWERS, music(ctx) { runMusic(ctx, draw); }, ...MUSIC_POWERS,
   clock({ g, e, side, target, source, isSpell, sd, elem }) { runClockwright(g, e, side, target, source, isSpell, elem, sd); },
   rewindPower({ g, side }) { const P = g.players[side]; predict(g, side, 2, { kind: 'remember', drawInstead: !!P.minionDiedSinceLastTurn }); },
 };
-export function runEffect(g, e, side, target, source, isCombo, isSpell, at, elemHint) {
+export function runEffect(g, e, side, target, source, isCombo, isSpell, at) {
   if (!e || g.over) return;
   const p = g.players[side], o = g.players[foe(side)];
   const sd = (isSpell || e.isSpell) ? spellBonus(g, side) : 0;
-  const elem = e.elem || elemHint || null;
+  const elem = e.elem || null; // only what the card says ("2 Fire dmg"): the sign of the minion itself counts in a fight, never for its Arrival (the owner, 30 Dec 2026)
   const hit = (ref, amt, op = {}) => dealDamage(g, ref, amt, side, { elem, ...op });
   const enemyMin = () => liveMinions(g, foe(side));
   const run = EFFECTS[e.kind];

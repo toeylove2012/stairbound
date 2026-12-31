@@ -27,5 +27,5 @@ export const GAME_RULES = {
 
 // The one element table (engine damage and every UI chart / badge read it): the key beats its value for +50% damage, at least +1.
 export const ELEMENT_ADVANTAGE = {
-  fire: 'wind', wind: 'water', water: 'fire', holy: 'shadow', shadow: 'holy'
+  fire: 'wood', wood: 'wind', wind: 'earth', earth: 'lightning', lightning: 'water', water: 'fire', holy: 'shadow', shadow: 'holy'
 };

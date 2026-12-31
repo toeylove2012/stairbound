@@ -26,5 +26,13 @@ test('the effects are made of things and paints that exist, and every class has 
   for (const id of Object.keys(HEROES)) assert.ok(FX['power:' + id], `no effect for the Hero Power of ${id}`);
 });
 test('the Godot client has the same elements as the rules', () => {
-  for (const [id, c] of Object.entries(CARDS)) assert.equal(GAME.cards[id].elem || GAME.cards[id].elemIcon, c.elem || c.elemIcon, `${id}: run tools/godot-engine/build_client.py`);
+  for (const [id, c] of Object.entries(CARDS)) assert.equal(GAME.cards[id].elem, c.elem, `${id}: run tools/godot-engine/build_client.py`);
+});
+test('Godot: where the English text names the element of the damage, the Thai text does too, in the form the client turns into a sign', () => {
+  const G = JSON.parse(readFileSync(new URL('../../../apps/godot-client/data/game.json', import.meta.url), 'utf8')), th = { Fire: 'ไฟ', Wood: 'ไม้', Wind: 'ลม', Earth: 'ดิน', Lightning: 'สายฟ้า', Water: 'น้ำ', Holy: 'แสง', Shadow: 'เงา' }, wrong = [];
+  for (const [id, c] of Object.entries(G.cards)) {
+    const en = (c.text || '').replace(/<[^>]+>/g, '').match(/[\d–]+ (?:AoE )?(Fire|Wood|Wind|Earth|Lightning|Water|Holy|Shadow) (?:AoE )?(?:dmg|damage)/); if (!en || !c.textTH) continue;
+    if (!new RegExp(`ดาเมจ\\u200b*(หมู่)?\\u200b*${th[en[1]]}[ \\u200b\\u00a0]*[\\d–]+`).test(c.textTH.replace(/<[^>]+>/g, ''))) wrong.push(`${id}: ${c.textTH}`);
+  }
+  assert.deepEqual(wrong, []);
 });
