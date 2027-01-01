@@ -501,4 +501,5 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - 185 minions have a line for play, attack, death. People speak English; beasts, undead, demons and machines make the sound of what they are, no human language (the owner, 1 Jan 2027). 22 things (walls, bombs, carts) have none.
 - Played from the hand = says it; a called copy does not. First attack always, later ones one in three. One mouth at a time, music 5 dB back meanwhile. Who has no line keeps the short voices of 2cf.
 - File names carry a fingerprint: a new take never lies under an old name. On the web they lie in `site/lines/` and come when the card is drawn.
+- All 185 are in (555 clips, 13 MB). New ones: same file names, `lines.py`, `--import`, `-- --lines`. Limits play 5.5, attack 3, death 4 s, never cut a word.
 - `<card_id>_play_th.mp3` would be said in Thai games; none yet.

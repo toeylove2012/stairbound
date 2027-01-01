@@ -15,6 +15,7 @@ func _ready() -> void:
 		for k in ["go", "ow", "end"]:
 			for i in 3:
 				if not ResourceLoader.exists("res://sfx/vo_%s_%s%d.mp3" % [A.PEOPLE[id][0], k, i + 1]): bad += 1; print("VOICE no take: ", A.PEOPLE[id][0], k, i + 1)
+	A.LINES = {} # the short voices are for who has no line
 	A.sfx = true; var was := ""; var far := true
 	for i in 30: A._takes.clear() if i == 0 else null; A.speak("sw_orc_warrior", "end", 0.01); var now_ := str(A._takes.get("vo_sean_end")); far = far and now_ != was; was = now_
 	if not far: bad += 1; print("VOICE the same take twice in a row")
