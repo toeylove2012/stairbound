@@ -23,9 +23,9 @@ func sleep() -> void:
 	for c in box.get_children():
 		if c is Control and c != main.logo: was[c] = c.mouse_filter; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; w.tween_property(c, "modulate:a", 0.0, TIME)
 	w.tween_property(main.logo, "position", Title.FROM, TIME * 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT); w.tween_property(main.logo, "scale", Vector2.ONE, TIME * 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	bg.pivot_offset = bg.size * 0.5; w.tween_property(bg, "scale", Vector2.ONE * 1.06, 24.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	w.tween_method(main.dusk, 0.0, 1.0, TIME * 1.5); bg.pivot_offset = bg.size * 0.5; w.tween_property(bg, "scale", Vector2.ONE * 1.06, 24.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 func wake() -> void:
 	on = false; idle = 0.0; var w := _tween(); var i := 0
 	for c in was:
 		if is_instance_valid(c): c.mouse_filter = was[c]; w.tween_property(c, "modulate:a", 1.0, 0.22).set_delay(i * 0.03); i += 1
-	w.tween_property(main.logo, "position", p0, 0.42).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT); w.tween_property(main.logo, "scale", z0, 0.42).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT); w.tween_property(bg, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
+	w.tween_method(main.dusk, 1.0, 0.0, 0.42); w.tween_property(main.logo, "position", p0, 0.42).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT); w.tween_property(main.logo, "scale", z0, 0.42).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT); w.tween_property(bg, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)

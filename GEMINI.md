@@ -534,3 +534,4 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - Never put anything over the middle of the painting again. A new entry goes on the shelf or behind the wheel. Places are made with `_spot` (no board, it moves under the finger), at least 80 x 80.
 - The opening brings the name to `main.HOME`: move it there, nowhere else.
 - `test/ways.gd` (`--ways`): eight places, none over another, each pressed by a finger and leading to its room; rest and waking. `--ways=film`: from the start of the game to the menu.
+- Gold on gold is lost: while the name stands in the middle the painting lies in blue shade (`main.dusk`) and a dark lies behind the letters (`title_shade.gdshader`); when the name is in its corner the lamps are full again.

@@ -13,9 +13,9 @@ static func mat(n: String, q := {}) -> ShaderMaterial:
 static func _tex(p: Node, t: Texture2D, r: Rect2, m: Material) -> TextureRect: var x := TextureRect.new(); x.texture = t; x.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; x.stretch_mode = TextureRect.STRETCH_SCALE; x.position = r.position; x.size = r.size; x.material = m; x.mouse_filter = Control.MOUSE_FILTER_IGNORE; x.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(x); return x
 static func living(p: Node, r: Rect2) -> Control: # the name on the menu: light runs over it now and then, and the star at its top answers
 	var k := minf(r.size.x / 1240.0, r.size.y / 269.0); var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.position = r.position + (r.size - Vector2(1240, 269) * k) * 0.5; c.scale = Vector2.ONE * k; p.add_child(c)
-	_tex(c, load("res://art/title/glow.webp"), Rect2(-90, -90, 1420, 449), mat("glow", {"alive": true})); _tex(c, load("res://art/logo_stairbound.webp"), Rect2(0, 0, 1240, 269), mat("gold", {"alive": true})); var s := ColorRect.new(); s.position = Vector2(1080, -110); s.size = Vector2(240, 240); s.material = mat("star", {"alive": true}); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(s); return c
+	_tex(c, load("res://art/title/glow.webp"), Rect2(-90, -82, 1420, 449), mat("shade")); _tex(c, load("res://art/title/glow.webp"), Rect2(-90, -90, 1420, 449), mat("glow", {"alive": true})); _tex(c, load("res://art/logo_stairbound.webp"), Rect2(0, 0, 1240, 269), mat("gold", {"alive": true})); var s := ColorRect.new(); s.position = Vector2(1080, -110); s.size = Vector2(240, 240); s.material = mat("star", {"alive": true}); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(s); return c
 
-var main: Node; var t := 0.0; var waits := false; var landed := -1; var done := {}; var root: Node2D; var name_: Node2D; var letters := []; var glow: TextureRect; var night: ColorRect; var crest: TextureRect; var star: ColorRect; var trail: Line2D; var word: Label; var menu := []; var hurry := false; var shake := 0.0
+var main: Node; var t := 0.0; var waits := false; var landed := -1; var done := {}; var root: Node2D; var name_: Node2D; var letters := []; var glow: TextureRect; var night: ColorRect; var crest: TextureRect; var star: ColorRect; var trail: Line2D; var word: Label; var menu := []; var hurry := false; var shade: TextureRect; var shake := 0.0
 static func open(m: Node) -> Title:
 	var l := CanvasLayer.new(); l.layer = 60; m.add_child(l); var x := Title.new(); x.main = m; x.set_anchors_preset(Control.PRESET_FULL_RECT); l.add_child(x); return x
 func _ready() -> void:
@@ -23,7 +23,7 @@ func _ready() -> void:
 	root = Node2D.new(); add_child(root); crest = TextureRect.new(); crest.texture = load("res://art/boot_v2.png"); crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; crest.set_anchors_preset(Control.PRESET_FULL_RECT); crest.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(crest); move_child(crest, 1)
 	for i in 2: await get_tree().process_frame
 	A.held = true; await main._menu() # the menu is painted behind the dark
-	name_ = Node2D.new(); name_.position = FROM; root.add_child(name_); glow = _tex(name_, load("res://art/title/glow.webp"), Rect2(-90, -90, 1420, 449), mat("glow", {"power": 0.0, "upto": -200.0}))
+	name_ = Node2D.new(); name_.position = FROM; root.add_child(name_); shade = _tex(name_, load("res://art/title/glow.webp"), Rect2(-90, -82, 1420, 449), mat("shade", {"power": 0.0})); glow = _tex(name_, load("res://art/title/glow.webp"), Rect2(-90, -90, 1420, 449), mat("glow", {"power": 0.0, "upto": -200.0}))
 	for i in 10:
 		var r := Rect2(L[i][0], L[i][1], L[i][2] - L[i][0], L[i][3] - L[i][1]); var x := _tex(name_, load("res://art/title/letter_%d.webp" % i), r, mat("gold", {"at": r.position, "size": r.size, "heat": 1.0})); x.pivot_offset = Vector2(r.size.x * 0.5, r.size.y); x.visible = false; letters.append(x)
 	trail = Line2D.new(); trail.width = 20.0; trail.width_curve = Curve.new(); trail.width_curve.add_point(Vector2(0, 0)); trail.width_curve.add_point(Vector2(1, 1)); trail.gradient = Gradient.new(); trail.gradient.colors = PackedColorArray([Color(1.0, 0.35, 0.05, 0.0), Color(1.0, 0.90, 0.62, 0.95)]); trail.joint_mode = Line2D.LINE_JOINT_ROUND; var ad := CanvasItemMaterial.new(); ad.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; trail.material = ad; root.add_child(trail)
@@ -90,6 +90,7 @@ func _process(dt: float) -> void:
 		c.material = m; add_child(c); get_tree().create_timer(0.085).timeout.connect(c.queue_free)
 	if t > OPEN and _once("open"):
 		A.sound("ronin_tear", 0.9); A.sound("shock_debris", 0.7); A.sound("el_holy", 0.6); A.held = false; A.music(A.asked); shake = 15.0; _embers()
+	shade.material.set_shader_parameter("power", 0.85 * smoothstep(OPEN + 0.15, OPEN + 0.6, t)); main.dusk(1.0 - smoothstep(HOME, HOME + 0.45, t))
 	if t > HOME: # it takes its place above the menu, and the boards come in under it one after the other
 		var k := clampf((t - HOME) / 0.42, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 4.0); var h: Rect2 = main.HOME; var z := minf(h.size.x / 1240.0, h.size.y / 269.0); name_.scale = Vector2.ONE * lerpf(1.0, z, k); name_.position = FROM.lerp(h.position + (h.size - Vector2(1240, 269) * z) * 0.5, k)
 	if t > HOME + 0.16 and _once("boards"):
