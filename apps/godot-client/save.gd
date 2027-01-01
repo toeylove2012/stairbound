@@ -35,8 +35,8 @@ func today() -> String: return Time.get_date_string_from_system()
 # whatever is not usable is dropped: no screen can be locked by a pasted code
 func heal() -> void:
 	s.erase("chronicle")
-	for k in ["gold", "dust", "packs", "winsTowardBonus", "dailyWinGold", "pityEpic", "pityLeg", "packsOpened"]: s[k] = maxi(0, int(s[k])) if s.get(k) is int or s.get(k) is float else 0
-	for k in ["collection", "overlordKills", "decks", "etCleared", "stats", "classWins", "newCards"]:
+	for k in ["gold", "dust", "packs", "winsTowardBonus", "dailyWinGold", "pityEpic", "pityLeg", "packsOpened", "tale"]: s[k] = maxi(0, int(s[k])) if s.get(k) is int or s.get(k) is float else 0
+	for k in ["collection", "overlordKills", "decks", "etCleared", "stats", "classWins", "newCards", "lit"]:
 		if not s.get(k) is Dictionary: s[k] = {}
 	for id in s.collection.keys():
 		var e = s.collection[id]

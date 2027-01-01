@@ -39,7 +39,7 @@ func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void
 # a lesson of the training hall: its own small table, one step at a time
 var lesson: Lesson; var lesson_ := {}
 func start_lesson(l: Dictionary) -> void:
-	board = "candlewick_court" if l.g == "jobs" else "aldermere"; A.air(board); g = SB.lessonGame(A.data, l); lesson_ = l; practice = true
+	board = {"jobs": "candlewick_court", "tale": "the_long_stair"}.get(l.g, "aldermere"); A.air(board); g = SB.lessonGame(A.data, l); lesson_ = l; practice = true
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
 func main_look(b: Button) -> void: b.add_theme_stylebox_override("normal", A.wood(b.custom_minimum_size.y, true)); b.add_theme_stylebox_override("hover", A.wood(b.custom_minimum_size.y, true, Color(1.15, 1.12, 1.05))); b.add_theme_color_override("font_color", Color("fff6de"))
 func _not_now() -> bool: _cancel(); _say(A.L("Follow the hand first", "ลองทำตามมือที่ชี้ก่อนนะ")); return false
@@ -89,8 +89,9 @@ func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
 func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5; if zoom != root.scale.x or zoom != 1.0 or roll != root.rotation: root.scale = Vector2.ONE * zoom; root.rotation = roll; root.position += zoom_at - (zoom_at * zoom).rotated(roll)
 
 # ---------- the table ----------
+const NIGHT := Color(0.50, 0.58, 0.92) # the story begins at night
 func _table() -> void:
-	A.sprite(A.pic("board_%s_v2" % board), Vector2(800, 450), Vector2(2100, 900), low)
+	A.sprite(A.pic("board_%s_v2" % board), Vector2(800, 450), Vector2(2100, 900), low).modulate = NIGHT if lesson_.get("g") == "tale" else Color.WHITE
 	for s in 2:
 		var q := _quad(s); DECK[s] = (q[0] + q[1] + q[2] + q[3]) * 0.25; hero[s]["pile"] = []; var tex: Texture2D = load(back(s)); var h: float = q[3].y - q[0].y; var wide: float = minf(q[1].x - q[0].x - 6.0, h * 0.748); var lean: Vector2 = (q[3] + q[2] - q[0] - q[1]) * 0.5
 		for i in 5: # a pile that lies in the well and leans with the stone
@@ -128,7 +129,7 @@ func _hero(s: int) -> void:
 	for v in pts: uv.append(Vector2(0.5, 0.45) + (v - b.size * 0.5) / b.size.x * 0.84)
 	h["uv"] = uv; p.polygon = pts; p.position = -b.size * 0.5; p.color = Color.WHITE; n.add_child(p); _face(s, g.players[s].heroId); var gold: bool = SB.T(g.players[s].get("goldenHero"))
 	if gold: p.material = Road.shine()
-	A.sprite(A.pic("ui/board/hero_%s_%s" % [kin(board), "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n).modulate = STONE.get(board, Color.WHITE)
+	A.sprite(A.pic("ui/board/hero_%s_%s" % [kin(board), "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n).modulate = NIGHT if lesson_.get("g") == "tale" else STONE.get(board, Color.WHITE)
 	if gold: var fr: Sprite2D = n.get_child(-1); fr.modulate = Color(1.0, 0.86, 0.50); fr.material = Road.shine()
 	var c := b.size * 0.5; h["hp_s"] = A.sprite(load("res://art/badge_hp.webp"), c + Vector2(-10, -26), Vector2(66, 74), n); h["hp"] = A.label(n, c + Vector2(-10, -27), 34, "30", Color.WHITE, 90)
 	h["elem"] = _layer(n); h.elem.position = Vector2(-c.x + 9, -c.y + 9); _sign(s)

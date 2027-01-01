@@ -1,0 +1,81 @@
+{
+ "cards": {
+  "tale_first_light": { "id": "tale_first_light", "name": "First Light", "type": "minion", "cost": 1, "atk": 1, "hp": 2, "token": true, "tale": true, "elem": "fire", "artKey": "tale_first_light", "text": "", "art": { "icon": "flame", "c1": "#ffc860", "c2": "#3a1c08" } },
+  "tale_dimling": { "id": "tale_dimling", "name": "Dimling", "type": "minion", "cost": 1, "atk": 1, "hp": 1, "token": true, "tale": true, "elem": "shadow", "artKey": "tale_dimling", "text": "", "art": { "icon": "ghost", "c1": "#8a90b8", "c2": "#10121e" } },
+  "tale_old_dimling": { "id": "tale_old_dimling", "name": "Old Dimling", "type": "minion", "cost": 2, "atk": 2, "hp": 2, "token": true, "tale": true, "elem": "shadow", "taunt": true, "artKey": "tale_dimling", "text": "<b>Taunt</b>", "art": { "icon": "ghost", "c1": "#8a90b8", "c2": "#10121e" } },
+  "tale_child": { "id": "tale_child", "name": "Lost Child", "type": "minion", "cost": 1, "atk": 0, "hp": 1, "token": true, "tale": true, "artKey": "tale_child", "text": "", "art": { "icon": "person", "c1": "#c8a070", "c2": "#2a1c10" } },
+  "tale_gate": { "id": "tale_gate", "name": "Gate of Ice", "type": "minion", "cost": 3, "atk": 0, "hp": 6, "token": true, "tale": true, "elem": "water", "taunt": true, "artKey": "tale_gate", "text": "<b>Taunt</b>", "art": { "icon": "ice", "c1": "#a8e0ff", "c2": "#0c2a44" } },
+  "tale_stayed": { "id": "tale_stayed", "name": "The One Who Stayed", "type": "minion", "cost": 2, "atk": 2, "hp": 1, "token": true, "tale": true, "elem": "shadow", "artKey": "tale_stayed", "deathrattle": { "kind": "summon", "token": "tale_last_spark", "n": 1 }, "text": "<b>Last Breath:</b> Summon a 2/1 Last Spark with <b>Charge</b>.", "art": { "icon": "ghost", "c1": "#8a90b8", "c2": "#10121e" } },
+  "tale_last_spark": { "id": "tale_last_spark", "name": "Last Spark", "type": "minion", "cost": 1, "atk": 2, "hp": 1, "token": true, "tale": true, "elem": "holy", "charge": true, "artKey": "tale_last_spark", "text": "<b>Charge</b>", "art": { "icon": "flame", "c1": "#ffe0a0", "c2": "#3a2408" } }
+ },
+ "heroes": {
+  "tale_you": { "faction": "stair", "selectable": false, "tier": 1, "name": "You", "path": "", "tags": [], "deck": { "sw_haunted_armor": 12 }, "power": { "name": "Small Flame", "cost": 2, "text": "Deal 1 Fire damage.", "textTH": "ทำดาเมจไฟ 1", "target": "any", "elem": "fire", "artKey": "tale_first_light", "effect": { "kind": "damage", "amount": 1, "isSpell": true }, "art": { "icon": "flame", "c1": "#ff9a5a", "c2": "#4a1208" } } },
+  "tale_hush": { "faction": "stair", "selectable": false, "tier": 1, "name": "The Hush", "path": "", "tags": [], "deck": { "sw_haunted_armor": 12 }, "power": { "name": "Stillness", "cost": 2, "text": "Gain 1 Armor.", "textTH": "รับเกราะ +1", "target": null, "artKey": "tale_dimling", "effect": { "kind": "armor", "amount": 1 }, "art": { "icon": "ghost", "c1": "#8a90b8", "c2": "#10121e" } } }
+ },
+ "pics": { "tale_first_light": "tale/first_light", "tale_dimling": "tale/dimling", "tale_child": "tale/child", "tale_gate": "tale/gate", "tale_stayed": "tale/stayed", "tale_last_spark": "tale/last_spark", "tale_you": "tale/you", "tale_hush": "tale/hush", "tale_wick": "tale/wick", "tale_three": "tale/three" },
+ "intro": [
+  ["Everybody who climbs this stair carries a lantern.", "ทุกคนที่ขึ้นบันไดนี้ ถือโคมมาคนละดวง"],
+  ["When the lantern goes out, you forget your own name. And you stay.", "ถ้าโคมดับ จะลืมชื่อตัวเอง แล้วก็ติดอยู่ที่นี่"],
+  ["Tonight yours went out.", "คืนนี้ โคมของคุณดับ"]
+ ],
+ "scenes": [
+  { "k": "tale1", "g": "tale", "name": ["Waking", "ตื่น"], "say": ["Awake at last? Do not ask my name yet. Find your own first.", "ตื่นแล้วเหรอ อย่าเพิ่งถามชื่อฉัน นึกชื่อตัวเองให้ออกก่อน"],
+    "me": "tale_you", "foe": "tale_hush", "p": { "mana": 1 }, "hand": ["tale_first_light", "mg_lantern_flame"], "deck": ["mg_lightning_bolt"],
+    "steps": [
+     { "do": ["play", 0], "t": ["The number at the top left is the price, paid in mana. Drag First Light onto the table.", "เลขมุมซ้ายบนคือราคา จ่ายด้วยมานา ลาก First Light ลงสนาม"], "see": { "0.mana": 0, "0.board.length": 1 } },
+     { "do": ["end", []], "t": ["No mana left. End the turn.", "มานาหมดแล้ว กดจบเทิร์น"], "see": { "0.mana": 2, "0.hand.length": 2 } },
+     { "do": ["play", 0], "t": ["Every turn you get 1 more mana. Now you can pay for Lantern Flame.", "มานาเพิ่มให้เทิร์นละ 1 ตอนนี้จ่ายค่า Lantern Flame ไหวแล้ว"], "see": { "0.mana": 0, "0.board.length": 2 } }
+    ], "end": ["Two lights. Good. Now the stair can see you again.", "สองดวงแล้ว ดี คราวนี้บันไดมองเห็นเธอแล้ว"] },
+  { "k": "tale2", "g": "tale", "name": ["Chasing the shadow", "ไล่เงา"], "say": ["It is afraid of anybody who walks towards it.", "มันกลัวคนที่เดินเข้าใส่"],
+    "me": "tale_you", "foe": "tale_hush", "board": [["mg_lantern_flame"]], "foes": [["tale_dimling"]], "foeHand": ["tale_dimling"],
+    "steps": [
+     { "do": ["hit", "m0", "e0"], "t": ["A Dimling. It eats lamplight. Drag Lantern Flame onto it: both strike at once.", "ตัวนี้กินแสงโคม ลาก Lantern Flame ไปใส่มัน ทั้งคู่จะโดนพร้อมกัน"], "see": { "1.board.length": 0, "0.board.0.hp": 2 } },
+     { "do": ["end", [["play", 0]]], "t": ["A minion strikes once a turn. End the turn.", "มินเนี่ยนตีได้เทิร์นละ 1 ครั้ง กดจบเทิร์น"], "see": { "1.board.length": 1 } },
+     { "do": ["hit", "m0", "foe"], "t": ["Leave the small one. Strike The Hush itself: whoever has no Health left loses.", "ปล่อยตัวเล็กไว้ ตีตัวใหญ่เลย ใครเลือดหมดก่อน คนนั้นแพ้"], "see": { "1.hp": 28 } }
+    ], "end": ["See? It stepped back. It always does.", "เห็นไหม มันถอย มันถอยทุกครั้งแหละ"] },
+  { "k": "tale3", "g": "tale", "name": ["The child behind the rail", "เด็กหลังรั้ว"], "say": ["Stand in front. That child cannot outrun them.", "ยืนบังไว้ เขาวิ่งหนีไม่ทัน"],
+    "me": "tale_you", "foe": "tale_hush", "board": [["tale_child"]], "hand": ["sw_orc_warrior"], "foes": [["tale_dimling"], ["tale_dimling"]],
+    "steps": [
+     { "do": ["play", 0], "t": ["Orc Warrior has Taunt: the enemy must strike it first. Put it on the table.", "Orc Warrior มียั่วยุ ศัตรูต้องตีตัวนี้ก่อน ลากลงสนาม"], "see": { "0.board.length": 2, "0.armor": 2 } },
+     { "do": ["end", [["hit", "e0", "m1"], ["hit", "e0", "m1"]]], "t": ["End the turn, and keep an eye on the child.", "กดจบเทิร์น แล้วคอยดูเด็กไว้"], "see": { "0.board.length": 2, "0.board.0.hp": 1, "1.board.length": 0 } }
+    ], "end": ["Not a scratch. Somebody stood like that for me once.", "ไม่เป็นรอยเลย เคยมีคนยืนบังให้ฉันแบบนี้เหมือนกัน"] },
+  { "k": "tale4", "g": "tale", "name": ["The gate of ice", "ประตูน้ำแข็ง"], "say": ["A small flame is enough, in the right place.", "ไฟดวงเล็กก็พอ ถ้าใช้ถูกที่"],
+    "me": "tale_you", "foe": "tale_hush", "p": { "mana": 4 }, "hand": ["mg_lightning_bolt"], "foes": [["tale_gate"]],
+    "steps": [
+     { "do": ["play", 0, "e0"], "t": ["A Spell works at once. Lightning beats Water, so it hits harder. Drag it onto the gate.", "เวทออกผลทันที สายฟ้าชนะน้ำ เลยแรงกว่าปกติ ลากใส่ประตู"], "see": { "1.board.0.hp": 1, "0.mana": 2 } },
+     { "do": ["power", "e0"], "t": ["1 left. That is for your Hero Power: 2 mana, once a turn. Drag it onto the gate.", "เหลืออีก 1 ใช้สกิลฮีโร่ จ่าย 2 มานา ได้เทิร์นละครั้ง ลากใส่ประตู"], "see": { "1.board.length": 0, "0.mana": 0 } }
+    ], "end": ["There. You had that flame the whole way and never knew.", "นั่นไง ไฟดวงนี้อยู่กับเธอมาตลอดทาง แค่ไม่รู้ตัว"] },
+  { "k": "tale5", "g": "tale", "name": ["The one who stayed", "คนที่ไม่ได้กลับ"], "say": ["Let him finish. He has wanted to speak for a long time.", "ฟังเขาให้จบ เขาอยากพูดมานานแล้ว"],
+    "me": "tale_you", "foe": "tale_hush", "board": [["tale_stayed"]], "foes": [["tale_old_dimling"]],
+    "steps": [
+     { "do": ["hit", "m0", "e0"], "t": ["He lit the lamps here once. He wants to go first. Let him: drag him onto the Dimling.", "เขาเคยจุดโคมที่นี่ เขาขอเดินนำหน้า ให้เขาไปเถอะ ลากเขาใส่ศัตรู"], "see": { "0.board.length": 1, "0.board.0.id": "tale_last_spark", "1.board.length": 0 } },
+     { "do": ["hit", "m0", "foe"], "t": ["Last Breath works when a minion dies. He left you his light, and it may strike right now.", "เสียงสุดท้ายออกผลตอนมินเนี่ยนตาย เขาทิ้งแสงไว้ให้ ตีได้ทันที ลากใส่ศัตรู"], "see": { "1.hp": 28 } }
+    ], "end": ["Tobin. His name was Tobin. I had forgotten it too.", "โทบิน เขาชื่อโทบิน ฉันเองก็ลืมไปแล้ว"] }
+ ],
+ "last": ["Three lanterns. Pick one and go up.\nDo not look back at me.", "โคมสามดวง เลือกสักดวง\nแล้วเดินขึ้นไป อย่าหันมาดูฉัน"],
+ "bosses": {
+  "boss_rakta_ember_tiger": [["Go home. Your flame is still too weak.", "กลับบ้านไป ไฟของเธอยังอ่อนเกินไป"], ["I only wanted nobody else to go out. Go up. Carefully.", "ฉันแค่ไม่อยากเห็นใครดับอีก ขึ้นไปเถอะ ระวังตัวด้วย"]],
+  "boss_gilded_scarab": [["Touch it. Solid gold. What is inside? I forget.", "แตะดูสิ ทองแท้ทั้งตัว ข้างในน่ะเหรอ ลืมไปแล้ว"], ["There is still somebody in here. Thank you for knocking.", "ข้างในยังมีคนอยู่ ขอบใจที่เคาะดู"]],
+  "boss_queen_of_wasps": [["Hush, the children are asleep. All of them are mine.", "เบาๆ เด็กๆ หลับอยู่ ทุกตัวเป็นลูกฉัน"], ["My girl is called Min. If you see her, say I am still looking.", "ลูกฉันชื่อมิน ถ้าเจอเขา บอกว่าแม่ยังตามหาอยู่"]],
+  "boss_antlion_empress": [["The short cut is down here. Trust me. Come down.", "ทางลัดอยู่ข้างล่าง เชื่อฉัน เดินลงมาสิ"], ["There is no short cut. I dug all my life to learn that.", "ไม่มีทางลัดหรอก ฉันขุดมาทั้งชีวิตถึงได้รู้"]],
+  "boss_captain_drownbeard": [["The tide is coming in. Hear it? My ship sails soon.", "น้ำกำลังขึ้น ได้ยินไหม เรือฉันใกล้ออกแล้ว"], ["It was only ever fog, was it? Go on. I will sit and watch it.", "ที่แท้ก็แค่หมอก เธอเดินต่อเถอะ ฉันขอนั่งดูมันสักพัก"]],
+  "boss_lady_of_foxfires": [["Cold? Come here. My light is warmer.", "หนาวไหม มาตรงนี้สิ แสงของฉันอุ่นกว่า"], ["My fires were false. Wanting you all to be warm was not.", "ไฟของฉันเป็นของปลอม แต่ที่อยากให้ทุกคนอุ่น นั่นเรื่องจริง"]],
+  "boss_pale_widow": [["Do not go yet. He will be coming down any moment.", "อย่าเพิ่งไป เขาใกล้จะลงมาแล้ว"], ["With all this web, he could never have passed. Go through.", "ใยเยอะขนาดนี้ เขาจะลงมาได้ยังไง ฉันเปิดทางให้ ผ่านไปเถอะ"]],
+  "boss_general_stoneback": [["Nobody passes. I gave my word.", "ไม่ให้ใครผ่าน ฉันสัญญาไว้แล้ว"], ["The city is long gone, is it? Then I may put the gate down.", "เมืองนั้นไม่มีแล้วใช่ไหม งั้นฉันวางประตูลงได้แล้วสินะ"]],
+  "boss_nameless_ronin": [["Fight me. I only want somebody to remember it.", "ประลองกับฉันที ขอแค่มีใครสักคนจำฉันได้"], ["My name is... Thank you for asking.", "ฉันชื่อ... ขอบใจที่ถาม"]],
+  "boss_osiris": [["Your name, please. I write it down before the lantern goes.", "ขอชื่อด้วย จะได้จดไว้ก่อนโคมเธอดับ"], ["This is the first name I have ever crossed out.", "นี่เป็นชื่อแรกที่ฉันได้ขีดออกจากสมุด"]],
+  "boss_pharaoh_of_ash": [["More fuel. Burn it all. It must not go out.", "เติมไฟเข้าไป เผาให้หมด ห้ามให้มันดับ"], ["The fire never went out. Nobody was left to see by it.", "ไฟไม่เคยดับ แต่ไม่เหลือใครให้ส่องแล้ว"]],
+  "boss_serpent_oracle": [["Not one more step. I have seen the end.", "อย่าก้าวต่อ ฉันเห็นตอนจบแล้ว"], ["You were not in the end I saw. Go and make another.", "ตอนจบที่ฉันเห็นไม่มีเธออยู่ ไปสร้างตอนจบใหม่เถอะ"]],
+  "boss_doppelganger": [["You are late. I have waited here since last time.", "ช้าจัง ฉันรออยู่ตรงนี้ตั้งแต่ครั้งที่แล้ว"], ["Remember now? You came this far before. This time, do not stop.", "จำได้หรือยัง เธอเคยมาถึงตรงนี้แล้ว คราวนี้อย่าหยุด"]],
+  "boss_red_moon_wolf": [["(It looks for somebody behind you.)", "(มันมองหาใครบางคนที่ข้างหลังคุณ)"], ["(It lays an old collar at your feet, and follows you.)", "(มันวางปลอกคอเก่าไว้ตรงหน้า แล้วเดินตามคุณมา)"]],
+  "boss_warchief_ugarth": [["I brought three hundred. How many did you bring?", "ข้าพามาสามร้อยคน แล้วเจ้าล่ะ พามากี่คน"], ["I know all three hundred names. I will go back and call them.", "ข้าจำชื่อได้ครบสามร้อยคน ข้าจะกลับไปเรียกทีละคน"]],
+  "boss_lord_of_the_last_candle": [["The last one. Mine. Stay back.", "ดวงสุดท้าย ของฉัน อย่าเข้ามาใกล้"], ["Light yours from it. Look, mine does not get any smaller.", "มาต่อไฟไปสิ ดูนั่น แบ่งแล้วของฉันไม่ได้เล็กลงเลย"]],
+  "boss_baphomet": [["A quicker way up? It costs a single memory.", "อยากขึ้นเร็วกว่านี้ไหม แลกกับความทรงจำเรื่องเดียวเอง"], ["Take them back. I hold everybody's memories but my own.", "เอาคืนไปเถอะ ฉันจำเรื่องของทุกคนได้ ยกเว้นเรื่องของตัวเอง"]],
+  "boss_fallen_bishop": [["Follow me. This is surely the way.", "ตามฉันมา ทางนี้ถูกแน่นอน"], ["I led thousands the wrong way. Follow nobody. Walk.", "ฉันพาคนนับพันไปผิดทาง อย่าตามใครเลย เดินเองเถอะ"]],
+  "boss_ifrit": [["We were somebody's lanterns once. Every one of us.", "เราเคยเป็นโคมของใครสักคน ทุกดวงเลย"], ["It is quiet now. Each of us has gone back to its owner.", "เงียบลงแล้ว แต่ละดวงกลับไปหาเจ้าของแล้ว"]],
+  "boss_valkyrie_of_dawn": [["Come with me. I am here to take you home.", "มากับฉันเถอะ ฉันมารับกลับบ้าน"], ["Where is your home? Nobody ever told me where home is.", "บ้านเธออยู่ไหน ไม่เคยมีใครบอกฉันเลยว่าบ้านอยู่ไหน"]],
+  "boss_beelzebub": [["A name that nobody calls any more tastes best.", "ชื่อที่ไม่มีใครเรียกแล้ว อร่อยที่สุด"], ["Somebody still calls your name. That is why I could not eat it.", "ยังมีคนเรียกชื่อเธออยู่ ฉันถึงกินไม่ลง"]],
+  "boss_thorn_lich": [["I have been to the top. It does not open. Go back.", "ฉันไปถึงยอดมาแล้ว ประตูไม่เปิดหรอก กลับไปเถอะ"], ["You did not come alone. I should have waited for somebody.", "เธอไม่ได้มาคนเดียวนี่นา ตอนนั้นฉันน่าจะรอใครสักคน"]],
+  "boss_blade_of_nightfall": [["Whom did you bring with you?", "เธอพาใครมาด้วย"], ["So many? Then come in. The door was never locked.", "เยอะขนาดนี้เลยเหรอ งั้นเชิญ ประตูไม่เคยล็อกอยู่แล้ว"]]
+ }
+}

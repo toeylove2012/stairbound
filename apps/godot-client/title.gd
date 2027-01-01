@@ -101,7 +101,7 @@ func _process(dt: float) -> void:
 	if t >= END and _once("end"):
 		if is_instance_valid(main.logo): main.logo.modulate.a = 1.0
 		set_process(false); get_parent().queue_free()
-		if Save.beginner() and not Save.s.road.asked and main.arg.is_empty(): Road.welcome(main.pages)
+		if Save.beginner() and not Save.s.road.asked and main.arg.is_empty(): Tale.open(main.pages)
 		else: main.tell()
 func _embers() -> void:
 	var p := CPUParticles2D.new(); p.texture = GradientTexture2D.new(); var g: GradientTexture2D = p.texture; g.width = 16; g.height = 16; g.fill = GradientTexture2D.FILL_RADIAL; g.fill_from = Vector2(0.5, 0.5); g.fill_to = Vector2(0.5, 0.0); g.gradient = Gradient.new(); g.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])

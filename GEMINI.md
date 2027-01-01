@@ -542,3 +542,13 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - `Road.meet` shows the same meter and the same words before the first match. `Points.T` is the only place for these words: when the rule changes, change them there too. Name no card in a Hero's one line: a new player knows none (it said "Cobalt, Ruby, then the Prism").
 - Infernal Chef: Spice feeds one single card, so his word to learn is Bleed and the meter says not to worry about it early.
 - Test `-- --points`: meter at 0, first word once, a real tap, for all six.
+
+## 2cm. The story in the game (Godot `tale.gd`, data `tools/godot-engine/tale.json`, test `-- --tale [--th]`, 2 Jan 2027, built in the night the owner slept: "do it on your own")
+- Core: everybody who climbs carries a lantern. When it goes out he forgets his name and stays: he is Stairbound. The bosses are such climbers. Full draft (his decisions are open): https://claude.ai/artifact/KnQNKMdmmyEKPs2aL4JLvL
+- **Chapter 1 is the tutorial.** A new player: three sentences in the dark (`Tale.intro`), five small tables with Old Wick (ตาวิก) in the plate (`Lesson`, group "tale"), then three lanterns = `Road.welcome`, the choice of the first Hero, and straight to the first match. Scenes teach: mana + playing a card + end turn; attack a minion, then the Hero; Taunt; Spell + element + Hero Power; Last Breath + Charge. One thing each.
+- It can be skipped on its first page; who leaves comes to the choice of the Hero, and the next start of the game goes on at the scene he left (`Save.s.tale` = scenes done). The Training hall has a button for it. The 45 lessons and their count are untouched.
+- Its seven cards and two Heroes (`tale_*`) live ONLY in `tale.json` and game.json, never in packages/shared-data: no pack, deck, random pool or server knows them (locked by lessons.test.mjs). Every scene is played with the real rules by the same test, and with the mouse by `--lessons`.
+- The table of the story is The Long Stair in blue night (`Match.NIGHT` on the board picture and the two niches only, never on units or numbers).
+- **Bosses speak twice**, one sentence each (at most 75 signs, two languages): before the fight on the meeting page (it stays long enough to read, a tap goes on; shorter once he is lit), and the first time he is beaten on a page of his own where his lantern burns again (`Tale.light`, `Save.s.lit`). Never in the middle of a fight, never a second time.
+- Writing rule: short, plain, warm and a little sad; nobody explains the plot; no jokes at the cost of the one who forgot.
+- Pictures: `assets/tale/*` by Gemini (ordered with the stair painting and three portraits as the measure of style), all original.

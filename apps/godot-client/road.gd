@@ -42,8 +42,11 @@ static func welcome(P: Pages) -> void:
 	P.text(Vector2(800, 128), 25, A.L("Beat the others, try their decks, win with them: they are yours.", "ชนะตัวอื่นเพื่อยืมเด็คมาลอง ใช้เด็คนั้นชนะ ก็ได้เป็นเจ้าของ"), Color("f3e6cd"), 1200)
 	for i in 3:
 		var k: String = Save.FIRST[i]; var x := 170.0 + i * 430.0; P.plate(Rect2(x, 170, 400, 560)); portrait(P, k, Rect2(x + 50, 196, 300, 300)); P.text(Vector2(x + 200, 532), 34, P.name_of(k), A.GOLD, 380); stars(P, Vector2(x + 200, 572), k)
-		P.lines(Rect2(x + 26, 598, 348, 120), 24, how(k), Color("fff0d8")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; P.touch(Rect2(x, 170, 400, 560), func(): A.sound("seal_stamp", 0.8); Save.begin(k); ready_(P, k))
+		P.lines(Rect2(x + 26, 598, 348, 120), 24, how(k), Color("fff0d8")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; P.touch(Rect2(x, 170, 400, 560), func(): A.sound("seal_stamp", 0.8); Save.begin(k); _first(P, k))
 	P.btn(Rect2(540, 778, 520, 76), A.L("I know card games: open everything", "เคยเล่นเกมการ์ดแล้ว เปิดทั้งหมดเลย"), func(): Save.open_all(); P.main._menu(); P.say(A.L("Everything is open. Have fun!", "เปิดครบทุกอย่างแล้ว ลุยได้เลย!"), Color("8dff7a")), 24)
+static func _first(P: Pages, k: String) -> void: # who has come through the first chapter knows how to play
+	if Tale.at() < Tale.N: ready_(P, k); return
+	P.main.foe = rival(); meet(P, k)
 static func ready_(P: Pages, k: String) -> void: # short lessons first, or straight to the table
 	await P.want(["ui/room_training", A.face(k)]); P.room("ui/room_training", 0.5); portrait(P, k, Rect2(220, 220, 360, 360)); P.text(Vector2(400, 632), 38, P.name_of(k), A.GOLD, 500); P.lines(Rect2(700, 210, 720, 130), 34, how(k), Color("fff0d8")); P.lines(Rect2(700, 340, 720, 120), 26, A.L("Never played a card game? Three small lessons take about two minutes.", "ไม่เคยเล่นเกมการ์ด? มีบทเรียนสั้นๆ 3 บท ใช้เวลาราว 2 นาที"), Color("e6d6b8"))
 	P.lead(P.btn(Rect2(700, 480, 560, 110), A.L("SHOW ME HOW", "สอนเล่นก่อน"), func(): P.main.lesson("battlecry"), 36)); P.btn(Rect2(700, 612, 560, 88), A.L("Straight to the table", "เข้าเกมเลย"), func(): P.main.foe = rival(); meet(P, k), 28)

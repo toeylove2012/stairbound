@@ -8,7 +8,7 @@ const now = JSON.parse(execFileSync(process.execPath, [url('tools/godot-engine/t
 
 test('Godot client: every card, Hero Power and boss text has Thai, and it is the Thai of today (else run tools/godot-engine/build_client.py)', () => {
   const bad = [];
-  for (const [k, c] of Object.entries(data.cards)) if (c.text && (!c.textTH || c.textTH !== now.cards[k])) bad.push(k);
+  for (const [k, c] of Object.entries(data.cards)) if (c.text && (!c.textTH || c.textTH !== (now.cards[k] || now.tale.cards[k]?.textTH))) bad.push(k);
   for (const [k, t] of Object.entries(now.powers)) { const [h, p] = k.split('.'); if (!t || data.heroes[h][p].textTH !== t) bad.push(k); }
   for (const [k, h] of Object.entries(data.heroes)) if (h.p2Desc && !/[ก-๙]/.test(h.p2DescTH)) bad.push(k);
   assert.deepEqual(bad, []);

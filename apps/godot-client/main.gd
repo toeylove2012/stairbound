@@ -36,6 +36,7 @@ func _ready() -> void:
 	if arg.has("hud"): var y5: Node = load("res://test/hud.gd").new(); y5.main = self; add_child(y5); return
 	if arg.has("hero"): var y4: Node = load("res://test/hero.gd").new(); y4.main = self; add_child(y4); return
 	if arg.has("signs"): var y3: Node = load("res://test/signs.gd").new(); y3.main = self; add_child(y3); return
+	if arg.has("tale"): var y3: Node = load("res://test/tale.gd").new(); y3.main = self; add_child(y3); return
 	if arg.has("lessons"): var y2: Node = load("res://test/lessons.gd").new(); y2.main = self; add_child(y2); return
 	if arg.has("elements"): var y1: Node = load("res://test/elements.gd").new(); y1.main = self; add_child(y1); return
 	if arg.has("economy"):
@@ -135,18 +136,20 @@ func _go() -> void:
 	var bar := Gate.meet(r, me, foe); var since := Time.get_ticks_msec(); var quick := arg.has("soak") or arg.has("hands")
 	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x)
 	bar.size.x = 500.0
-	while not quick and Time.get_ticks_msec() - since < 1150 / A.speed: await get_tree().process_frame # both have arrived
+	var stay := 1150.0 if Tale.says(foe) == "" else 1150.0 + 46.0 * Tale.says(foe).replace("\u200b", "").length() * (0.45 if Tale.lit(foe) else 1.0); var hurry := [false]; r.mouse_filter = Control.MOUSE_FILTER_STOP; r.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: hurry[0] = true)
+	while not quick and Time.get_ticks_msec() - since < (1150.0 if hurry[0] else stay) / A.speed: await get_tree().process_frame # both have arrived, and what he says can be read; a tap goes on
 	if not is_instance_valid(r) or not r.is_inside_tree(): return # somebody has left
 	m.ready_now.connect(func(): var u := ui; ui = null; Gate.clash(u, r), CONNECT_ONE_SHOT); add_child(m); (m._log() if arg.has("log") else null); m.open_ = arg.has("open"); m.finished.connect(_end); m.quit.connect(_leave)
 func lesson(k: String) -> void: # a small table is laid in a moment: no way there, no VS
 	if m and is_instance_valid(m): m.queue_free()
-	var l := Lesson.find(k); await A.want(["ui/room_training"]); pages.room("ui/room_training", 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics()); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
+	var l := Lesson.find(k); var hall_ := "ui/scene_stair" if l.g == "tale" else "ui/room_training"; await A.want([hall_]); pages.room(hall_, 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics() + (["tale/wick"] if l.g == "tale" else [])); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
 	m.quit.connect(_lesson_out.bind("hall"))
 	while m.lesson == null: await get_tree().process_frame
 	m.lesson.leave.connect(_lesson_out)
 func _lesson_out(where: String) -> void:
 	var k: String = m.lesson_.k; m.queue_free(); A.air(""); Engine.time_scale = 1.0; A.speed = 1.0; m = null
-	if where == "hall": pages.hall(str(Lesson.find(k).g))
+	if Lesson.find(k).g == "tale": Tale.leave(pages, k, where)
+	elif where == "hall": pages.hall(str(Lesson.find(k).g))
 	elif where != "again" and Save.beginner() and not Save.s.road.done.has("first") and A.learnt.size() == 3: foe = Road.rival(); pages.goal = ""; await pages.play(); pages.say(A.L("That is enough for a start. Now a real match!", "พอเริ่มเล่นได้แล้ว ลองแมตช์จริงกันเลย!"), Color("8dff7a"))
 	else: lesson(k if where == "again" else Lesson.after_(k))
 func _end(won: int) -> void:

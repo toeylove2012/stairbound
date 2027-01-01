@@ -22,6 +22,8 @@ const log = LOGR.flatMap(([rx, to]) => {
 // which definitions belong beside a card; what a minion can also be given in a match comes with them
 const jobs = buildJobCards(HEROES, QUESTS), kws = {}; for (const [k, c] of [...Object.entries(CARDS), ...Object.entries(jobs), ...Object.entries(HEROES).flatMap(([h, d]) => ['power', 'phase2Power', 'domainPower'].filter((p) => d[p]).map((p) => [d[p].name, d[p]]))]) { const l = cardKeywords(c); if (l.length) kws[k] = l; }
 const KEYS = new Set([...Object.values(kws).flat(), 'taunt', 'shield', 'charge', 'rush', 'lifesteal', 'cleave', 'poison', 'stealth', 'windfury', 'reborn', 'elusive', 'dodge', 'parry', 'deflect', 'frozen', 'bleed', 'thorns', 'block', 'spellDmg']);
+const read = (f) => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8')), two = (t) => [t[0], cut(t[1])], laid = (ls) => ls.map((l) => ({ ...l, ...(l.say ? { say: two(l.say) } : {}), end: two(l.end), steps: l.steps.map((s) => ({ ...s, t: two(s.t) })) }));
+const TALE = read('./tale.json');
 console.log(JSON.stringify({
   cards: Object.fromEntries(Object.entries(CARDS).filter(([, c]) => c.text).map(([k, c]) => [k, th(c)])),
   powers: Object.fromEntries(Object.entries(HEROES).flatMap(([k, h]) => ['power', 'phase2Power', 'domainPower'].filter((p) => h[p] && h[p].text).map((p) => [`${k}.${p}`, th(h[p])]))),
@@ -29,6 +31,7 @@ console.log(JSON.stringify({
   quests: Object.fromEntries(Object.entries(QUESTS).map(([k, q]) => [k, cut(q.descTH || thCardText(q.desc || ''))])),
   bosses: Object.fromEntries(Object.entries(HEROES).filter(([, h]) => h.p2DescTH).map(([k, h]) => [k, cut(h.p2DescTH)])),
   kw: Object.fromEntries([...KEYS].map((k) => [k, [...kwOf(k, false), kwOf(k, true)[0], cut(kwOf(k, true)[1])]])), kws,
-  lessons: JSON.parse(fs.readFileSync(new URL('./lessons.json', import.meta.url), 'utf8')).map((l) => ({ ...l, ...(l.say ? { say: [l.say[0], cut(l.say[1])] } : {}), end: [l.end[0], cut(l.end[1])], steps: l.steps.map((s) => ({ ...s, t: [s.t[0], cut(s.t[1])] })) })), // the training hall
+  lessons: laid(read('./lessons.json')), // the training hall
+  tale: { ...TALE, cards: Object.fromEntries(Object.entries(TALE.cards).map(([k, c]) => [k, c.text ? { ...c, textTH: th(c) } : c])), intro: TALE.intro.map(two), last: two(TALE.last), bosses: Object.fromEntries(Object.entries(TALE.bosses).map(([k, v]) => [k, v.map(two)])), scenes: laid(TALE.scenes) }, // the first chapter of the story (tale.gd)
   terms: TERMS, tribes: TRIBE_TH, log, logEnd: LOG_END.map(([rx, to]) => [rx.source, to]),
 }));

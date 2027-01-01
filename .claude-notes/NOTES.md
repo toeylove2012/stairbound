@@ -220,3 +220,7 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - 1 Jan 2027 15:42 DONE: unlocking one by one holds for everybody, old saves too ("ใช้กับทุกคน"; GEMINI.md 2bz, test --economy, pictures --rooms --old). The button "open everything" stays. APK 0.39. Web waits for his "อัพ".
 - 1 Jan 2027 16:10 DONE: beat -> borrow the deck -> one win with it = owned (his idea from Hearthstone; GEMINI.md 2bz), page "how this Hero plays" for all 14, padlock scene. DECISION: no class levels. Pictures: --rooms --loan [--all]. APK 0.40. Web still v2.0.25, waits for "อัพ".
 - 1 Jan 2027 17:15 DONE: meter of the class points that explains itself (points.gd, GEMINI.md 2cl), clearer one-liners for Chef, Glass, Clock, Conductor, Gunslinger. APK 0.41. Web waits for "อัพ". Test trap: never await m.ready_now after it may have fired; wait for m.modal.
+- 2 Jan 2027 01:45-03:xx, the owner sleeps ("decide alone, ask Gemini, no settings"): DONE liquid blood, steel armour, plaque labels, quieter corner buttons, glass Deflect (commit eaad063); Chapter 1 playable and 23 pairs of boss sentences (GEMINI.md 2cm). Tests: lessons 50 bad 0, tale/gate/ways/economy/points bad 0.
+  - DECISIONS (mine, he may change them): player has no face; tone sad and warm; chapter can be skipped; no reward for it; "Tobin" = the friend of Old Wick; the Ronin never says his name.
+  - Trap: a story Hero with an empty deck draws into nothing three times at the start = 24 Health. Give him a deck of 12.
+  - Trap: after e0 dies the next one IS e0 (lesson steps).

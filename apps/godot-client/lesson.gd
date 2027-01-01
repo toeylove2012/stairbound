@@ -3,7 +3,7 @@ extends Control
 # One lesson of the training hall: a small laid table (tools/godot-engine/lessons.json, played with the real rules by lessons.test.mjs), one thing to do at a time, shown by a moving hand.
 signal leave(where: String) # "next", "again", "hall"
 var m: Match; var l := {}; var at := -1; var plate: Panel; var words: VBoxContainer; var hint: Node2D; var clock := 0.0; var done := false
-static func find(k: String) -> Dictionary: return A.data.lessons.filter(func(x): return x.k == k)[0]
+static func find(k: String) -> Dictionary: return (A.data.lessons + A.data.tale.scenes).filter(func(x): return x.k == k)[0]
 static func after_(k: String) -> String: # the next one not yet done, going round
 	var ks: Array = A.data.lessons.map(func(x): return x.k); var i := ks.find(k)
 	for n in range(1, ks.size()):
@@ -29,17 +29,31 @@ func _build() -> void:
 func step() -> Dictionary: return l.steps[at] if at >= 0 and at < l.steps.size() else {}
 func _line(t: String, fs: int, c: Color, f: Font = A.body) -> Label:
 	var n := Label.new(); n.text = A.wrap(t, 398.0, fs, f); n.add_theme_font_override("font", f); n.add_theme_font_size_override("font_size", fs); n.add_theme_color_override("font_color", c); n.mouse_filter = MOUSE_FILTER_IGNORE; words.add_child(n); return n
+func _rule() -> void: var bar := ColorRect.new(); bar.color = Color("8a6a3a"); bar.custom_minimum_size = Vector2(398, 2); words.add_child(bar)
+func _word() -> void: # the word, what it means
+	var q: Array = A.data.thai.kw.get(l.k, ["", l.get("say", [""])[0], "", l.get("say", [""])[-1]]); _line(title(l.k), 36, A.GOLD, A.title)
+	if not (done and l.k == "elements"): _line(q[3] if A.th else q[1], 22, Color("cfc3ad"))
+	_rule()
+func _story() -> void: # a scene of the first chapter: Old Wick is there, and says one thing at the beginning and one at the end
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 16); row.mouse_filter = MOUSE_FILTER_IGNORE; words.add_child(row); row.add_child(Tale.wick(112.0)); var c := VBoxContainer.new(); c.alignment = BoxContainer.ALIGNMENT_CENTER; c.mouse_filter = MOUSE_FILTER_IGNORE; row.add_child(c)
+	for q in [[A.L("Old Wick", "ตาวิก"), 22, Color("cfc3ad"), A.body], [A.L(l.name[0], l.name[1]), 32, A.GOLD, A.title]]: var n := _line(q[0], q[1], q[2], q[3]); words.remove_child(n); n.text = A.wrap(q[0], 262.0, q[1], q[3]); c.add_child(n)
+	if at == 0 or done: var t: Array = l.end if done else l.say; _line(A.L("“%s”", "“%s”") % A.L(t[0], t[1]), 27, Color("ffe2a0"))
+	_rule()
 func next() -> void: # the thing asked for has happened
 	at += 1
 	for c in words.get_children(): c.queue_free(); words.remove_child(c)
-	var q: Array = A.data.thai.kw.get(l.k, ["", l.get("say", [""])[0], "", l.get("say", [""])[-1]]); done = at >= l.steps.size(); _line(title(l.k), 36, A.GOLD, A.title); (_line(q[3] if A.th else q[1], 22, Color("cfc3ad")) if not (done and l.k == "elements") else null); var bar := ColorRect.new(); bar.color = Color("8a6a3a"); bar.custom_minimum_size = Vector2(398, 2); words.add_child(bar)
+	done = at >= l.steps.size()
+	if l.g == "tale": _story()
+	else: _word()
 	if l.k == "elements": words.add_child(ring())
 	if not done:
 		_line(A.L(step().t[0], step().t[1]), 28, Color("fff8ea")); _line(A.L("Step %d of %d", "ขั้นที่ %d จาก %d") % [at + 1, l.steps.size()], 22, Color("a89a80"))
 		if at > 0: A.sound("coin_ring", 0.45)
 	else:
-		_line(A.L("Learnt!", "เข้าใจแล้ว!"), 32, Color("8dff7a"), A.title); _line(A.L(l.end[0], l.end[1]), 28, Color("fff8ea")); A.learn(l.k); A.sound("fanfare_win", 0.6)
-		for b in [[A.L("Next: %s", "ต่อไป: %s") % title(after_(l.k)), "next"], [A.L("Again", "ลองอีกครั้ง"), "again"], [A.L("All lessons", "เลือกบทเรียน"), "hall"]]:
+		var said: Array = [[Tale.onward(l.k), "next"], [A.L("Again", "ลองอีกครั้ง"), "again"]]
+		if l.g == "tale": Tale.passed(l.k); A.sound("fanfare_win", 0.45)
+		else: _line(A.L("Learnt!", "เข้าใจแล้ว!"), 32, Color("8dff7a"), A.title); _line(A.L(l.end[0], l.end[1]), 28, Color("fff8ea")); A.learn(l.k); A.sound("fanfare_win", 0.6); said = [[A.L("Next: %s", "ต่อไป: %s") % title(after_(l.k)), "next"], [A.L("Again", "ลองอีกครั้ง"), "again"], [A.L("All lessons", "เลือกบทเรียน"), "hall"]]
+		for b in said:
 			var n := A.button(words, b[0], Vector2(398, 66), func(): leave.emit(b[1]), 25); n.mouse_filter = MOUSE_FILTER_STOP
 			if b[1] == "next": m.main_look(n)
 	await get_tree().process_frame

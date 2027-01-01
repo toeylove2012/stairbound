@@ -265,7 +265,7 @@ func sample(l: Dictionary) -> String: # the card that stands for the word: one t
 func hall(g := "") -> void:
 	if g: group = g
 	var ls: Array = A.data.lessons; var mine: Array = ls.filter(func(l): return l.g == group); await want(["ui/room_training"] + mine.map(func(l): return A.art_of(_def(sample(l))))); room("ui/room_training", 0.6)
-	var got: int = ls.filter(func(l): return A.learnt.has(l.k)).size(); head(A.L("Training hall  %d/%d", "ห้องฝึก  %d/%d") % [got, ls.size()], main._menu)
+	var got: int = ls.filter(func(l): return A.learnt.has(l.k)).size(); head(A.L("Training hall  %d/%d", "ห้องฝึก  %d/%d") % [got, ls.size()], main._menu); btn(Rect2(640, 12, 420, 62), A.L("Chapter 1: the lantern", "บทที่ 1: คืนที่โคมดับ"), func(): Tale.intro(self), 24)
 	for i in GROUPS.size():
 		var q: Array = GROUPS[i]; var of: Array = ls.filter(func(l): return l.g == q[0]); var b := btn(Rect2(40 + i * 306, 92, 296, 66), "%s  %d/%d" % [A.L(q[1], q[2]), of.filter(func(l): return A.learnt.has(l.k)).size(), of.size()], func(): A.sound("card_slide", 0.6); hall(q[0]), 24)
 		if q[0] == group: lead(b)
@@ -316,6 +316,7 @@ func left_(ms: int) -> String: var m := ceili(ms / 60000.0); return A.L("%dd %dh
 func landing(won: int, r: Dictionary) -> void: # won: 0 = my side
 	for q in r.get("open", []):
 		if q[0] == "hero": await Road.yours(self, q[1])
+	if won == 0: await Tale.light(self, main.foe)
 	var k := "ui/room_victory" if won == 0 else "ui/room_defeat"; await want([k] + r.get("open", []).map(func(q): return A.face(q[1])), [r.card] if r.get("card") else []); room(k, 0.95); var t := text(Vector2(800, 190), 92, A.L("VICTORY", "ชนะ!") if won == 0 else A.L("DEFEAT", "แพ้") if won == 1 else A.L("DRAW", "เสมอ"), A.GOLD if won == 0 else Color("c8d4ee"), 1100); t.scale = Vector2.ONE * 1.5; t.modulate.a = 0.0; var w := t.create_tween().set_parallel(); w.tween_property(t, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_property(t, "modulate:a", 1.0, 0.2); A.sound("gate", 0.0 if won == 0 else 0.7)
 	var y := 330.0
 	for q in r.get("items", []): var rw := Panel.new(); rw.add_theme_stylebox_override("panel", A.pill()); rw.position = Vector2(490, y - 32); rw.size = Vector2(620, 62); rw.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(rw); text(Vector2(800, y), 28, "%s   +%d %s" % [q[0], q[1], A.L("gold", "ทอง")], Color("ffd35a"), 600); y += 72

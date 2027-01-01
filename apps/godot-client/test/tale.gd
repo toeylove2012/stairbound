@@ -1,0 +1,27 @@
+extends "res://test/gate.gd"
+# -- --tale [--th] --out=/dir : somebody who has never been here comes through the first chapter to his first match, leaves in the middle and comes back, or skips it
+func _at(k: String) -> void:
+	var n := 0
+	while (main.m == null or not is_instance_valid(main.m) or main.m.get("lesson") == null or main.m.lesson_.k != k) and n < 300: n += 1; await _w(0.05)
+	_ok(n < 300, "the scene %s does not come" % k)
+func _has(t: String) -> bool: return main.pages.box != null and is_instance_valid(main.pages.box) and main.pages.box.find_children("*", "Label", true, false).any(func(x): return x.text.replace("\u200b", "").replace("\n", " ").contains(t))
+func _ready() -> void:
+	A.th = main.arg.has("th"); var P: Pages = main.pages; var old := Save.s; var keep: Variant = A.learnt.duplicate(true); Save.s = Save.fresh(); Save.heal(); A.learnt.clear()
+	Tale.open(P); await _w(1.3); await _shot("tale_dark"); await _tap(Vector2(800, 120)); await _shot("tale_intro"); await _tap(Vector2(940, 686)); await _at("tale1")
+	main.m.lesson.leave.emit("again"); await _w(0.3); await _at("tale1"); Tale.passed("tale1"); main.m.lesson.leave.emit("next"); await _at("tale2"); _ok(Tale.at() == 1, "the first scene is not kept")
+	main.m.quit.emit(); await _w(1.0); _ok(_has(A.L("Choose your first Hero", "เลือกฮีโร่ตัวแรกของคุณ")), "who leaves the story does not come to the choice"); _ok(not Save.s.road.asked, "the choice was made for him")
+	Save.write(); Save.heal(); Tale.open(P); await _at("tale2"); _ok(Tale.at() == 1, "he does not come back to where he was")
+	for i in range(1, 5): Tale.passed("tale%d" % (i + 1)); main.m.lesson.leave.emit("next"); if i < 4: await _at("tale%d" % (i + 2))
+	await _w(1.2); await _shot("tale_last"); await _tap(Vector2(1070, 670)); await _shot("tale_choice"); await _tap(Vector2(800, 400)); await _w(0.6); await _shot("tale_meet"); _ok(Save.s.road.asked and Save.deck().classId == "magician" and main.foe == "thief", "after the story: his Hero, and the first match")
+	Tale.open(P); await _w(0.8); _ok(Tale.at() == 5, "the end is not kept")
+	Save.s = Save.fresh(); Save.heal(); Tale.open(P); await _w(0.6); await _tap(Vector2(800, 120)); await _tap(Vector2(1320, 686)); _ok(_has(A.L("Choose your first Hero", "เลือกฮีโร่ตัวแรกของคุณ")), "the story cannot be skipped")
+	Save.s = Save.fresh(); Save.heal(); Save.begin("archer"); P.hall(); await _w(1.0); await _shot("tale_hall"); await _tap(Vector2(850, 43)); await _w(1.0); await _tap(Vector2(800, 120)); await _tap(Vector2(1320, 686)); _ok(not _has(A.L("Choose your first Hero", "เลือกฮีโร่ตัวแรกของคุณ")), "who has a Hero is asked again")
+	for k in A.data.bosses: # what every boss says fits on one line before the fight and in its place after
+		_ok(A.title.get_string_size(Tale.quoted(Tale.says(k)).replace("\u200b", ""), 0, -1, 34).x < 1290, "too long before: " + k); _ok(A.wrap(Tale.quoted(Tale.says(k, true)), 694, 38).split("\n").size() <= 3, "too long after: " + k)
+	main.me = "magician"; main.foe = "boss_nameless_ronin"; main._go(); await _w(1.4); await _shot("tale_boss"); var since := Time.get_ticks_msec(); await _tap(Vector2(800, 300))
+	while main.ui != null and Time.get_ticks_msec() - since < 9000: await get_tree().process_frame
+	_ok(main.ui == null, "the meeting does not end"); await _w(0.5); main.m.queue_free(); await get_tree().process_frame
+	for k in ["boss_nameless_ronin", "boss_lady_of_foxfires"]:
+		main.foe = k; P.goal = ""; P.landing(0, {"items": [[A.L("Win", "ชนะ"), 20]]}); await _w(0.7); await _shot("tale_lit0"); await _w(2.6); await _shot("tale_lit_" + k.right(3)); _ok(Tale.lit(k) and _has(A.L("Lanterns lit again", "จุดโคมให้แล้ว")), "his lantern stays dark"); await _tap(Vector2(400, 820)); _ok(_has(A.L("VICTORY", "ชนะ!")), "after the lantern the landing does not come")
+	P.landing(0, {}); await _w(0.8); _ok(_has(A.L("VICTORY", "ชนะ!")), "the lantern is lit twice")
+	Save.s = old; A.learnt = keep; Save.write(); print("TALE bad ", bad); get_tree().quit()

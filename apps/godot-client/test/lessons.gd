@@ -3,7 +3,7 @@ extends Node
 var main: Node; var bad := 0
 func _ready() -> void:
 	A.th = main.arg.has("th"); A.tune = false; A.learnt = {}; var only: Array = (main.arg.get("only", "") as String).split(",", false); Engine.time_scale = 3.0; var n := 0
-	for l in A.data.lessons:
+	for l in A.data.lessons + A.data.tale.scenes:
 		if only.size() and not l.k in only: continue
 		main.lesson(l.k); await get_tree().process_frame
 		while main.m == null or main.m.lesson == null: await get_tree().process_frame
@@ -23,7 +23,7 @@ func _ready() -> void:
 				if JSON.stringify(v) != JSON.stringify(s.see[k]): bad += 1; print("LIE ", l.k, " step ", i + 1, " ", k, " is ", v, " not ", s.see[k])
 		if main.arg.has("shots"): await get_tree().create_timer(1.0).timeout; await _shot(l.k + "_end")
 		await get_tree().process_frame
-		if u.plate.find_children("*", "Button", true, false).size() != 3 or not A.learnt.has(l.k): bad += 1; print("NO END ", l.k)
+		if u.plate.find_children("*", "Button", true, false).size() != (2 if l.g == "tale" else 3) or not (Tale.at() >= 1 if l.g == "tale" else A.learnt.has(l.k)): bad += 1; print("NO END ", l.k)
 		if u.plate.get_global_rect().end.y > 890: print("LONG ", l.k, " ", u.plate.get_global_rect().end.y)
 	print("LESSONS ", n, " bad ", bad, " learnt ", A.learnt.size()); get_tree().quit()
 func _shot(k: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/L_%s.jpg" % [main.arg.get("out", "."), k], 0.86)
