@@ -201,3 +201,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - Water sounds: NOX Essentials (CC0), tools/audio/sea.py. Downloads of Gemini files into his Downloads folder: allowed by him (voices 08:59, captain 09:45).
   - OPEN: the other 33 legends, then epic/rare 41, then 132 short ones. Watch the download: about 1.3 MB of layers per legend, fetched when the card is drawn.
   - 10:18 the owner on the first ship: "JPEG popup boat" (a flat picture that pops up). DECISION: the great thing of a scene is always a film. Ship film A of Gemini used (dragon head instead of the figurehead). fx pictures are copied, not saved again (grey squares).
+  - 10:45 Stoneback and Valkyrie done the same way. About 2.1-3.3 MB of layers each, fetched only when the card is drawn. Not yet seen on a real phone: sheets are up to 4060 x 2076 (34 MB of picture memory each while in use). They are freed when the next match starts.

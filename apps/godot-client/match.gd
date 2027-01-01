@@ -28,6 +28,7 @@ var stage: Stage; var film := {}; var log_: CombatLog; var spoke := A.th
 var slide = null; var said: Node; var tip: Control; var tip_of = null; var tip_x := 0.0; var held := {}; var press_at := Vector2.ZERO; var moved := false; var aim: Node2D; var hot := {}; var peek: Node; var src := {}
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
+	for k in A._pics.keys(): if k.begins_with("fx/"): A._pics.erase(k) # the large layers of the last match go; who is drawn again brings his own
 	board = where if where != "" else SLOTS.keys().pick_random(); A.pick_match_tracks(me, SB.T(A.data.heroes[foe].get("boss")))
 	g = SB.createGame({"calm": true, "cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false

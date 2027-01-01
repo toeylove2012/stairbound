@@ -404,7 +404,9 @@
  "lord_general_stoneback": {
   "attack": "lord_general_stoneback_attack_f8260e",
   "death": "lord_general_stoneback_death_487edb",
-  "play": "lord_general_stoneback_play_aee03e"
+  "play": "lord_general_stoneback_play_aee03e",
+  "enter": "lord_general_stoneback_enter_2ec90e",
+  "leave": "lord_general_stoneback_leave_b488e1"
  },
  "lord_gilded_scarab": {
   "attack": "lord_gilded_scarab_attack_9c53f5",
@@ -474,7 +476,9 @@
  "lord_valkyrie_of_dawn": {
   "attack": "lord_valkyrie_of_dawn_attack_f7d19c",
   "death": "lord_valkyrie_of_dawn_death_04914c",
-  "play": "lord_valkyrie_of_dawn_play_25349d"
+  "play": "lord_valkyrie_of_dawn_play_25349d",
+  "enter": "lord_valkyrie_of_dawn_enter_8b0b17",
+  "leave": "lord_valkyrie_of_dawn_leave_e0329f"
  },
  "lord_warchief_ugarth": {
   "attack": "lord_warchief_ugarth_attack_73ca13",
