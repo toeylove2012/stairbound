@@ -102,6 +102,7 @@ func _process(dt: float) -> void:
 		if is_instance_valid(main.logo): main.logo.modulate.a = 1.0
 		set_process(false); get_parent().queue_free()
 		if Save.beginner() and not Save.s.road.asked and main.arg.is_empty(): Road.welcome(main.pages)
+		else: main.tell()
 func _embers() -> void:
 	var p := CPUParticles2D.new(); p.texture = GradientTexture2D.new(); var g: GradientTexture2D = p.texture; g.width = 16; g.height = 16; g.fill = GradientTexture2D.FILL_RADIAL; g.fill_from = Vector2(0.5, 0.5); g.fill_to = Vector2(0.5, 0.0); g.gradient = Gradient.new(); g.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
 	p.position = Vector2(800, 440); p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE; p.emission_rect_extents = Vector2(620, 70); p.one_shot = true; p.explosiveness = 0.92; p.amount = 110; p.lifetime = 1.15; p.direction = Vector2(0, -1); p.spread = 75.0; p.gravity = Vector2(0, 160); p.initial_velocity_min = 80.0; p.initial_velocity_max = 520.0; p.damping_min = 120.0; p.damping_max = 320.0; p.scale_amount_min = 0.2; p.scale_amount_max = 0.8; p.color = Color(1.0, 0.72, 0.30); p.material = trail.material; p.z_index = 7; root.add_child(p); p.emitting = true

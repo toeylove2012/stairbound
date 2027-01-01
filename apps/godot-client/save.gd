@@ -44,9 +44,13 @@ func heal() -> void:
 		s.collection[id] = {"normal": maxi(0, int(e.get("normal", 0))), "golden": maxi(0, int(e.get("golden", 0)))}
 	for id in s.newCards.keys():
 		if not A.data.cards.has(id): s.newCards.erase(id)
-	if s.has("road"):
-		if not s.road is Dictionary: s.erase("road")
-		else: s["road"] = {"open": classes().filter(func(k): return k in FIRST or (s.road.get("open") is Array and k in s.road.open)), "asked": SB.T(s.road.get("asked")), "done": s.road.get("done") if s.road.get("done") is Dictionary else {}}
+	var moved := false
+	if SB.T(s.get("free")): s.erase("road")
+	elif not s.get("road") is Dictionary: # a save from before the road goes on it too (the owner, 1 Jan 2027: "for everybody"): with whom he has won, and who is on the Stair now, stays his; cards, decks, gold all stay
+		moved = true; var with_: Array = classes().filter(func(k): return float(s.classWins.get(k, 0)) > 0.0); var run_ = s.get("etRun"); note = "road" if with_ and note == "" else note
+		if run_ is Dictionary and run_.get("active"): with_.append(run_.get("classId", ""))
+		s["road"] = {"open": with_, "asked": not with_.is_empty(), "done": {}}
+	if s.has("road"): s["road"] = {"open": classes().filter(func(k): return k in FIRST or (s.road.get("open") is Array and k in s.road.open)), "asked": SB.T(s.road.get("asked")), "done": s.road.get("done") if s.road.get("done") is Dictionary else {}}
 	var mine := given()
 	for id in mine: # every card of the ready-made decks that are open to him belongs to the player
 		var e: Dictionary = s.collection.get(id, {"normal": 0, "golden": 0})
@@ -62,7 +66,13 @@ func heal() -> void:
 	s["deckList"] = l
 	if l.is_empty():
 		for k in (FIRST if beginner() else ["swordsman", "clockwright"]): _starter(k)
+	if moved:
+		for k in FIRST:
+			if not s.deckList.any(func(d): return d.classId == k) and (s.deckList.size() < MAX_DECKS or k == FIRST[0]): _starter(k)
 	if deck().is_empty(): s["selectedDeckId"] = s.deckList[0].id
+	if not opened(deck().classId):
+		var ready_: Array = s.deckList.filter(func(d): return opened(d.classId)); ready_.sort_custom(func(a, b): return playable(a) and not playable(b))
+		if ready_: s["selectedDeckId"] = ready_[0].id
 	var run = s.get("etRun")
 	if run and not (run is Dictionary and run.get("classId", "") in classes() and run.get("boss", "") in A.data.bosses): s.erase("etRun")
 	if s.get("lastDay", "") != today() or not s.get("quests") is Array or s.quests.is_empty():
@@ -113,7 +123,7 @@ func grind(id: String) -> int:
 
 # ---------- the road of a new player (the owner, 29 Dec 2026) ----------
 # He begins with three easy Heroes and their balanced decks. Who is beaten is won. Wins with a Hero open his fast deck, his slow deck, building decks of one's own, and at 25 the Golden Hero (this one for everybody).
-# A save from before has no "road": everything is open, nothing is ever taken away. `open_all` makes a save like that ("I know card games").
+# Everybody goes this way, a save from before as well (see heal). Only who presses "I know card games: open everything" is free of it (`open_all`, "free" in the save).
 const FIRST := ["swordsman", "magician", "archer"]; const LATE := ["clockwright", "glasswright", "infernal_chef", "grave_conductor"]; const LATE_AT := 6 # these four have points of their own to learn: they come when six Heroes are won
 const STEPS := {"aggro": 2, "control": 4, "build": 6, "golden": 25}
 const TASKS := [["first", 0, 100], ["words", 1, 0], ["hero", 1, 0], ["aggro", 0, 100], ["floor", 2, 0], ["build", 3, 0]] # what, packs, gold
@@ -136,7 +146,7 @@ func given() -> Dictionary:
 			if reached(k, q):
 				for id in recipes(k)[q]: o[id] = maxi(o.get(id, 0), int(recipes(k)[q][id]))
 	return o
-func open_all() -> void: s.erase("road"); heal(); write()
+func open_all() -> void: s["free"] = true; s.erase("road"); heal(); write()
 func begin(k: String) -> void: # the first Hero is chosen
 	s.road["asked"] = true
 	for d in s.deckList:
@@ -211,7 +221,7 @@ func list(d: Dictionary) -> Array:
 		for i in int(d.cards[id]): l.append(id)
 	return l
 func fits(k: String, id: String) -> bool: return collectible(id) and A.data.cards[id].get("cardClass", "neutral") in [k, "neutral"]
-func playable(d: Dictionary) -> bool: return count(d) == DECK_SIZE and d.cards.keys().all(func(id): return fits(d.classId, id) and d.cards[id] <= mini(cap(id), owned(id)))
+func playable(d: Dictionary) -> bool: return opened(d.classId) and count(d) == DECK_SIZE and d.cards.keys().all(func(id): return fits(d.classId, id) and d.cards[id] <= mini(cap(id), owned(id)))
 func _id() -> String: return "d%x%x" % [int(Time.get_unix_time_from_system() * 1000), randi() % 65536]
 func _starter(k: String) -> Dictionary: var h: Dictionary = A.data.heroes[k]; var d := {"id": _id(), "name": "Starter %s" % h.get("className", h.name), "classId": k, "cards": h.deck.duplicate(), "starter": true}; s.deckList.append(d); return d
 func new_deck(k: String, style := "") -> Dictionary: # style: "" = empty, balanced, aggro, control

@@ -96,8 +96,11 @@ func _menu() -> void:
 	if Save.beginner():
 		if A.learnt.size() >= 5: var q := Save.task("words"); (pages.say("%s  +%d %s" % [q.name, q.packs, A.L("pack", "ซอง")], Color("8dff7a")) if q else null)
 		if Save.s.road.done.size() < Save.TASKS.size(): pages.lead(pages.sign_("star", Rect2(1157, 452, 406, 92), A.L("First steps  %d/%d", "เส้นทางผู้เริ่มต้น  %d/%d") % [Save.s.road.done.size(), Save.TASKS.size()], func(): Road.steps(pages), 25))
-	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
+	if not A.held: tell() # behind the dark of the opening nobody would read it: title.gd says it when the menu is there
 	Rest.watch(self)
+func tell() -> void: # a word about the save, once
+	var told: Array = {"restored": [A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว"), Color("ff9a80")], "new": [A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")], "road": [A.L("New: beat a Hero to unlock that Hero. Yours are still here.", "ใหม่: ชนะฮีโร่ตัวไหน ได้ตัวนั้น ตัวที่เคยชนะด้วยยังอยู่"), Color("8dff7a")]}.get(Save.note, [])
+	if told: pages.say(told[0], told[1], 4.0); Save.note = ""
 const HOME := Rect2(28, 16, 560, 147) # where the name stands on the menu: the opening brings it here (title.gd)
 func dusk(q: float) -> void: # the painting lies in blue shade while the name stands in the middle of it
 	if is_instance_valid(pages.bg): pages.bg.modulate = Color(0.98, 0.98, 0.98).lerp(Color(0.44, 0.49, 0.76), q)

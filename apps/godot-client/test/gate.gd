@@ -16,13 +16,14 @@ func _new() -> void: # somebody who has never been here: the first choice, a sho
 	Save.s = Save.fresh(); Save.heal(); Road.welcome(P); await _w(0.8); await _tap(Vector2(800, 816)); _ok(not Save.beginner(), "the button that opens everything"); Save.s = old; A.learnt = keep; Save.write()
 func _ready() -> void:
 	var T := Title.open(main); while not T.is_processing(): await get_tree().process_frame
-	T.waits = false; _ok(A.held, "the song plays before the dark is cut")
+	Save.note = "road"; T.waits = false; _ok(A.held, "the song plays before the dark is cut")
 	for q in [0.3, 0.9, 1.6, 2.4, 2.9, 3.12, 3.25, 3.4, 4.2, Title.HOME + 0.2, Title.HOME + 0.5]:
 		while is_instance_valid(T) and T.t < q: await get_tree().process_frame
 		await _shot("title_%d" % int(q * 100))
 	while is_instance_valid(T) and T.t < Title.END: await get_tree().process_frame
 	await _w(0.6); _ok(main.get_children().filter(func(c): return c is CanvasLayer and c.layer == 60).is_empty(), "the opening stays on the menu"); _ok(is_instance_valid(main.logo) and main.logo.modulate.a > 0.99, "the menu has no name")
 	_ok(main.pages.box.get_children().all(func(c): return not c is Control or c.modulate.a > 0.99), "a board of the menu is not there"); await _shot("menu")
+	_ok(Save.note == "" and main.pages.box.get_children().any(func(c): return c is Label and c.z_index == 50), "the word about the save is not seen")
 	T = Title.open(main); while not T.is_processing(): await get_tree().process_frame # a tap goes to the cut, a second one to the menu
 	T.waits = false; T.t = 0.6; for i in 2: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = true; T._input(e); await _w(0.32)
 	await _w(1.8); _ok(not is_instance_valid(T), "a tap does not shorten the opening"); _ok(main.pages.box.get_children().all(func(c): return not c is Control or c.modulate.a > 0.9), "after a tap a board is missing")

@@ -217,3 +217,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - pace is locked by test/lines.gd (with the old 0.12 s it fails: 2 bad).
 - 1 Jan 2027 14:45 DONE: new main menu in the game (GEMINI.md 2ck), ways/gate bad 0, 313 tests; he said "อัพเลย": APK 0.37 and web. NEXT: nine painted badges by Gemini (sheet refs/badges_now.jpg, his computer is off now), violet star of Deflect.
 - 1 Jan 2027 14:55 DONE: middle of the menu empty, the name rests in the middle (rest.gd), opening 1.6 s longer. APK 0.38. Web v2.0.25 published 15:19 after his "อัพ".
+- 1 Jan 2027 15:42 DONE: unlocking one by one holds for everybody, old saves too ("ใช้กับทุกคน"; GEMINI.md 2bz, test --economy, pictures --rooms --old). The button "open everything" stays. APK 0.39. Web waits for his "อัพ".

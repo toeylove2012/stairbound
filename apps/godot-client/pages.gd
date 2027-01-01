@@ -45,8 +45,8 @@ func purse() -> void:
 	for q in [["pack", int(Save.s.packs), Color("bfe3ff")], ["dust", int(Save.s.dust), Color("d6c2ff")], ["gold", int(Save.s.gold), Color("ffd98a")]]:
 		plate(Rect2(x - 138, 14, 138, 54)).add_theme_stylebox_override("panel", A.pill()); picture("res://art/kit/icon_%s.webp" % q[0], Rect2(x - 146, 10, 60, 60), box, false); text(Vector2(x - 46, 41), 25, str(q[1]), q[2], 100); x -= 158
 func head(t: String, back: Callable) -> void: btn(Rect2(20, 12, 130, 58), A.L("Back", "กลับ"), back, 23); text(Vector2(420, 41), 36, t, A.GOLD, 520).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; purse()
-func say(t: String, c := Color.WHITE) -> void: # a word at the bottom, gone by itself
-	var l := text(Vector2(800, 800), 30, t, c, minf(1100.0, A.title.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 80.0)); l.z_index = 50; l.add_theme_stylebox_override("normal", A.box(Color(0.04, 0.03, 0.05, 0.86), EDGE, 2, 12)); l.modulate.a = 0.0; var w := l.create_tween(); w.tween_property(l, "modulate:a", 1.0, 0.1); w.tween_interval(1.3); w.tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
+func say(t: String, c := Color.WHITE, hold := 1.3) -> void: # a word at the bottom, gone by itself
+	var l := text(Vector2(800, 800), 30, t, c, minf(1100.0, A.title.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 80.0)); l.z_index = 50; l.add_theme_stylebox_override("normal", A.box(Color(0.04, 0.03, 0.05, 0.86), EDGE, 2, 12)); l.modulate.a = 0.0; var w := l.create_tween(); w.tween_property(l, "modulate:a", 1.0, 0.1); w.tween_interval(hold); w.tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
 func face(id: String, at: Vector2, w: float, p: Node = box, gold := false) -> CardFace: # at = the middle
 	var c := CardFace.make(id, A.data.cards, {"golden": gold}); c.scale = Vector2.ONE * (w / 453.0); c.position = at - CardFace.SIZE * 0.5; p.add_child(c); return c
 func want(rooms: Array, ids := []) -> void:
@@ -93,7 +93,7 @@ func _booklets() -> void:
 func _scroll(r: Rect2) -> ScrollContainer: var sc := ScrollContainer.new(); sc.position = r.position; sc.size = r.size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; box.add_child(sc); return sc
 func booklet(p: Node, d: Dictionary, w: float, f: Callable, on := false) -> Control: # a deck as a small bound book
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 74); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var ok := Save.playable(d); plate(Rect2(0, 0, w, 74), Color("4a2c10") if on else Color("22160f"), c); picture(A.face(d.classId), Rect2(6, 6, 62, 62), c)
-	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 21, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 19, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d)), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 21, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 19, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d) if Save.opened(d.classId) else A.L("  locked", "  ล็อคอยู่")), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	touch(Rect2(0, 0, w, 74), func(): A.sound("card_brush", 0.7); f.call(), Callable(), c); return c
 func tome(p: Node, d: Dictionary, w: float, f: Callable, on: bool) -> void: # a deck to play with: the Hero as a wide flag, the sign of the class, how many cards
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 180); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var ok := Save.playable(d); var n := Save.count(d); c.set_meta("deck", d.id)
@@ -102,8 +102,9 @@ func tome(p: Node, d: Dictionary, w: float, f: Callable, on: bool) -> void: # a 
 	var fr := Panel.new(); fr.add_theme_stylebox_override("panel", A.box(Color(0, 0, 0, 0), Color("ffd36b") if on else EDGE, 6 if on else 3, 12)); fr.position = Vector2(4, 4); fr.size = Vector2(w - 8, 172); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(fr)
 	picture("res://art/kit/emblem_%s.webp" % d.classId, Rect2(20, 24, 108, 108), c, false)
 	var l := A.label(c, Vector2(142 + 165, 52), 27, str(d.name), A.GOLD, 330); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(142 + 130, 90), 23, name_of(d.classId), Color("f0e2c4"), 260); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var q := Panel.new(); q.add_theme_stylebox_override("panel", A.pill()); q.position = Vector2(138, 114); q.size = Vector2(120 if ok else 236, 44); q.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(q); A.label(q, q.size * 0.5, 22, "%d/30" % n + ("" if ok else A.L("  not ready", "  ยังไม่พร้อม")), Color("8dff7a") if ok else RED, q.size.x)
+	var q := Panel.new(); q.add_theme_stylebox_override("panel", A.pill()); q.position = Vector2(138, 114); q.size = Vector2(120 if ok else 236, 44); q.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(q); A.label(q, q.size * 0.5, 22, "%d/30" % n + ("" if ok else (A.L("  not ready", "  ยังไม่พร้อม") if Save.opened(d.classId) else A.L("  locked", "  ล็อคอยู่"))), Color("8dff7a") if ok else RED, q.size.x)
 	if on: picture("res://art/kit/icon_check.webp", Rect2(w - 70, 116, 50, 50), c, false)
+	if not Save.opened(d.classId): Road.lock(c, Vector2(w - 140, 86), 56.0)
 	touch(Rect2(0, 0, w, 180), func(): A.sound("card_brush", 0.7); f.call(), Callable(), c)
 func _slot(p: Node, w: float, open: bool) -> void: # the empty places of the shelf; the first one makes a deck
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 180 if not open else 150); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var h := c.custom_minimum_size.y
@@ -227,7 +228,7 @@ var goal := "" # "" = an ordinary duel, "climb" = the weekly climb, else the bos
 func play(to := "") -> void:
 	A.music(A.lobby)
 	goal = to; var ks := Save.classes(); await want(["ui/room_bindery"] + ks.map(func(k): return A.face(k))); room("ui/room_bindery", 0.62); head(A.L("Choose your deck", "เลือกเด็ค"), main._menu if to == "" else stair); plate(Rect2(40, 90, 560, 790)); var sc := _scroll(Rect2(54, 104, 532, 762)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); sc.add_child(v); var cur := Save.deck()
-	for d in Save.s.deckList: tome(v, d, 526, func(): Save.pick(d.id); play(goal), d.id == cur.id)
+	for d in Save.s.deckList: tome(v, d, 526, (func(): Save.pick(d.id); play(goal)) if Save.opened(d.classId) else func(): Road.track(self, d.classId), d.id == cur.id)
 	var room_left: int = Save.MAX_DECKS - Save.s.deckList.size()
 	if room_left > 0: _slot(v, 526, true)
 	for i in mini(room_left - 1, 3 - Save.s.deckList.size()): _slot(v, 526, false)

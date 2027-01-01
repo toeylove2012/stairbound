@@ -456,7 +456,8 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 ## 2bz. The way of a new player (Godot: `save.gd`, `road.gd`; test `-- --economy`, pictures `-- --rooms --road [--th]`)
 - A new save starts with Swordsman, Magician and Archer and their balanced decks. Beating a Hero unlocks that Hero. Clockwright, Glasswright, Infernal Chef and Grave Conductor can be met once six Heroes are open.
 - Wins with one Hero: 2 = fast deck, 4 = control deck, 6 = own decks, 25 = Golden Hero (looks only). Six first steps, each paid once.
-- "I know card games: open everything" (first page, and the page First steps) opens all but the Golden Heroes. A save without `road` (older than 29 Dec 2026) counts as open: nothing a player had is ever shut again. Every new gate must pass through `Save.opened / may_meet / reached`.
+- **Everybody goes this way** (the owner, 1 Jan 2027: "for everybody"; before, saves without `road` were all open). `Save.heal` puts a save from before on the road once: Heroes he has won with, and the one on the Stair now, stay open; the three first Heroes get a deck; cards, decks, gold and dust all stay; the deck of a shut Hero waits with a padlock (`Save.playable` asks `opened`). The menu says it once (`main.tell`).
+- "I know card games: open everything" (first page, and the page First steps) opens all but the Golden Heroes and writes `free` into the save. Every new gate must pass through `Save.opened / may_meet / reached`.
 - Golden cards can be pressed: `Save.gild`. At the copy limit a plain copy is melted for it and its dust is given back. Boss cards cannot be pressed.
 
 ## 2ca. A blow that does not land must say so (Godot `match.gd`: `_answered`, `_parried`, `_dodged`, `_deflected`, `_shout`; test `-- --parry`)
