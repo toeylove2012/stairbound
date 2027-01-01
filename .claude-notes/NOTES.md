@@ -224,3 +224,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - DECISIONS (mine, he may change them): player has no face; tone sad and warm; chapter can be skipped; no reward for it; "Tobin" = the friend of Old Wick; the Ronin never says his name.
   - Trap: a story Hero with an empty deck draws into nothing three times at the start = 24 Health. Give him a deck of 12.
   - Trap: after e0 dies the next one IS e0 (lesson steps).
+  - 02:30-03:20: Gemini review: match 73 (was 61), intro 66, tutorial 68, meeting 62; then built: new mana/attack/count/duel badges, bronze frames, quiet intro, six boss lines rewritten (Ronin: nobody ever asked his name -> "thank you for asking"). NOT done on purpose: playable ring stays green (rule of the whole game), Fire Bolt label stays under the enemy's power (his class points stand beside it).

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyl8r0g7b43kg"
-path="res://.godot/imported/badge_mana.webp-9a8d79ceeeba46430bcc5953f3d84613.ctex"
+uid="uid://ja0d4uw6icp8"
+path="res://.godot/imported/badge_count.webp-65cda1a823c76f0b9ac27e8a347b91db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/badge_mana.webp"
-dest_files=["res://.godot/imported/badge_mana.webp-9a8d79ceeeba46430bcc5953f3d84613.ctex"]
+source_file="res://art/badge_count.webp"
+dest_files=["res://.godot/imported/badge_count.webp-65cda1a823c76f0b9ac27e8a347b91db.ctex"]
 
 [params]
 

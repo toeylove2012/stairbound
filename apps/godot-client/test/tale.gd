@@ -1,4 +1,14 @@
 extends "res://test/gate.gd"
+# -- --tale --film [--th] : the chapter played in its own time, for a clip
+func _film() -> void:
+	A.th = main.arg.has("th"); Save.s = Save.fresh(); Save.heal(); var h: Node = load("res://test/lessons.gd").new(); h.main = main; add_child(h); Tale.open(main.pages); await _w(9.2); await _tap(Vector2(940, 668))
+	for k in ["tale1", "tale2", "tale3", "tale4", "tale5"]:
+		await _at(k); var m: Match = main.m; await _w(1.6)
+		while not m.lesson.done:
+			var s: Dictionary = m.lesson.step(); await _w(1.5); await h._do(m, s.do); var n := 0
+			while (m.busy or m.lesson.step() == s) and not m.lesson.done and n < 200: n += 1; await _w(0.05)
+		await _w(2.6); m.lesson.leave.emit("next"); await _w(0.2)
+	await _w(3.5); main.foe = "boss_nameless_ronin"; main.me = "magician"; main._go(); await _w(3.2); main.m.queue_free(); main.m = null; Tale.light(main.pages, "boss_nameless_ronin"); await _w(5.0); get_tree().quit()
 # -- --tale [--th] --out=/dir : somebody who has never been here comes through the first chapter to his first match, leaves in the middle and comes back, or skips it
 func _at(k: String) -> void:
 	var n := 0
@@ -6,6 +16,7 @@ func _at(k: String) -> void:
 	_ok(n < 300, "the scene %s does not come" % k)
 func _has(t: String) -> bool: return main.pages.box != null and is_instance_valid(main.pages.box) and main.pages.box.find_children("*", "Label", true, false).any(func(x): return x.text.replace("\u200b", "").replace("\n", " ").contains(t))
 func _ready() -> void:
+	if main.arg.has("film"): await _film(); return
 	A.th = main.arg.has("th"); var P: Pages = main.pages; var old := Save.s; var keep: Variant = A.learnt.duplicate(true); Save.s = Save.fresh(); Save.heal(); A.learnt.clear()
 	Tale.open(P); await _w(1.3); await _shot("tale_dark"); await _tap(Vector2(800, 120)); await _shot("tale_intro"); await _tap(Vector2(940, 686)); await _at("tale1")
 	main.m.lesson.leave.emit("again"); await _w(0.3); await _at("tale1"); Tale.passed("tale1"); main.m.lesson.leave.emit("next"); await _at("tale2"); _ok(Tale.at() == 1, "the first scene is not kept")

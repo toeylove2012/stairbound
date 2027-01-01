@@ -2,6 +2,7 @@ extends Node
 # -- --lessons [--th] [--only=taunt,rush] [--shots] --out=/dir : plays every lesson with the mouse, exactly where the hand points, and checks that the table then says what the lesson says
 var main: Node; var bad := 0
 func _ready() -> void:
+	if main.arg.has("film"): return # only the hands are wanted (tale.gd)
 	A.th = main.arg.has("th"); A.tune = false; A.learnt = {}; var only: Array = (main.arg.get("only", "") as String).split(",", false); Engine.time_scale = 3.0; var n := 0
 	for l in A.data.lessons + A.data.tale.scenes:
 		if only.size() and not l.k in only: continue

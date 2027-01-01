@@ -17,4 +17,4 @@ for k, c in CLASS.items():
     s = (c / max(c) * (lum[..., None] * (3.0 if k == 'acolyte' else 1.75) + 10)) * .62 + rgb * .38
     o = rgb * (1 - vein - stone)[..., None] + v * vein[..., None] + s * stone[..., None]
     Image.fromarray(np.concatenate([np.clip(o, 0, 255), a], -1).astype(np.uint8)).save(f'{out}/frame_{k}.webp', quality=82, method=6, alpha_quality=92)
-for n in ('frame_golden', 'badge_mana', 'badge_atk', 'badge_hp'): Image.open(f'{src}/{n}.webp').save(f'{out}/{n}.webp', quality=88, method=6, alpha_quality=95)
+for n in ('frame_golden',): Image.open(f'{src}/{n}.webp').save(f'{out}/{n}.webp', quality=88, method=6, alpha_quality=95)

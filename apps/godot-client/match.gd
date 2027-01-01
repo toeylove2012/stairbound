@@ -96,7 +96,7 @@ func _table() -> void:
 		var q := _quad(s); DECK[s] = (q[0] + q[1] + q[2] + q[3]) * 0.25; hero[s]["pile"] = []; var tex: Texture2D = load(back(s)); var h: float = q[3].y - q[0].y; var wide: float = minf(q[1].x - q[0].x - 6.0, h * 0.748); var lean: Vector2 = (q[3] + q[2] - q[0] - q[1]) * 0.5
 		for i in 5: # a pile that lies in the well and leans with the stone
 			var p := Polygon2D.new(); var up := Vector2(0, 1.0 - i * 3.5); var m: Vector2 = DECK[s] + up; var e := Vector2(wide * 0.5, 0); p.polygon = PackedVector2Array([m - lean * 0.485 - e, m - lean * 0.485 + e, m + lean * 0.485 + e, m + lean * 0.485 - e]); var ts := tex.get_size(); p.uv = PackedVector2Array([Vector2.ZERO, Vector2(ts.x, 0), ts, Vector2(0, ts.y)]); p.texture = tex; p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.color = Color(0.55, 0.55, 0.6) if i < 4 else Color.WHITE; low.add_child(p); hero[s].pile.append(p)
-		hero[s]["count"] = A.label(low, Vector2((q[2].x + q[3].x) * 0.5, minf((q[2].y + q[3].y) * 0.5 - 15.0, 608.0)) if s == 0 else (q[0] + q[1]) * 0.5 - Vector2(0, 13), 21, "30", Color("f5e9ce")); var pl := Panel.new(); pl.add_theme_stylebox_override("panel", A.box(Color("211a13"), Color("8c7248"), 2, 7)); pl.size = Vector2(50, 30); pl.position = hero[s].count.position + hero[s].count.size * 0.5 - Vector2(25, 15); pl.mouse_filter = Control.MOUSE_FILTER_IGNORE; low.add_child(pl); low.move_child(pl, hero[s].count.get_index()); _hero(s)
+		hero[s]["count"] = A.label(low, Vector2((q[2].x + q[3].x) * 0.5, minf((q[2].y + q[3].y) * 0.5 - 15.0, 608.0)) if s == 0 else (q[0] + q[1]) * 0.5 - Vector2(0, 13), 21, "30", Color("f5e9ce")); var pl := A.sprite(load("res://art/badge_count.webp"), hero[s].count.position + hero[s].count.size * 0.5, Vector2(66, 39), low); low.move_child(pl, hero[s].count.get_index()); _hero(s)
 	_info()
 	mana = Node2D.new(); mana.draw.connect(_draw_mana); mid.add_child(mana)
 	timer_bar = ColorRect.new(); timer_bar.color = Color("ffb347"); timer_bar.position = Vector2(500, MID - 2); timer_bar.size = Vector2(600, 5); timer_bar.visible = false; mid.add_child(timer_bar)
@@ -168,7 +168,7 @@ func _power(s: int) -> void:
 	var coin := Node2D.new(); n.add_child(coin); hero[s]["coin"] = coin; var used: bool = g.players[s].powerUsed; hero[s]["used"] = used
 	var ring := Node2D.new(); ring.draw.connect(func(): var on: bool = s == 0 and not busy and SB.T(SB.powerUsable(g, 0)); (ring.draw_circle(Vector2.ZERO, 57, Color(0.3, 1, 0.4, 0.5)) if on else null); ring.draw_circle(Vector2.ZERO, 49, Color("6b4a1e")); ring.draw_circle(Vector2.ZERO, 46, Color("7d6a52") if hero[s].used else Color("c99a4e"))); coin.add_child(ring); hero[s]["pring"] = ring
 	var front := _disc(coin, A.pic(A.art_of(pw)), 0.96); var bk := _disc(coin, load(back(s)), 0.70); bk.modulate = Color(0.80, 0.80, 0.86); hero[s]["psprite"] = front; hero[s]["pback"] = bk
-	var cost := Node2D.new(); coin.add_child(cost); hero[s]["pcost"] = cost; A.sprite(load("res://art/badge_mana.webp"), Vector2(0, -46), Vector2(34, 39), cost); A.label(cost, Vector2(0, -47), 21, str(int(pw.cost)), Color.WHITE, 60)
+	var cost := Node2D.new(); coin.add_child(cost); hero[s]["pcost"] = cost; A.sprite(load("res://art/badge_mana2.webp"), Vector2(0, -46), Vector2(34, 39), cost); A.label(cost, Vector2(0, -47), 21, str(int(pw.cost)), Color.WHITE, 60)
 	front.visible = not used; cost.visible = not used; bk.visible = used
 	var wide := A.title.get_string_size(str(pw.name), 0, -1, 19).x; var name_ := A.label(n, Vector2(maxf(0.0, wide * 0.5 - 42.0), 66), 19, str(pw.name), Color("fff3d6"), 240); _backing(name_); name_.set_meta("at", name_.position); name_.set_meta("aside", Vector2(74.0 + wide * 0.5 - maxf(0.0, wide * 0.5 - 42.0), -36.0)); hero[s]["pname"] = name_; _info()
 func _disc(at: Node2D, t: Texture2D, crop: float) -> Sprite2D:
@@ -191,7 +191,7 @@ func arch(s: int) -> PackedVector2Array: # the opening of the hero's frame, roun
 func _draw_mana() -> void: # one crystal with a number, as on the phone version of the web game
 	for s in 2:
 		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(556, 138); var w := 112.0 if s == 0 else 74.0; var fs := 41 if s == 0 else 28; var t := "%d/%d" % [p.mana, p.maxMana]
-		mana.draw_texture_rect(load("res://art/badge_mana.webp"), Rect2(at - Vector2(w, w * 1.18) * 0.5, Vector2(w, w * 1.18)), false, Color.WHITE if p.mana > 0 else Color(0.5, 0.52, 0.68))
+		mana.draw_texture_rect(load("res://art/badge_mana2.webp"), Rect2(at - Vector2(w, w * 1.18) * 0.5, Vector2(w, w * 1.18)), false, Color.WHITE if p.mana > 0 else Color(0.5, 0.52, 0.68))
 		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, int(fs * 0.18), Color(0.04, 0.05, 0.13, 0.85)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color("fff6e2"))
 
 # ---------- the scene follows the state ----------
@@ -254,7 +254,7 @@ func _weapon(s: int) -> void:
 	if w == null: return
 	var disc := Node2D.new(); disc.draw.connect(func(): disc.draw_circle(Vector2.ZERO, 50, Color("3c4048")); disc.draw_circle(Vector2.ZERO, 47, Color("b9c0cc"))); n.add_child(disc)
 	var t := A.pic(A.art_of(g.cards[w.id])); var sp := A.sprite(t, Vector2.ZERO, Vector2(86, 86), n); var m := ShaderMaterial.new(); m.shader = load("res://shaders/card.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("crop", Vector2(0.96 * minf(1.0, float(t.get_height()) / t.get_width()), 0.96)); sp.material = m
-	A.sprite(load("res://art/badge_atk.webp"), Vector2(-32, 34), Vector2(42, 42), n); A.label(n, Vector2(-31, 32), 22, str(int(w.atk)), Color.WHITE, 60); A.sprite(load("res://art/badge_dur.webp"), Vector2(33, 34), Vector2(38, 42), n); A.label(n, Vector2(33, 32), 22, str(int(w.durability)), Color.WHITE, 60)
+	A.sprite(load("res://art/badge_atk2.webp"), Vector2(-32, 34), Vector2(42, 42), n); A.label(n, Vector2(-31, 32), 22, str(int(w.atk)), Color.WHITE, 60); A.sprite(load("res://art/badge_dur.webp"), Vector2(33, 34), Vector2(38, 42), n); A.label(n, Vector2(33, 32), 22, str(int(w.durability)), Color.WHITE, 60)
 func _secrets(s: int) -> void:
 	var n: Node2D = hero[s].secrets; var l: Array = g.players[s].secrets
 	if n.get_child_count() == l.size() * 1: return
