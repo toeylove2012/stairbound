@@ -7,9 +7,17 @@ func _ready() -> void:
 		if not A.data.cards.has(id): bad += 1; print("LINES nobody ", id)
 		for k in A.LINES[id]:
 			n += 1
-			if not ResourceLoader.exists("res://lines/%s.mp3" % A.LINES[id][k]): bad += 1; print("LINES no file ", A.LINES[id][k])
+			if not OS.has_feature("web") and not ResourceLoader.exists("res://lines/%s.mp3" % A.LINES[id][k]): bad += 1; print("LINES no file ", A.LINES[id][k])
 	print("LINES minions %d lines %d bad %d" % [A.LINES.size(), n, bad])
 	if A.LINES.is_empty(): print("LINES DONE bad ", bad); get_tree().quit(); return
+	if OS.has_feature("web"): # there they come over the net when a card is drawn: three clips of two minions, then one is said to its end
+		A.sfx = true; var two: Array = A.LINES.keys().slice(0, 2)
+		for id in two: A.bring_lines(id)
+		var w := Time.get_ticks_msec()
+		while A._lines.size() < 6 and Time.get_ticks_msec() - w < 20000: await get_tree().process_frame
+		var ok := A.line(two[1], "play"); var from := Time.get_ticks_msec()
+		while is_instance_valid(A._mouth) and A._mouth.playing and Time.get_ticks_msec() - from < 9000: await get_tree().process_frame
+		print("LINES DONE web here ", A._lines.size(), " of 6 said ", ok, " for ", Time.get_ticks_msec() - from, " ms bad ", 0 if ok and A._lines.size() == 6 else 1); return
 	A.sfx = true; A.tune = true; main.me = "swordsman"; main.foe = "archer"; main.table = "mg_fire_ball"; main._go()
 	while main.m == null or main.m.stage == null: await get_tree().process_frame
 	var m: Match = main.m; await m.ready_now; var g := m.g; var id: String = ([A.LINES.keys()[0]] + A.LINES.keys().filter(func(k): return A.LINES[k].size() >= 3))[-1]; await A.want(CardFace.pics(g.cards[id])); A.music("battle"); await get_tree().create_timer(1.5).timeout
