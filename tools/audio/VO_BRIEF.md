@@ -13,7 +13,8 @@ The script is `tools/audio/vo_script.tsv` (185 minions, three clips each: play, 
 ## Rules
 - Nothing cut out of another game, film, anime or sound library without a free licence. No line and no voice that imitates a known character of another game.
 - Effects are baked into the file (reverb, pitch), because the web version can not do them. Keep the reverb short, the words clear.
-- Length: play at most 4 s, attack at most 2 s, death at most 3 s. Nothing before the first sound.
+- Length: **never cut a word or a cry off.** Aim for play 4 s, attack 2 s, death 3 s; if the take is longer, let it finish (ceiling play 5.5 s, attack 3 s, death 4 s; still longer: a quicker take, not a cut). Nothing before the first sound. End with the voice's own end and its short tail.
+- It must be heard on a phone: at least a fifth of the energy above 350 Hz. Deep layers only under a middle one.
 - Format: mp3, mono, 44100 Hz, 64 kbps or better (wav is welcome too). Loudness does not matter, it is made equal afterwards.
 - File names: `<card_id>_play.mp3`, `<card_id>_attack.mp3`, `<card_id>_death.mp3`, exactly the card_id of the list.
 
