@@ -15,7 +15,7 @@ static func living(p: Node, r: Rect2) -> Control: # the name on the menu: light 
 	var k := minf(r.size.x / 1240.0, r.size.y / 269.0); var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.position = r.position + (r.size - Vector2(1240, 269) * k) * 0.5; c.scale = Vector2.ONE * k; p.add_child(c)
 	_tex(c, load("res://art/title/glow.webp"), Rect2(-90, -90, 1420, 449), mat("glow", {"alive": true})); _tex(c, load("res://art/logo_stairbound.webp"), Rect2(0, 0, 1240, 269), mat("gold", {"alive": true})); var s := ColorRect.new(); s.position = Vector2(1080, -110); s.size = Vector2(240, 240); s.material = mat("star", {"alive": true}); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(s); return c
 
-var main: Node; var t := 0.0; var waits := false; var landed := -1; var done := {}; var root: Node2D; var name_: Node2D; var letters := []; var glow: TextureRect; var night: ColorRect; var crest: TextureRect; var star: ColorRect; var trail: Line2D; var word: Label; var menu := []; var shake := 0.0
+var main: Node; var t := 0.0; var waits := false; var landed := -1; var done := {}; var root: Node2D; var name_: Node2D; var letters := []; var glow: TextureRect; var night: ColorRect; var crest: TextureRect; var star: ColorRect; var trail: Line2D; var word: Label; var menu := []; var hurry := false; var shake := 0.0
 static func open(m: Node) -> Title:
 	var l := CanvasLayer.new(); l.layer = 60; m.add_child(l); var x := Title.new(); x.main = m; x.set_anchors_preset(Control.PRESET_FULL_RECT); l.add_child(x); return x
 func _ready() -> void:
@@ -42,7 +42,7 @@ func _input(e: InputEvent) -> void:
 	if t < CUT - 0.05: # to the cut: the letters that are missing stand there at once
 		for i in range(landed + 1, 10): _land(i, true)
 		landed = 9; t = CUT - 0.05
-	elif t > OPEN: t = maxf(t, HOME)
+	else: hurry = true # a second tap, however soon: the name does not stay in the middle
 func _once(k: String) -> bool:
 	if done.has(k): return false
 	done[k] = true; return true
@@ -64,6 +64,7 @@ func _process(dt: float) -> void:
 	var v := get_viewport_rect().size; var mid := (v - Vector2(1600, 900)) * 0.5; shake = maxf(0.0, shake - dt * 40.0)
 	if waits: word.modulate.a = 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.004)
 	else: t += minf(dt, 0.05)
+	if hurry and t > OPEN + 0.12: t = maxf(t, HOME); hurry = false
 	var zoom := 1.0 + 0.045 * smoothstep(HOPS[9], CUT, t) * (1.0 if t < OPEN else 0.0); root.scale = Vector2.ONE * zoom; root.position = mid + Vector2(800, 450) * (1.0 - zoom) + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake
 	while landed < 9 and t >= HOPS[landed + 1]: landed += 1; _land(landed)
 	var s := star_at(t); star.position = s - star.size * 0.5; var still := smoothstep(TOP - 0.1, TOP + 0.1, t) * (1.0 - smoothstep(CUT - 0.03, CUT, t)); var on := smoothstep(0.12, 0.45, t) * (1.0 - smoothstep(CUT + 0.02, CUT + 0.08, t)); star.material.set_shader_parameter("power", on * (1.0 + 0.35 * sin(t * 40.0) * (1.0 - still) + 0.9 * still * absf(sin(t * 9.0)))); star.scale = Vector2.ONE * (0.8 + 0.5 * still); star.rotation = t * 1.4
