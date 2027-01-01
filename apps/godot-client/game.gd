@@ -161,8 +161,43 @@ const PEOPLE := {"sw_orc_warrior": ["sean", 0.8], "sw_frostbound_guard": ["ian",
 	"neu_vengeful_prisoner": ["ian", 0.98], "neu_porcelain_violinist": ["meghan", 1.06], "neu_medusa": ["karen", 0.9], "neu_duchess_of_thorns": ["karen", 0.95]}
 var _takes := {} # the last take of each, so that none comes twice in a row
 var _spoke := -9999
-func speak(id: String, kind: String, v := 0.5) -> void: # kind: go, ow, end. One mouth at a time; only the end may cut in
-	if not PEOPLE.has(id) or not sfx: return
+# Spoken lines (data/lines.json, made by tools/audio/lines.py): a card that has them says them instead of a mere sound: when it is played, when it strikes, at its end. Thai ones in Thai if they are there, else English.
+var LINES: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines.json")) if FileAccess.file_exists("res://data/lines.json") else {}
+var _lines := {}; var _mouth: AudioStreamPlayer; var _mouth_of := ""
+func _line_of(id: String, kind: String) -> String: var l: Dictionary = LINES.get(id, {}); return l.get(kind + "_th", l.get(kind, "")) if th else l.get(kind, "")
+func bring_lines(id: String) -> void: # on the web: fetch them while the card is still in the hand
+	if not OS.has_feature("web") or not LINES.has(id): return
+	for k in ["play", "attack", "death"]:
+		var f := _line_of(id, k)
+		if f == "" or _lines.has(f) or _coming.has(f): continue
+		if base == "": base = str(JavaScriptBridge.eval("new URL('pics/', location.href).href"))
+		_coming[f] = true; _fetch_line(f)
+func _fetch_line(f: String) -> void:
+	var r := HTTPRequest.new(); add_child(r)
+	if r.request(base.replace("/pics/", "/lines/") + f + ".mp3") == OK:
+		var a: Array = await r.request_completed
+		if a[1] == 200 and a[3].size() > 1000: var st := AudioStreamMP3.new(); st.data = a[3]; _lines[f] = st; print("LINE here ", f)
+	_coming.erase(f); r.queue_free()
+func line(id: String, kind: String) -> bool: # kind: play, attack, death. True: it is being said. The music steps back a little while somebody speaks
+	var f := _line_of(id, kind)
+	if f == "" or not sfx: return false
+	if is_instance_valid(_mouth) and _mouth.playing:
+		if kind == "attack" or (kind == "death" and _mouth_of.ends_with("play") and _mouth.get_playback_position() < 0.8): return false
+		var old := _mouth; var w0 := create_tween().set_ignore_time_scale(); w0.tween_property(old, "volume_db", -50.0, 0.08); w0.tween_callback(old.queue_free); _mouth = null
+	if not _lines.has(f):
+		var p := "res://lines/%s.mp3" % f
+		if not ResourceLoader.exists(p): bring_lines(id); return false
+		_lines[f] = load(p)
+	var m := AudioStreamPlayer.new(); m.stream = _lines[f]; m.volume_db = -3.0; add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
+	_quieter(true); m.finished.connect(func(): m.queue_free(); (_quieter(false) if _mouth == m else null)); return true
+func _quieter(on: bool) -> void:
+	if not is_instance_valid(_band) or not _band.playing: return
+	var full := -15.0 if part.is_empty() else -12.5; create_tween().set_ignore_time_scale().tween_property(_band, "volume_db", full - (5.0 if on else 0.0), 0.15 if on else 0.6)
+func speak(id: String, kind: String, v := 0.5, first := false) -> void: # kind: go, ow, end. One mouth at a time; only the end may cut in
+	if not sfx: return
+	if kind == "end" and line(id, "death"): return
+	if kind == "go" and (first or randf() < 0.35) and line(id, "attack"): return
+	if not PEOPLE.has(id) or (is_instance_valid(_mouth) and _mouth.playing): return
 	var now := Time.get_ticks_msec()
 	if kind != "end" and (now - _spoke < 700 or randf() > (0.6 if kind == "go" else 0.5)): return # not at every blow: that tires the ear
 	_spoke = now; var q: Array = PEOPLE[id]; var k: String = "vo_%s_%s" % [q[0], kind]; var n := randi_range(1, 2); if n >= int(_takes.get(k, 3)): n += 1

@@ -258,7 +258,7 @@ func _spawn(m: Dictionary, show_: bool) -> Unit:
 	for k in g.players[m.side].board.size():
 		if g.players[m.side].board[k].uid == m.uid: i = k
 	u.home = Vector2(800 + (i - 3) * 100.0 if i >= 0 else 1200.0, ROW[m.side] + 0.1); u.position = u.home; _row(m.side)
-	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.voices(A.landing(u.d, u.id, Stage.made_for(u.id))); _dust(u.home); _chips(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
+	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.voices(A.landing(u.d, u.id, Stage.made_for(u.id))); _greet(u.id); _dust(u.home); _chips(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
 	return u
 func _gold_land(u: Unit) -> void: # a golden one comes down in its own light: a ring runs out, gold dust stays in the air, and a flash goes over it
 	A.sound("sparkle", 0.7); _burst(u.home, Color("ffd36a"), 34); var r := Node2D.new(); r.position = u.home; r.material = add_mat(); mid.add_child(r); mid.move_child(r, 0); r.scale = Vector2.ONE * 0.35
@@ -274,7 +274,7 @@ func _sync_hand() -> void:
 	for c in l:
 		here[c.uid] = true
 		if hand.has(c.uid) and hand[c.uid].id != c.id: hand[c.uid].queue_free(); hand.erase(c.uid)
-		if not hand.has(c.uid): _add_card(c)
+		if not hand.has(c.uid): _add_card(c); A.bring_lines(c.id)
 	for u in hand.keys():
 		if not here.has(u): hand[u].queue_free(); hand.erase(u)
 	_fan(); _foe_fan(g.players[1].hand.size())
@@ -624,7 +624,7 @@ func _lunge(e: Dictionary, guard := "") -> void: # guard: the blow will not land
 	var own: Dictionary = Vfx.of(u.id if u else str(wp.id) if wp else ""); var other: Dictionary = Vfx.of(t.id) if t else {}
 	if not (u and Slash.has(u.id)): swing["fx"] = own.get("hit", {"mark": "fist", "paint": "bone", "chip": ""})
 	if t: swing["by"] = _key(e.from); swing["back"] = other.get("hit"); swing["far"] = own.has("shot"); swing["pair"] = [e.from, e.to]
-	if u and not Slash.has(u.id): A.speak(u.id, "go", 0.52 + 0.02 * mini(6, swing.atk))
+	if u and not Slash.has(u.id): A.speak(u.id, "go", 0.52 + 0.02 * mini(6, swing.atk), not u.has_meta("struck")); u.set_meta("struck", true)
 	if guard and t: await (_parried if guard == "parry" else _dodged).call(e, n, t, own, home, to, dir); return
 	if u and Slash.has(u.id): 
 		var whole: bool = t == null or not seen_cut.has(u.uid) or (_m(t.uid) == null); seen_cut[u.uid] = true; await Slash.tide(self, u, t if t else hero[e.to.side].node, home, to, whole); return # all of it the first time, for a kill and against a Hero
@@ -710,15 +710,19 @@ func _die(ev: Array, i: int) -> void:
 		if u == null: continue
 		units.erase(u.uid); u.dead = true; graves[u.uid] = {"home": u.home, "id": u.id, "side": u.side}
 		if heard < 3: heard += 1; A.voices(A.falling(u.d, u.id)) # many at once: three voices are enough
-		if last < 2 and A.PEOPLE.has(u.id): last += 1; A.speak(u.id, "end", 0.7 if last == 1 else 0.45)
+		if last < 2 and (A.PEOPLE.has(u.id) or A.LINES.has(u.id)): last += 1; A.speak(u.id, "end", 0.7 if last == 1 else 0.45)
 		if u.has_meta("gone"): u.queue_free(); continue
 		var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
 		u.back.visible = false; u.over.visible = false; _burst(u.home, Color("ff8a3a"), 16)
 	await wait(0.34); _row(0); _row(1); await wait(0.1)
+var fresh_from_hand := "" # only who is played from the hand says his line, not every copy that is called
+func _greet(id: String) -> void:
+	if id != fresh_from_hand: A.bring_lines(id); return
+	fresh_from_hand = ""; get_tree().create_timer(0.22, true, false, true).timeout.connect(func(): A.line(id, "play"))
 func _played(e: Dictionary) -> void:
 	cast = {}
 	if e.get("id") == null: await _reveal("", e.side, 0.7, A.L("Secret", "กับดักลับ")); return
-	var d: Dictionary = g.cards[e.id]
+	var d: Dictionary = g.cards[e.id]; A.bring_lines(e.id); fresh_from_hand = e.id if d.type == "minion" else ""
 	if e.side == 1:
 		foe_hand_out()
 		await _reveal(e.id, 1, 0.95, "", d.type == "minion" and not Stage.made_for(e.id))

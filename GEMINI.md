@@ -496,3 +496,9 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - 60 minions who are people have a voice: effort (`go`, six blows of ten), pain (`ow`, a blow of 2 or more that they survive, one of two), their end (`end`, always, at most two at once). One mouth at a time, never the same take twice in a row. About 7 dB under a blow. Words ("Hello", "Unit ready") are not used.
 - Who is who was looked up on the PICTURES. No voice on purpose: children, ghosts, dolls, statues, skeletons, beasts, the Nameless Ronin. A new card of a person: look at the picture, one line in `PEOPLE`.
 - Licence CC BY 4.0: Dillon Becker stands on the credits page (menu, Credits) and in `CREDITS.md`; `credits.test.mjs` refuses the voices without him. Anything else that is not ours goes on both lists.
+
+## 2cg. Spoken lines (the order: `tools/audio/VO_BRIEF.md` + `vo_script.tsv`; intake: `tools/audio/lines.py <zip>`; game: `line`, `bring_lines`, `_greet`; check `-- --lines`)
+- 185 minions have a line for play, attack, death. People speak English; beasts, undead, demons and machines make the sound of what they are, no human language (the owner, 1 Jan 2027). 22 things (walls, bombs, carts) have none.
+- Played from the hand = says it; a called copy does not. First attack always, later ones one in three. One mouth at a time, music 5 dB back meanwhile. Who has no line keeps the short voices of 2cf.
+- File names carry a fingerprint: a new take never lies under an old name. On the web they lie in `site/lines/` and come when the card is drawn.
+- `<card_id>_play_th.mp3` would be said in Thai games; none yet.

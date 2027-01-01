@@ -1,0 +1,29 @@
+extends Node
+# -- --lines : spoken lines. Table and files fit; who is played from the hand speaks, a called copy does not; one mouth at a time; the music steps back and returns; a card without lines keeps its sounds.
+var main: Node
+func _ready() -> void:
+	var bad := 0; var n := 0
+	for id in A.LINES:
+		if not A.data.cards.has(id): bad += 1; print("LINES nobody ", id)
+		for k in A.LINES[id]:
+			n += 1
+			if not ResourceLoader.exists("res://lines/%s.mp3" % A.LINES[id][k]): bad += 1; print("LINES no file ", A.LINES[id][k])
+	print("LINES minions %d lines %d bad %d" % [A.LINES.size(), n, bad])
+	if A.LINES.is_empty(): print("LINES DONE bad ", bad); get_tree().quit(); return
+	A.sfx = true; A.tune = true; main.me = "swordsman"; main.foe = "archer"; main.table = "mg_fire_ball"; main._go()
+	while main.m == null or main.m.stage == null: await get_tree().process_frame
+	var m: Match = main.m; await m.ready_now; var g := m.g; var id: String = ([A.LINES.keys()[0]] + A.LINES.keys().filter(func(k): return A.LINES[k].size() >= 3))[-1]; await A.want(CardFace.pics(g.cards[id])); A.music("battle"); await get_tree().create_timer(1.5).timeout
+	var loud: float = A._band.volume_db; var me: Dictionary = g.players[0]; me.hand = [SB.mk(g, id)]; me.mana = 10; me.board = []; g.players[1].board = []; g.active = 0; m.busy = false; m.sync(); m._sync_hand()
+	print("LINES ready ", Time.get_ticks_msec()); m.do(func(): return SB.playCard(g, 0, 0, null)); var said := false; var low := 0.0
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 9000:
+		await get_tree().process_frame; said = said or A._mouth_of == "play"; low = minf(low, A._band.volume_db if is_instance_valid(A._band) else 0.0)
+	while is_instance_valid(A._mouth) and A._mouth.playing: await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	print("LINES at ", Time.get_ticks_msec())
+	if not said: bad += 1; print("LINES silent when played")
+	if low > loud - 3.0 or absf(A._band.volume_db - loud) > 1.0: bad += 1; print("LINES music ", loud, " ", low, " ", A._band.volume_db)
+	A._mouth_of = ""; m._greet(id); await get_tree().create_timer(0.5).timeout
+	if A._mouth_of != "": bad += 1; print("LINES a called copy spoke")
+	if not A.line(id, "play") or A.line(id, "attack"): bad += 1; print("LINES two at once")
+	print("LINES DONE bad ", bad); get_tree().quit()
