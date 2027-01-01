@@ -13,6 +13,7 @@ func _ready() -> void:
 	if arg.has("lines"): var y16: Node = load("res://test/lines.gd").new(); y16.main = self; add_child(y16); return
 	if arg.has("entry"): var y17: Node = load("res://test/entry.gd").new(); y17.main = self; add_child(y17); return
 	if arg.has("voice"): var y15: Node = load("res://test/voice.gd").new(); y15.main = self; add_child(y15); return
+	if arg.has("points"): var y19: Node = load("res://test/points.gd").new(); y19.main = self; add_child(y19); return
 	if arg.has("ways"): var y18: Node = load("res://test/ways.gd").new(); y18.main = self; add_child(y18); return
 	if arg.has("drag"): var y14: Node = load("res://test/drag.gd").new(); y14.main = self; add_child(y14); return
 	if arg.has("depth"): var yd: Node = load("res://test/depth.gd").new(); yd.main = self; add_child(yd); return

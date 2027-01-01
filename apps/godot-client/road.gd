@@ -11,11 +11,11 @@ const HOW := { # stars: how much there is to learn; how he plays, in one breath;
 	"novice": [2, "Random spells of every class. No two games are alike.", "สุ่มเวทของทุกอาชีพ ไม่มีเกมไหนซ้ำกัน", "discover"],
 	"striker": [2, "Make one minion strong, then let it strike twice.", "ปั้นมินเนี่ยนตัวเดียวให้แรง แล้วให้มันตีสองครั้ง", "windfury"],
 	"ninja": [3, "Hide, throw knives, then strike from the shadow.", "ซ่อนตัว ปาดาว แล้วโผล่มาฟันจากเงา", "stealth"],
-	"gunslinger": [3, "Collect Coins and fire them all as bullets.", "เก็บ Coins ไว้เป็นกระสุน แล้วยิงหมดแม็ก", "coins"],
-	"clockwright": [4, "When your minions die you gain points that make your cards do more.", "มินเนี่ยนเราตายแล้วได้แต้ม แต้มทำให้การ์ดแรงขึ้น", "memory"],
-	"glasswright": [4, "Lenses make spells cheaper. Cobalt, Ruby, then the Prism ends it.", "เก็บเลนส์ให้เวทถูกลง ร่าย Cobalt กับ Ruby แล้วปิดด้วย Prism", "lenses"],
-	"infernal_chef": [4, "Hurt it a little first, then cut: the wounded take far more.", "ทำให้เจ็บนิดหนึ่งก่อน แล้วค่อยหั่น ตัวที่เจ็บอยู่โดนหนักกว่า", "finger"],
-	"grave_conductor": [4, "Every enemy that falls brings another skeleton to your band.", "ศัตรูตายทุกตัว ช่วยเรียกโครงกระดูกเข้าวง", "souls"]}
+	"gunslinger": [3, "Collect Coins, they are your bullets. Then fire them all at once.", "เก็บ Coins ไว้เป็นกระสุน แล้วยิงทีเดียวหมด", "coins"],
+	"clockwright": [4, "Let your minions die for points, then spend them: your cards do more.", "ปล่อยมินเนี่ยนเราตายเพื่อเก็บแต้ม แล้วใช้แต้มให้การ์ดแรงขึ้น", "memory"],
+	"glasswright": [4, "Your Hero Power makes spells cheaper. Finish with a huge one.", "กดสกิลฮีโร่ให้เวทถูกลง แล้วปิดเกมด้วยเวทใหญ่", "lenses"],
+	"infernal_chef": [4, "Hurt it with a small card first, then hit hard: the wounded take more.", "ใช้การ์ดเล็กตีให้เจ็บก่อน แล้วซ้ำด้วยการ์ดแรง จะโดนหนักขึ้น", "bleed"],
+	"grave_conductor": [4, "Kill an enemy minion first, then call your skeletons: bigger ones come.", "ฆ่ามินเนี่ยนศัตรูก่อน แล้วค่อยเรียกโครงกระดูก จะได้ตัวใหญ่กว่า", "souls"]}
 const STOPS := [["balanced", "Balanced deck", "เด็คสมดุล"], ["aggro", "Fast deck", "เด็คบุกเร็ว"], ["control", "Slow deck", "เด็คคุมเกม"], ["build", "Build your own", "จัดเด็คเอง"], ["golden", "Golden Hero", "ฮีโร่ทอง"]]
 static func how(k: String) -> String: return A.L(HOW[k][1], HOW[k][2])
 static func stop_name(q: String) -> String: var x: Array = STOPS.filter(func(v): return v[0] == q)[0]; return A.L(x[1], x[2])
@@ -114,8 +114,12 @@ static func key_cards(k: String, n: int) -> Array: # the cards of his first deck
 static func meet(P: Pages, k: String) -> void:
 	var l := key_cards(k, 3); await P.want(["ui/room_training", A.face(k)], l); P.room("ui/room_training", 0.45); P.head(A.L("How this Hero plays", "ตัวนี้เล่นยังไง"), func(): P.play()); portrait(P, k, Rect2(110, 130, 300, 300)); P.text(Vector2(260, 474), 40, P.name_of(k), A.GOLD, 420); stars(P, Vector2(260, 520), k, 32.0)
 	P.lines(Rect2(480, 120, 1040, 100), 36, how(k), Color("fff0d8")); P.plate(Rect2(480, 234, 1040, 104)); var h: Dictionary = A.data.heroes[k]; P.lines(Rect2(504, 242, 992, 88), 25, A.L("Hero Power, once a turn: ", "สกิลฮีโร่ กดได้เทิร์นละครั้ง: ") + RegEx.create_from_string("<[^>]+>").sub(A.text_of(h.power, true).replace("[b]", "").replace("[/b]", "").replace("\n", " "), "", true), Color("f3e6cd")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	P.text(Vector2(1000, 372), 27, A.L("Stars of this deck", "การ์ดเด่นของเด็คนี้"), A.GOLD, 900)
-	for i in l.size(): P.face(l[i], Vector2(660 + i * 340, 602), 268.0)
+	var top := 372.0; var big := 268.0
+	if Points.OF.has(k): # the meter beside this Hero in a match: where it comes from, what it does
+		var q: String = Points.OF[k]; P.plate(Rect2(480, 350, 1040, 132), Color("1d1a2b")); var me := Points.new(); P.box.add_child(me); me.put(q, mini(2, Points.T[q][2])); me.position = Vector2(500, 384)
+		P.lines(Rect2(500 + me.size.x + 24, 362, 980 - me.size.x, 40), 23, A.L("You get it: ", "ได้จาก: ") + Points.say(q, 4), Color("fff0d8")).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var use := P.lines(Rect2(504, 410, 992, 66), 23, A.L("It does: ", "ใช้ทำอะไร: ") + Points.say(q, 6), Color("fff0d8")); use.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; top = 510.0; big = 214.0
+	P.text(Vector2(1000, top), 27, A.L("Stars of this deck", "การ์ดเด่นของเด็คนี้"), A.GOLD, 900)
+	for i in l.size(): P.face(l[i], Vector2(660 + i * 340, 602 if big > 250.0 else 702), big)
 	P.btn(Rect2(60, 580, 400, 84), A.L("Learn: %s", "เรียนคำสำคัญ: %s") % Lesson.title(HOW[k][3]), func(): P.main.lesson(HOW[k][3]), 24); P.lead(P.btn(Rect2(60, 690, 400, 124), A.L("LET'S PLAY", "เริ่มลองเด็ค") if Save.lent(k) else A.L("LET'S PLAY", "เริ่มเล่น"), func(): P.goal = ""; P.play(), 36))
 # The Hero is his for good: the padlock holds twice, breaks, the Hero lights up and four cards of his deck come out from behind him. A tap goes on.
 static func yours(P: Pages, k: String) -> void:

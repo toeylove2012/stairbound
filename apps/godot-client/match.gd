@@ -32,6 +32,9 @@ func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void
 	board = where if where != "" else SLOTS.keys().pick_random(); A.air(board); A.pick_match_tracks(me, SB.T(A.data.heroes[foe].get("boss")))
 	g = SB.createGame({"calm": true, "cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
+	var coin: Dictionary = g.cards.ember_coin
+	if not coin.has("full"): coin["full"] = [coin.text, coin.textTH] # Crowns are said only to who may have a use for them: a new player asked himself what they are
+	var plain: bool = not me in ["merchant", "novice", "thief"]; coin["text"] = "Gain 1 Mana this turn." if plain else coin.full[0]; coin["textTH"] = "รับ 1 มานาในเทิร์นนี้" if plain else coin.full[1]
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
 # a lesson of the training hall: its own small table, one step at a time
 var lesson: Lesson; var lesson_ := {}
@@ -131,7 +134,20 @@ func _hero(s: int) -> void:
 	h["elem"] = _layer(n); h.elem.position = Vector2(-c.x + 9, -c.y + 9); _sign(s)
 	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-10, -97), Vector2(56, 61), n); h["armor"] = A.label(n, c + Vector2(-10, -98), 28, "0", Color.WHITE, 90)
 	h["weapon"] = _layer(low); h.weapon.position = Vector2(b.position.x - 78, b.get_center().y); h["ring"] = Node2D.new(); h.ring.draw.connect(_draw_ring.bind(s)); n.add_child(h.ring); n.move_child(h.ring, 0)
-	var pw := _layer(low); pw.position = POWER[s]; h["power"] = pw; h["info"] = A.label(low, Vector2(1190, 158) if s == 1 else Vector2(410, 866), 22, "", A.GOLD, 340); h.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if s == 1 else HORIZONTAL_ALIGNMENT_RIGHT; h["secrets"] = _layer(low); h.secrets.position = Vector2(b.position.x - 24, b.position.y + 14); _power(s)
+	var pw := _layer(low); pw.position = POWER[s]; h["power"] = pw; h["info"] = A.label(low, Vector2(1190, 158) if s == 1 else Vector2(410, 866), 22, "", A.GOLD, 340); h.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if s == 1 else HORIZONTAL_ALIGNMENT_RIGHT; var pt := Points.new(s == 0); low.add_child(pt); h["points"] = pt; h["secrets"] = _layer(low); h.secrets.position = Vector2(b.position.x - 24, b.position.y + 14); _power(s)
+func _meter(s: int) -> void: # the meter stands where the words stood; the quest stands over it
+	var h: Dictionary = hero[s]; if not h.has("points"): return
+	var l: Label = h.info; var at := l.position - Vector2(0, 52.0 if l.text != "" else 0.0); (h.points as Points).position = at + Vector2(l.size.x if s == 0 else 0.0, l.size.y * 0.5)
+var told_: Panel
+func _tell_points(k: String, s: int, full := true, hold := 7.0) -> void:
+	_hush_points(); var p := Points.note(k, full); told_ = p; fx.add_child(p); var at: Vector2 = (hero[s].points as Points).position; p.position = Vector2(at.x - p.size.x if s == 0 else at.x, at.y - 40.0 - p.size.y if s == 0 else at.y + 40.0); p.modulate.a = 0.0; var w := p.create_tween(); w.tween_property(p, "modulate:a", 1.0, 0.12); w.tween_interval(hold); w.tween_property(p, "modulate:a", 0.0, 0.3); w.tween_callback(p.queue_free); A.sound("card_brush", 0.5, 1.2)
+func _hush_points() -> void:
+	if is_instance_valid(told_): told_.queue_free()
+	told_ = null
+func _first_points(k: String) -> void: # said once in a save, when the first one comes in
+	if lesson or auto or not g.players[0].baseHeroId in Points.OF or Save.s.get("met", {}).has(k): return
+	if not Save.s.get("met") is Dictionary: Save.s["met"] = {}
+	Save.s.met[k] = 1; Save.write(); _tell_points(k, 0, false, 5.0)
 func _backing(l: Label) -> void: # words on a bright board lie on a small plate
 	if not l.has_node("p"): var p := Panel.new(); p.name = "p"; p.show_behind_parent = true; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_theme_stylebox_override("panel", A.pill()); l.add_child(p)
 	var n: Panel = l.get_node("p"); n.visible = l.text != ""; var fs: int = l.get_theme_font_size("font_size"); var w := A.title.get_string_size(l.text, 0, -1, fs).x + 44.0; n.size = Vector2(w, fs * 1.95); n.position = Vector2({HORIZONTAL_ALIGNMENT_LEFT: -22.0, HORIZONTAL_ALIGNMENT_RIGHT: l.size.x - w + 22.0}.get(l.horizontal_alignment, (l.size.x - w) * 0.5), (l.size.y - n.size.y) * 0.5)
@@ -186,10 +202,12 @@ func sync() -> void:
 		_power(s); _flip(s, p.powerUsed); h.pring.queue_redraw(); h.ring.queue_redraw(); h.node.modulate = Color(0.65, 0.85, 1.25) if SB.T(p.frozen) else Color.WHITE
 		var inf := []; var q = p.get("quest")
 		if q: inf.append("%s %d/%d" % [A.L("Quest", "เควสต์"), q.progress, g.quests[q.id].goal])
-		for k in [["crowns", "Crowns"], ["coins", "Coins"], ["memory", "Memory"], ["lenses", "Lenses"], ["spice", "Spice"], ["echoes", "Echoes"]]:
-			if p.get(k[0], 0): inf.append("%s %d" % [k[1], p[k[0]]])
+		var pk: String = Points.OF.get(p.baseHeroId, "")
+		for k in Points.T:
+			if pk == "" and p.get(k, 0) and Points.needs(k, p): pk = k
+		var pt: Points = h.points; var had: int = pt.n if pt.key == pk else int(p.get(pk, 0)); pt.put(pk, int(p.get(pk, 0)) if pk else 0)
 		if p.get("domain"): inf.append("Barrier %d" % p.domain.barrier)
-		h.info.text = "   ".join(PackedStringArray(inf)); _backing(h.info); _weapon(s); _secrets(s)
+		h.info.text = "   ".join(PackedStringArray(inf)); _backing(h.info); _meter(s); (_first_points(pk) if pk and s == 0 and pt.n > had else null); _weapon(s); _secrets(s)
 		var here := {}
 		for m in p.board:
 			here[m.uid] = true
@@ -322,6 +340,7 @@ func _info() -> void: # what stands low beside my Hero makes room for the hand a
 		if n == null or not is_instance_valid(n): continue
 		if not n.has_meta("at"): n.set_meta("at", n.position)
 		n.position = n.get_meta("at") + (n.get_meta("aside", k[1]) if desk else Vector2.ZERO)
+	_meter(0)
 func _lane() -> Array: # [middle, step] of the hand along the lower edge
 	var n: int = g.players[0].hand.size(); return [800.0 + (maxf(0.0, 330.0 - ext) if log_ else 0.0), minf(128.0, (900.0 if log_ == null else 760.0) / maxf(1, n))]
 func _under(p: Vector2) -> int: # the card whose place the pointer is on; the raised card does not count, or it would flicker
@@ -968,7 +987,10 @@ func hi(uid) -> int:
 		if l[i].uid == uid: return i
 	return -1
 func _down(p: Vector2) -> void:
-	press_at = p; moved = false; slide = null; _close_peek(); var mine: bool = not busy and g.active == 0 and not over
+	press_at = p; moved = false; slide = null; _close_peek(); _hush_points()
+	for s in 2:
+		if (hero[s].points as Points).has(p): _tell_points(hero[s].points.key, s); return
+	var mine: bool = not busy and g.active == 0 and not over
 	if not src.is_empty() and src.has("targets"): # second tap: the target
 		var r := _pick(p, src.targets)
 		if not r.is_empty(): _fire(r); return

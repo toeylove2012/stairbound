@@ -536,3 +536,9 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - The opening brings the name to `main.HOME`: move it there, nowhere else.
 - `test/ways.gd` (`--ways`): eight places, none over another, each pressed by a finger and leading to its room; rest and waking. `--ways=film`: from the start of the game to the menu.
 - Gold on gold is lost: while the name stands in the middle the painting lies in blue shade (`main.dusk`) and a dark lies behind the letters (`title_shade.gdshader`); when the name is in its corner the lamps are full again.
+
+## 2cl. The points of a class must explain themselves (the owner, 1 Jan 2027: "I am afraid new players will be lost", "explain that extra bar")
+- `points.gd`: six classes collect points. Before, a word and a number in English stood beside the Hero, gone at 0. Now a meter in the player's language: places up to 5, else "4 / 10"; there from the first turn, also at 0. A tap says where the points come from and what they do; the first ones in a save are explained once (`Save.s.met`). Points a class has no use for are not shown, and Lucky Crown speaks of Crowns only to Merchant, Novice and Thief.
+- `Road.meet` shows the same meter and the same words before the first match. `Points.T` is the only place for these words: when the rule changes, change them there too. Name no card in a Hero's one line: a new player knows none (it said "Cobalt, Ruby, then the Prism").
+- Infernal Chef: Spice feeds one single card, so his word to learn is Bleed and the meter says not to worry about it early.
+- Test `-- --points`: meter at 0, first word once, a real tap, for all six.
