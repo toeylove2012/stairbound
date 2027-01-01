@@ -22,6 +22,7 @@ func _ready() -> void:
 				var v = m.g.players
 				for q in (k as String).split("."): v = null if v == null else v.size() if q == "length" else v[int(q)] if v is Array and int(q) < v.size() else v.get(q) if v is Dictionary else null
 				if JSON.stringify(v) != JSON.stringify(s.see[k]): bad += 1; print("LIE ", l.k, " step ", i + 1, " ", k, " is ", v, " not ", s.see[k])
+		if u.plate.get_rect().intersects(Rect2(m._side() - 145, 420 - 232, 290, 464)): bad += 1; print("HIDDEN the enemy's card lies under the words ", l.k)
 		if main.arg.has("shots"): await get_tree().create_timer(1.0).timeout; await _shot(l.k + "_end")
 		await get_tree().process_frame
 		if u.plate.find_children("*", "Button", true, false).size() != (2 if l.g == "tale" else 3) or not (Tale.at() >= 1 if l.g == "tale" else A.learnt.has(l.k)): bad += 1; print("NO END ", l.k)

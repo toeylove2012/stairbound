@@ -62,7 +62,7 @@
   "boss_lady_of_foxfires": [["Cold? Come here. My light is warmer.", "หนาวไหม มาตรงนี้สิ แสงของฉันอุ่นกว่า"], ["My fires were false. Wanting you all to be warm was not.", "ไฟของฉันเป็นของปลอม แต่ที่อยากให้ทุกคนอุ่น นั่นเรื่องจริง"]],
   "boss_pale_widow": [["Do not go yet. He will be coming down any moment.", "อย่าเพิ่งไป เขาใกล้จะลงมาแล้ว"], ["With all this web, he could never have passed. Go through.", "ใยเยอะขนาดนี้ เขาจะลงมาได้ยังไง ฉันเปิดทางให้ ผ่านไปเถอะ"]],
   "boss_general_stoneback": [["Nobody passes. I gave my word.", "ไม่ให้ใครผ่าน ฉันสัญญาไว้แล้ว"], ["The city is long gone, is it? Then I may put the gate down.", "เมืองนั้นไม่มีแล้วใช่ไหม งั้นฉันวางประตูลงได้แล้วสินะ"]],
-  "boss_nameless_ronin": [["Nobody has ever asked my name. Draw.", "ไม่เคยมีใครถามชื่อฉันเลย ชักดาบเถอะ"], ["My name is... No. Almost. Thank you for asking.", "ฉันชื่อ... เกือบนึกออกแล้ว ขอบใจที่ถาม"]],
+  "boss_nameless_ronin": [["Nobody has ever asked my name. Draw.", "ไม่เคยมีใครถามชื่อฉันเลย ชักดาบเถอะ"], ["My name is... No. Almost. Thank you for asking.", "ฉันชื่อ... เกือบนึกออกแล้ว\nขอบใจที่ถาม"]],
   "boss_osiris": [["Your name, please. I write it down before the lantern goes.", "ขอชื่อด้วย จะได้จดไว้ก่อนโคมเธอดับ"], ["This is the first name I have ever crossed out.", "นี่เป็นชื่อแรกที่ฉันได้ขีดออกจากสมุด"]],
   "boss_pharaoh_of_ash": [["More fuel. Burn it all. It must not go out.", "เติมไฟเข้าไป เผาให้หมด ห้ามให้มันดับ"], ["The fire never went out. Nobody was left to see by it.", "ไฟไม่เคยดับ แต่ไม่เหลือใครให้ส่องแล้ว"]],
   "boss_serpent_oracle": [["Not one more step. I have seen the end.", "อย่าก้าวต่อ ฉันเห็นตอนจบแล้ว"], ["You were not in the end I saw. Go and make another.", "ตอนจบที่ฉันเห็นไม่มีเธออยู่ ไปสร้างตอนจบใหม่เถอะ"]],

@@ -109,7 +109,7 @@ func _log() -> void: # opens and shuts; the game goes on beside it
 	log_ = CombatLog.make(story, Rect2(20 + Hud.inset(), 112, 480, get_viewport().get_visible_rect().size.y - 132)); top.add_child(log_); log_.show_all(); _fan()
 func tongue() -> void: # the other language, in the middle of a match
 	if not busy: sync()
-func _side() -> float: return 330.0 if log_ == null else maxf(330.0, 640.0 - ext) # where a card is shown large: beside the log
+func _side() -> float: return 1135.0 if lesson else 330.0 if log_ == null else maxf(330.0, 640.0 - ext) # where a card is shown large: beside the log, and never under the words of a lesson
 func back(s: int) -> String: # mine is the one I chose; everybody else has his own, always the same one
 	if s == 0: return Save.back_pic(Save.back())
 	var h: Dictionary = A.data.heroes[g.players[1].baseHeroId]; return Save.back_pic(["stair", "rose", "ember", "frost", "summit"][int(h.get("etSec", 4))] if h.get("boss") else Save.BACKS[A.data.heroes.keys().find(g.players[1].baseHeroId) % 6])
