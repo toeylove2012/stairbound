@@ -148,6 +148,25 @@ func landing(d: Dictionary, id: String, filmed := false) -> Array:
 func falling(d: Dictionary, id: String) -> Array:
 	var c: int = d.get("cost", 0); var deep := lerpf(1.2, 0.8, clampf(c / 8.0, 0.0, 1.0)); if d.get("titan"): return [["quake_far", 0.45, 1.0, 0.0], ["shock_debris", 0.65, 0.85, 0.0]]
 	var s: Array = ENDS.get(d.get("elem"), ["metal_break", 0.55, 1.0] if steel(id) else []); return [["fall_debris", 0.3 if s else 0.55, deep, 0.0]] + ([[s[0], s[1], s[2] * lerpf(1.08, 0.94, clampf(c / 8.0, 0.0, 1.0)), 0.02]] if s else [])
+# Minions who are people have a voice: effort when they strike, pain when a blow hurts and they live, and their end. Who: looked up on the pictures, one by one (voice, pitch: big ones lower, goblins higher).
+# No voice on purpose: children (Bellows Boy, Pocketwatch Thief, The Prodigy), ghosts, dolls, statues, skeletons, beasts, and the Nameless Ronin, who never makes a sound. Files: tools/audio/people.py.
+const PEOPLE := {"sw_orc_warrior": ["sean", 0.8], "sw_frostbound_guard": ["ian", 1.0], "sw_crimson_knight": ["alex", 0.92], "sw_sir_aldous_lord_knight": ["ian", 0.9], "mg_clocktower_witch": ["karen", 0.92], "mg_ysolde_high_wizard": ["meghan", 1.0], "mg_tempest_rider": ["sean", 1.0],
+	"th_corvin_master_assassin": ["alex", 1.0], "ar_haunted_archer": ["alex", 0.95], "ar_linnea_eagle_eye": ["karen", 1.0], "ac_chapel_caretaker": ["ian", 1.05], "ac_sister_clemence": ["meghan", 1.05], "ac_clemence_high_priestess": ["karen", 0.97], "tok_dawn_maiden": ["meghan", 0.97],
+	"mc_bram_master_smith": ["sean", 0.9], "tk_club_goblin": ["alex", 1.35], "tk_sunfist_champion": ["sean", 1.05], "nj_shinobi": ["alex", 1.08], "nj_shadowmaster": ["alex", 0.9], "nj_cursed_ronin": ["ian", 0.92], "nj_tengu": ["ian", 0.95], "gs_dust_road_outlaw": ["sean", 0.95],
+	"gs_ruin_sentinel": ["ian", 0.88], "gs_puppet_heir": ["alex", 1.03], "gs_ace_of_the_outlaws": ["sean", 1.0], "lord_captain_drownbeard": ["sean", 0.82], "lord_warchief_ugarth": ["sean", 0.76], "lord_valkyrie_of_dawn": ["karen", 1.02], "lord_blade_of_nightfall": ["alex", 0.8],
+	"lord_fallen_bishop": ["ian", 0.82], "lord_doppelganger": ["alex", 0.84], "clk_sundial_vendor": ["alex", 1.08], "clk_caravan_timekeeper": ["ian", 1.05], "clk_spyglass_sentry": ["meghan", 0.98], "clk_vault_doorman": ["sean", 0.88], "clk_pendulum_wrecker": ["sean", 0.95],
+	"clk_minute_hand_duelist": ["ian", 1.0], "clk_veteran_of_yesterday": ["ian", 0.95], "clk_belltower_bruiser": ["sean", 0.84], "clk_archivist_of_what_ifs": ["karen", 0.95], "clk_captain_of_the_hours": ["ian", 0.93], "clk_queen_of_the_stopped_lake": ["karen", 0.96],
+	"clk_noon_blade_of_day": ["alex", 1.04], "gls_keeper_of_glass_hounds": ["alex", 0.98], "gls_needle_etcher": ["karen", 1.0], "gls_diamond_cutter": ["sean", 1.02], "gls_hushing_chime": ["ian", 0.96], "gls_master_of_measures": ["meghan", 0.94], "gls_mirror_juggler": ["sean", 1.05],
+	"gls_copyist_and_reflection": ["meghan", 1.04], "gls_molten_thread": ["karen", 0.92], "gls_pane_bearer": ["alex", 1.0], "gls_workshop_medic": ["meghan", 1.0], "chf_spice_smuggler": ["alex", 1.3], "chf_pastry_moulder": ["sean", 1.0], "neu_orc_veteran": ["sean", 0.82],
+	"neu_vengeful_prisoner": ["ian", 0.98], "neu_porcelain_violinist": ["meghan", 1.06], "neu_medusa": ["karen", 0.9], "neu_duchess_of_thorns": ["karen", 0.95]}
+var _takes := {} # the last take of each, so that none comes twice in a row
+var _spoke := -9999
+func speak(id: String, kind: String, v := 0.5) -> void: # kind: go, ow, end. One mouth at a time; only the end may cut in
+	if not PEOPLE.has(id) or not sfx: return
+	var now := Time.get_ticks_msec()
+	if kind != "end" and (now - _spoke < 700 or randf() > (0.6 if kind == "go" else 0.5)): return # not at every blow: that tires the ear
+	_spoke = now; var q: Array = PEOPLE[id]; var k: String = "vo_%s_%s" % [q[0], kind]; var n := randi_range(1, 2); if n >= int(_takes.get(k, 3)): n += 1
+	_takes[k] = n; sound(k + str(n), v, q[1])
 func voices(l: Array) -> void:
 	for q in l:
 		if q[3] <= 0.0: sound(q[0], q[1], q[2])

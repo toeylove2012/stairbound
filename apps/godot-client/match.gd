@@ -585,6 +585,8 @@ func _damage(all: Array, quiet := false) -> void:
 		_number(at + Vector2(0, 30 if x else 0), "-%d" % e.amt, Color("ffcf5a") if SB.T(e.get("weak")) else Color("ff5a48"), (0.98 if e.get("adv") else 0.78 if e.amt <= 2 else 0.92 if e.amt <= 4 else 1.0 + minf(0.6, e.amt * 0.05)), 0.09 if x else 0.0, e.adv.ae if e.get("adv") else ""); _hp(e.ref, e.hp); _burst(at, Vfx.paint(x.paint)[3] if x else Color("ffd9a0"), (3 if x else 10) + mini(24, e.amt * 3))
 		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt, way)
 		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85 if not x else minf(0.7, 0.14 + e.amt * 0.06), 0.0, 0.28 if not x else 0.12); _knock(u, u.home, e.amt, way)
+	var hurt := all.filter(func(e): return e.ref.kind == "minion" and e.hp > 0 and e.amt >= 2 and units.has(e.ref.uid) and A.PEOPLE.has(units[e.ref.uid].id)); hurt.sort_custom(func(a, b): return a.amt > b.amt)
+	if hurt: A.speak(units[hurt[0].ref.uid].id, "ow", 0.46 + 0.03 * mini(6, hurt[0].amt))
 	if quiet: return
 	var hot_: Dictionary = swing.get("fx", {}) if swing.get("fx") else {"paint": "blood"}
 	if most > 0 and (not cast.is_empty() or swing.has("fx")): Vfx.night(self, most)
@@ -622,6 +624,7 @@ func _lunge(e: Dictionary, guard := "") -> void: # guard: the blow will not land
 	var own: Dictionary = Vfx.of(u.id if u else str(wp.id) if wp else ""); var other: Dictionary = Vfx.of(t.id) if t else {}
 	if not (u and Slash.has(u.id)): swing["fx"] = own.get("hit", {"mark": "fist", "paint": "bone", "chip": ""})
 	if t: swing["by"] = _key(e.from); swing["back"] = other.get("hit"); swing["far"] = own.has("shot"); swing["pair"] = [e.from, e.to]
+	if u and not Slash.has(u.id): A.speak(u.id, "go", 0.52 + 0.02 * mini(6, swing.atk))
 	if guard and t: await (_parried if guard == "parry" else _dodged).call(e, n, t, own, home, to, dir); return
 	if u and Slash.has(u.id): 
 		var whole: bool = t == null or not seen_cut.has(u.uid) or (_m(t.uid) == null); seen_cut[u.uid] = true; await Slash.tide(self, u, t if t else hero[e.to.side].node, home, to, whole); return # all of it the first time, for a kill and against a Hero
@@ -701,12 +704,13 @@ func _round(_e: Dictionary) -> void:
 		if u.z_index == 20: var w := create_tween(); w.tween_property(u, "position:x", 800.0 + (u.home.x - 800.0) * 0.72, 0.07).set_ease(Tween.EASE_IN); w.tween_property(u, "position:x", u.home.x, 0.16).set_ease(Tween.EASE_OUT)
 	A.any(A.DUEL, 0.8, randf_range(0.95, 1.1)); await wait(0.07)
 func _die(ev: Array, i: int) -> void:
-	var heard := 0
+	var heard := 0; var last := 0
 	while i < ev.size() and ev[i].type == "die":
 		var u: Unit = units.get(ev[i].uid); i += 1
 		if u == null: continue
 		units.erase(u.uid); u.dead = true; graves[u.uid] = {"home": u.home, "id": u.id, "side": u.side}
 		if heard < 3: heard += 1; A.voices(A.falling(u.d, u.id)) # many at once: three voices are enough
+		if last < 2 and A.PEOPLE.has(u.id): last += 1; A.speak(u.id, "end", 0.7 if last == 1 else 0.45)
 		if u.has_meta("gone"): u.queue_free(); continue
 		var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
 		u.back.visible = false; u.over.visible = false; _burst(u.home, Color("ff8a3a"), 16)
