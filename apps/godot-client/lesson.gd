@@ -18,8 +18,8 @@ static func ring() -> Control: # who beats whom, in one picture
 		var d := (b - a).normalized(); var p := a + d * 29.0; var e := b - d * 30.0; c.draw_line(p, e - d * 7.0, A.GOLD, 4.0, true); c.draw_colored_polygon([e, e - d * 11.0 + d.orthogonal() * 7.0, e - d * 11.0 - d.orthogonal() * 7.0], A.GOLD)
 	c.draw.connect(func(): for i in 6: arrow.call(at.call(i), at.call((i + 1) % 6)))
 	c.draw.connect(func(): arrow.call(Vector2(325, 48), Vector2(325, 188)); arrow.call(Vector2(325, 188), Vector2(325, 48)))
-	for i in 6: A.sprite(load("res://art/el8_%s.webp" % ks[i]), at.call(i), Vector2(48, 48), c)
-	A.sprite(load("res://art/el8_holy.webp"), Vector2(325, 48), Vector2(48, 48), c); A.sprite(load("res://art/el8_shadow.webp"), Vector2(325, 188), Vector2(48, 48), c); return c
+	for i in 6: A.sprite(load("res://art/el9_%s.webp" % ks[i]), at.call(i), Vector2(48, 48), c)
+	A.sprite(load("res://art/el9_holy.webp"), Vector2(325, 48), Vector2(48, 48), c); A.sprite(load("res://art/el9_shadow.webp"), Vector2(325, 188), Vector2(48, 48), c); return c
 static func make(mt: Match, x: Dictionary) -> Lesson:
 	var c := Lesson.new(); c.m = mt; c.l = x; c.mouse_filter = MOUSE_FILTER_IGNORE; c.set_anchors_preset(PRESET_FULL_RECT); mt.top.add_child(c); c._build(); return c
 func _build() -> void:

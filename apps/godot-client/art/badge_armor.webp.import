@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://exrvcyb3ya4y"
-path="res://.godot/imported/el8_wind.webp-c664090b637114db01a18c658ecd3e6f.ctex"
+uid="uid://dhfh7qnflbdkp"
+path="res://.godot/imported/badge_armor.webp-e9d655b05ab0dc3dffd4e5d1caec4600.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/el8_wind.webp"
-dest_files=["res://.godot/imported/el8_wind.webp-c664090b637114db01a18c658ecd3e6f.ctex"]
+source_file="res://art/badge_armor.webp"
+dest_files=["res://.godot/imported/badge_armor.webp-e9d655b05ab0dc3dffd4e5d1caec4600.ctex"]
 
 [params]
 

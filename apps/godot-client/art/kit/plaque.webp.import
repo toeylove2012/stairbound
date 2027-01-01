@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctcrplt6jnh31"
-path="res://.godot/imported/mf_atk.webp-bcb49c1222a09098dc92be199babe9e7.ctex"
+uid="uid://ddri86oeyvyby"
+path="res://.godot/imported/plaque.webp-5d27d88447b39b6f43e130ed67b4c4c6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/mf_atk.webp"
-dest_files=["res://.godot/imported/mf_atk.webp-bcb49c1222a09098dc92be199babe9e7.ctex"]
+source_file="res://art/kit/plaque.webp"
+dest_files=["res://.godot/imported/plaque.webp-5d27d88447b39b6f43e130ed67b4c4c6.ctex"]
 
 [params]
 

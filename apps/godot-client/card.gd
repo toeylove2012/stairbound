@@ -29,10 +29,10 @@ func _build(inst: Dictionary) -> void:
 	_tex(load("res://art/badge_mana.webp"), Rect2(-18, -4, 104, 118)); cost_l = A.label(self, Vector2(34, 54), 62, str(int(d.get("cost", 0))), Color.WHITE, 130)
 	var a: int = d.get("atk", 0) + inst.get("bonusAtk", 0) + inst.get("atkBuff", 0); var h: int = d.get("hp", d.get("durability", 2)) + inst.get("bonusDur", 0) + inst.get("hpBuff", 0)
 	if d.type in ["minion", "weapon"]: _tex(load("res://art/badge_atk.webp"), Rect2(-32, 590, 132, 132)); _n(A.label(self, Vector2(36, 652), 58, str(a), Color.WHITE, 130), a, d.get("atk", 0))
-	if d.type == "minion": _tex(load("res://art/mf_hp.webp"), Rect2(362, 588, 122, 136)); _n(A.label(self, Vector2(423, 664), 58, str(h), Color.WHITE, 130), h, d.get("hp", 0))
+	if d.type == "minion": _tex(load("res://art/badge_hp.webp"), Rect2(362, 588, 122, 136)); _n(A.label(self, Vector2(423, 664), 58, str(h), Color.WHITE, 130), h, d.get("hp", 0))
 	elif d.type in ["weapon", "location"]: _tex(load("res://art/badge_dur.webp"), Rect2(362, 590, 124, 132)); A.label(self, Vector2(424, 658), 58, str(h), Color.WHITE, 130)
 	var e = sign_of(d)
-	if A.ELEM.has(e): _tex(load("res://art/el8_%s.webp" % e), Rect2(376, 6, 92, 92))
+	if A.ELEM.has(e): _tex(load("res://art/el9_%s.webp" % e), Rect2(376, 6, 92, 92))
 	_name = str(d.name).replace("&amp;", "&")
 	var over := Control.new(); over.size = SIZE; over.mouse_filter = MOUSE_FILTER_IGNORE; over.draw.connect(_draw_name.bind(over)); add_child(over)
 func _gild(pc: TextureRect, fr: TextureRect) -> void: # at once when its map is here, else as soon as it has come

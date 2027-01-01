@@ -26,6 +26,6 @@ func _ready() -> void:
 						continue
 					if w in SEEN and not u.rings[w].visible or not w in SEEN and not {"titan": "colossus", "pierce": "piercing"}.get(w, w) in has: bad += 1; print("NOT SEEN ", x.name, " ", w)
 		await get_tree().create_timer(0.3).timeout
-		if main.arg.has("out") and page % 5 == 0: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/signs%02d.jpg" % [main.arg.out, page], 0.88)
+		if main.arg.has("out") and (page % 5 == 0 or page == 2): await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/signs%02d.jpg" % [main.arg.out, page], 0.88)
 		page += 1
 	print("SIGNS minions ", ids.size(), " not seen ", bad); get_tree().quit()

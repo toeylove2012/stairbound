@@ -130,9 +130,9 @@ func _hero(s: int) -> void:
 	if gold: p.material = Road.shine()
 	A.sprite(A.pic("ui/board/hero_%s_%s" % [kin(board), "me" if s == 0 else "foe"]), Vector2.ZERO, b.size + Vector2(68, 68), n).modulate = STONE.get(board, Color.WHITE)
 	if gold: var fr: Sprite2D = n.get_child(-1); fr.modulate = Color(1.0, 0.86, 0.50); fr.material = Road.shine()
-	var c := b.size * 0.5; h["hp_s"] = A.sprite(load("res://art/mf_hp.webp"), c + Vector2(-10, -26), Vector2(66, 74), n); h["hp"] = A.label(n, c + Vector2(-10, -27), 34, "30", Color.WHITE, 90)
+	var c := b.size * 0.5; h["hp_s"] = A.sprite(load("res://art/badge_hp.webp"), c + Vector2(-10, -26), Vector2(66, 74), n); h["hp"] = A.label(n, c + Vector2(-10, -27), 34, "30", Color.WHITE, 90)
 	h["elem"] = _layer(n); h.elem.position = Vector2(-c.x + 9, -c.y + 9); _sign(s)
-	h["armor_s"] = A.sprite(load("res://art/badge_armor_plain.webp"), c + Vector2(-10, -97), Vector2(56, 61), n); h["armor"] = A.label(n, c + Vector2(-10, -98), 28, "0", Color.WHITE, 90)
+	h["armor_s"] = A.sprite(load("res://art/badge_armor.webp"), c + Vector2(-10, -97), Vector2(56, 61), n); h["armor"] = A.label(n, c + Vector2(-10, -98), 28, "0", Color.WHITE, 90)
 	h["weapon"] = _layer(low); h.weapon.position = Vector2(b.position.x - 78, b.get_center().y); h["ring"] = Node2D.new(); h.ring.draw.connect(_draw_ring.bind(s)); n.add_child(h.ring); n.move_child(h.ring, 0)
 	var pw := _layer(low); pw.position = POWER[s]; h["power"] = pw; h["info"] = A.label(low, Vector2(1190, 158) if s == 1 else Vector2(410, 866), 22, "", A.GOLD, 340); h.info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if s == 1 else HORIZONTAL_ALIGNMENT_RIGHT; var pt := Points.new(s == 0); low.add_child(pt); h["points"] = pt; h["secrets"] = _layer(low); h.secrets.position = Vector2(b.position.x - 24, b.position.y + 14); _power(s)
 func _meter(s: int) -> void: # the meter stands where the words stood; the quest stands over it
@@ -157,7 +157,7 @@ func _face(s: int, id: String) -> void:
 func _sign(s: int) -> void: # bosses have an element too
 	for q in hero[s].elem.get_children(): q.queue_free()
 	var el = A.data.heroes[hero[s].id].get("elem")
-	if A.ELEM.has(el): A.sprite(load("res://art/el8_%s.webp" % el), Vector2.ZERO, Vector2(52, 52), hero[s].elem)
+	if A.ELEM.has(el): A.sprite(load("res://art/el9_%s.webp" % el), Vector2.ZERO, Vector2(52, 52), hero[s].elem)
 func _power(s: int) -> void:
 	var n: Node2D = hero[s].power; var pw: Dictionary = SB.heroPower(g, s)
 	if hero[s].get("pw") == pw.name: return
@@ -191,12 +191,12 @@ func _draw_mana() -> void: # one crystal with a number, as on the phone version 
 	for s in 2:
 		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(420, 48); var w := 112.0 if s == 0 else 74.0; var fs := 41 if s == 0 else 28; var t := "%d/%d" % [p.mana, p.maxMana]
 		mana.draw_texture_rect(load("res://art/badge_mana.webp"), Rect2(at - Vector2(w, w * 1.18) * 0.5, Vector2(w, w * 1.18)), false, Color.WHITE if p.mana > 0 else Color(0.5, 0.52, 0.68))
-		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, int(fs * 0.26), Color(0.04, 0.05, 0.13)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color.WHITE)
+		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, int(fs * 0.18), Color(0.04, 0.05, 0.13, 0.85)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color("fff6e2"))
 
 # ---------- the scene follows the state ----------
 func sync() -> void:
 	for s in 2:
-		var p: Dictionary = g.players[s]; var h: Dictionary = hero[s]; h.hp.text = str(maxi(0, p.hp)); h.hp.add_theme_color_override("font_color", Color("ff7766") if p.hp < p.maxHp else Color.WHITE); h.armor.text = str(int(p.armor)); h.armor.visible = p.armor > 0; h.armor_s.visible = p.armor > 0; h.count.text = str(p.deck.size())
+		var p: Dictionary = g.players[s]; var h: Dictionary = hero[s]; h.hp.text = str(maxi(0, p.hp)); h.hp.add_theme_color_override("font_color", Color("ffb59c") if p.hp < p.maxHp else Color.WHITE); h.armor.text = str(int(p.armor)); h.armor.visible = p.armor > 0; h.armor_s.visible = p.armor > 0; h.count.text = str(p.deck.size())
 		for i in 5: h.pile[4 - i].visible = p.deck.size() > i * 6
 		if h.id != p.heroId: _face(s, p.heroId)
 		_power(s); _flip(s, p.powerUsed); h.pring.queue_redraw(); h.ring.queue_redraw(); h.node.modulate = Color(0.65, 0.85, 1.25) if SB.T(p.frozen) else Color.WHITE
@@ -253,7 +253,7 @@ func _weapon(s: int) -> void:
 	if w == null: return
 	var disc := Node2D.new(); disc.draw.connect(func(): disc.draw_circle(Vector2.ZERO, 50, Color("3c4048")); disc.draw_circle(Vector2.ZERO, 47, Color("b9c0cc"))); n.add_child(disc)
 	var t := A.pic(A.art_of(g.cards[w.id])); var sp := A.sprite(t, Vector2.ZERO, Vector2(86, 86), n); var m := ShaderMaterial.new(); m.shader = load("res://shaders/card.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("crop", Vector2(0.96 * minf(1.0, float(t.get_height()) / t.get_width()), 0.96)); sp.material = m
-	A.sprite(load("res://art/mf_atk.webp"), Vector2(-32, 34), Vector2(42, 42), n); A.label(n, Vector2(-31, 32), 22, str(int(w.atk)), Color.WHITE, 60); A.sprite(load("res://art/badge_dur.webp"), Vector2(33, 34), Vector2(38, 42), n); A.label(n, Vector2(33, 32), 22, str(int(w.durability)), Color.WHITE, 60)
+	A.sprite(load("res://art/badge_atk.webp"), Vector2(-32, 34), Vector2(42, 42), n); A.label(n, Vector2(-31, 32), 22, str(int(w.atk)), Color.WHITE, 60); A.sprite(load("res://art/badge_dur.webp"), Vector2(33, 34), Vector2(38, 42), n); A.label(n, Vector2(33, 32), 22, str(int(w.durability)), Color.WHITE, 60)
 func _secrets(s: int) -> void:
 	var n: Node2D = hero[s].secrets; var l: Array = g.players[s].secrets
 	if n.get_child_count() == l.size() * 1: return
@@ -792,7 +792,7 @@ func _reveal(id: String, side: int, t: float, note := "", goes := false) -> void
 # ---------- effects ----------
 func _number(at: Vector2, t: String, c: Color, k := 1.0, late := 0.0, el := "") -> void: # late: first one sees the blow, then what it did
 	var l := A.label(fx, at, 58, t, c); l.z_index = 40
-	if el: A.sprite(load("res://art/el8_%s.webp" % el), l.size * 0.5 - Vector2(A.title.get_string_size(t, 0, -1, 58).x * 0.5 + 34, 0), Vector2(56, 56), l) # more than the card says: this is why
+	if el: A.sprite(load("res://art/el9_%s.webp" % el), l.size * 0.5 - Vector2(A.title.get_string_size(t, 0, -1, 58).x * 0.5 + 34, 0), Vector2(56, 56), l) # more than the card says: this is why
 	l.scale = Vector2.ONE * 2.1 * k; var w := l.create_tween(); (func(): l.visible = false; w.tween_interval(late); w.tween_callback(l.show)).call() if late > 0.0 else null; w.tween_property(l, "scale", Vector2.ONE * k, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(0.5); w.tween_property(l, "position:y", l.position.y - 36, 0.3); w.parallel().tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
 func _word(r, t: String, c: Color) -> void: var l := A.label(fx, pos(r) + Vector2(0, -30), 30, t, c); var w := create_tween(); w.tween_property(l, "position:y", l.position.y - 44, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.tween_property(l, "modulate:a", 0.0, 0.2); w.tween_callback(l.queue_free)
 static var _dot: GradientTexture2D
@@ -1148,7 +1148,7 @@ var adv := [] # who takes more damage because of the elements, if I let go now
 func _draw_adv(at: Vector2, x: Dictionary) -> void:
 	var mine: bool = x.ref.side == 0; var t := (A.L("Element disadvantage", "แพ้ธาตุ") if mine else A.L("Element advantage", "ชนะธาตุ")) + "  %d > %d" % [x.base, x.amt]; var w := A.title.get_string_size(t, 0, -1, 26).x; var c := Color("ff8a70") if mine else Color("ffe07a"); var q := Vector2(clampf(at.x, w * 0.5 + 60.0, 1540.0 - w * 0.5), maxf(40.0, at.y - 128.0))
 	var b := StyleBoxFlat.new(); b.bg_color = Color(0.09, 0.05, 0.03, 0.94); b.border_color = c; b.set_border_width_all(2); b.set_corner_radius_all(12); aim.draw_style_box(b, Rect2(q - Vector2(w * 0.5 + 40, 24), Vector2(w + 80, 48))); aim.draw_string(A.title, q + Vector2(-w * 0.5, 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, c)
-	for i in 2: aim.draw_texture_rect(load("res://art/el8_%s.webp" % [x.ae, x.te][i]), Rect2(q + Vector2((-w * 0.5 - 42) if i == 0 else (w * 0.5 + 4), -19), Vector2(38, 38)), false)
+	for i in 2: aim.draw_texture_rect(load("res://art/el9_%s.webp" % [x.ae, x.te][i]), Rect2(q + Vector2((-w * 0.5 - 42) if i == 0 else (w * 0.5 + 4), -19), Vector2(38, 38)), false)
 var pulled := 0.0
 func _pull() -> void: # the longer the arrow, the tauter it sounds
 	var a = src.get("at", null); var from: Vector2 = a if a is Vector2 else Vector2(800, 700); var l := root.get_local_mouse_position().distance_to(from)

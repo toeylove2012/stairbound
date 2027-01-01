@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://by6n0r73cljou"
-path="res://.godot/imported/el8_wood.webp-1e2cb9001c3f0414ad9692aec7d4d281.ctex"
+uid="uid://o463uxqr2fe3"
+path="res://.godot/imported/el9_wood.webp-923fb2dde8547d850fda8b241d906b78.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/el8_wood.webp"
-dest_files=["res://.godot/imported/el8_wood.webp-1e2cb9001c3f0414ad9692aec7d4d281.ctex"]
+source_file="res://art/el9_wood.webp"
+dest_files=["res://.godot/imported/el9_wood.webp-923fb2dde8547d850fda8b241d906b78.ctex"]
 
 [params]
 

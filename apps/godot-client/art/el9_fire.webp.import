@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3aj2px7tw0wd"
-path="res://.godot/imported/el8_holy.webp-04c5ca930c6923b75e2441923e1663f8.ctex"
+uid="uid://jw434rgcd7ab"
+path="res://.godot/imported/el9_fire.webp-2bc692818111cd333ec17ff19c56da4e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/el8_holy.webp"
-dest_files=["res://.godot/imported/el8_holy.webp-04c5ca930c6923b75e2441923e1663f8.ctex"]
+source_file="res://art/el9_fire.webp"
+dest_files=["res://.godot/imported/el9_fire.webp-2bc692818111cd333ec17ff19c56da4e.ctex"]
 
 [params]
 

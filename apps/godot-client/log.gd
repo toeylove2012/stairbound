@@ -58,5 +58,5 @@ func _who(c: Control, at: Vector2, z: float, x: Dictionary, h: Dictionary) -> vo
 	if n != 0: A.label(p, Vector2(0, z * 0.5 + 6), 30, ("%+d" % n), Color("8dff7a") if n > 0 else Color("ffcf5a") if h.has("el") else Color("ff6a58"), 120)
 	elif h.has("word"): A.label(p, Vector2(0, z * 0.5 + 6), 18, h.word, Color("bfe2ff"), 120)
 	if h.has("el"): # fire beats wood: that is where the extra came from
-		for i in 2: A.sprite(load("res://art/el8_%s.webp" % h.el[i]), Vector2(-17 + i * 34, z * 0.5 + 36), Vector2(24, 24), p)
+		for i in 2: A.sprite(load("res://art/el9_%s.webp" % h.el[i]), Vector2(-17 + i * 34, z * 0.5 + 36), Vector2(24, 24), p)
 		A.label(p, Vector2(0, z * 0.5 + 35), 18, "›", A.GOLD, 40)

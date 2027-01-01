@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqatss004621x"
-path="res://.godot/imported/el8_shadow.webp-1d044e9528531d391df416ae03306b45.ctex"
+uid="uid://qqxb8y16hlw7"
+path="res://.godot/imported/el9_lightning.webp-c1a42c919e5c0888dde43be7338d4b13.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/el8_shadow.webp"
-dest_files=["res://.godot/imported/el8_shadow.webp-1d044e9528531d391df416ae03306b45.ctex"]
+source_file="res://art/el9_lightning.webp"
+dest_files=["res://.godot/imported/el9_lightning.webp-c1a42c919e5c0888dde43be7338d4b13.ctex"]
 
 [params]
 

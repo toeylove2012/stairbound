@@ -22,6 +22,12 @@ func _build() -> void:
 	open_btn.set_meta("icon", ic)
 	speed_btn = A.button(row, "%dx" % int(A.speed), Vector2(TOUCH, TOUCH - 4), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; speed_btn.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 30)
 	auto_btn = A.button(row, "AUTO", Vector2(118, TOUCH - 4), func(): m.auto = false; refresh(), 25); auto_btn.modulate = Color(1.45, 1.12, 0.62) # only while it plays for me: one tap takes the match back
+	for b in [open_btn, speed_btn, auto_btn]: # a finger needs 88, the eye needs less: the picture is smaller than the place that can be pressed
+		for z in ["normal", "hover", "pressed"]:
+			var bx: StyleBox = b.get_theme_stylebox(z).duplicate()
+			for sd in 4: bx.set_expand_margin(sd, -11.0)
+			b.add_theme_stylebox_override(z, bx)
+	row.modulate = Color(0.86, 0.84, 0.82)
 	refresh()
 func refresh() -> void: auto_btn.visible = m.auto; (open_btn.get_meta("icon") as Control).queue_redraw()
 func _press() -> void:

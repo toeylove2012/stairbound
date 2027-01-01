@@ -26,9 +26,9 @@ func _build(m: Dictionary) -> void:
 		if k[0] != "taunt":
 			_ring(k[0], body_)
 	_wind(true); before = Node2D.new(); body_.add_child(before); over = Node2D.new(); over.draw.connect(_draw_over); body_.add_child(over); charms = Node2D.new(); body_.add_child(charms)
-	if A.ELEM.has(el): A.sprite(load("res://art/el8_%s.webp" % el), Vector2(-45, -56), Vector2(46, 46), body_) # the same sign as on its card
-	if not loc: A.sprite(load("res://art/mf_atk.webp"), Vector2(-47, 62), Vector2(56, 56), body_); atk_l = A.label(body_, Vector2(-46, 60), 29, "", Color.WHITE, 90)
-	A.sprite(load("res://art/badge_dur.webp" if loc else "res://art/mf_hp.webp"), Vector2(48, 60), Vector2(50, 56), body_); hp_l = A.label(body_, Vector2(48, 61), 29, "", Color.WHITE, 90); show_state(m)
+	if A.ELEM.has(el): A.sprite(load("res://art/el9_%s.webp" % el), Vector2(-45, -56), Vector2(46, 46), body_) # the same sign as on its card
+	if not loc: A.sprite(load("res://art/badge_atk.webp"), Vector2(-47, 62), Vector2(56, 56), body_); atk_l = A.label(body_, Vector2(-46, 60), 29, "", Color.WHITE, 90)
+	A.sprite(load("res://art/badge_dur.webp" if loc else "res://art/badge_hp.webp"), Vector2(48, 60), Vector2(50, 56), body_); hp_l = A.label(body_, Vector2(48, 61), 29, "", Color.WHITE, 90); show_state(m)
 func _ring(k: String, p: Node) -> void:
 	for x in RINGS:
 		if x[0] == k: var s := A.sprite(load("res://art/state/%s.webp" % x[1]), Vector2(0, 2), x[2], p); s.visible = false; rings[k] = s
@@ -112,7 +112,7 @@ func show_state(m: Dictionary) -> void:
 	set_hp(m.durability if m.get("isLocation") else m.hp); modulate.a = 0.8 if SB.T(m.get("stealth")) else 1.0; _charms(m); _strands(m); _looks(m)
 	for k in rings: rings[k].visible = SB.T(m.get(k))
 	back.queue_redraw(); over.queue_redraw()
-func set_hp(n: int) -> void: hp_l.text = str(maxi(0, n)); hp_l.add_theme_color_override("font_color", Color("ff7766") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("8dff7a") if n > d.get("hp", n) else Color.WHITE)
+func set_hp(n: int) -> void: hp_l.text = str(maxi(0, n)); hp_l.add_theme_color_override("font_color", Color("ffb59c") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("8dff7a") if n > d.get("hp", n) else Color.WHITE)
 func par(k: String, v: Variant) -> void:
 	for m in mats: m.set_shader_parameter(k, v)
 func set_ready(on: bool, hot_ := false) -> void:
@@ -147,4 +147,4 @@ func _draw_over() -> void:
 			over.draw_colored_polygon(PackedVector2Array(Array(P).map(func(v): return c + (v - c) * 1.28)), Color("4a3312")); over.draw_colored_polygon(PackedVector2Array(Array(P).map(func(v): return c + (v - c) * 1.14)), Color("d9a850")); over.draw_colored_polygon(P, Color("2a2233") if used else Color("9a4dff"))
 			over.draw_colored_polygon(PackedVector2Array([P[0], c, P[3]]), Color(1, 1, 1, 0.06 if used else 0.42)); over.draw_colored_polygon(PackedVector2Array([P[2], c, P[1]]), Color(0, 0, 0, 0.28))
 	if SB.T(state.get("sick")) and not SB.T(state.get("charge")) and not SB.T(state.get("rush")) and not SB.T(state.get("isLocation")) and side == 0: # still asleep
-		for i in 3: over.draw_string_outline(A.title, Vector2(18 + i * 13, -48 - i * 13), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 20 + i * 5, 6, Color(0.1, 0.1, 0.25, 0.9)); over.draw_string(A.title, Vector2(18 + i * 13, -48 - i * 13), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 20 + i * 5, Color("dfe8ff"))
+		for i in 3: over.draw_string(A.title, Vector2(20 + i * 13, -46 - i * 13), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 20 + i * 5, Color(0.05, 0.04, 0.10, 0.55)); over.draw_string(A.title, Vector2(18 + i * 13, -48 - i * 13), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 20 + i * 5, Color(0.96, 0.92, 0.80, 0.95 - i * 0.16)) # breath, not a comic
