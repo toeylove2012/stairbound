@@ -1,0 +1,49 @@
+diff --git a/apps/godot-client/main.gd b/apps/godot-client/main.gd
+index 59e02bd..fcf744a 100644
+--- a/apps/godot-client/main.gd
++++ b/apps/godot-client/main.gd
+@@ -64,7 +64,43 @@ func _page(p: String) -> Control:
+ 	_clear(); ui = Control.new(); ui.set_anchors_preset(Control.PRESET_FULL_RECT); layer.add_child(ui); var t := TextureRect.new(); t.texture = A.pic(p); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.set_anchors_preset(Control.PRESET_FULL_RECT); t.modulate = Color(0.42, 0.4, 0.5); ui.add_child(t); return ui
+ func _heroes() -> Array: return A.data.heroes.keys().filter(func(k): return A.data.heroes[k].get("selectable"))
+ var logo: Control; var pages: Pages; var purpose := "" # purpose: what the match is for (Pages.goal)
+-func _menu() -> void:
++func _menu() -> void: # DRAFT of 1 Jan 2027: the painting is the menu. One thing to do is big, the rest is a quiet shelf along the lower edge
++	trying = false; await A.want(["ui/scene_hub", "ui/scene_stair"]); var b: Control = pages.room("ui/scene_hub", 0.98); A.music(A.lobby)
++	for q in [[Rect2(-400, 0, 2400, 150), 0.62, 0.0], [Rect2(-400, 640, 2400, 260), 0.0, 0.94]]:
++		var gt := GradientTexture2D.new(); gt.gradient = Gradient.new(); gt.fill_from = Vector2.ZERO; gt.fill_to = Vector2(0, 1); gt.gradient.set_color(0, Color(0.03, 0.02, 0.07, q[1])); gt.gradient.set_color(1, Color(0.03, 0.02, 0.07, q[2]))
++		var t := TextureRect.new(); t.texture = gt; t.stretch_mode = TextureRect.STRETCH_SCALE; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.position = q[0].position; t.size = q[0].size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
++	logo = Title.living(b, Rect2(28, 16, 560, 147))
++	var x := 1490.0 # what I own: no boxes, only the thing and its number
++	for q in [["pack", int(Save.s.packs)], ["dust", int(Save.s.dust)], ["gold", int(Save.s.gold)]]:
++		var w: float = A.title.get_string_size(str(q[1]), 0, -1, 27).x; pages.text(Vector2(x - w * 0.5, 44), 27, str(q[1]), Color("f6e7c6"), 140); pages.picture("res://art/kit/icon_%s.webp" % q[0], Rect2(x - w - 60, 18, 50, 50), b, false); x -= w + 92
++	var gear := Node2D.new(); gear.position = Vector2(1546, 44); b.add_child(gear); gear.draw.connect(func():
++		var pts := PackedVector2Array()
++		for i in 32: var r: float = 23.0 if i % 4 in [0, 1] else 17.0; pts.append(Vector2.from_angle(TAU * (i - 0.5) / 32.0) * r)
++		gear.draw_colored_polygon(pts, Color("e2c48a")); gear.draw_circle(Vector2.ZERO, 7.5, Color("2a2233")))
++	var y := 812.0; var i := 0
++	for q in [["library", A.L("Cards, decks", "การ์ดและเด็ค"), "", func(): pages.tab = ""; pages.library()], ["pack", A.L("Packs", "ซองการ์ด"), str(int(Save.s.packs)), pages.stall], ["check", A.L("Training", "ห้องฝึก"), "%d/%d" % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall()], ["star", A.L("Big moves", "ลองท่าใหญ่"), "", _moves], ["key", A.L("Card back", "หลังการ์ด"), "", func(): pages.goal = "menu"; pages.backs()]]:
++		var c := 120.0 + i * 172.0; var k := Button.new(); k.flat = true; k.position = Vector2(c - 82, 730); k.size = Vector2(164, 160); k.pressed.connect(q[3]); b.add_child(k)
++		var sh := A.sprite(Unit.soft(), Vector2(c, y + 32), Vector2(130, 34), b); sh.modulate = Color(0, 0, 0, 0.7); pages.picture("res://art/kit/icon_%s.webp" % q[0], Rect2(c - 42, y - 58, 84, 84), b, false); pages.text(Vector2(c, y + 52), 23, q[1], Color("f3e3c0"), 176)
++		if q[2] != "": var w: float = A.title.get_string_size(q[2], 0, -1, 19).x + 18.0; var d := pages.plate(Rect2(c + 20, y - 64, maxf(w, 30.0), 30), Color("8e1f1c") if q[0] == "pack" else Color("2c241c"), b); d.add_theme_stylebox_override("panel", A.box(Color("9e2a22") if q[0] == "pack" else Color("2c241c"), Color("d9b36a"), 2, 15)); pages.text(Vector2(c + 20 + maxf(w, 30.0) * 0.5, y - 49), 19, q[2], Color.WHITE, 90)
++		i += 1
++	# three cards of the deck that was played last stand in the gap of the stair: this is a card game
++	var best := []; var deck = A.data.decks.get(me, {})
++	for k in deck.values()[0]:
++		var id: String = k if k is String else str(k[0]) if k is Array else str(k.id)
++		if A.data.cards.has(id) and not id in best and A.data.cards[id].type == "minion": best.append(id)
++	var worth := func(k) -> int: return {"legend": 30, "epic": 20, "rare": 10}.get(CardFace.rarity(A.data.cards[k], k), 0) + int(A.data.cards[k].cost)
++	best.sort_custom(func(u, v): return worth.call(u) > worth.call(v)); best = best.slice(0, 3); await pages.want([], best); print("MENU cards ", best)
++	for z in [[1, Vector2(690, 520), -0.16, 172.0], [2, Vector2(950, 520), 0.16, 172.0], [0, Vector2(820, 492), 0.0, 222.0]]:
++		if z[0] >= best.size(): continue
++		var f := pages.face(best[z[0]], z[1], z[3], b); f.pivot_offset = CardFace.SIZE * 0.5; f.rotation = z[2]; f.position = z[1] - CardFace.SIZE * 0.5; f.mouse_filter = Control.MOUSE_FILTER_IGNORE
++		var w := f.create_tween().set_loops(); w.tween_property(f, "position:y", f.position.y - 9.0, 2.4 + z[0] * 0.3).set_trans(Tween.TRANS_SINE); w.tween_property(f, "position:y", f.position.y, 2.4 + z[0] * 0.3).set_trans(Tween.TRANS_SINE)
++	# the two ways to play, at the right thumb
++	var st := pages.picture("ui/scene_stair", Rect2(1160, 560, 400, 132), b); st.modulate = Color(1.9, 1.7, 1.6); var fr := Panel.new(); fr.add_theme_stylebox_override("panel", A.box(Color(0.03, 0.02, 0.06, 0.10), Color("c59a55"), 3, 6)); fr.position = Vector2(1157, 557); fr.size = Vector2(406, 138); b.add_child(fr)
++	pages.text(Vector2(1360, 612), 32, A.L("The Long Stair", "บันไดไร้สิ้นสุด"), Color("fff0cf"), 390); pages.text(Vector2(1360, 656), 20, A.L("climb as high as you can", "ปีนให้สูงที่สุด"), Color("d8c7a4"), 390)
++	var go := pages.btn(Rect2(1140, 712, 440, 168), "", func(): pages.play(), 60)
++	for z in ["normal", "hover", "pressed"]: var bx := StyleBoxTexture.new(); bx.texture = load("res://art/kit/button_turn_on.webp"); go.add_theme_stylebox_override(z, bx)
++	pages.text(Vector2(1360, 782), 66, A.L("PLAY", "เล่น"), Color("fff6de"), 400); pages.picture("res://art/kit/emblem_%s.webp" % me, Rect2(1176, 748, 92, 92), b, false); pages.text(Vector2(1374, 838), 20, pages.name_of(me), Color("f1dcae"), 300)
++func _menu_old() -> void:
+ 	trying = false; await A.want(["ui/scene_hub"]); var b: Control = pages.room("ui/scene_hub", 0.72); A.music(A.lobby); pages.purse(); var sc := GradientTexture2D.new(); sc.fill = GradientTexture2D.FILL_RADIAL; sc.fill_from = Vector2(0.5, 0.5); sc.fill_to = Vector2(1.0, 0.5); sc.gradient = Gradient.new(); sc.gradient.set_color(0, Color(0.03, 0.02, 0.09, 0.75)); sc.gradient.set_color(1, Color(0.03, 0.02, 0.09, 0.0)); var sh := TextureRect.new(); sh.texture = sc; sh.stretch_mode = TextureRect.STRETCH_SCALE; sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sh.position = Vector2(300, 20); sh.size = Vector2(1000, 310); sh.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(sh); logo = Title.living(b, Rect2(400, 70, 800, 210))
+ 	pages.lead(pages.sign_("sword", Rect2(540, 320, 520, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52)); pages.sign_("stair", Rect2(540, 464, 520, 104), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
+ 	pages.sign_("library", Rect2(540, 582, 254, 90), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 25); pages.sign_("pack", Rect2(806, 582, 254, 90), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
