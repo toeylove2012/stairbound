@@ -446,12 +446,16 @@
  "lord_pharaoh_of_ash": {
   "attack": "lord_pharaoh_of_ash_attack_a37c31",
   "death": "lord_pharaoh_of_ash_death_37e14b",
-  "play": "lord_pharaoh_of_ash_play_a63d77"
+  "play": "lord_pharaoh_of_ash_play_a63d77",
+  "enter": "lord_pharaoh_of_ash_enter_71071f",
+  "leave": "lord_pharaoh_of_ash_leave_8de19e"
  },
  "lord_queen_of_wasps": {
   "attack": "lord_queen_of_wasps_attack_6f5fd3",
   "death": "lord_queen_of_wasps_death_2cb2a6",
-  "play": "lord_queen_of_wasps_play_19b9df"
+  "play": "lord_queen_of_wasps_play_19b9df",
+  "enter": "lord_queen_of_wasps_enter_b10357",
+  "leave": "lord_queen_of_wasps_leave_121db5"
  },
  "lord_rakta_ember_tiger": {
   "attack": "lord_rakta_ember_tiger_attack_b24647",
@@ -461,7 +465,9 @@
  "lord_red_moon_wolf": {
   "attack": "lord_red_moon_wolf_attack_caafb8",
   "death": "lord_red_moon_wolf_death_2e9499",
-  "play": "lord_red_moon_wolf_play_231931"
+  "play": "lord_red_moon_wolf_play_231931",
+  "enter": "lord_red_moon_wolf_enter_fe0edf",
+  "leave": "lord_red_moon_wolf_leave_d3882a"
  },
  "lord_serpent_oracle": {
   "attack": "lord_serpent_oracle_attack_993625",
@@ -568,7 +574,9 @@
  "neu_glacier_wyrm": {
   "attack": "neu_glacier_wyrm_attack_f78f50",
   "death": "neu_glacier_wyrm_death_c3650c",
-  "play": "neu_glacier_wyrm_play_401702"
+  "play": "neu_glacier_wyrm_play_401702",
+  "enter": "neu_glacier_wyrm_enter_56ac83",
+  "leave": "neu_glacier_wyrm_leave_1b441d"
  },
  "neu_hailstone_archer": {
   "attack": "neu_hailstone_archer_attack_173479",

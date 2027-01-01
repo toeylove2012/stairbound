@@ -17,7 +17,7 @@ func _ready() -> void:
 	me.board = ["sw_orc_warrior", "neu_kobold_archer", "ar_wolf_rider"].map(func(k): return SB.makeMinion(g, k, s)); he.board = ["neu_ice_colossus", "sw_haunted_armor"].map(func(k): return SB.makeMinion(g, k, 1 - s)); g["events"] = []; me.maxMana = 10; me.mana = 10; me.hand = [SB.mk(g, id)]; g.active = s
 	A.music("battle"); m.sync(); await m.wait(1.2); print("ENTRY cards ", Engine.get_frames_drawn()); var before := [m.low.get_child_count(), m.mid.get_child_count(), m.fx.get_child_count()]
 	var t0 := Time.get_ticks_msec(); var done := [false]
-	(func(): SB.playCard(g, s, 0, null, 2); await m.play(); done[0] = true; print("ENTRY free after ", Time.get_ticks_msec() - t0)).call()
+	(func(): SB.playCard(g, s, 0, {"kind": "minion", "side": 1 - s, "uid": he.board[1].uid} if (g.cards[id].get("battlecry") is Dictionary and g.cards[id].battlecry.get("target")) else null, 2); await m.play(); done[0] = true; print("ENTRY free after ", Time.get_ticks_msec() - t0)).call()
 	if not main.arg.has("clip"):
 		while m.units.values().filter(func(u): return u.id == id).is_empty(): await get_tree().process_frame
 		var t1 := Time.get_ticks_msec(); var w := float(main.arg.get("slow", "1")); Engine.time_scale = 1.0
