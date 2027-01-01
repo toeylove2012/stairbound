@@ -170,7 +170,7 @@ func _power(s: int) -> void:
 	var front := _disc(coin, A.pic(A.art_of(pw)), 0.96); var bk := _disc(coin, load(back(s)), 0.70); bk.modulate = Color(0.80, 0.80, 0.86); hero[s]["psprite"] = front; hero[s]["pback"] = bk
 	var cost := Node2D.new(); coin.add_child(cost); hero[s]["pcost"] = cost; A.sprite(load("res://art/badge_mana2.webp"), Vector2(0, -46), Vector2(34, 39), cost); A.label(cost, Vector2(0, -47), 21, str(int(pw.cost)), Color.WHITE, 60)
 	front.visible = not used; cost.visible = not used; bk.visible = used
-	var wide := A.title.get_string_size(str(pw.name), 0, -1, 19).x; var name_ := A.label(n, Vector2(maxf(0.0, wide * 0.5 - 42.0), 66), 19, str(pw.name), Color("fff3d6"), 240); _backing(name_); name_.set_meta("at", name_.position); name_.set_meta("aside", Vector2(74.0 + wide * 0.5 - maxf(0.0, wide * 0.5 - 42.0), -36.0)); hero[s]["pname"] = name_; _info()
+	var wide := A.title.get_string_size(str(pw.name), 0, -1, 19).x; var name_ := A.label(n, Vector2(maxf(0.0, wide * 0.5 - 28.0), 66), 19, str(pw.name), Color("fff3d6"), 240); _backing(name_); name_.set_meta("at", name_.position); name_.set_meta("aside", Vector2(74.0 + wide * 0.5 - maxf(0.0, wide * 0.5 - 28.0), -36.0)); hero[s]["pname"] = name_; _info()
 func _disc(at: Node2D, t: Texture2D, crop: float) -> Sprite2D:
 	var sp := A.sprite(t, Vector2.ZERO, Vector2(84, 84), at); var m := ShaderMaterial.new(); m.shader = load("res://shaders/card.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); var r := float(t.get_height()) / t.get_width(); m.set_shader_parameter("crop", Vector2(crop * minf(1.0, r), crop * minf(1.0, 1.0 / r))); sp.material = m; return sp
 func _flip(s: int, used: bool) -> void:
@@ -190,7 +190,7 @@ func arch(s: int) -> PackedVector2Array: # the opening of the hero's frame, roun
 	var b: Rect2 = hero[s].box; return PackedVector2Array(Array(shape(b.size.x, b.size.y)).map(func(v): return v - b.size * 0.5))
 func _draw_mana() -> void: # one crystal with a number, as on the phone version of the web game
 	for s in 2:
-		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(556, 138); var w := 112.0 if s == 0 else 74.0; var fs := 41 if s == 0 else 28; var t := "%d/%d" % [p.mana, p.maxMana]
+		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(556, 138); var w := 112.0 if s == 0 else 74.0; var t := "%d/%d" % [p.mana, p.maxMana]; var fs := int((41 if s == 0 else 27) * (0.78 if t.length() > 4 else 0.9 if t.length() > 3 else 1.0))
 		mana.draw_texture_rect(load("res://art/badge_mana2.webp"), Rect2(at - Vector2(w, w * 1.18) * 0.5, Vector2(w, w * 1.18)), false, Color.WHITE if p.mana > 0 else Color(0.5, 0.52, 0.68))
 		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, int(fs * 0.18), Color(0.04, 0.05, 0.13, 0.85)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color("fff6e2"))
 

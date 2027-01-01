@@ -46,13 +46,16 @@ static func quoted(t: String) -> String: return t if t.begins_with("(") else "�
 static func lit(k: String) -> bool: return SB.T(Save.s.get("lit", {}).get(k))
 static func light(P: Pages, k: String) -> void: # the first time he is beaten; a tap anywhere goes on
 	if says(k, true) == "" or lit(k): return
-	Save.s["lit"] = Save.s.get("lit", {}); Save.s.lit[k] = 1; Save.write(); await P.want(["ui/scene_stair", A.face(k)]); var b := P.room("ui/scene_stair", 0.22); var t := P.picture(A.face(k), Rect2(150, 170, 560, 560)); _soft(t); t.modulate = Color(0.24, 0.28, 0.46); var w := b.create_tween(); var glow := P.bg.create_tween(); glow.tween_interval(0.45); glow.tween_property(P.bg, "modulate", Color(0.52, 0.48, 0.44), 1.1)
+	Save.s["lit"] = Save.s.get("lit", {}); Save.s.lit[k] = 1; Save.write(); await P.want(["ui/scene_stair", "tale/last_spark", A.face(k)]); var b := P.room("ui/scene_stair", 0.22); var t := P.picture(A.face(k), Rect2(150, 170, 560, 560)); _soft(t); t.modulate = Color(0.24, 0.28, 0.46); var w := b.create_tween(); var glow := P.bg.create_tween(); glow.tween_interval(0.45); glow.tween_property(P.bg, "modulate", Color(0.52, 0.48, 0.44), 1.1)
 	w.tween_interval(0.35); w.tween_callback(func(): A.sound("el_fire", 0.4); A.sound("el_holy", 0.4)); w.tween_property(t, "modulate", Color(1.06, 1.0, 0.92), 0.9)
-	var nm := P.text(Vector2(1120, 262), 42, str(A.data.heroes[k].name).trim_prefix("Overlord "), A.GOLD, 700); nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var n: int = A.data.bosses.filter(func(x): return lit(x)).size()
-	var l := P.lines(Rect2(770, 320, 700, 170), 38, quoted(says(k, true)), Color("ffe2a0")); var c := P.text(Vector2(1120, 530), 25, A.L("Lanterns lit again: %d of %d", "จุดโคมให้แล้ว %d จาก %d ดวง") % [n, A.data.bosses.size()], Color("cfc3ad"), 700)
-	for q in [l, c]: q.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; q.modulate.a = 0.0
-	w.tween_property(l, "modulate:a", 1.0, 0.6); w.tween_property(c, "modulate:a", 1.0, 0.4); var on := [false]; var go := func(): on[0] = true
-	P.lead(P.btn(Rect2(770, 610, 360, 92), A.L("Go on", "ไปต่อ"), go, 32)); b.move_child(P.touch(Rect2(-400, -200, 2400, 1300), func(): (go.call() if w.get_total_elapsed_time() > 1.3 else null)), 0)
+	var nm := P.text(Vector2(1120, 268), 30, str(A.data.heroes[k].name).trim_prefix("Overlord "), Color("c9a25b"), 700); nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var n: int = A.data.bosses.filter(func(x): return lit(x)).size()
+	var l := P.lines(Rect2(770, 312, 700, 190), 42, quoted(says(k, true)), Color("ffe2a0")); var lamp := Panel.new(); lamp.add_theme_stylebox_override("panel", A.box(Color("20160f"), Color("c89a4a"), 2, 30)); lamp.position = Vector2(770, 528); lamp.size = Vector2(56, 56); lamp.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW; lamp.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(lamp); var la := AtlasTexture.new(); la.atlas = A.pic("tale/last_spark"); var lz := la.atlas.get_size().x; la.region = Rect2(lz * 0.26, lz * 0.44, lz * 0.30, lz * 0.50); var li := TextureRect.new(); li.texture = la; li.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; li.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; li.size = Vector2(56, 56); lamp.add_child(li)
+	var c := P.text(Vector2(1194, 556), 25, A.L("Lanterns lit again: %d of %d", "จุดโคมให้แล้ว %d จาก %d ดวง") % [n, A.data.bosses.size()], Color("cfc3ad"), 700)
+	for q in [l, c, lamp]:
+		q.modulate.a = 0.0
+		if q is Label: q.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	w.tween_property(l, "modulate:a", 1.0, 0.6); w.tween_property(c, "modulate:a", 1.0, 0.4); w.parallel().tween_property(lamp, "modulate:a", 1.0, 0.4); var on := [false]; var go := func(): on[0] = true
+	P.lead(P.btn(Rect2(770, 628, 360, 92), A.L("Go on", "ไปต่อ"), go, 32)); b.move_child(P.touch(Rect2(-400, -200, 2400, 1300), func(): (go.call() if w.get_total_elapsed_time() > 1.3 else null)), 0)
 	while not on[0] and is_instance_valid(b) and b.is_inside_tree(): await P.get_tree().process_frame
 static func _soft(t: TextureRect) -> void: # the painting fades into the night at its edges
-	var m := ShaderMaterial.new(); m.shader = load("res://shaders/fade.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); t.material = m
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/fade.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); var z := t.texture.get_size(); var k := maxf(t.size.x / z.x, t.size.y / z.y); var seen := Vector2(t.size.x / (z.x * k), t.size.y / (z.y * k)); m.set_shader_parameter("lo", (Vector2.ONE - seen) * 0.5); m.set_shader_parameter("part", seen); t.material = m # only a part of a tall or wide picture is seen

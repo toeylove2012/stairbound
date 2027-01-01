@@ -28,7 +28,7 @@ func _ready() -> void:
 	Save.s = Save.fresh(); Save.heal(); Tale.open(P); await _w(0.6); await _tap(Vector2(800, 120)); await _tap(Vector2(1320, 686)); _ok(_has(A.L("Choose your first Hero", "เลือกฮีโร่ตัวแรกของคุณ")), "the story cannot be skipped")
 	Save.s = Save.fresh(); Save.heal(); Save.begin("archer"); P.hall(); await _w(1.0); await _shot("tale_hall"); await _tap(Vector2(850, 43)); await _w(1.0); await _tap(Vector2(800, 120)); await _tap(Vector2(1320, 686)); _ok(not _has(A.L("Choose your first Hero", "เลือกฮีโร่ตัวแรกของคุณ")), "who has a Hero is asked again")
 	for k in A.data.bosses: # what every boss says fits on one line before the fight and in its place after
-		_ok(A.title.get_string_size(Tale.quoted(Tale.says(k)).replace("\u200b", ""), 0, -1, 38).x < 1290, "too long before: " + k); _ok(A.wrap(Tale.quoted(Tale.says(k, true)), 694, 38).split("\n").size() <= 3, "too long after: " + k)
+		_ok(A.title.get_string_size(Tale.quoted(Tale.says(k)).replace("\u200b", ""), 0, -1, 38).x < 1290, "too long before: " + k); _ok(A.wrap(Tale.quoted(Tale.says(k, true)), 694, 42).split("\n").size() <= 3, "too long after: " + k)
 	main.me = "magician"; main.foe = "boss_nameless_ronin"; main._go(); await _w(1.4); await _shot("tale_boss"); var since := Time.get_ticks_msec(); await _tap(Vector2(800, 300))
 	while main.ui != null and Time.get_ticks_msec() - since < 9000: await get_tree().process_frame
 	_ok(main.ui == null, "the meeting does not end"); await _w(0.5); main.m.queue_free(); await get_tree().process_frame

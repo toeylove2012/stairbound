@@ -4,7 +4,7 @@ extends RefCounted
 const HOW := { # stars: how much there is to learn; how he plays, in one breath; the word to learn first
 	"swordsman": [1, "Tough minions and thick armor. Trade blows and stay standing.", "มินเนี่ยนอึด เกราะหนา แลกหมัดแล้วยังยืนอยู่", "taunt"],
 	"magician": [1, "Clear the table with spells, then finish with a big one.", "ใช้เวทล้างสนาม แล้วปิดเกมด้วยเวทใหญ่", "spellDmg"],
-	"archer": [1, "Quick minions and a rain of arrows from the first turn.", "ตัวเร็ว ยิงธนูรัว กดดันตั้งแต่เทิร์นแรก", "charge"],
+	"archer": [1, "Quick minions and a rain of arrows from the first turn.", "ตัวเร็ว ยิงธนูรัว กดดันตั้งแต่ต้นเกม", "charge"],
 	"acolyte": [2, "Heal, protect your minions and outlast everybody.", "ฮีลและใส่บาเรีย ยืนระยะจนอีกฝั่งหมดแรง", "shield"],
 	"thief": [2, "Play two cards in a turn: the second one hits harder.", "เล่นหลายใบในเทิร์นเดียว ใบหลังจะแรงขึ้น", "combo"],
 	"merchant": [2, "Save Crowns, then spend them all in one big turn.", "เก็บเงิน Crowns แล้วทุ่มทีเดียวในเทิร์นใหญ่", "crowns"],

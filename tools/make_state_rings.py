@@ -31,4 +31,4 @@ tint = np.where(D < 0, .16 + .30 * np.exp(D / 30), 0)
 a = np.clip(np.maximum.reduce([band * .97, glow * .9, vb * .95, np.clip(vg * 1.1, 0, .75), tint]), 0, 1)
 hot = np.clip(np.maximum(np.exp(-((D + 1.5) / 4.2) ** 2) * band * .85, cv2.GaussianBlur(core, (0, 0), 1.) * .95), 0, 1)[..., None]
 c = np.array([10, 150, 226]) * np.ones((H * S, W * S, 1)); lum = np.clip(np.maximum(band, vb), 0, 1)[..., None]; c = c + (np.array([26, 232, 255]) - c) * lum; c = c + (np.array([226, 255, 255]) - c) * hot
-save(c, a, 'reborn_veins.webp', (432, 504))
+# the electric Reborn ring is gone (2 Jan 2027): tools/godot-engine/ring.py cuts the painted wreath

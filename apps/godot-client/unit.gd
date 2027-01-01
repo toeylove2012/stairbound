@@ -10,7 +10,7 @@ func _mat(n: Sprite2D, oval: bool) -> void:
 const K := 1.1 # how big a minion stands on the table; the frame is painted 134 x 168
 var body_: Node2D; var rings := {}; var charms: Node2D
 # the painted signs of the web game (assets/ui/state and charms), in the same order from back to front
-const RINGS := [["taunt", "taunt", Vector2(158, 184)], ["reborn", "reborn_veins", Vector2(170, 198)], ["stealth", "stealth", Vector2(158, 182)], ["elusive", "elusive", Vector2(158, 182)], ["bleed", "bleed", Vector2(158, 182)], ["frozen", "frozen", Vector2(158, 182)], ["silenced", "silenced", Vector2(158, 182)]]
+const RINGS := [["taunt", "taunt", Vector2(158, 184)], ["reborn", "reborn_wreath", Vector2(164, 196)], ["stealth", "stealth", Vector2(158, 182)], ["elusive", "elusive", Vector2(158, 182)], ["bleed", "bleed", Vector2(158, 182)], ["frozen", "frozen", Vector2(158, 182)], ["silenced", "silenced", Vector2(158, 182)]]
 func _build(m: Dictionary) -> void:
 	var loc: bool = SB.T(m.get("isLocation")); body_ = Node2D.new(); body_.scale = Vector2.ONE * K; add_child(body_); back = Node2D.new(); back.draw.connect(_draw_back); body_.add_child(back); behind = Node2D.new(); behind.z_index = -1; back.z_index = -1; body_.add_child(behind); # under every minion: it never hides a neighbour's numbers
 	_wind(false)
@@ -108,11 +108,11 @@ func show_state(m: Dictionary) -> void:
 		elif m.atk < state.atk: A.at(home).sound("down_atk", 0.30)
 		elif m.get("maxHp", 0) > state.get("maxHp", 0): A.at(home).sound("up_hp", 0.30)
 	state = m.duplicate()
-	if atk_l: atk_l.text = str(int(m.atk)); atk_l.add_theme_color_override("font_color", Color("8dff7a") if m.atk > d.get("atk", 0) else Color.WHITE)
+	if atk_l: atk_l.text = str(int(m.atk)); atk_l.add_theme_color_override("font_color", Color("a6ee84") if m.atk > d.get("atk", 0) else Color.WHITE)
 	set_hp(m.durability if m.get("isLocation") else m.hp); modulate.a = 0.8 if SB.T(m.get("stealth")) else 1.0; _charms(m); _strands(m); _looks(m)
 	for k in rings: rings[k].visible = SB.T(m.get(k))
 	back.queue_redraw(); over.queue_redraw()
-func set_hp(n: int) -> void: hp_l.text = str(maxi(0, n)); hp_l.add_theme_color_override("font_color", Color("ffb59c") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("8dff7a") if n > d.get("hp", n) else Color.WHITE)
+func set_hp(n: int) -> void: hp_l.text = str(maxi(0, n)); hp_l.add_theme_color_override("font_color", Color("ffb59c") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("a6ee84") if n > d.get("hp", n) else Color.WHITE)
 func par(k: String, v: Variant) -> void:
 	for m in mats: m.set_shader_parameter(k, v)
 func set_ready(on: bool, hot_ := false) -> void:

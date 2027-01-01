@@ -39,7 +39,7 @@ func _gild(pc: TextureRect, fr: TextureRect) -> void: # at once when its map is 
 	var a := A.art_of(d); var need := pics(d, true)
 	if need.any(func(k): return not A._pics.has(k)): await A.want(need)
 	if is_instance_valid(pc): pc.material = A.living(a, pc.size); fr.texture = A.pic("frames/frame_golden"); fr.material = A.gilt(id)
-func _n(l: Label, now: int, was: int) -> void: l.add_theme_color_override("font_color", Color("8dff7a") if now > was else Color.WHITE)
+func _n(l: Label, now: int, was: int) -> void: l.add_theme_color_override("font_color", Color("a6ee84") if now > was else Color.WHITE)
 func _draw_name(o: Control) -> void: # the letters follow the painted ribbon
 	var f := A.title; var fs := 38
 	while fs > 21 and f.get_string_size(_name, 0, -1, fs).x > 330: fs -= 1
@@ -58,7 +58,7 @@ static func kind(x: Dictionary) -> String:
 	var k: String = {"minion": x.get("tribe", "Minion") if x.get("tribe") else "Minion", "spell": "Secret" if x.get("isSecret") else A.ELEM_NAME[x.elem][0] if x.get("elem") else "Spell", "weapon": "Weapon", "location": "Location", "hero": "Job Card", "quest": "Job Quest"}.get(x.type, "")
 	if A.th and x.type == "spell" and x.get("elem") and not x.get("isSecret"): return A.ELEM_NAME[x.elem][1] # the school of a Spell (the owner, 1 Jan 2027)
 	return TRIBE_TH.get(k, A.data.thai.tribes.get(k, k)) if A.th else k
-func set_cost(now: int) -> void: var was: int = d.get("cost", 0); cost_l.text = str(now); cost_l.add_theme_color_override("font_color", Color("8dff7a") if now < was else Color("ff8a78") if now > was else Color.WHITE)
+func set_cost(now: int) -> void: var was: int = d.get("cost", 0); cost_l.text = str(now); cost_l.add_theme_color_override("font_color", Color("a6ee84") if now < was else Color("ff8a78") if now > was else Color.WHITE)
 # ---------- what the words on the card mean: one line each, beside it ----------
 const LIVE := ["taunt", "shield", "charge", "rush", "lifesteal", "cleave", "thorns", "block", "dodge", "parry", "deflect", "poison", "stealth", "windfury", "reborn", "elusive", "frozen", "bleed"]
 static func sign_of(d: Dictionary) -> Variant: # its element; what it hits with is what the sign says

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqy28c4ydbdbr"
-path="res://.godot/imported/reborn_veins.webp-d7f0736a3ab56a5b832c21b21e05b1d0.ctex"
+uid="uid://b0wl4johd2b7h"
+path="res://.godot/imported/reborn_wreath.webp-87d5d7966ef749398297de5d3ed765f8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/state/reborn_veins.webp"
-dest_files=["res://.godot/imported/reborn_veins.webp-d7f0736a3ab56a5b832c21b21e05b1d0.ctex"]
+source_file="res://art/state/reborn_wreath.webp"
+dest_files=["res://.godot/imported/reborn_wreath.webp-87d5d7966ef749398297de5d3ed765f8.ctex"]
 
 [params]
 
