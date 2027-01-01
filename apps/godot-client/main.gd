@@ -13,6 +13,7 @@ func _ready() -> void:
 	if arg.has("lines"): var y16: Node = load("res://test/lines.gd").new(); y16.main = self; add_child(y16); return
 	if arg.has("entry"): var y17: Node = load("res://test/entry.gd").new(); y17.main = self; add_child(y17); return
 	if arg.has("voice"): var y15: Node = load("res://test/voice.gd").new(); y15.main = self; add_child(y15); return
+	if arg.has("ways"): var y18: Node = load("res://test/ways.gd").new(); y18.main = self; add_child(y18); return
 	if arg.has("drag"): var y14: Node = load("res://test/drag.gd").new(); y14.main = self; add_child(y14); return
 	if arg.has("depth"): var yd: Node = load("res://test/depth.gd").new(); yd.main = self; add_child(yd); return
 	if arg.has("promo"): var y13: Node = load("res://test/promo.gd").new(); y13.main = self; add_child(y13); return
@@ -64,17 +65,56 @@ func _page(p: String) -> Control:
 	_clear(); ui = Control.new(); ui.set_anchors_preset(Control.PRESET_FULL_RECT); layer.add_child(ui); var t := TextureRect.new(); t.texture = A.pic(p); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.set_anchors_preset(Control.PRESET_FULL_RECT); t.modulate = Color(0.42, 0.4, 0.5); ui.add_child(t); return ui
 func _heroes() -> Array: return A.data.heroes.keys().filter(func(k): return A.data.heroes[k].get("selectable"))
 var logo: Control; var pages: Pages; var purpose := "" # purpose: what the match is for (Pages.goal)
+# The painting is the menu (the owner and a friend, 1 Jan 2027: "like a Y8 game"; eleven wooden boards stood in front of it). One way to play is big and lies under the right thumb, the rest is a quiet shelf, what is set once sits behind the wheel.
+func _three(d: Dictionary) -> Array: # the best three minions of the deck that is chosen
+	var l: Array = d.get("cards", {}).keys().filter(func(k): return A.data.cards.has(k) and A.data.cards[k].type == "minion"); var worth := func(k) -> int: return {"legend": 300, "epic": 200, "rare": 100}.get(CardFace.rarity(A.data.cards[k], k), 0) + int(A.data.cards[k].cost)
+	l.sort_custom(func(u, v): return worth.call(u) > worth.call(v) if worth.call(u) != worth.call(v) else u < v); return l.slice(0, 3)
+func _spot(b: Control, n: String, r: Rect2, f: Callable) -> Button: # a place on the painting that can be pressed: no board, it grows a little under the finger
+	var k := A.button(b, "", r.size, f); k.name = n; k.position = r.position; k.pivot_offset = r.size * 0.5
+	for z in ["normal", "hover", "pressed", "disabled", "focus"]: k.add_theme_stylebox_override(z, StyleBoxEmpty.new())
+	for z in [[k.mouse_entered, 1.06], [k.mouse_exited, 1.0], [k.button_down, 0.95], [k.button_up, 1.0]]: z[0].connect(func(): k.create_tween().tween_property(k, "scale", Vector2.ONE * z[1], 0.10))
+	return k
 func _menu() -> void:
-	trying = false; await A.want(["ui/scene_hub"]); var b: Control = pages.room("ui/scene_hub", 0.72); A.music(A.lobby); pages.purse(); var sc := GradientTexture2D.new(); sc.fill = GradientTexture2D.FILL_RADIAL; sc.fill_from = Vector2(0.5, 0.5); sc.fill_to = Vector2(1.0, 0.5); sc.gradient = Gradient.new(); sc.gradient.set_color(0, Color(0.03, 0.02, 0.09, 0.75)); sc.gradient.set_color(1, Color(0.03, 0.02, 0.09, 0.0)); var sh := TextureRect.new(); sh.texture = sc; sh.stretch_mode = TextureRect.STRETCH_SCALE; sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sh.position = Vector2(300, 20); sh.size = Vector2(1000, 310); sh.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(sh); logo = Title.living(b, Rect2(400, 70, 800, 210))
-	pages.lead(pages.sign_("sword", Rect2(540, 320, 520, 130), A.L("PLAY", "เล่น"), func(): pages.play(), 52)); pages.sign_("stair", Rect2(540, 464, 520, 104), A.L("THE LONG STAIR", "บันไดไร้สิ้นสุด"), func(): pages.floor_ = ""; pages.stair(), 36)
-	pages.sign_("library", Rect2(540, 582, 254, 90), A.L("Library", "การ์ดและเด็ค"), func(): pages.tab = ""; pages.library(), 25); pages.sign_("pack", Rect2(806, 582, 254, 90), A.L("Stall (%d)", "ซองการ์ด (%d)") % Save.s.packs, pages.stall, 27)
-	pages.sign_("star", Rect2(540, 686, 254, 78), A.L("Big moves", "ลองท่าใหญ่"), _moves, 23); pages.sign_("key", Rect2(806, 686, 254, 78), A.L("Card back", "หลังการ์ด"), func(): pages.goal = "menu"; pages.backs(), 23)
-	pages.sign_("check", Rect2(540, 778, 520, 74), A.L("Training hall: every word, %d/%d", "ห้องฝึก: เรียนทุกคำ %d/%d") % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall(), 25)
-	pages.btn(Rect2(20, 824, 150, 58), "ไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); _menu(), 22); pages.btn(Rect2(184, 824, 190, 58), A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music(A.lobby); _menu(), 20); pages.btn(Rect2(388, 824, 138, 58), A.L("Credits", "เครดิต"), pages.credits, 20); pages.btn(Rect2(1390, 824, 190, 58), A.L("Save code", "โค้ดเซฟ"), pages.codes, 20)
+	trying = false; var d := Save.deck(); var three := _three(d); await pages.want(["ui/scene_hub", "ui/scene_stair"], three); var b: Control = pages.room("ui/scene_hub", 0.98); A.music(A.lobby)
+	for q in [[Rect2(-700, -200, 3000, 350), 0.66, 0.0], [Rect2(-700, 640, 3000, 460), 0.0, 1.0]]:
+		var gt := GradientTexture2D.new(); gt.gradient = Gradient.new(); gt.fill_from = Vector2.ZERO; gt.fill_to = Vector2(0, 1); gt.gradient.set_color(0, Color(0.03, 0.02, 0.07, q[1])); gt.gradient.set_color(1, Color(0.03, 0.02, 0.07, q[2]))
+		var t := TextureRect.new(); t.texture = gt; t.stretch_mode = TextureRect.STRETCH_SCALE; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.position = q[0].position; t.size = q[0].size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
+	logo = Title.living(b, HOME)
+	var own := Control.new(); own.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(own); var x := 1478.0 # what I own: no boxes, only the thing and its number
+	for q in [["pack", int(Save.s.packs)], ["dust", int(Save.s.dust)], ["gold", int(Save.s.gold)]]:
+		var w: float = A.title.get_string_size(str(q[1]), 0, -1, 27).x; pages.text(Vector2(x - w * 0.5, 44), 27, str(q[1]), Color("f6e7c6"), 160, own); pages.picture("res://art/kit/icon_%s.webp" % q[0], Rect2(x - w - 60, 18, 50, 50), own, false); x -= w + 92
+	var wheel := _spot(b, "wheel", Rect2(1500, 0, 92, 88), _wheel); wheel.draw.connect(func():
+		var pts := PackedVector2Array(); var o := Vector2(46, 44)
+		for i in 32: pts.append(o + Vector2.from_angle(TAU * (i - 0.5) / 32.0) * (23.0 if i % 4 < 2 else 17.0))
+		wheel.draw_set_transform(Vector2(1, 3)); wheel.draw_colored_polygon(pts, Color(0, 0, 0, 0.6)); wheel.draw_set_transform(Vector2.ZERO); wheel.draw_colored_polygon(pts, Color("e2c48a")); wheel.draw_circle(o, 11.0, Color("a07a3c")); wheel.draw_circle(o, 7.5, Color("2a2233")))
+	var fan := Control.new(); fan.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(fan) # three cards of the chosen deck stand in the gap of the stair: this is a card game
+	for z in [[1, Vector2(690, 520), -0.16, 172.0], [2, Vector2(950, 520), 0.16, 172.0], [0, Vector2(820, 492), 0.0, 222.0]]:
+		if z[0] >= three.size(): continue
+		var f := pages.face(three[z[0]], z[1], z[3], fan); f.rotation = z[2]; var y0 := f.position.y; var w := f.create_tween().set_loops(); var beat: float = 2.4 + z[0] * 0.3
+		w.tween_property(f, "position:y", y0 - 9.0, beat).set_trans(Tween.TRANS_SINE); w.tween_property(f, "position:y", y0, beat).set_trans(Tween.TRANS_SINE)
+	if three.size(): _spot(b, "fan", Rect2(600, 330, 440, 330), func(): pages.tab = ""; pages.library())
+	var i := 0
+	for q in [["library", A.L("Cards, decks", "การ์ดและเด็ค"), "", func(): pages.tab = ""; pages.library()], ["pack", A.L("Packs", "ซองการ์ด"), str(int(Save.s.packs)) if Save.s.packs > 0 else "", pages.stall], ["check", A.L("Training", "ห้องฝึก"), "%d/%d" % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall()], ["star", A.L("Big moves", "ลองท่าใหญ่"), "", _moves], ["key", A.L("Card back", "หลังการ์ด"), "", func(): pages.goal = "menu"; pages.backs()]]:
+		var k := _spot(b, "shelf_" + q[0], Rect2(36 + i * 172, 738, 168, 156), q[3]); var sh := A.sprite(Unit.soft(), Vector2(84, 104), Vector2(130, 34), k); sh.modulate = Color(0, 0, 0, 0.7); pages.picture("res://art/kit/icon_%s.webp" % q[0], Rect2(42, 14, 84, 84), k, false); pages.text(Vector2(84, 126), 24, q[1], Color("f3e3c0"), 168, k)
+		if q[2] != "": var w: float = maxf(34.0, A.title.get_string_size(q[2], 0, -1, 21).x + 20.0); pages.plate(Rect2(106, 6, w, 34), INK, k).add_theme_stylebox_override("panel", A.box(Color("9e2a22") if q[0] == "pack" else Color("2c241c"), Color("d9b36a"), 2, 17)); pages.text(Vector2(106 + w * 0.5, 23), 21, q[2], Color.WHITE, 90, k)
+		i += 1
+	var up := _spot(b, "stair", Rect2(1157, 557, 406, 138), func(): pages.floor_ = ""; pages.stair()); pages.picture("ui/scene_stair", Rect2(3, 3, 400, 132), up).modulate = Color(1.9, 1.7, 1.6); pages.plate(Rect2(0, 0, 406, 138), INK, up).add_theme_stylebox_override("panel", A.box(Color(0.03, 0.02, 0.06, 0.12), Color("c59a55"), 3, 6))
+	pages.text(Vector2(203, 55), 33, A.L("The Long Stair", "บันไดไร้สิ้นสุด"), Color("fff0cf"), 390, up); pages.text(Vector2(203, 99), 22, A.L("%d of %d floors", "ผ่านแล้ว %d จาก %d ชั้น") % [Save.floors().filter(func(k): return Save.s.etCleared.has(k)).size(), Save.floors().size()], Color("e6d6b4"), 390, up)
+	var go := _spot(b, "go", Rect2(1140, 712, 440, 168), func(): pages.play()); pages.picture("res://art/kit/button_turn_on.webp", Rect2(0, 0, 440, 168), go, false).stretch_mode = TextureRect.STRETCH_SCALE; pages.text(Vector2(220, 74), 66, A.L("PLAY", "เล่น"), Color("fff6de"), 400, go)
+	if d.has("classId"): pages.picture("res://art/kit/emblem_%s.webp" % d.classId, Rect2(36, 38, 92, 92), go, false); pages.text(Vector2(228, 126), 22, pages.name_of(d.classId), Color("fff0c8"), 250, go)
 	if Save.beginner():
 		if A.learnt.size() >= 5: var q := Save.task("words"); (pages.say("%s  +%d %s" % [q.name, q.packs, A.L("pack", "ซอง")], Color("8dff7a")) if q else null)
-		if Save.s.road.done.size() < Save.TASKS.size(): pages.lead(pages.sign_("star", Rect2(60, 464, 420, 104), A.L("First steps  %d/%d", "เส้นทางผู้เริ่มต้น  %d/%d") % [Save.s.road.done.size(), Save.TASKS.size()], func(): Road.steps(pages), 27))
+		if Save.s.road.done.size() < Save.TASKS.size(): pages.lead(pages.sign_("star", Rect2(1157, 452, 406, 92), A.L("First steps  %d/%d", "เส้นทางผู้เริ่มต้น  %d/%d") % [Save.s.road.done.size(), Save.TASKS.size()], func(): Road.steps(pages), 25))
 	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
+const HOME := Rect2(28, 16, 560, 147) # where the name stands on the menu: the opening brings it here (title.gd)
+const INK := Color(0.03, 0.02, 0.06, 0.12)
+func _wheel() -> void: # what is set once: language, music, sounds, save code, credits
+	var old := pages.box.get_node_or_null("drawer")
+	if old: pages.box.remove_child(old); old.queue_free()
+	var o := ColorRect.new(); o.name = "drawer"; o.color = Color(0, 0, 0, 0.45); o.position = Vector2(-2000, -1000); o.size = Vector2(5600, 2900); o.z_index = 60; pages.box.add_child(o); o.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: o.queue_free())
+	var c := Panel.new(); c.add_theme_stylebox_override("panel", A.leather()); c.position = Vector2(3180, 1096); c.size = Vector2(392, 536); o.add_child(c); var y := 28.0
+	for q in [["ภาษาไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); await _menu(); _wheel()], [A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music(A.lobby); _wheel()], [A.L("Sounds: on", "เสียง: เปิด") if A.sfx else A.L("Sounds: off", "เสียง: ปิด"), func(): A.sfx = not A.sfx; A.save(); _wheel()], [A.L("Save code", "โค้ดเซฟ"), pages.codes], [A.L("Credits", "เครดิต"), pages.credits]]:
+		pages.btn(Rect2(26, y, 340, 84), q[0], q[1], 27, c); y += 97.0
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.table(d); _go()
 var mine := [] # my own thirty cards; empty = the class's ready-made deck
 # every big move on a practice table, to try and to check

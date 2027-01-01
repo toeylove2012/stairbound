@@ -90,7 +90,7 @@ func _process(dt: float) -> void:
 	if t > OPEN and _once("open"):
 		A.sound("ronin_tear", 0.9); A.sound("shock_debris", 0.7); A.sound("el_holy", 0.6); A.held = false; A.music(A.asked); shake = 15.0; _embers()
 	if t > HOME: # it takes its place above the menu, and the boards come in under it one after the other
-		var k := clampf((t - HOME) / 0.42, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 4.0); name_.scale = Vector2.ONE * lerpf(1.0, 800.0 / 1240.0, k); name_.position = FROM.lerp(Vector2(400, 70 + (210 - 269 * 800.0 / 1240.0) * 0.5), k)
+		var k := clampf((t - HOME) / 0.42, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 4.0); var h: Rect2 = main.HOME; var z := minf(h.size.x / 1240.0, h.size.y / 269.0); name_.scale = Vector2.ONE * lerpf(1.0, z, k); name_.position = FROM.lerp(h.position + (h.size - Vector2(1240, 269) * z) * 0.5, k)
 	if t > HOME + 0.16 and _once("boards"):
 		for i in menu.size():
 			var c: Control = menu[i][0]
