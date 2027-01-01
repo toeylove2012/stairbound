@@ -66,16 +66,13 @@ func _page(p: String) -> Control:
 func _heroes() -> Array: return A.data.heroes.keys().filter(func(k): return A.data.heroes[k].get("selectable"))
 var logo: Control; var pages: Pages; var purpose := "" # purpose: what the match is for (Pages.goal)
 # The painting is the menu (the owner and a friend, 1 Jan 2027: "like a Y8 game"; eleven wooden boards stood in front of it). One way to play is big and lies under the right thumb, the rest is a quiet shelf, what is set once sits behind the wheel.
-func _three(d: Dictionary) -> Array: # the best three minions of the deck that is chosen
-	var l: Array = d.get("cards", {}).keys().filter(func(k): return A.data.cards.has(k) and A.data.cards[k].type == "minion"); var worth := func(k) -> int: return {"legend": 300, "epic": 200, "rare": 100}.get(CardFace.rarity(A.data.cards[k], k), 0) + int(A.data.cards[k].cost)
-	l.sort_custom(func(u, v): return worth.call(u) > worth.call(v) if worth.call(u) != worth.call(v) else u < v); return l.slice(0, 3)
 func _spot(b: Control, n: String, r: Rect2, f: Callable) -> Button: # a place on the painting that can be pressed: no board, it grows a little under the finger
 	var k := A.button(b, "", r.size, f); k.name = n; k.position = r.position; k.pivot_offset = r.size * 0.5
 	for z in ["normal", "hover", "pressed", "disabled", "focus"]: k.add_theme_stylebox_override(z, StyleBoxEmpty.new())
 	for z in [[k.mouse_entered, 1.06], [k.mouse_exited, 1.0], [k.button_down, 0.95], [k.button_up, 1.0]]: z[0].connect(func(): k.create_tween().tween_property(k, "scale", Vector2.ONE * z[1], 0.10))
 	return k
 func _menu() -> void:
-	trying = false; var d := Save.deck(); var three := _three(d); await pages.want(["ui/scene_hub", "ui/scene_stair"], three); var b: Control = pages.room("ui/scene_hub", 0.98); A.music(A.lobby)
+	trying = false; var d := Save.deck(); await pages.want(["ui/scene_hub", "ui/scene_stair"]); var b: Control = pages.room("ui/scene_hub", 0.98); A.music(A.lobby)
 	for q in [[Rect2(-700, -200, 3000, 350), 0.66, 0.0], [Rect2(-700, 640, 3000, 460), 0.0, 1.0]]:
 		var gt := GradientTexture2D.new(); gt.gradient = Gradient.new(); gt.fill_from = Vector2.ZERO; gt.fill_to = Vector2(0, 1); gt.gradient.set_color(0, Color(0.03, 0.02, 0.07, q[1])); gt.gradient.set_color(1, Color(0.03, 0.02, 0.07, q[2]))
 		var t := TextureRect.new(); t.texture = gt; t.stretch_mode = TextureRect.STRETCH_SCALE; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.position = q[0].position; t.size = q[0].size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
@@ -87,12 +84,6 @@ func _menu() -> void:
 		var pts := PackedVector2Array(); var o := Vector2(46, 44)
 		for i in 32: pts.append(o + Vector2.from_angle(TAU * (i - 0.5) / 32.0) * (23.0 if i % 4 < 2 else 17.0))
 		wheel.draw_set_transform(Vector2(1, 3)); wheel.draw_colored_polygon(pts, Color(0, 0, 0, 0.6)); wheel.draw_set_transform(Vector2.ZERO); wheel.draw_colored_polygon(pts, Color("e2c48a")); wheel.draw_circle(o, 11.0, Color("a07a3c")); wheel.draw_circle(o, 7.5, Color("2a2233")))
-	var fan := Control.new(); fan.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(fan) # three cards of the chosen deck stand in the gap of the stair: this is a card game
-	for z in [[1, Vector2(690, 520), -0.16, 172.0], [2, Vector2(950, 520), 0.16, 172.0], [0, Vector2(820, 492), 0.0, 222.0]]:
-		if z[0] >= three.size(): continue
-		var f := pages.face(three[z[0]], z[1], z[3], fan); f.rotation = z[2]; var y0 := f.position.y; var w := f.create_tween().set_loops(); var beat: float = 2.4 + z[0] * 0.3
-		w.tween_property(f, "position:y", y0 - 9.0, beat).set_trans(Tween.TRANS_SINE); w.tween_property(f, "position:y", y0, beat).set_trans(Tween.TRANS_SINE)
-	if three.size(): _spot(b, "fan", Rect2(600, 330, 440, 330), func(): pages.tab = ""; pages.library())
 	var i := 0
 	for q in [["library", A.L("Cards, decks", "การ์ดและเด็ค"), "", func(): pages.tab = ""; pages.library()], ["pack", A.L("Packs", "ซองการ์ด"), str(int(Save.s.packs)) if Save.s.packs > 0 else "", pages.stall], ["check", A.L("Training", "ห้องฝึก"), "%d/%d" % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall()], ["star", A.L("Big moves", "ลองท่าใหญ่"), "", _moves], ["key", A.L("Card back", "หลังการ์ด"), "", func(): pages.goal = "menu"; pages.backs()]]:
 		var k := _spot(b, "shelf_" + q[0], Rect2(36 + i * 172, 738, 168, 156), q[3]); var sh := A.sprite(Unit.soft(), Vector2(84, 104), Vector2(130, 34), k); sh.modulate = Color(0, 0, 0, 0.7); pages.picture("res://art/kit/icon_%s.webp" % q[0], Rect2(42, 14, 84, 84), k, false); pages.text(Vector2(84, 126), 24, q[1], Color("f3e3c0"), 168, k)
@@ -106,6 +97,7 @@ func _menu() -> void:
 		if A.learnt.size() >= 5: var q := Save.task("words"); (pages.say("%s  +%d %s" % [q.name, q.packs, A.L("pack", "ซอง")], Color("8dff7a")) if q else null)
 		if Save.s.road.done.size() < Save.TASKS.size(): pages.lead(pages.sign_("star", Rect2(1157, 452, 406, 92), A.L("First steps  %d/%d", "เส้นทางผู้เริ่มต้น  %d/%d") % [Save.s.road.done.size(), Save.TASKS.size()], func(): Road.steps(pages), 25))
 	if Save.note: pages.say(A.L("The save could not be read. The last good one is back.", "อ่านเซฟไม่ได้ กู้เซฟล่าสุดที่ใช้ได้กลับมาแล้ว") if Save.note == "restored" else A.L("The save could not be read. A new one was started.", "อ่านเซฟไม่ได้ เริ่มเซฟใหม่ให้แล้ว"), Color("ff9a80")); Save.note = ""
+	Rest.watch(self)
 const HOME := Rect2(28, 16, 560, 147) # where the name stands on the menu: the opening brings it here (title.gd)
 const INK := Color(0.03, 0.02, 0.06, 0.12)
 func _wheel() -> void: # what is set once: language, music, sounds, save code, credits

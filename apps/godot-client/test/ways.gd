@@ -10,7 +10,7 @@ func _ready() -> void:
 	var F := "user://save_ways.json"; DirAccess.remove_absolute(F); Save.open(F); Save.open_all(); Save.s.gold = 640; Save.s.packs = 3; Save.s.dust = 2100; A.th = true
 	if main.arg.ways == "film": await _film(); get_tree().quit(); return
 	A.tune = false; await main._menu(); await _w(0.3); var spots: Array = main.pages.box.get_children().filter(func(c): return c is Button)
-	if spots.size() != 9: bad += 1; print("WAYS places ", spots.size())
+	if spots.size() != 8: bad += 1; print("WAYS places ", spots.size())
 	for i in spots.size():
 		if not Rect2(0, 0, 1600, 900).encloses(Rect2(spots[i].position, spots[i].size)): bad += 1; print("WAYS outside ", spots[i].name)
 		if minf(spots[i].size.x, spots[i].size.y) < 80: bad += 1; print("WAYS small ", spots[i].name)
@@ -24,10 +24,15 @@ func _ready() -> void:
 		else: print("WAYS ", n); await _w(0.8)
 	await main._menu(); var th: bool = A.th; main._wheel(); await _w(0.2); await _tap(Vector2(1380, 166)); await _w(0.8)
 	if A.th == th or not main.pages.box.has_node("drawer"): _no("language")
+	await main._menu(); await _w(0.2); var r: Rest = main.pages.box.get_node("rest"); r.idle = Rest.AFTER + 1.0; await _w(2.0) # at rest: only the painting and the name; the first touch wakes it and presses nothing
+	if not r.on or main.pages.box.get_node("go").modulate.a > 0.01 or main.logo.scale.x < 0.99: _no("no rest")
+	var ui: Control = main.ui; await _tap(_mid("go")); await _w(1.0)
+	if r.on or main.ui != ui or main.pages.box.get_node("go").modulate.a < 0.99 or main.logo.position.distance_to(r.p0) > 1.0: _no("rest does not wake")
+	await _tap(_mid("go")); await _w(1.5); (_no("after the rest") if main.ui == ui else null)
 	A.th = th; A.save(); print("WAYS DONE bad ", bad); get_tree().quit()
 func _no(n: String) -> void: bad += 1; print("WAYS leads nowhere ", n)
 func _film() -> void:
 	A.tune = true; A.sfx = true; var T := Title.open(main)
 	while is_instance_valid(T): await get_tree().process_frame
-	await get_tree().create_timer(4.0).timeout; main._wheel(); await get_tree().create_timer(1.8).timeout; main.pages.box.get_node("drawer").queue_free(); await get_tree().create_timer(0.8).timeout
-	main.pages.library(); await get_tree().create_timer(2.2).timeout; main.pages.stall(); await get_tree().create_timer(2.0).timeout; main.pages.stair(); await get_tree().create_timer(2.2).timeout; main._menu(); await get_tree().create_timer(1.6).timeout; main.pages.play(); await get_tree().create_timer(2.4).timeout
+	await _n(3.0); main.pages.box.get_node("rest").sleep(); await _n(4.5); main.pages.box.get_node("rest").wake(); await _n(1.6); main._wheel(); await _n(1.4); main.pages.box.get_node("drawer").queue_free(); await _n(0.6); main.pages.play(); await _n(2.0)
+func _n(t: float) -> void: await get_tree().create_timer(t).timeout

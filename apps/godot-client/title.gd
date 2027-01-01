@@ -1,9 +1,9 @@
 class_name Title
 extends Control
 # The opening. The crest wakes, its star jumps down and climbs the stair on which the name stands; every step it touches throws up a letter, white hot. At the top nothing happens for a moment. Then it falls through all of it in one line,
-# the dark is cut open and the menu lies behind. About four seconds; a tap goes to the cut, a second tap to the menu. The name on the menu stays alive (living).
+# the dark is cut open and the menu lies behind. The name stands alone in the middle of the painting for a moment, then it climbs to its corner. About six seconds; a tap goes to the cut, a second tap to the menu. The name on the menu stays alive (living).
 const L := [[0, 109, 142, 269], [126, 104, 251, 269], [234, 92, 377, 244], [365, 80, 477, 244], [460, 66, 610, 230], [593, 52, 734, 217], [718, 40, 865, 204], [849, 28, 986, 178], [969, 14, 1120, 177], [1103, 0, 1240, 151]] # where each letter lies in the picture (tools/godot-engine/title_cut.py)
-const HOPS := [0.95, 1.19, 1.40, 1.585, 1.745, 1.885, 2.01, 2.12, 2.22, 2.31]; const TOP := 2.62; const CUT := 3.02; const OPEN := 3.18; const HOME := 3.42; const END := 4.35
+const HOPS := [0.95, 1.19, 1.40, 1.585, 1.745, 1.885, 2.01, 2.12, 2.22, 2.31]; const TOP := 2.62; const CUT := 3.02; const OPEN := 3.18; const HOME := 5.00; const END := 5.93
 const NOTE := [0.75, 0.84, 1.0, 1.125, 1.26, 1.5, 1.68, 2.0, 2.25, 2.52] # five notes, going up
 const FROM := Vector2(180, 322); const CREST := Vector2(866, 374); const A_ := Vector2(1560, 168); const B_ := Vector2(40, 716)
 static func mat(n: String, q := {}) -> ShaderMaterial:
@@ -42,7 +42,7 @@ func _input(e: InputEvent) -> void:
 	if t < CUT - 0.05: # to the cut: the letters that are missing stand there at once
 		for i in range(landed + 1, 10): _land(i, true)
 		landed = 9; t = CUT - 0.05
-	elif t > OPEN: t = maxf(t, END)
+	elif t > OPEN: t = maxf(t, HOME)
 func _once(k: String) -> bool:
 	if done.has(k): return false
 	done[k] = true; return true

@@ -216,3 +216,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - 1 Jan 2027 14:23 DONE: pace of AUTO and the bot, budget for speech, first five steps of the look of the match (GEMINI.md 2ci, 2cj). APK 0.36. Not on the web.
 - pace is locked by test/lines.gd (with the old 0.12 s it fails: 2 bad).
 - 1 Jan 2027 14:45 DONE: new main menu in the game (GEMINI.md 2ck), ways/gate bad 0, 313 tests; he said "อัพเลย": APK 0.37 and web. NEXT: nine painted badges by Gemini (sheet refs/badges_now.jpg, his computer is off now), violet star of Deflect.
+- 1 Jan 2027 14:55 DONE: middle of the menu empty, the name rests in the middle (rest.gd), opening 1.6 s longer. APK 0.38. Web v2.0.24 still has three cards in the middle: v2.0.25 waits for his word.
