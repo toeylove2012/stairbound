@@ -1,7 +1,7 @@
 extends Node
 # Autoload "A": data, pictures, sounds, language and the small drawing helpers every screen uses.
 var data := {}; var th := false; var speed := 1.0; var title: Font; var body: Font; var bold: Font
-var _pics := {}; var _sounds := {}; var _players: Array[AudioStreamPlayer] = []
+var _pics := {}; var _sounds := {}; var _players: Array[AudioStreamPlayer2D] = []; var _sets := {}
 const INK := Color("2b1a0a"); const GOLD := Color("ffe2a0"); const DARK := Color(0.04, 0.05, 0.1)
 const ELEM := {"fire": Color("ff7a2a"), "wood": Color("6fce3c"), "wind": Color("4fe0cc"), "earth": Color("c08a4e"), "lightning": Color("ffe21a"), "water": Color("4a9dff"), "holy": Color("fff0c4"), "shadow": Color("b06bff")} # in the order of the ring: each beats the next; light and shadow beat each other
 const ELEM_NAME := {"fire": ["Fire", "ไฟ"], "wood": ["Wood", "ไม้"], "wind": ["Wind", "ลม"], "earth": ["Earth", "ดิน"], "lightning": ["Lightning", "สายฟ้า"], "water": ["Water", "น้ำ"], "holy": ["Holy", "แสง"], "shadow": ["Shadow", "เงา"]}
@@ -15,7 +15,8 @@ func _enter_tree() -> void:
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
 	for f in ResourceLoader.list_directory("res://sfx/"):
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
-	for i in 18: var p := AudioStreamPlayer.new(); add_child(p); _players.append(p)
+	for k in _sounds: if k[-1].is_valid_int() and "_" in k: var b: String = k.get_slice("_", 0) if k.get_slice_count("_") == 2 else k.substr(0, k.rfind("_")); _sets[b] = _sets.get(b, []) + [k]
+	for i in 26: var p := AudioStreamPlayer2D.new(); p.max_distance = 100000.0; p.panning_strength = 3.2; add_child(p); _players.append(p)
 func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.set_value("a", "sfx", sfx); c.set_value("a", "songs", last_songs); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
 var learnt := {} # lessons of the training hall that were played to the end
 func learn(k: String) -> void: learnt[k] = true; save()
@@ -125,26 +126,87 @@ func wrap(t: String, w: float, fs: int, f: Font = title) -> String: return "\n".
 const STILL := ["fanfare_win", "fanfare_rare", "harp_up", "bell_toll", "coin_ring"] # these are notes: they stay in tune
 var _heard := {}
 static func kin_of(n: String) -> String: return n.rstrip("0123456789").trim_suffix("_") # clash_1, clash_2 ... are one kind
+# Depth (GEMINI.md 2ci). Every blow has a place: `A.at(where).sound(...)` puts it left or right, and what happens on the far side of the table is softer and has more of the room in it. The room answers by itself (TAIL): a picture of its echo lies ready for every board.
+# Many takes of one thing ("pick" = pick_1 ... pick_7): never the same one twice.
+var room := ""; var _here := Vector2.INF; var _last_take := {}
+func at(p: Vector2) -> Node: _here = p; return self
+const TAIL := {"slam": ["low", 1.00], "shock_debris": ["low", 0.80], "hit_big": ["low", 0.80], "blade_ground": ["low", 0.64], "quake": ["low", 0.48], "gate": ["low", 0.64], "thud": ["mid", 0.51], "hit_body": ["mid", 0.48], "body": ["mid", 0.48], "knock": ["mid", 0.56], "crunch": ["mid", 0.40], "clash": ["high", 0.61], "clash_heavy": ["high", 0.72], "clash_finish": ["high", 0.88], "clash_parry": ["high", 0.80],
+	"metal_break": ["high", 0.56], "ward_break": ["high", 0.61], "slash_cleave": ["high", 0.48], "slash_impact": ["high", 0.48], "burst_light": ["high", 0.56], "el_big": ["low", 0.80], "fire_burst": ["low", 0.56], "crack": ["high", 0.48], "cast_out": ["mid", 0.29], "bell_toll": ["high", 0.56]}
 func sound(n: String, v := 1.0, pitch := 1.0) -> void:
+	var where := _here; _here = Vector2.INF
 	if not sfx or v <= 0.0: return
+	if _sets.has(n) and not _sounds.has(n):
+		var l: Array = _sets[n]; var q: String = l[randi() % l.size()]
+		if q == _last_take.get(n, "") and l.size() > 1: q = l[(l.find(q) + 1 + randi() % (l.size() - 1)) % l.size()]
+		_last_take[n] = q; n = q
 	if not _sounds.has(n): _sounds[n] = load("res://sfx/%s.mp3" % n)
-	var now := Time.get_ticks_msec(); var k := kin_of(n); var gap: int = now - _heard.get(k, -9999)
+	var now := int(_ear); var k := kin_of(n); var gap: int = now - _heard.get(k, -9999)
 	if gap < 45: return
 	if gap < 170: v *= 0.68
-	_heard[k] = now; var p: AudioStreamPlayer = null; var mine: Array[AudioStreamPlayer] = []
+	if k in ["ui_click", "ui_tick", "pick", "put"] and is_instance_valid(_sting) and _sting.playing: v *= 0.2 # nothing small steps on the entrance of a legend
+	v *= 0.6 if n == "sub_drop" else 1.0; _heard[k] = now; var far := 0.0 if where == Vector2.INF else clampf((560.0 - where.y) / 440.0, 0.0, 1.0); _play(n, k, v * lerpf(1.0, 0.74, far), pitch * (1.0 if n in STILL or n.begins_with("own_") else randf_range(0.97, 1.03) if n.begins_with("ronin") or n.begins_with("film") else randf_range(0.94, 1.06)), where)
+	var t: Array = TAIL.get(k, TAIL.get(k.trim_suffix("2").trim_suffix("3"), []))
+	if t and room != "" and now - _heard.get("tail_" + t[0], -999) > 110: _heard["tail_" + t[0]] = now; _play("tail_%s_%s" % [room, t[0]], "tail", v * t[1] * lerpf(0.85, 1.25, far), randf_range(0.97, 1.03), where)
+func _play(n: String, k: String, v: float, pitch: float, where: Vector2) -> void:
+	if not _sounds.has(n): return
+	var p: AudioStreamPlayer2D = null; var mine: Array[AudioStreamPlayer2D] = []
 	for q in _players:
 		if q.playing and q.get_meta("kin", "") == k: mine.append(q)
 		elif not q.playing and p == null: p = q
-	var old := func(a, b): return a.get_playback_position() > b.get_playback_position()
-	if mine.size() >= 4: mine.sort_custom(old); p = mine[0]
+	var old := func(a: AudioStreamPlayer2D, b: AudioStreamPlayer2D) -> bool: return a.get_playback_position() > b.get_playback_position()
+	if mine.size() >= (3 if k == "tail" else 4): mine.sort_custom(old); p = mine[0]
 	elif p == null: var all := _players.duplicate(); all.sort_custom(old); p = all[0]
-	p.stream = _sounds[n]; p.set_meta("kin", k); p.volume_db = linear_to_db(v) - 5.0; p.pitch_scale = pitch * (1.0 if n in STILL else randf_range(0.97, 1.03) if n.begins_with("ronin") or n.begins_with("film") else randf_range(0.94, 1.06)); p.play()
+	p.position = Vector2(800.0 if where == Vector2.INF else 800.0 + clampf((where.x - 800.0) * 1.7, -390.0, 390.0), 450.0); p.stream = _sounds[n]; p.set_meta("kin", k); p.volume_db = linear_to_db(v) - 5.0 + 6.0; p.pitch_scale = pitch; p.play() # + 6: what lies in the middle of two loudspeakers is shared by both
+# The great silence: when the picture is at its wildest everything bright goes away, only something deep is left and grows, and then comes the blow. (What people praise in the best action games: "I thought it had gone silent ... and then BOOM".)
+var _hush := 0
+func hollow(t: float) -> void: # t seconds before the blow
+	if not sfx: return
+	_dip(-34.0, 0.05, t); _heard.erase("deep"); _play("deep_%d" % (1 if t < 0.45 else 2 if t < 0.8 else 3), "deep", 1.0, 1.0, Vector2.INF)
+	for p in _players: if p.playing and p.get_meta("kin", "") != "deep": create_tween().set_ignore_time_scale().tween_property(p, "volume_db", p.volume_db - 30.0, 0.07)
+func _dip(db: float, down: float, hold: float, up := 0.35) -> void: # song, air and voice make room for a blow
+	_hush += 1; var me := _hush; var w := create_tween().set_ignore_time_scale().set_parallel(); var full := -17.0 if part.is_empty() else -14.5
+	if is_instance_valid(_band): w.tween_property(_band, "volume_db", full + db, down)
+	if is_instance_valid(_air): w.tween_property(_air, "volume_db", AIR + db, down)
+	await get_tree().create_timer(down + hold, true, false, true).timeout
+	if me == _hush: _quieter(); (create_tween().set_ignore_time_scale().tween_property(_air, "volume_db", AIR, up) if is_instance_valid(_air) else null)
+# The parts of a blow: air drawn in before it (suck), 45 ms of nothing, the crack, the body, a short deep punch, the ring that hangs on, and what trickles down afterwards.
+func suck(t: float, v: float, p: Vector2) -> void: # the blow lands in t seconds
+	if not sfx: return
+	get_tree().create_timer(maxf(0.0, t - 0.255), true, false, true).timeout.connect(func(): at(p).sound("suck", v)); get_tree().create_timer(maxf(0.0, t - 0.06), true, false, true).timeout.connect(func(): _dip(-12.0, 0.03, 0.06))
+func blow(most: int, p: Vector2, steel_ := false) -> void:
+	if most >= 3: at(p).sound("crack", clampf(0.28 + most * 0.07, 0.0, 0.95)); at(p).sound("body", clampf(0.22 + most * 0.05, 0.0, 0.7))
+	if most >= 4: sound("punch_1", clampf(0.35 + most * 0.07, 0.0, 1.0))
+	if steel_ and most >= 3: at(p).sound("ring", clampf(0.18 + most * 0.05, 0.0, 0.6), randf_range(0.86, 1.12))
+	if most >= 5: _dip(-9.0, 0.02, 0.14 + 0.012 * most) # the song steps back for the blow and comes in again behind it
+	if most >= 5: for k in 2: get_tree().create_timer(0.20 + 0.16 * k, true, false, true).timeout.connect(func(): at(p + Vector2(randf_range(-320, 320), 0)).sound("surf_gravel", 0.12 + 0.013 * most, randf_range(1.2, 1.6)))
+# The air of a place, and now and then something small in it, far away, somewhere else each time. [sound, loudness, pitch, how often]
+const AIR := -11.0
+const FAR := {"night_garden": [["far_night", 0.30, 1.0, 3], ["sea_plop", 0.10, 1.5, 2], ["far_gust", 0.22, 1.0, 1]], "ember_forge": [["far_pop", 0.34, 1.0, 5], ["clash_far", 0.13, 0.8, 2], ["ui_metal", 0.10, 0.6, 1]], "frost_lake": [["far_drip", 0.28, 1.5, 3], ["quake_far", 0.07, 1.7, 1], ["far_gust", 0.26, 1.2, 2]],
+	"the_long_stair": [["far_gust", 0.34, 0.85, 3], ["bell_toll", 0.05, 0.8, 1], ["cloth", 0.14, 0.8, 1]], "candlewick_court": [["far_pop", 0.16, 1.4, 3], ["far_door", 0.14, 0.8, 1], ["bell_toll", 0.05, 1.3, 1]], "aldermere": [["far_bird", 0.24, 1.0, 4], ["sea_plop", 0.10, 1.2, 1]], "market_roof": [["far_crowd", 0.20, 1.0, 3], ["far_bird", 0.18, 1.1, 2], ["cloth", 0.20, 0.9, 2], ["far_door", 0.10, 1.1, 1]]}
+var _air: AudioStreamPlayer; var _airs := 0
+func air(board: String) -> void: # "" = leave the place
+	_airs += 1; var me := _airs; room = board if _sounds.has("tail_%s_low" % board) else ""
+	if is_instance_valid(_air): var old := _air; _air = null; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -60.0, 0.8); w.tween_callback(old.queue_free)
+	if room == "" or not sfx: return
+	await _bring("air_" + room); var st := _song("air_" + room)
+	if me != _airs: return
+	if st: st.loop = true; _air = AudioStreamPlayer.new(); _air.stream = st; _air.volume_db = -50.0; add_child(_air); _air.play(); create_tween().set_ignore_time_scale().tween_property(_air, "volume_db", AIR, 2.0)
+	var l := []; for q in FAR[room]: for i in q[3]: l.append(q)
+	while me == _airs:
+		await get_tree().create_timer(randf_range(5.0, 13.0), true, false, true).timeout
+		if me == _airs and sfx and not is_instance_valid(_sting): var q: Array = l.pick_random(); at(Vector2([randf_range(0, 380), randf_range(1220, 1600)].pick_random(), 120.0)).sound(q[0], minf(1.0, q[1] * 1.9), q[2])
 # What a minion sounds like when it comes down and when it falls: first its weight, then what it is made of, then how rare it is. Each line: sound, volume, pitch, seconds later.
 # Only what a card already says (Cost, element, tribe, blade, rarity): a new card has its sound at once. Checked by `-- --voice`.
+const GROUND := {"aldermere": "tile", "the_long_stair": "rock", "candlewick_court": "wood", "ember_forge": "metal", "frost_lake": "ice", "market_roof": "tile", "night_garden": "grass"}
 const STUFF := {"fire": ["el_fire", 0.36, 1.0], "water": ["el_water", 0.42, 1.0], "wind": ["el_wind", 0.3, 1.1], "holy": ["el_holy", 0.42, 1.0], "shadow": ["el_shadow", 0.38, 0.95], "earth": ["quake", 0.36, 1.1], "wood": ["crunch", 0.42, 0.85], "lightning": ["burst_light", 0.4, 1.2]}
 const ENDS := {"fire": ["fire_burst", 0.5, 0.75], "water": ["ward_break", 0.5, 0.85], "wind": ["swing_air", 0.6, 0.8], "holy": ["glitter", 0.42, 0.85], "shadow": ["hush", 0.65, 0.75], "earth": ["quake", 0.5, 0.9], "wood": ["crunch", 0.7, 0.75], "lightning": ["cast_out", 0.6, 1.25]}
 func landing(d: Dictionary, id: String, filmed := false) -> Array:
 	var c: int = d.get("cost", 0); var l: Array = [["shock_debris", 0.7, 0.95, 0.0], ["sub_drop", 0.65, 1.0, 0.02]] if d.get("titan") else [["slam", 0.8, 1.0, 0.0], ["sub_drop", 0.42, 1.0, 0.02]] if c >= 7 else [["thud", 0.8, 1.0, 0.0], ["hit_body2", 0.3, 0.9, 0.0]] if c >= 4 else [["hit_body", 0.62, 1.0, 0.0]] if c >= 2 else [["knock", 0.62, 0.9, 0.0]]
+	if room != "": l.append(["surf_" + GROUND[room], clampf(0.34 + c * 0.05, 0.0, 0.75), lerpf(1.25, 0.8, clampf(c / 9.0, 0.0, 1.0)), 0.0])
+	if steel(id): l.append(["ui_metal", 0.16, 0.9, 0.26]); l.append(["cloth", 0.26, 1.0, 0.16])
+	elif PEOPLE.has(id): l.append(["cloth", 0.30, 1.0, 0.15])
+	if c >= 6: l.append(["surf_gravel", 0.22, 1.5, 0.30]); l.append(["surf_gravel", 0.15, 1.8, 0.47])
+	if d.get("cardClass") == "glasswright": l.append(["ward_break", 0.20, 1.9, 0.08]) # glass on glass
 	var s: Array = ["sheath", 0.42, 1.0] if steel(id) else STUFF.get(d.get("elem"), []); if s: l.append(s + [0.05])
 	if d.get("elem") and steel(id): l.append([STUFF[d.elem][0], STUFF[d.elem][1] * 0.6, STUFF[d.elem][2], 0.09])
 	var r := CardFace.rarity(d, id); if r == "legend" and not filmed and not d.get("titan"): l.append(["fanfare_rare", 0.42, 1.0, 0.12])
@@ -168,7 +230,7 @@ var _takes := {} # the last take of each, so that none comes twice in a row
 var _spoke := -9999
 # Spoken lines (data/lines.json, made by tools/audio/lines.py): a card that has them says them instead of a mere sound: when it is played, when it strikes, at its end. Thai ones in Thai if they are there, else English.
 var LINES: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines.json")) if FileAccess.file_exists("res://data/lines.json") else {}
-var _lines := {}; var _mouth: AudioStreamPlayer; var _mouth_of := ""
+var _lines := {}; var _mouth: AudioStreamPlayer2D; var _told := {}; var _mouth_of := ""
 func _line_of(id: String, kind: String) -> String: var l: Dictionary = LINES.get(id, {}); return l.get(kind + "_th", l.get(kind, "")) if th else l.get(kind, "")
 func bring_lines(id: String) -> void: # on the web: fetch them while the card is still in the hand
 	if not OS.has_feature("web") or not LINES.has(id): return
@@ -184,22 +246,28 @@ func _fetch_line(f: String) -> void:
 		if a[1] == 200 and a[3].size() > 1000: var st := AudioStreamMP3.new(); st.data = a[3]; _lines[f] = st; print("LINE here ", f)
 	_coming.erase(f); r.queue_free()
 func line(id: String, kind: String) -> bool: # kind: play, attack, death. True: it is being said. The music steps back a little while somebody speaks
-	var f := _line_of(id, kind)
-	if f == "" or not sfx: return false
+	var where := _here; _here = Vector2.INF; var f := _line_of(id, kind)
+	if f == "" or not sfx or _ear - _told.get(f, -99999.0) < 45000.0: return false # nobody says the same thing twice in a row
 	if is_instance_valid(_mouth) and _mouth.playing:
-		if kind == "attack" or (kind == "death" and _mouth_of.ends_with("play") and _mouth.get_playback_position() < 0.8): return false
-		var old := _mouth; var w0 := create_tween().set_ignore_time_scale(); w0.tween_property(old, "volume_db", -50.0, 0.08); w0.tween_callback(old.queue_free); _mouth = null
+		if kind == "attack" or (kind == "death" and _mouth_of.ends_with("play") and _mouth.get_playback_position() < 1.6): return false
+		var old := _mouth; var w0 := create_tween().set_ignore_time_scale(); w0.tween_property(old, "volume_db", -50.0, 0.12); w0.tween_callback(old.queue_free); _mouth = null
 	if not _lines.has(f):
 		var p := "res://lines/%s.mp3" % f
 		if not ResourceLoader.exists(p): bring_lines(id); return false
 		_lines[f] = load(p)
-	var m := AudioStreamPlayer.new(); m.stream = _lines[f]; m.volume_db = -3.0; add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
+	_told[f] = _ear; var m := AudioStreamPlayer2D.new(); m.max_distance = 100000.0; m.panning_strength = 2.2; m.position = Vector2(800.0 if where == Vector2.INF else where.x, 450.0); m.stream = _lines[f]; m.volume_db = -0.5 if where == Vector2.INF or where.y > 440.0 else -4.5; add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
 	_quieter(true); m.finished.connect(func(): m.queue_free(); (_quieter(false) if _mouth == m else null)); return true
+var _rest := 0
 func _quieter(_on := true) -> void: # the song makes room: a little for a voice, more for the music of a legend
 	var said := is_instance_valid(_mouth) and _mouth.playing; var own := is_instance_valid(_sting) and _sting.playing
 	if own: create_tween().set_ignore_time_scale().tween_property(_sting, "volume_db", -9.0 if said else -4.0, 0.2)
 	if not is_instance_valid(_band) or not _band.playing: return
-	var full := -15.0 if part.is_empty() else -12.5; create_tween().set_ignore_time_scale().tween_property(_band, "volume_db", full - (16.0 if own else 5.0 if said else 0.0), 0.15 if said or own else 0.8)
+	_rest += 1; var full := -17.0 if part.is_empty() else -14.5
+	if said or own: create_tween().set_ignore_time_scale().tween_property(_band, "volume_db", full - (16.0 if own else 5.0), 0.15)
+	else: _settle(_rest, full)
+func _settle(me: int, full: float) -> void: # the song does not jump up in every pause: it waits whether somebody speaks or strikes again, then it comes back slowly
+	await get_tree().create_timer(0.9, true, false, true).timeout
+	if me == _rest and is_instance_valid(_band) and _band.playing and not (is_instance_valid(_mouth) and _mouth.playing): create_tween().set_ignore_time_scale().tween_property(_band, "volume_db", full, 2.0)
 var _sting: AudioStreamPlayer
 func sting(id: String, kind: String, from := 0.0) -> void: # the few notes that belong to one legend (entry.gd): "enter", "leave"
 	var f: String = LINES.get(id, {}).get(kind, "")
@@ -211,18 +279,19 @@ func sting(id: String, kind: String, from := 0.0) -> void: # the few notes that 
 	if is_instance_valid(_sting): var old := _sting; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -50.0, 0.15); w.tween_callback(old.queue_free)
 	var s := AudioStreamPlayer.new(); s.stream = _lines[f]; s.volume_db = -4.0; add_child(s); s.play(from); _sting = s; print("STING ", f); _quieter(); s.finished.connect(func(): s.queue_free(); (_quieter() if _sting == s else null))
 func speak(id: String, kind: String, v := 0.5, first := false) -> void: # kind: go, ow, end. One mouth at a time; only the end may cut in
+	var where := _here; _here = Vector2.INF
 	if not sfx: return
-	if kind == "end" and line(id, "death"): return
-	if kind == "go" and (first or randf() < 0.35) and line(id, "attack"): return
+	if kind == "end" and at(where).line(id, "death"): return
+	if kind == "go" and (first or randf() < 0.35) and at(where).line(id, "attack"): return
 	if not PEOPLE.has(id) or (is_instance_valid(_mouth) and _mouth.playing): return
 	var now := Time.get_ticks_msec()
 	if kind != "end" and (now - _spoke < 700 or randf() > (0.6 if kind == "go" else 0.5)): return # not at every blow: that tires the ear
 	_spoke = now; var q: Array = PEOPLE[id]; var k: String = "vo_%s_%s" % [q[0], kind]; var n := randi_range(1, 2); if n >= int(_takes.get(k, 3)): n += 1
-	_takes[k] = n; sound(k + str(n), v, q[1])
-func voices(l: Array) -> void:
+	_takes[k] = n; at(where).sound(k + str(n), v, q[1])
+func voices(l: Array, p := Vector2.INF) -> void:
 	for q in l:
-		if q[3] <= 0.0: sound(q[0], q[1], q[2])
-		else: get_tree().create_timer(q[3], true, false, true).timeout.connect(sound.bind(q[0], q[1], q[2]))
+		if q[3] <= 0.0: at(p).sound(q[0], q[1], q[2])
+		else: get_tree().create_timer(q[3], true, false, true).timeout.connect(func(): at(p).sound(q[0], q[1], q[2]))
 # a blow stands still for a moment (real time, whatever the speed of the match): 40-60 ms
 var _stop := 0
 func hitch(ms: int) -> void:
@@ -281,7 +350,9 @@ func _cut(n: String) -> Dictionary: # the cut for what is asked; the same song a
 	used[w] = k; var q: Dictionary = TRACKS[k][{"boss2": "boss", "menu2": "menu"}.get(n, n)].duplicate(); q["file"] = TRACKS[k].file; q["bar"] = TRACKS[k].bar; return q
 func bar() -> float: return part.get("bar", 0.0) # four beats of the song that plays now; 0 when it has no cut
 var part := {}; var _fell := false
-func _process(_d: float) -> void:
+var _ear := 0.0 # milliseconds as the ear hears them: real time, also while the picture stands still and while a film is written
+func _process(d_: float) -> void:
+	_ear += d_ / maxf(Engine.time_scale, 0.001) * 1000.0
 	if part.is_empty() or not is_instance_valid(_band) or not _band.playing: return
 	var t := _band.get_playback_position()
 	if not _fell and t >= part.drop and t < part.drop + 1.0: _fell = true; drop.emit()
@@ -297,7 +368,7 @@ func snap(n: String) -> void: # the match turns over at one blow: the old song i
 	if has: part = _cut(n); _fell = true; _start(part.file, part.drop - 0.03, 0.04)
 	drop.emit()
 func _start(file: String, at: float, fade: float, loop := false) -> void:
-	var old := _band; _band = AudioStreamPlayer.new(); var st := _song(file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -15.0 if part.is_empty() else -12.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	var old := _band; _band = AudioStreamPlayer.new(); var st := _song(file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -17.0 if part.is_empty() else -14.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(old): var w := create_tween(); w.tween_property(old, "volume_db", -50.0, maxf(fade, 0.06)); w.tween_callback(old.queue_free)
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
 var held := false # the opening wants silence: the song comes when the dark is cut
@@ -316,7 +387,7 @@ func music(n: String) -> void:
 	_now = n; part = {}
 	if _band: var old := _band; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_linear", 0.0, 0.75).set_trans(Tween.TRANS_SINE); w.tween_callback(old.queue_free); _band = null # the old one goes while the new one comes
 	if n == "" or not ResourceLoader.exists("res://music/%s.mp3" % n): return
-	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -60.0; add_child(_band); _band.play(); create_tween().set_ignore_time_scale().tween_property(_band, "volume_linear", db_to_linear(-15.0), 0.75).set_trans(Tween.TRANS_SINE)
+	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -60.0; add_child(_band); _band.play(); create_tween().set_ignore_time_scale().tween_property(_band, "volume_linear", db_to_linear(-17.0), 0.75).set_trans(Tween.TRANS_SINE)
 func any(l: Array, v := 1.0, pitch := 1.0) -> void: sound(l[randi() % l.size()], v, pitch)
 const LIGHT := ["slash_quick", "slash_crisp", "slash_short", "slash_sharp"]; const CLASH := ["clash_1", "clash_2", "clash_3", "clash_4", "clash_5", "clash_6", "clash_heavy"]; const DUEL := ["duel_1", "duel_2", "duel_3", "duel_4"]
 # does this card strike with steel? (the web game's table of what each picture holds)
@@ -341,4 +412,4 @@ func button(p: Node, text: String, size: Vector2, f: Callable, font_size := 27) 
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, GOLD)
 	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.52)); b.add_theme_constant_override("outline_size", int(font_size * 0.22)); b.add_theme_color_override("font_outline_color", Color(0.09, 0.04, 0.02))
 	for q in [["normal", false, Color.WHITE], ["hover", true, Color(0.92, 0.92, 0.92)], ["pressed", true, Color(1.15, 1.1, 1.0)], ["disabled", false, Color(0.5, 0.5, 0.55)]]: b.add_theme_stylebox_override(q[0], wood(size.y, q[1], q[2]))
-	b.pressed.connect(func(): sound("tap", 0.62)); b.pressed.connect(f); p.add_child(b); return b
+	b.button_down.connect(func(): at(b.get_global_rect().get_center()).sound("ui_click", 0.38)); b.mouse_entered.connect(func(): if not b.disabled: at(b.get_global_rect().get_center()).sound("ui_tick", 0.10, 1.1)); b.pressed.connect(f); p.add_child(b); return b # wood goes down under the finger, and comes up again

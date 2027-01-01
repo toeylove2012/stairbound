@@ -336,15 +336,16 @@ func hint() -> String: # one thing that can be done better, from what this class
 # ---------- the save as a code (the web game reads the same one) ----------
 # Who made what is not ours. The voices ask for it (CC BY 4.0: name, licence, what was changed), the engine and the fonts too. Keep in step with CREDITS.md.
 const CREDITS := [["Voices", "เสียงคน", "Super Dialogue Audio Pack v1, Dillon Becker (dillonbecker.com)", "With Alex Brodie, Ian Lampert, Sean Lenhart, Karen Cenon, Meghan Christian", "CC BY 4.0. Shortened, evened out, pitch changed", "https://creativecommons.org/licenses/by/4.0/"],
+	["Sounds", "เสียงประกอบ", "Card Game Sound Pack, Olex Mazur (c) 2019", "Essentials Series, Nox Sound (CC0)", "Free for commercial use. Cut, mixed and evened out", "https://creativecommons.org/publicdomain/zero/1.0/"],
 	["Engine", "เอนจิน", "Godot Engine, by Juan Linietsky, Ariel Manzur and contributors", "", "MIT License", "https://godotengine.org/license/"],
 	["Fonts", "ฟอนต์", "Bitter, by The Bitter Project Authors", "Loma, by NECTEC and TLWG", "SIL Open Font License 1.1 / GNU GPL", "https://openfontlicense.org"]]
 func credits() -> void:
-	room("ui/scene_hub", 0.32); head(A.L("Credits", "เครดิต"), main._menu); var y := 130.0
+	room("ui/scene_hub", 0.32); head(A.L("Credits", "เครดิต"), main._menu); var y := 116.0
 	for q in CREDITS:
 		text(Vector2(430, y + 20), 32, A.L(q[0], q[1]), A.GOLD, 400).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var n := 0
 		for i in [2, 3, 4]:
-			if q[i] != "": lines(Rect2(230, y + 46 + n * 38, 900, 36), 24, q[i], Color("f3e6cd") if i < 4 else Color("cfc3ad")).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; n += 1
-		btn(Rect2(1170, y + 46, 200, 66), A.L("Licence", "สัญญาอนุญาต"), func(): OS.shell_open(q[5]), 22); y += 76 + n * 38 + 34
+			if q[i] != "": lines(Rect2(230, y + 40 + n * 32, 900, 32), 22, q[i], Color("f3e6cd") if i < 4 else Color("cfc3ad")).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; n += 1
+		btn(Rect2(1170, y + 40, 200, 62), A.L("Licence", "สัญญาอนุญาต"), func(): OS.shell_open(q[5]), 22); y += 58 + n * 32 + 26
 func codes() -> void:
 	room("ui/scene_hub", 0.4); head(A.L("Save code", "โค้ดเซฟ"), main._menu); lines(Rect2(300, 130, 1000, 80), 24, A.L("Copy this code to take your cards to another device, or paste a code here.", "คัดลอกโค้ดนี้ไปใช้อีกเครื่อง หรือวางโค้ดที่นี่")); var t := TextEdit.new(); t.text = Save.code(); t.position = Vector2(300, 230); t.size = Vector2(1000, 330); t.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY; box.add_child(t)
 	btn(Rect2(300, 590, 320, 90), A.L("Copy", "คัดลอก"), func(): DisplayServer.clipboard_set(Save.code()); say(A.L("Copied", "คัดลอกแล้ว")), 28); btn(Rect2(640, 590, 320, 90), A.L("Clear", "ล้างช่อง"), func(): t.text = ""; t.grab_focus(), 28)

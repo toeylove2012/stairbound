@@ -14,6 +14,7 @@ func _ready() -> void:
 	if arg.has("entry"): var y17: Node = load("res://test/entry.gd").new(); y17.main = self; add_child(y17); return
 	if arg.has("voice"): var y15: Node = load("res://test/voice.gd").new(); y15.main = self; add_child(y15); return
 	if arg.has("drag"): var y14: Node = load("res://test/drag.gd").new(); y14.main = self; add_child(y14); return
+	if arg.has("depth"): var yd: Node = load("res://test/depth.gd").new(); yd.main = self; add_child(yd); return
 	if arg.has("promo"): var y13: Node = load("res://test/promo.gd").new(); y13.main = self; add_child(y13); return
 	if arg.has("peek"): # reads a minion (--peek=m) or the first card in the hand (--peek=h), for a picture
 		get_tree().create_timer(float(arg.get("after", "5"))).timeout.connect(func():
@@ -106,18 +107,18 @@ func lesson(k: String) -> void: # a small table is laid in a moment: no way ther
 	while m.lesson == null: await get_tree().process_frame
 	m.lesson.leave.connect(_lesson_out)
 func _lesson_out(where: String) -> void:
-	var k: String = m.lesson_.k; m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; m = null
+	var k: String = m.lesson_.k; m.queue_free(); A.air(""); Engine.time_scale = 1.0; A.speed = 1.0; m = null
 	if where == "hall": pages.hall(str(Lesson.find(k).g))
 	elif where != "again" and Save.beginner() and not Save.s.road.done.has("first") and A.learnt.size() == 3: foe = Road.rival(); pages.goal = ""; await pages.play(); pages.say(A.L("That is enough for a start. Now a real match!", "พอเริ่มเล่นได้แล้ว ลองแมตช์จริงกันเลย!"), Color("8dff7a"))
 	else: lesson(k if where == "again" else Lesson.after_(k))
 func _end(won: int) -> void:
 	over = true
 	if trying or arg.has("soak") or arg.has("hands") or arg.has("auto"): _leave(); return
-	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0; var r := Save.reward(won == 0, foe, purpose != "climb", me)
+	m.queue_free(); A.air(""); Engine.time_scale = 1.0; A.speed = 1.0; var r := Save.reward(won == 0, foe, purpose != "climb", me)
 	if purpose == "climb": Save.climbed(won == 0)
 	pages.landing(won, r)
 func _leave() -> void:
-	m.queue_free(); Engine.time_scale = 1.0; A.speed = 1.0
+	m.queue_free(); A.air(""); Engine.time_scale = 1.0; A.speed = 1.0
 	if purpose == "climb" and not over: Save.climbed(false) # walking out of a climb ends it
 	(_moves if trying else _menu).call()
 func _shots() -> void:

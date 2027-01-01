@@ -29,14 +29,14 @@ var slide = null; var said: Node; var tip: Control; var tip_of = null; var tip_x
 
 func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void:
 	for k in A._pics.keys(): if k.begins_with("fx/"): A._pics.erase(k) # the large layers of the last match go; who is drawn again brings his own
-	board = where if where != "" else SLOTS.keys().pick_random(); A.pick_match_tracks(me, SB.T(A.data.heroes[foe].get("boss")))
+	board = where if where != "" else SLOTS.keys().pick_random(); A.air(board); A.pick_match_tracks(me, SB.T(A.data.heroes[foe].get("boss")))
 	g = SB.createGame({"calm": true, "cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
 	g["human1"] = false
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
 # a lesson of the training hall: its own small table, one step at a time
 var lesson: Lesson; var lesson_ := {}
 func start_lesson(l: Dictionary) -> void:
-	board = "candlewick_court" if l.g == "jobs" else "aldermere"; g = SB.lessonGame(A.data, l); lesson_ = l; practice = true
+	board = "candlewick_court" if l.g == "jobs" else "aldermere"; A.air(board); g = SB.lessonGame(A.data, l); lesson_ = l; practice = true
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
 func main_look(b: Button) -> void: b.add_theme_stylebox_override("normal", A.wood(b.custom_minimum_size.y, true)); b.add_theme_stylebox_override("hover", A.wood(b.custom_minimum_size.y, true, Color(1.15, 1.12, 1.05))); b.add_theme_color_override("font_color", Color("fff6de"))
 func _not_now() -> bool: _cancel(); _say(A.L("Follow the hand first", "ลองทำตามมือที่ชี้ก่อนนะ")); return false
@@ -259,7 +259,7 @@ func _spawn(m: Dictionary, show_: bool) -> Unit:
 	for k in g.players[m.side].board.size():
 		if g.players[m.side].board[k].uid == m.uid: i = k
 	u.home = Vector2(800 + (i - 3) * 100.0 if i >= 0 else 1200.0, ROW[m.side] + 0.1); u.position = u.home; _row(m.side)
-	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.voices(A.landing(u.d, u.id, Stage.made_for(u.id))); _greet(u.id); _dust(u.home); _chips(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
+	if show_: u.position = u.home; u.scale = Vector2.ONE * 1.5; u.modulate.a = 0.0; var a := 0.6 if SB.T(m.get("stealth")) else 1.0; _to(u, "modulate:a", a, 0.12); var w := _to(u, "scale", Vector2.ONE, 0.2, Tween.TRANS_QUART, Tween.EASE_IN); w.tween_callback(func(): A.voices(A.landing(u.d, u.id, Stage.made_for(u.id)), u.home); _greet(u.id, u.home); _dust(u.home); _chips(u.home); shake = maxf(shake, 0.12 + 0.05 * m.get("atk", 0)); (_gold_land(u) if SB.T(m.get("golden")) else null))
 	return u
 func _gold_land(u: Unit) -> void: # a golden one comes down in its own light: a ring runs out, gold dust stays in the air, and a flash goes over it
 	A.sound("sparkle", 0.7); _burst(u.home, Color("ffd36a"), 34); var r := Node2D.new(); r.position = u.home; r.material = add_mat(); mid.add_child(r); mid.move_child(r, 0); r.scale = Vector2.ONE * 0.35
@@ -288,7 +288,7 @@ func _soar(f: CardFace) -> void: # out of the well, up in an arc, turned over on
 	w.tween_method(func(t: float):
 		var to: Array = f.get_meta("fly"); var a: Vector2 = DECK[0] + Vector2(0, -20); var c: Vector2 = Vector2(lerpf(a.x, to[0].x, 0.25) - 60.0, minf(a.y, to[0].y) - 230.0); var p := a.lerp(c, t).lerp(c.lerp(to[0], t), t); var k := minf(1.0, t / 0.72); b.visible = k < 0.5
 		var z := lerpf(0.17, 0.46, sin(minf(1.0, t * 1.35) * PI * 0.5)) if t < 0.74 else lerpf(0.46, to[2], (t - 0.74) / 0.26); f.scale = Vector2(z * maxf(0.04, absf(cos(PI * k))), z); f.rotation = lerpf(-0.25, to[1], t); f.position = p - CardFace.SIZE * 0.5, 0.0, 1.0, 0.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	w.tween_callback(func(): f.remove_meta("fly"); b.queue_free(); A.sound("card_slide", 0.4, 1.2); _fan())
+	w.tween_callback(func(): f.remove_meta("fly"); b.queue_free(); A.at(f.position + CardFace.SIZE * 0.5).sound("put", 0.34, 1.15); _fan())
 var ghost: CardFace # the played card on its way to its place on the table
 func _ghost(f: CardFace) -> void:
 	if ghost and is_instance_valid(ghost): ghost.queue_free()
@@ -333,7 +333,7 @@ func _hover(p: Vector2) -> void:
 	var u := -1 if modal or src.has("targets") or src.has("card") else _under(p)
 	if u == hov: return
 	hov = u; _close_peek(); _fan()
-	if u >= 0: A.sound("card_brush", 0.25, 1.4)
+	if u >= 0: A.at(Vector2(p.x, 880)).sound("pick", 0.18, lerpf(0.94, 1.10, p.x / 1600.0))
 func _fan_desk() -> void:
 	var l: Array = g.players[0].hand.duplicate(); var n := l.size(); var q := _lane(); var k := hi(hov)
 	for i in n:
@@ -449,14 +449,14 @@ func play() -> void:
 					_number(pos(e.ref), "+%d" % e.amt, Color("8dff7a"))
 					_burst(pos(e.ref), Color("8dff7a"), 14)
 					_hp(e.ref, e.hp)
-					A.sound("mend", 0.65)
+					A.at(pos(e.ref)).sound("mend", 0.6); A.at(pos(e.ref)).sound("up_hp", 0.30)
 					await wait(0.22)
 			"turn":
 				left = TURN; _foe_fan(g.players[1].hand.size())
-				if e.side == 0: await _banner(A.L("YOUR TURN", "ตาคุณ"), 0.42)
-				else: _banner(A.L("ENEMY TURN", "ตาศัตรู"), 0.42, Color(0.86, 0.72, 0.70), 0.8) # nobody waits for it
+				if e.side == 0: A.sound("turn_mine", 0.5); _crystals(); await _banner(A.L("YOUR TURN", "ตาคุณ"), 0.42)
+				else: A.at(Vector2(800, 120)).sound("turn_theirs", 0.34); _banner(A.L("ENEMY TURN", "ตาศัตรู"), 0.42, Color(0.86, 0.72, 0.70), 0.8) # nobody waits for it
 			"draw":
-				A.sound("card_brush", 0.7)
+				A.at(DECK[e.side]).sound("draw", 0.62 if e.side == 0 else 0.34, lerpf(1.28, 0.94, clampf(g.players[e.side].deck.size() / 25.0, 0.0, 1.0))) # a thin pile sounds thinner
 				if e.side == 0:
 					for c in g.players[0].hand:
 						if c.uid == e.get("uid") and not hand.has(c.uid): _add_card(c); _soar(hand[c.uid]); _fan(); await wait(0.28)
@@ -467,7 +467,7 @@ func play() -> void:
 						if u == e.get("card", u) and e.get("id") != null and g.cards[e.id].type == "minion" and hand[u].id == e.id and not Stage.made_for(e.id): _ghost(hand[u])
 						else: hand[u].queue_free()
 						hand.erase(u)
-				_fan(); await _played(e)
+				A.at(Vector2(800, 800) if e.side == 0 else Vector2(800, 60)).sound("put", 0.12 if Entry.has(str(e.get("id"))) else 0.6 if e.side == 0 else 0.34); _fan(); await _played(e)
 			"cast": await _reveal(e.id, e.side, 0.6); _cast(e.from, e.id, e.side, e.get("target"), not (i < ev.size() and ev[i].type == "deflect"))
 			"power": _cast(SB.R(e.side), "power:" + str(g.players[e.side].heroId), e.side, e.get("target")); A.sound("charge", 0.6); var pn: Node2D = hero[e.side].power; pn.scale = Vector2.ONE * 1.3; _to(pn, "scale", Vector2.ONE, 0.3, Tween.TRANS_BACK); await wait(0.2); _flip(e.side, true)
 			"summon":
@@ -507,8 +507,8 @@ func play() -> void:
 					A.sound("bell_toll", 0.8)
 					shake = 0.5
 					await _banner(str(g.cards[SB.DOMAIN_CARD[e.id]].name), 1.0)
-			"freeze": Vfx.hit(self, pos(e.ref), {"mark": "ice", "paint": cast.fx.paint if cast.get("fx") and cast.fx.paint in ["ice", "water", "moon", "spirit", "storm"] else "ice", "chip": "snow"}, 1, Vector2.UP, e.ref.kind == "hero"); _word(e.ref, A.L("Frozen", "แช่แข็ง"), Color("9fe0ff")); A.sound("glint", 0.7, 0.8); _state(e.ref)
-			"pop": _word({"kind": "minion", "uid": e.uid, "side": 0}, A.L("Ward", "บาเรีย"), Color("ffe58a")); A.sound("ward_break", 0.8); _state({"kind": "minion", "uid": e.uid}); await wait(0.15)
+			"freeze": Vfx.hit(self, pos(e.ref), {"mark": "ice", "paint": cast.fx.paint if cast.get("fx") and cast.fx.paint in ["ice", "water", "moon", "spirit", "storm"] else "ice", "chip": "snow"}, 1, Vector2.UP, e.ref.kind == "hero"); _word(e.ref, A.L("Frozen", "แช่แข็ง"), Color("9fe0ff")); A.at(pos(e.ref)).sound("glint", 0.7, 0.8); A.at(pos(e.ref)).sound("surf_ice", 0.45, 0.8); _state(e.ref)
+			"pop": _word({"kind": "minion", "uid": e.uid, "side": 0}, A.L("Ward", "บาเรีย"), Color("ffe58a")); A.at(pos({"kind": "minion", "uid": e.uid, "side": 0})).sound("ward_break", 0.8); A.at(pos({"kind": "minion", "uid": e.uid, "side": 0})).sound("glitter", 0.18, 1.5); _state({"kind": "minion", "uid": e.uid}); await wait(0.15)
 			"parry", "dodge" when swing.has("seen"): if e.type == "dodge": swing = {} # it was seen: _parried, _dodged
 			"dodge": _word(e.merged({"kind": "minion"}), A.L("Dodge", "หลบหลีก"), Color("dfe7f2")); A.sound("slash_wind", 0.5, 1.4)
 			"parry": _word(e.merged({"kind": "minion"}), A.L("Parry", "ปัดสวน"), Color("ffb25a")); A.sound("clash_parry", 1.0)
@@ -578,7 +578,7 @@ func _damage(all: Array, quiet := false) -> void:
 		if fx_.way == "sweep" and all.size() > 1: Vfx.sweep(self, fx_, all.map(func(e): return pos(e.ref)), big, from)
 		var one: Dictionary = fx_ if fx_.way != "sweep" or all.size() > 1 else fx_.merged({"way": "dart"}, true)
 		for e in all: t = maxf(t, Vfx.fly(self, from, pos(e.ref), one, e.amt))
-		A.sound("cast_out", 0.4 + 0.05 * mini(6, big), {"fire": 0.85, "shadow": 0.7, "water": 1.15, "holy": 1.25}.get(Vfx.SOUND.get(fx_.paint, ""), 1.0)); await wait(t)
+		A.at(from).sound("cast_out", 0.4 + 0.05 * mini(6, big), {"fire": 0.85, "shadow": 0.7, "water": 1.15, "holy": 1.25}.get(Vfx.SOUND.get(fx_.paint, ""), 1.0)); await wait(t)
 	var most := 0; var way := Vector2.ZERO # from where the blow comes
 	if swing.has("dir"): way = swing.dir
 	elif not cast.is_empty(): way = (pos(all[0].ref) - pos(cast.from)).normalized()
@@ -589,7 +589,7 @@ func _damage(all: Array, quiet := false) -> void:
 		if e.ref.kind == "hero": hero[e.ref.side].armor.text = str(int(e.get("armor", 0))); _knock(hero[e.ref.side].node, hero[e.ref.side].home, e.amt, way)
 		elif units.has(e.ref.uid): var u: Unit = units[e.ref.uid]; var tw := create_tween(); tw.tween_method(func(v: float): u.par("flash", v), 0.85 if not x else minf(0.7, 0.14 + e.amt * 0.06), 0.0, 0.28 if not x else 0.12); _knock(u, u.home, e.amt, way)
 	var hurt := all.filter(func(e): return e.ref.kind == "minion" and e.hp > 0 and e.amt >= 2 and units.has(e.ref.uid) and A.PEOPLE.has(units[e.ref.uid].id)); hurt.sort_custom(func(a, b): return a.amt > b.amt)
-	if hurt: A.speak(units[hurt[0].ref.uid].id, "ow", 0.46 + 0.03 * mini(6, hurt[0].amt))
+	if hurt: A.at(units[hurt[0].ref.uid].home).speak(units[hurt[0].ref.uid].id, "ow", 0.46 + 0.03 * mini(6, hurt[0].amt))
 	if quiet: return
 	var hot_: Dictionary = swing.get("fx", {}) if swing.get("fx") else {"paint": "blood"}
 	if most > 0 and (not cast.is_empty() or swing.has("fx")): Vfx.night(self, most)
@@ -600,15 +600,16 @@ func _damage(all: Array, quiet := false) -> void:
 	await wait(0.24 if most < 6 else 0.36)
 func _impact(most: int, all: Array) -> void:
 	var v := clampf(0.5 + most * 0.06, 0.0, 1.0); var s := swing; swing = {}; var last: bool = all.any(func(e): return e.ref.kind == "hero" and e.hp <= 0)
-	if last: A.sound("clash_finish" if s.get("steel") else "hit_big", 1.0); A.sound("shock_debris", 0.8); return # the blow that ends the match
+	if last: A.sound("clash_finish" if s.get("steel") else "hit_big", 1.0); A.sound("shock_debris", 0.8); A.blow(12, Vector2(800, 450), true); return # the blow that ends the match
 	if s.has("duel"): return
+	var p := pos(all.reduce(func(a, b): return b if b.amt > a.amt else a, all[0]).ref); A.blow(most, p, SB.T(s.get("steel")) and cast.is_empty())
 	if not cast.is_empty(): # magic does not sound like a fist
 		var el: String = "clock" if cast.d.get("cardClass") == "clockwright" else Vfx.SOUND.get(cast.fx.paint, "none"); var f := "el_" + el
-		A.sound(f if A._sounds.has(f) else "el_none", clampf(0.6 + most * 0.05, 0.0, 1.0)); (A.sound("el_big", 0.7) if most >= 7 else null); return
-	if s.get("steel") and s.get("foe"): A.any(A.CLASH, 0.55 + 0.05 * mini(6, most)) # steel on steel
-	if most >= 8: A.sound("blade_ground" if s.get("steel") else "shock_debris", 0.9)
-	elif most >= 6: A.sound("hit_big", v)
-	else: A.any(["hit_body", "hit_body2", "hit_body3"], v)
+		A.at(p).sound(f if A._sounds.has(f) else "el_none", clampf(0.6 + most * 0.05, 0.0, 1.0)); (A.at(p).sound("el_big", 0.7) if most >= 7 else null); return
+	if s.get("steel") and s.get("foe"): A.at(p).any(A.CLASH, 0.55 + 0.05 * mini(6, most)) # steel on steel
+	if most >= 8: A.at(p).sound("blade_ground" if s.get("steel") else "shock_debris", 0.9)
+	elif most >= 6: A.at(p).sound("hit_big", v)
+	else: A.at(p).any(["hit_body", "hit_body2", "hit_body3"], v)
 func _knock(n: Node2D, home: Vector2, amt: int, way := Vector2.ZERO) -> void: var o := (way.rotated(randf_range(-0.2, 0.2)) if way != Vector2.ZERO else Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()) * minf(16.0, 5.0 + amt * 1.5); var w := create_tween(); w.tween_property(n, "position", home + o, 0.04); w.tween_property(n, "position", home, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 var seen_cut := {}
 func _lunge(e: Dictionary, guard := "") -> void: # guard: the blow will not land
@@ -627,15 +628,20 @@ func _lunge(e: Dictionary, guard := "") -> void: # guard: the blow will not land
 	var own: Dictionary = Vfx.of(u.id if u else str(wp.id) if wp else ""); var other: Dictionary = Vfx.of(t.id) if t else {}
 	if not (u and Slash.has(u.id)): swing["fx"] = own.get("hit", {"mark": "fist", "paint": "bone", "chip": ""})
 	if t: swing["by"] = _key(e.from); swing["back"] = other.get("hit"); swing["far"] = own.has("shot"); swing["pair"] = [e.from, e.to]
-	if u and not Slash.has(u.id): A.speak(u.id, "go", 0.52 + 0.02 * mini(6, swing.atk), not u.has_meta("struck")); u.set_meta("struck", true)
+	if u and not Slash.has(u.id): A.at(u.home).speak(u.id, "go", 0.52 + 0.02 * mini(6, swing.atk), not u.has_meta("struck")); u.set_meta("struck", true)
 	if guard and t: await (_parried if guard == "parry" else _dodged).call(e, n, t, own, home, to, dir); return
 	if u and Slash.has(u.id): 
 		var whole: bool = t == null or not seen_cut.has(u.uid) or (_m(t.uid) == null); seen_cut[u.uid] = true; await Slash.tide(self, u, t if t else hero[e.to.side].node, home, to, whole); return # all of it the first time, for a kill and against a Hero
 	if own.has("shot"): # who shoots stays where he is: a step back, and it flies
 		var k := create_tween(); k.tween_property(n, "position", home + dir * 12.0, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); k.parallel().tween_property(n, "scale", Vector2.ONE * 1.10, 0.10); k.tween_property(n, "position", home - dir * 20.0, 0.04); k.tween_property(n, "position", home, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); k.parallel().tween_property(n, "scale", Vector2.ONE, 0.25); k.tween_callback(func(): n.z_index = 0)
 		await wait(0.11); A.sound("cast_out", 0.5, 1.3); await wait(Vfx.fly(self, home + dir * 40.0, to, own.hit.merged({"way": "dart", "thing": own.shot}), int(swing.atk))); return
+	var end_: bool = e.to.kind == "hero" and g.players[e.to.side].hp <= 0
+	if end_: # he lifts himself, everything bright goes away, and then he strikes
+		_zoom(home.lerp(to, 0.35), 1.16, 0.55); A.hollow(0.70); var q := create_tween(); q.tween_property(n, "position", home - dir * 46.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); q.parallel().tween_property(n, "scale", Vector2.ONE * 1.22, 0.55); await wait(0.55); get_tree().create_timer(0.45).timeout.connect(_zoom.bind(to, 1.0, 0.4))
+	elif int(swing.atk) >= 4: A.suck(0.25 / A.speed, clampf(0.30 + int(swing.atk) * 0.05, 0.0, 0.8), to)
 	if swing.steel: get_tree().create_timer(0.12).timeout.connect(_slash.bind(int(swing.atk), u != null and SB.T(u.state.get("windfury")), u != null and SB.T(u.state.get("cleave"))))
-	else: A.sound("swing_air", 0.5)
+	else: A.at(home.lerp(to, 0.5)).sound("swing_air", 0.5)
+	A.at(home).sound("cloth", 0.30, 1.1)
 	var w := create_tween(); w.tween_property(n, "position", home - dir * 26.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); w.parallel().tween_property(n, "scale", Vector2.ONE * 1.12, 0.15); w.tween_property(n, "position", to - dir * 84.0, 0.1).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN); await w.finished
 	var b: Tween = n.create_tween(); b.tween_interval(0.08); b.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); b.parallel().tween_property(n, "scale", Vector2.ONE, 0.3); b.tween_callback(func(): n.z_index = 0)
 # Who shoots from afar is answered all the same. First his shot is seen to land, then the other strikes back: he leaps over, or he shoots too.
@@ -712,17 +718,17 @@ func _die(ev: Array, i: int) -> void:
 		var u: Unit = units.get(ev[i].uid); i += 1
 		if u == null: continue
 		units.erase(u.uid); u.dead = true; graves[u.uid] = {"home": u.home, "id": u.id, "side": u.side}
-		if Entry.has(u.id) and not u.has_meta("gone") and not SB.T(u.state.get("silenced")): last += 1; A.speak(u.id, "end", 0.7); Entry.leave(self, u); continue
-		if heard < 3: heard += 1; A.voices(A.falling(u.d, u.id)) # many at once: three voices are enough
-		if last < 2 and (A.PEOPLE.has(u.id) or A.LINES.has(u.id)): last += 1; A.speak(u.id, "end", 0.7 if last == 1 else 0.45)
+		if Entry.has(u.id) and not u.has_meta("gone") and not SB.T(u.state.get("silenced")): last += 1; A.at(u.home).speak(u.id, "end", 0.7); Entry.leave(self, u); continue
+		if heard < 3: heard += 1; A.voices(A.falling(u.d, u.id), u.home) # many at once: three voices are enough
+		if last < 2 and (A.PEOPLE.has(u.id) or A.LINES.has(u.id)): last += 1; A.at(u.home).speak(u.id, "end", 0.7 if last == 1 else 0.45)
 		if u.has_meta("gone"): u.queue_free(); continue
 		var w := create_tween(); w.tween_method(func(v: float): u.par("burn", v), 0.0, 1.0, 0.5); w.parallel().tween_property(u, "modulate:a", 0.0, 0.2).set_delay(0.3); w.tween_callback(u.queue_free)
 		u.back.visible = false; u.over.visible = false; _burst(u.home, Color("ff8a3a"), 16)
 	await wait(0.34); _row(0); _row(1); await wait(0.1)
 var fresh_from_hand := "" # only who is played from the hand says his line, not every copy that is called
-func _greet(id: String) -> void:
+func _greet(id: String, where := Vector2.INF) -> void:
 	if id != fresh_from_hand: A.bring_lines(id); return
-	fresh_from_hand = ""; get_tree().create_timer(0.22, true, false, true).timeout.connect(func(): A.line(id, "play"))
+	fresh_from_hand = ""; get_tree().create_timer(0.22, true, false, true).timeout.connect(func(): A.at(where).line(id, "play"))
 func _played(e: Dictionary) -> void:
 	cast = {}
 	if e.get("id") == null: await _reveal("", e.side, 0.7, A.L("Secret", "กับดักลับ")); return
@@ -754,7 +760,7 @@ func foe_hand_out() -> void:
 	if foe_hand.size():
 		foe_hand.pop_back().queue_free()
 func _reveal(id: String, side: int, t: float, note := "", goes := false) -> void: # the card is shown to both players
-	var at := Vector2(_side(), 420); var n: Node; A.sound("card_brush", 0.9)
+	var at := Vector2(_side(), 420); var n: Node; A.at(at).sound("put", 0.5, 0.9)
 	if id == "": n = A.sprite(load("res://art/cardback_stair.webp"), at, Vector2(190, 254), fx)
 	else:
 		await A.want(CardFace.pics(g.cards[id])); n = CardFace.make(id, g.cards); fx.add_child(n); _place(n, at); n.scale = Vector2.ONE * 0.64
@@ -919,7 +925,8 @@ func _finish() -> void:
 # ---------- fingers ----------
 func _process(dt: float) -> void:
 	clock += dt; kick_t += dt; shake = maxf(0.0, shake - dt * 2.8 * maxf(shake, 0.3)); _fit(); root.position += Vector2(sin(clock * 61.0), cos(clock * 47.0)) * 11.0 * shake * shake + kick_v * exp(-kick_t * 10.0) * cos(kick_t * 42.0)
-	if aim.visible: aim.queue_redraw()
+	if aim.visible: aim.queue_redraw(); _pull()
+	else: pulled = 0.0
 	if anvil.visible: anvil.queue_redraw()
 	if halo and halo.modulate.a > 0.0: halo.queue_redraw()
 	if lock and lock.modulate.a > 0.0: lock.visible = not over; lock.queue_redraw()
@@ -1116,6 +1123,13 @@ func _draw_adv(at: Vector2, x: Dictionary) -> void:
 	var mine: bool = x.ref.side == 0; var t := (A.L("Element disadvantage", "แพ้ธาตุ") if mine else A.L("Element advantage", "ชนะธาตุ")) + "  %d > %d" % [x.base, x.amt]; var w := A.title.get_string_size(t, 0, -1, 26).x; var c := Color("ff8a70") if mine else Color("ffe07a"); var q := Vector2(clampf(at.x, w * 0.5 + 60.0, 1540.0 - w * 0.5), maxf(40.0, at.y - 128.0))
 	var b := StyleBoxFlat.new(); b.bg_color = Color(0.09, 0.05, 0.03, 0.94); b.border_color = c; b.set_border_width_all(2); b.set_corner_radius_all(12); aim.draw_style_box(b, Rect2(q - Vector2(w * 0.5 + 40, 24), Vector2(w + 80, 48))); aim.draw_string(A.title, q + Vector2(-w * 0.5, 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, c)
 	for i in 2: aim.draw_texture_rect(load("res://art/el8_%s.webp" % [x.ae, x.te][i]), Rect2(q + Vector2((-w * 0.5 - 42) if i == 0 else (w * 0.5 + 4), -19), Vector2(38, 38)), false)
+var pulled := 0.0
+func _pull() -> void: # the longer the arrow, the tauter it sounds
+	var a = src.get("at", null); var from: Vector2 = a if a is Vector2 else Vector2(800, 700); var l := root.get_local_mouse_position().distance_to(from)
+	if absf(l - pulled) > 78.0: (A.at(root.get_local_mouse_position()).sound("creak", clampf(0.10 + l / 3600.0, 0.0, 0.34), lerpf(0.9, 1.7, clampf(l / 800.0, 0.0, 1.0))) if l > pulled else null); pulled = l
+func _crystals() -> void: # they light up one by one
+	var n := int(g.players[0].maxMana)
+	for i in n: get_tree().create_timer(0.22 + i * 0.052, true, false, true).timeout.connect(func(): A.at(Vector2(1180 + i * 42, 840)).sound("ui_tick", 0.16, 0.9 + i * 0.09))
 func _draw_aim() -> void:
 	if not src.has("at"): return
 	if not hot.is_empty():

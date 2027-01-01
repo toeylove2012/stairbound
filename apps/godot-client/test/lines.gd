@@ -33,5 +33,6 @@ func _ready() -> void:
 	if low > loud - 3.0 or absf(A._band.volume_db - loud) > 1.0: bad += 1; print("LINES music ", loud, " ", low, " ", A._band.volume_db)
 	A._mouth_of = ""; m._greet(id); await get_tree().create_timer(0.5).timeout
 	if A._mouth_of != "": bad += 1; print("LINES a called copy spoke")
+	A._told = {}
 	if not A.line(id, "play") or A.line(id, "attack"): bad += 1; print("LINES two at once")
 	print("LINES DONE bad ", bad); get_tree().quit()

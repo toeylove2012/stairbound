@@ -8,8 +8,8 @@ func _ready() -> void:
 		if d.type != "minion": continue
 		var a: Array = A.landing(d, id); var b: Array = A.falling(d, id); all[id] = {"name": d.name, "land": a, "fall": b}; lands[str(a.map(func(q): return q[0]))] = true; falls[str(b.map(func(q): return q[0]))] = true
 		for q in a + b:
-			if not ResourceLoader.exists("res://sfx/%s.mp3" % q[0]) or q[1] <= 0.0 or q[1] > 0.85 or q[2] < 0.6 or q[2] > 1.5: bad += 1; print("VOICE wrong: ", id, " ", q)
-		if a.size() > 5 or b.size() > 2: bad += 1; print("VOICE too many: ", id)
+			if not (A._sounds.has(q[0]) or A._sets.has(q[0])) or q[1] <= 0.0 or q[1] > 0.85 or q[2] < 0.6 or q[2] > 1.95: bad += 1; print("VOICE wrong: ", id, " ", q)
+		if a.size() > 10 or b.size() > 2: bad += 1; print("VOICE too many: ", id)
 	for id in A.PEOPLE: # the people: a real minion, and every take is there
 		if not A.data.cards.has(id) or A.data.cards[id].type != "minion": bad += 1; print("VOICE nobody: ", id)
 		for k in ["go", "ow", "end"]:

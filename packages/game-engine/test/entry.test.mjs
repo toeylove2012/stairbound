@@ -8,5 +8,5 @@ test('every entrance has all its parts', () => {
     for (const f of layers[k] ?? []) assert.ok(fs.existsSync(new URL(`../web-client/public/assets/${f}.webp`, app)), f);
   }
   for (const m of s.matchAll(/_sheet\([^,]+, "(\w+)"/g)) assert.ok(fs.existsSync(new URL(`shaders/${m[1]}.gdshader`, app)), m[1]);
-  for (const m of s.matchAll(/A\.sound\("(\w+)"/g)) assert.ok(fs.existsSync(new URL(`sfx/${m[1]}.mp3`, app)), m[1]);
+  for (const f of ['entry.gd', 'match.gd', 'game.gd']) for (const m of read(f).matchAll(/\.sound\("(\w+)"/g)) assert.ok(fs.existsSync(new URL(`sfx/${m[1]}.mp3`, app)) || fs.existsSync(new URL(`sfx/${m[1]}_1.mp3`, app)), `${f}: ${m[1]}`);
 });

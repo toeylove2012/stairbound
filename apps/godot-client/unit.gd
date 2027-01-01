@@ -102,6 +102,10 @@ func _charms(m: Dictionary) -> void: # what it does: at most three charms on the
 	if SB.T(m.get("thorns")): A.label(charms, Vector2(58, -52), 24, str(int(m.thorns)), Color("ffb8a0"), 40)
 	if l.size() > 3: A.label(charms, Vector2(0, 98), 15, "+%d" % (l.size() - 3), A.GOLD, 60)
 func show_state(m: Dictionary) -> void:
+	if home != Vector2.ZERO and not dead and state.has("atk") and is_inside_tree(): # what he gains is heard where he stands
+		if m.atk > state.atk: A.at(home).sound("up_atk", 0.34)
+		elif m.atk < state.atk: A.at(home).sound("down_atk", 0.30)
+		elif m.get("maxHp", 0) > state.get("maxHp", 0): A.at(home).sound("up_hp", 0.30)
 	state = m.duplicate()
 	if atk_l: atk_l.text = str(int(m.atk)); atk_l.add_theme_color_override("font_color", Color("8dff7a") if m.atk > d.get("atk", 0) else Color.WHITE)
 	set_hp(m.durability if m.get("isLocation") else m.hp); modulate.a = 0.8 if SB.T(m.get("stealth")) else 1.0; _charms(m); _strands(m); _looks(m)
