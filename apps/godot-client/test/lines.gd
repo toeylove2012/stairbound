@@ -35,4 +35,21 @@ func _ready() -> void:
 	if A._mouth_of != "": bad += 1; print("LINES a called copy spoke")
 	A._told = {}
 	if not A.line(id, "play") or A.line(id, "attack"): bad += 1; print("LINES two at once")
+	# the pace of AUTO and the bot (the owner, 1 Jan 2027: everything ran into each other): who has just come is heard, others wait, double speed is for legends
+	var low_id := ""; var great := ""
+	for k in A.LINES: if CardFace.rarity(A.data.cards[k], k) == "legend": great = k
+	for k in A.LINES: if CardFace.rarity(A.data.cards[k], k) != "legend": low_id = k
+	A._told = {}; _hush()
+	var from := Time.get_ticks_msec(); await m._pause(); var still := Time.get_ticks_msec() - from
+	if still < 400: bad += 1; print("LINES no breath ", still)
+	A._told = {}; A._hushed = -99999.0; A.bot = false; A.line(low_id, "play"); from = Time.get_ticks_msec(); await m._pause(); var heard := Time.get_ticks_msec() - from
+	if heard < still + 300 or heard > 4000: bad += 1; print("LINES not waited for ", heard, " ", still)
+	_hush(); A._told = {}; A.line(low_id, "play")
+	if A._may(low_id, "play") or A._may(low_id, "death") or not A._may(great, "play"): bad += 1; print("LINES who may cut in")
+	_hush(); var v: float = A.speed; A.speed = 2.0
+	if A._may(low_id, "play") or not A._may(great, "play"): bad += 1; print("LINES double speed")
+	A.speed = v; print("LINES pace silent ", still, " ms, spoken ", heard, " ms")
 	print("LINES DONE bad ", bad); get_tree().quit()
+func _hush() -> void:
+	if is_instance_valid(A._mouth): A._mouth.stop(); A._mouth.queue_free()
+	A._mouth = null; A._mouth_of = ""; A._hushed = -99999.0

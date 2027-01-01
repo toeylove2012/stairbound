@@ -214,3 +214,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - 13:15-13:21, the owner (a friend: "the UI looks like a Y8 game"): depth in the SOUND of everything, "so that people slow it down to hear the detail", with Gemini's help. And the UI.
 - 1 Jan 2027 13:30-14:10, sound depth (GEMINI.md 2ci). Gemini as listener: 24/100 before, 53 after round 1, round 2 sent. Wrong turns: air bed at +1 dB drowned the blows (jumps over 12 dB fell from 15 to 2), measured and turned down to -11; film at 20 pictures a second makes timers coarse; two vars with an old name. Gemini's "I have the rights to this video" box was NOT accepted for the owner: sound files only are uploaded.
 - 1 Jan 2027 14:23 DONE: pace of AUTO and the bot, budget for speech, first five steps of the look of the match (GEMINI.md 2ci, 2cj). APK 0.36. Not on the web.
+- pace is locked by test/lines.gd (with the old 0.12 s it fails: 2 bad).
