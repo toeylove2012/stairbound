@@ -21,7 +21,7 @@ func _build() -> void:
 			else: ic.draw_line(c + Vector2(-14, -14), c + Vector2(14, 14), w[1], w[0], true); ic.draw_line(c + Vector2(-14, 14), c + Vector2(14, -14), w[1], w[0], true))
 	open_btn.set_meta("icon", ic)
 	speed_btn = A.button(row, "%dx" % int(A.speed), Vector2(TOUCH, TOUCH - 4), func(): A.speed = 1.0 if A.speed > 2.5 else A.speed + 1.0; speed_btn.text = "%dx" % int(A.speed); Engine.time_scale = A.speed, 30)
-	auto_btn = A.button(row, "AUTO", Vector2(118, TOUCH - 4), func(): m.auto = false; refresh(), 25); auto_btn.modulate = Color("8dff7a") # only while it plays for me: one tap takes the match back
+	auto_btn = A.button(row, "AUTO", Vector2(118, TOUCH - 4), func(): m.auto = false; refresh(), 25); auto_btn.modulate = Color(1.45, 1.12, 0.62) # only while it plays for me: one tap takes the match back
 	refresh()
 func refresh() -> void: auto_btn.visible = m.auto; (open_btn.get_meta("icon") as Control).queue_redraw()
 func _press() -> void:

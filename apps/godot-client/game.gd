@@ -245,18 +245,25 @@ func _fetch_line(f: String) -> void:
 		var a: Array = await r.request_completed
 		if a[1] == 200 and a[3].size() > 1000: var st := AudioStreamMP3.new(); st.data = a[3]; _lines[f] = st; print("LINE here ", f)
 	_coming.erase(f); r.queue_free()
+# How much is said (the owner, 1 Jan 2027: "with AUTO all the sounds run into each other"; measured: 94 s of speech in 110 s). One story at a time: a legend always speaks and may cut in; anybody else only into a pause. Who is played by a bot (or by AUTO) says it three times out of five, blows and deaths are mostly silent, and at double speed only legends speak.
+var bot := false; var _hushed := -99999.0
+func _may(id: String, kind: String) -> bool:
+	var great: bool = CardFace.rarity(data.cards.get(id, {}), id) == "legend"; var pause := _ear - _hushed
+	if is_instance_valid(_mouth) and _mouth.playing: return great and kind == "play" and not _mouth.get_meta("great", false)
+	if great: return kind != "attack" or pause > 2500.0
+	if speed > 1.5: return false
+	return pause > 600.0 and (not bot or randf() < 0.6) if kind == "play" else pause > 4500.0 if kind == "attack" else pause > 3000.0 and randf() < 0.6
 func line(id: String, kind: String) -> bool: # kind: play, attack, death. True: it is being said. The music steps back a little while somebody speaks
 	var where := _here; _here = Vector2.INF; var f := _line_of(id, kind)
-	if f == "" or not sfx or _ear - _told.get(f, -99999.0) < 45000.0: return false # nobody says the same thing twice in a row
+	if f == "" or not sfx or _ear - _told.get(f, -99999.0) < 45000.0 or not _may(id, kind): return false # nobody says the same thing twice in a row
 	if is_instance_valid(_mouth) and _mouth.playing:
-		if kind == "attack" or (kind == "death" and _mouth_of.ends_with("play") and _mouth.get_playback_position() < 1.6): return false
 		var old := _mouth; var w0 := create_tween().set_ignore_time_scale(); w0.tween_property(old, "volume_db", -50.0, 0.12); w0.tween_callback(old.queue_free); _mouth = null
 	if not _lines.has(f):
 		var p := "res://lines/%s.mp3" % f
 		if not ResourceLoader.exists(p): bring_lines(id); return false
 		_lines[f] = load(p)
-	_told[f] = _ear; var m := AudioStreamPlayer2D.new(); m.max_distance = 100000.0; m.panning_strength = 2.2; m.position = Vector2(800.0 if where == Vector2.INF else where.x, 450.0); m.stream = _lines[f]; m.volume_db = -0.5 if where == Vector2.INF or where.y > 440.0 else -4.5; add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
-	_quieter(true); m.finished.connect(func(): m.queue_free(); (_quieter(false) if _mouth == m else null)); return true
+	_told[f] = _ear; var m := AudioStreamPlayer2D.new(); m.max_distance = 100000.0; m.panning_strength = 2.2; m.position = Vector2(800.0 if where == Vector2.INF else where.x, 450.0); m.stream = _lines[f]; m.volume_db = -0.5 if where == Vector2.INF or where.y > 440.0 else -4.5; m.set_meta("great", CardFace.rarity(data.cards.get(id, {}), id) == "legend"); add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
+	_quieter(true); m.finished.connect(func(): m.queue_free(); _hushed = _ear; (_quieter(false) if _mouth == m else null)); return true
 var _rest := 0
 func _quieter(_on := true) -> void: # the song makes room: a little for a voice, more for the music of a legend
 	var said := is_instance_valid(_mouth) and _mouth.playing; var own := is_instance_valid(_sting) and _sting.playing
@@ -285,7 +292,7 @@ func speak(id: String, kind: String, v := 0.5, first := false) -> void: # kind: 
 	if kind == "go" and (first or randf() < 0.35) and at(where).line(id, "attack"): return
 	if not PEOPLE.has(id) or (is_instance_valid(_mouth) and _mouth.playing): return
 	var now := Time.get_ticks_msec()
-	if kind != "end" and (now - _spoke < 700 or randf() > (0.6 if kind == "go" else 0.5)): return # not at every blow: that tires the ear
+	if kind != "end" and (now - _spoke < 2200 or _ear - _hushed < 900.0 or randf() > (0.6 if kind == "go" else 0.5)): return # not at every blow: that tires the ear
 	_spoke = now; var q: Array = PEOPLE[id]; var k: String = "vo_%s_%s" % [q[0], kind]; var n := randi_range(1, 2); if n >= int(_takes.get(k, 3)): n += 1
 	_takes[k] = n; at(where).sound(k + str(n), v, q[1])
 func voices(l: Array, p := Vector2.INF) -> void:
@@ -397,7 +404,7 @@ func steel(id: String) -> bool: return data.melee.get(id.trim_suffix("_forged"),
 func sprite(t: Texture2D, at: Vector2, size: Vector2, p: Node) -> Sprite2D:
 	var s := Sprite2D.new(); s.texture = t; s.position = at; s.scale = size / t.get_size(); s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(s); return s
 func label(p: Node, at: Vector2, size: int, text := "", color := Color.WHITE, width := 400.0) -> Label:
-	var l := Label.new(); l.text = text; l.add_theme_font_override("font", title); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", color); l.add_theme_color_override("font_outline_color", Color(0.07, 0.03, 0.02)); l.add_theme_constant_override("outline_size", int(size * 0.34))
+	var l := Label.new(); l.text = text; l.add_theme_font_override("font", title); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", color); l.add_theme_color_override("font_outline_color", Color(0.10, 0.06, 0.035)); l.add_theme_constant_override("outline_size", int(size * 0.24)); l.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.015, 0.75)); l.add_theme_constant_override("shadow_offset_x", 0); l.add_theme_constant_override("shadow_offset_y", maxi(1, int(size * 0.07))); l.add_theme_constant_override("shadow_outline_size", int(size * 0.26)) # ink and a shadow, not a thick black line
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.size = Vector2(width, size * 1.6); l.position = at - l.size * 0.5; l.pivot_offset = l.size * 0.5; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(l); return l
 func box(bg: Color, edge: Color, w := 3, r := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = edge; s.set_border_width_all(w); s.set_corner_radius_all(r); s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 7; s.set_content_margin_all(10); return s

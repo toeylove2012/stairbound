@@ -15,6 +15,7 @@ func _build(m: Dictionary) -> void:
 	var loc: bool = SB.T(m.get("isLocation")); body_ = Node2D.new(); body_.scale = Vector2.ONE * K; add_child(body_); back = Node2D.new(); back.draw.connect(_draw_back); body_.add_child(back); behind = Node2D.new(); behind.z_index = -1; back.z_index = -1; body_.add_child(behind); # under every minion: it never hides a neighbour's numbers
 	_wind(false)
 	var fr: Texture2D = load("res://art/location_frame.webp" if loc else "res://art/frame_golden.webp" if SB.T(m.get("golden")) else "res://art/frame_legend.webp" if CardFace.rarity(d, id) == "legend" else "res://art/frame.webp")
+	for q in [[Vector2(7, 80), Vector2(206, 74), 0.42], [Vector2(3, 80), Vector2(158, 40), 0.72]]: var g := A.sprite(soft(), q[0], q[1], behind); g.modulate = Color(0.08, 0.055, 0.03, q[2]) # he stands on the stone: a tight shadow where he touches it, a wide one around
 	var sh := A.sprite(fr, Vector2(5, 10), Vector2(138, 173), body_); sh.modulate = Color(0, 0, 0, 0.5); _ring("taunt", body_)
 	_mat(A.sprite(A.pic(A.art_of(d)), Vector2(0, 2 if not loc else 6), Vector2(103, 142) if not loc else Vector2(96, 138), body_), not loc); _mat(A.sprite(fr, Vector2.ZERO, Vector2(134, 168), body_), false)
 	if loc: mats[0].set_shader_parameter("oval", false); var sp := body_.get_child(-2) as Sprite2D; var t := sp.texture.get_size(); var w := t.y * 96.0 / 138.0; sp.region_enabled = true; sp.region_rect = Rect2((t.x - w) * 0.5, 0, w, t.y); sp.scale = Vector2(96.0 / w, 138.0 / t.y)
@@ -121,14 +122,21 @@ func _oval(c: Node2D, rx: float, ry: float, col: Color, w := 0.0, at := Vector2.
 	for i in 41: p.append(at + Vector2(cos(TAU * i / 40.0) * rx, sin(TAU * i / 40.0) * ry))
 	if w > 0.0: c.draw_polyline(p, col, w, true)
 	else: p.remove_at(40); c.draw_colored_polygon(p, col)
+static var soft_: GradientTexture2D
+static func soft() -> Texture2D:
+	if soft_ == null: soft_ = GradientTexture2D.new(); soft_.width = 128; soft_.height = 128; soft_.fill = GradientTexture2D.FILL_RADIAL; soft_.fill_from = Vector2(0.5, 0.5); soft_.fill_to = Vector2(1.0, 0.5); var r := Gradient.new(); r.offsets = PackedFloat32Array([0.0, 0.45, 1.0]); r.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.62), Color(1, 1, 1, 0.0)]); soft_.gradient = r
+	return soft_
 func _draw_element(c: Node2D, col: Color) -> void: # its element shines along the inside of the frame
-	for i in 7: _oval(c, 44.5 - i * 1.15, 59.5 - i * 1.15, Color(col, 0.85 * pow(1.0 - i / 7.0, 1.6)), 2.0, Vector2(0, 2))
+	# like coloured glass set in old metal, not like a neon tube: the colour is mixed with the warm light of the table, a dark seam holds it, it runs out softly into the picture, and a little light lies on it from above
+	var warm := col.lerp(Color("a8814e"), 0.34); _oval(c, 46.0, 61.0, Color(0.08, 0.05, 0.03, 0.75), 2.4, Vector2(0, 2))
+	for i in 10: _oval(c, 44.4 - i * 1.25, 59.4 - i * 1.25, Color(warm.darkened(0.10) if i < 2 else warm, 0.62 * pow(1.0 - i / 10.0, 1.7)), 2.0, Vector2(0, 2))
+	c.draw_polyline(PackedVector2Array(range(0, 17).map(func(i): var a: float = PI * (1.14 + 0.045 * i); return Vector2(cos(a) * 44.0, sin(a) * 59.0 + 2.0))), Color(1.0, 0.95, 0.82, 0.34), 1.6, true)
 func _draw_back() -> void:
 	if looks.has("shield"): (looks.shield[1][0].material as ShaderMaterial).set_shader_parameter("many", 0.0 if ready_ or hot else 1.0) # its own light makes room for green and red
 	if SB.T(state.get("golden")) and not (ready_ or hot): # a golden one has a light of its own
 		for i in 7: _oval(back, 60 + i * 2.6, 75 + i * 2.6, Color(1.0, 0.78, 0.25, 0.42 - i * 0.055), 4.0)
 	if ready_ or hot:
-		var c := Color("ff5a3c") if hot else Color("4dff5e")
+		var c := Color("ff6a3c") if hot else Color("9be34a")
 		var out := 7.0 if looks.has("shield") else 0.0 # outside the dome
 		for i in 6: _oval(back, 66 + out + i * 3.0, 83 + out + i * 3.0, Color(c, 0.75 - i * 0.12), 5.0)
 func _draw_over() -> void:

@@ -92,7 +92,7 @@ func _table() -> void:
 		var q := _quad(s); DECK[s] = (q[0] + q[1] + q[2] + q[3]) * 0.25; hero[s]["pile"] = []; var tex: Texture2D = load(back(s)); var h: float = q[3].y - q[0].y; var wide: float = minf(q[1].x - q[0].x - 6.0, h * 0.748); var lean: Vector2 = (q[3] + q[2] - q[0] - q[1]) * 0.5
 		for i in 5: # a pile that lies in the well and leans with the stone
 			var p := Polygon2D.new(); var up := Vector2(0, 1.0 - i * 3.5); var m: Vector2 = DECK[s] + up; var e := Vector2(wide * 0.5, 0); p.polygon = PackedVector2Array([m - lean * 0.485 - e, m - lean * 0.485 + e, m + lean * 0.485 + e, m + lean * 0.485 - e]); var ts := tex.get_size(); p.uv = PackedVector2Array([Vector2.ZERO, Vector2(ts.x, 0), ts, Vector2(0, ts.y)]); p.texture = tex; p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.color = Color(0.55, 0.55, 0.6) if i < 4 else Color.WHITE; low.add_child(p); hero[s].pile.append(p)
-		hero[s]["count"] = A.label(low, Vector2((q[2].x + q[3].x) * 0.5, minf((q[2].y + q[3].y) * 0.5 - 15.0, 608.0)) if s == 0 else (q[0] + q[1]) * 0.5 - Vector2(0, 13), 21, "30"); _hero(s)
+		hero[s]["count"] = A.label(low, Vector2((q[2].x + q[3].x) * 0.5, minf((q[2].y + q[3].y) * 0.5 - 15.0, 608.0)) if s == 0 else (q[0] + q[1]) * 0.5 - Vector2(0, 13), 21, "30", Color("f5e9ce")); var pl := Panel.new(); pl.add_theme_stylebox_override("panel", A.box(Color("211a13"), Color("8c7248"), 2, 7)); pl.size = Vector2(50, 30); pl.position = hero[s].count.position + hero[s].count.size * 0.5 - Vector2(25, 15); pl.mouse_filter = Control.MOUSE_FILTER_IGNORE; low.add_child(pl); low.move_child(pl, hero[s].count.get_index()); _hero(s)
 	_info()
 	mana = Node2D.new(); mana.draw.connect(_draw_mana); mid.add_child(mana)
 	timer_bar = ColorRect.new(); timer_bar.color = Color("ffb347"); timer_bar.position = Vector2(500, MID - 2); timer_bar.size = Vector2(600, 5); timer_bar.visible = false; mid.add_child(timer_bar)
@@ -175,7 +175,7 @@ func _draw_mana() -> void: # one crystal with a number, as on the phone version 
 	for s in 2:
 		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(420, 48); var w := 112.0 if s == 0 else 74.0; var fs := 41 if s == 0 else 28; var t := "%d/%d" % [p.mana, p.maxMana]
 		mana.draw_texture_rect(load("res://art/badge_mana.webp"), Rect2(at - Vector2(w, w * 1.18) * 0.5, Vector2(w, w * 1.18)), false, Color.WHITE if p.mana > 0 else Color(0.5, 0.52, 0.68))
-		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, 14, Color(0.03, 0.04, 0.14)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color.WHITE)
+		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, int(fs * 0.26), Color(0.04, 0.05, 0.13)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color.WHITE)
 
 # ---------- the scene follows the state ----------
 func sync() -> void:
@@ -462,6 +462,7 @@ func play() -> void:
 						if c.uid == e.get("uid") and not hand.has(c.uid): _add_card(c); _soar(hand[c.uid]); _fan(); await wait(0.28)
 				else: _foe_fan(mini(10, foe_hand.size() + 1)); await wait(0.1)
 			"play":
+				A.bot = auto or e.side == 1
 				for u in hand.keys(): # the card leaves the hand at once
 					if e.side == 0 and hi(u) < 0:
 						if u == e.get("card", u) and e.get("id") != null and g.cards[e.id].type == "minion" and hand[u].id == e.id and not Stage.made_for(e.id): _ghost(hand[u])
@@ -898,7 +899,7 @@ func _foe_turn() -> void:
 		if not is_inside_tree(): return
 		await play()
 		if not SB.T(did): break
-		await wait(0.18)
+		await _pause()
 	if over or not is_inside_tree(): return
 	if g.active == 1: SB.endTurn(g)
 	turn_lead = lead(); await after()
@@ -907,7 +908,10 @@ func _auto() -> void:
 	busy = true; _cancel(); var did = await think(func(): return SB.aiStep(g, 0))
 	if not is_inside_tree(): return
 	if not SB.T(did) and not g.get("pending"): SB.endTurn(g)
-	await wait(0.12); await after()
+	await play(); await _pause(); await after()
+func _pause() -> void: # between two things that a bot or AUTO does: a breath, and as long as who has just come is still saying his line (not for ever)
+	await wait(0.45); var t := 0.0
+	while t < 1.5 and is_instance_valid(A._mouth) and A._mouth.playing and A._mouth_of == "play": await wait(0.1); t += 0.1
 func _end_turn() -> void:
 	if busy or g.active != 0 or over: return
 	if lesson and not lesson.allows(["end"]): _not_now(); return
