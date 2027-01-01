@@ -88,12 +88,12 @@ func _turn(n: int, pages: int) -> void:
 func _booklets() -> void:
 	plate(Rect2(1186, 84, 394, 806)); text(Vector2(1383, 110), 25, A.L("Your decks", "เด็คของคุณ") + "  %d / %d" % [Save.s.deckList.size(), Save.MAX_DECKS])
 	var sc := _scroll(Rect2(1196, 136, 376, 664)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); sc.add_child(v)
-	for d in Save.s.deckList: booklet(v, d, 360, func(): leaf = 0; library(d.duplicate(true)))
+	for d in Save.s.deckList: booklet(v, d, 360, func(): leaf = 0; (library(d.duplicate(true)) if Save.opened(d.classId) else Road.track(self, d.classId)))
 	btn(Rect2(1206, 812, 354, 66), A.L("New deck", "สร้างเด็คใหม่"), new_deck, 25)
 func _scroll(r: Rect2) -> ScrollContainer: var sc := ScrollContainer.new(); sc.position = r.position; sc.size = r.size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; box.add_child(sc); return sc
 func booklet(p: Node, d: Dictionary, w: float, f: Callable, on := false) -> Control: # a deck as a small bound book
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 74); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var ok := Save.playable(d); plate(Rect2(0, 0, w, 74), Color("4a2c10") if on else Color("22160f"), c); picture(A.face(d.classId), Rect2(6, 6, 62, 62), c)
-	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 21, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 19, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d) if Save.opened(d.classId) else A.L("  locked", "  ล็อคอยู่")), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 21, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 19, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d) if Save.usable(d.classId) else A.L("  locked", "  ล็อคอยู่")), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	touch(Rect2(0, 0, w, 74), func(): A.sound("card_brush", 0.7); f.call(), Callable(), c); return c
 func tome(p: Node, d: Dictionary, w: float, f: Callable, on: bool) -> void: # a deck to play with: the Hero as a wide flag, the sign of the class, how many cards
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 180); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var ok := Save.playable(d); var n := Save.count(d); c.set_meta("deck", d.id)
@@ -104,7 +104,8 @@ func tome(p: Node, d: Dictionary, w: float, f: Callable, on: bool) -> void: # a 
 	var l := A.label(c, Vector2(142 + 165, 52), 27, str(d.name), A.GOLD, 330); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(142 + 130, 90), 23, name_of(d.classId), Color("f0e2c4"), 260); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var q := Panel.new(); q.add_theme_stylebox_override("panel", A.pill()); q.position = Vector2(138, 114); q.size = Vector2(120 if ok else 236, 44); q.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(q); A.label(q, q.size * 0.5, 22, "%d/30" % n + ("" if ok else (A.L("  not ready", "  ยังไม่พร้อม") if Save.opened(d.classId) else A.L("  locked", "  ล็อคอยู่"))), Color("8dff7a") if ok else RED, q.size.x)
 	if on: picture("res://art/kit/icon_check.webp", Rect2(w - 70, 116, 50, 50), c, false)
-	if not Save.opened(d.classId): Road.lock(c, Vector2(w - 140, 86), 56.0)
+	if Save.lent(d.classId): A.label(c, Vector2(w - 76, 30), 22, A.L("ON LOAN", "ยืมลอง"), Color("ffcf5a"), 170)
+	if not Save.usable(d.classId): Road.lock(c, Vector2(w - 140, 86), 56.0)
 	touch(Rect2(0, 0, w, 180), func(): A.sound("card_brush", 0.7); f.call(), Callable(), c)
 func _slot(p: Node, w: float, open: bool) -> void: # the empty places of the shelf; the first one makes a deck
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 180 if not open else 150); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var h := c.custom_minimum_size.y
@@ -228,12 +229,12 @@ var goal := "" # "" = an ordinary duel, "climb" = the weekly climb, else the bos
 func play(to := "") -> void:
 	A.music(A.lobby)
 	goal = to; var ks := Save.classes(); await want(["ui/room_bindery"] + ks.map(func(k): return A.face(k))); room("ui/room_bindery", 0.62); head(A.L("Choose your deck", "เลือกเด็ค"), main._menu if to == "" else stair); plate(Rect2(40, 90, 560, 790)); var sc := _scroll(Rect2(54, 104, 532, 762)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); sc.add_child(v); var cur := Save.deck()
-	for d in Save.s.deckList: tome(v, d, 526, (func(): Save.pick(d.id); play(goal)) if Save.opened(d.classId) else func(): Road.track(self, d.classId), d.id == cur.id)
+	for d in Save.s.deckList: tome(v, d, 526, (func(): Save.pick(d.id); play(goal)) if Save.usable(d.classId) else func(): Road.track(self, d.classId), d.id == cur.id)
 	var room_left: int = Save.MAX_DECKS - Save.s.deckList.size()
 	if room_left > 0: _slot(v, 526, true)
 	for i in mini(room_left - 1, 3 - Save.s.deckList.size()): _slot(v, 526, false)
 	Road.portrait(self, cur.classId, Rect2(647, 107, 216, 216)); touch(Rect2(640, 100, 230, 230), func(): Road.track(self, cur.classId)); lines(Rect2(890, 108, 510, 42), 30, cur.name, A.GOLD); var ok := Save.playable(cur); var goes := Save.next_step(cur.classId)
-	lines(Rect2(890, 158, 510, 40), 23, A.L("Next, %s: %d of %d wins", "ต่อไป %s: ชนะ %d จาก %d") % [Road.stop_name(goes), Save.wins(cur.classId), Save.STEPS[goes]] if goes else A.L("Golden Hero", "ฮีโร่ทองแล้ว"), Color("e6d6b8")); btn(Rect2(640, 12, 250, 58), A.L("Heroes", "ฮีโร่ทั้งหมด"), func(): Road.heroes(self), 23)
+	lines(Rect2(890, 158, 510, 40), 23, A.L("On loan: win once to keep it", "ยืมลองอยู่: ชนะ 1 ครั้งได้เลย") if Save.lent(cur.classId) else A.L("Next, %s: %d of %d wins", "ต่อไป %s: ชนะ %d จาก %d") % [Road.stop_name(goes), Save.wins(cur.classId), Save.STEPS[goes]] if goes else A.L("Golden Hero", "ฮีโร่ทองแล้ว"), Color("e6d6b8")); btn(Rect2(640, 12, 250, 58), A.L("Heroes", "ฮีโร่ทั้งหมด"), func(): Road.heroes(self), 23)
 	var may := Save.reached(cur.classId, "build"); btn(Rect2(890, 236, 260, 70), A.L("Change cards", "แก้การ์ด"), func(): leaf = 0; library(cur.duplicate(true)), 24).disabled = not may
 	if not may: Road.lock(box, Vector2(1140, 244), 30.0)
 	picture(Save.back_pic(Save.back()), Rect2(1420, 100, 150, 200), box, false); touch(Rect2(1400, 90, 180, 220), backs); btn(Rect2(1170, 236, 230, 70), A.L("Card back", "หลังการ์ด"), backs, 24)
@@ -241,11 +242,11 @@ func play(to := "") -> void:
 		plate(Rect2(632, 346, 962, 380)); text(Vector2(1110, 376), 27, A.L("Who sits across the table?", "ใครนั่งฝั่งตรงข้าม?"), A.GOLD, 800)
 		for i in 15: # the first one: anybody
 			var k: String = "" if i == 0 else ks[i - 1]; var r := Rect2(650 + (i % 8) * 116, 412 + (i / 8) * 150, 108, 140); var on: bool = k == main.foe or (k == "" and not main.foe in ks); plate(r, Color("4a2c10") if on else INKY)
-			if k: picture(A.face(k), Rect2(r.position + Vector2(6, 6), Vector2(96, 96))).modulate = Color.WHITE if Save.opened(k) else Color(0.85, 0.80, 0.86) if Save.may_meet(k) else Color(0.32, 0.30, 0.40)
-			if k and not Save.opened(k): Road.lock(box, r.position + Vector2(86, 22), 24.0)
+			if k: picture(A.face(k), Rect2(r.position + Vector2(6, 6), Vector2(96, 96))).modulate = Color.WHITE if Save.usable(k) else Color(0.85, 0.80, 0.86) if Save.may_meet(k) else Color(0.32, 0.30, 0.40)
+			if k and not Save.usable(k): Road.lock(box, r.position + Vector2(86, 22), 24.0)
 			if k == "": text(r.position + Vector2(54, 54), 60, "?", A.GOLD, 90)
 			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); var two := " " in nm; var nl := text(r.position + Vector2(54, 121), 16 if two else 18, nm.replace(" ", "\n"), Color.WHITE, 108); nl.add_theme_constant_override("line_spacing", -7); touch(r, func(): (_pick_foe(k) if k == "" or Save.may_meet(k) else say(A.L("Shut until you have %d Heroes", "ตัวนี้รออยู่จนกว่าคุณมีฮีโร่ครบ %d ตัว") % Save.LATE_AT, RED)))
-		if Save.beginner(): text(Vector2(900, 790), 22, A.L("Beat a locked Hero to unlock that Hero", "ชนะฮีโร่ที่มีแม่กุญแจ แล้วได้ตัวนั้นมาใช้"), Color("ffe9b0"), 520)
+		if Save.beginner(): text(Vector2(900, 790), 22, A.L("Win once with this deck and it is yours", "ใช้เด็คนี้ชนะ 1 ครั้ง แล้วเป็นของคุณ") if Save.lent(cur.classId) else A.L("Beat a locked Hero to borrow that deck", "ชนะฮีโร่ที่มีแม่กุญแจ แล้วยืมเด็คมาลองได้"), Color("ffe9b0"), 520)
 	else: var b: String = Save.next_floor() if to == "climb" else to; await A.want([A.face(b)]); picture(A.face(b), Rect2(960, 390, 300, 300)); text(Vector2(1110, 366), 28, "%s · %s" % [A.data.heroes[b].etFloorLabel, A.data.heroes[b].name], A.GOLD, 800)
 	lead(btn(Rect2(1180, 752, 390, 120), A.L("TO THE TABLE", "เริ่มเล่น") if to != "climb" or Save.climb().state == "active" else A.L("START CLIMBING", "เริ่มไต่บันได"), _sit, 34)).disabled = not ok
 	if not ok: text(Vector2(860, 812), 24, A.L("This deck is not complete", "เด็คนี้ยังไม่ครบ"), RED, 560)
@@ -313,7 +314,9 @@ func left_(ms: int) -> String: var m := ceili(ms / 60000.0); return A.L("%dd %dh
 
 # ---------- the landing after a match ----------
 func landing(won: int, r: Dictionary) -> void: # won: 0 = my side
-	var k := "ui/room_victory" if won == 0 else "ui/room_defeat"; await want([k], [r.card] if r.get("card") else []); room(k, 0.95); var t := text(Vector2(800, 190), 92, A.L("VICTORY", "ชนะ!") if won == 0 else A.L("DEFEAT", "แพ้") if won == 1 else A.L("DRAW", "เสมอ"), A.GOLD if won == 0 else Color("c8d4ee"), 1100); t.scale = Vector2.ONE * 1.5; t.modulate.a = 0.0; var w := t.create_tween().set_parallel(); w.tween_property(t, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_property(t, "modulate:a", 1.0, 0.2); A.sound("gate", 0.0 if won == 0 else 0.7)
+	for q in r.get("open", []):
+		if q[0] == "hero": await Road.yours(self, q[1])
+	var k := "ui/room_victory" if won == 0 else "ui/room_defeat"; await want([k] + r.get("open", []).map(func(q): return A.face(q[1])), [r.card] if r.get("card") else []); room(k, 0.95); var t := text(Vector2(800, 190), 92, A.L("VICTORY", "ชนะ!") if won == 0 else A.L("DEFEAT", "แพ้") if won == 1 else A.L("DRAW", "เสมอ"), A.GOLD if won == 0 else Color("c8d4ee"), 1100); t.scale = Vector2.ONE * 1.5; t.modulate.a = 0.0; var w := t.create_tween().set_parallel(); w.tween_property(t, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_property(t, "modulate:a", 1.0, 0.2); A.sound("gate", 0.0 if won == 0 else 0.7)
 	var y := 330.0
 	for q in r.get("items", []): var rw := Panel.new(); rw.add_theme_stylebox_override("panel", A.pill()); rw.position = Vector2(490, y - 32); rw.size = Vector2(620, 62); rw.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(rw); text(Vector2(800, y), 28, "%s   +%d %s" % [q[0], q[1], A.L("gold", "ทอง")], Color("ffd35a"), 600); y += 72
 	if won == 0 and r.get("items", []).is_empty(): text(Vector2(800, y), 29, A.L("Every third win brings gold: %d / 3", "ชนะครบทุก 3 ครั้งได้ทอง: %d / 3") % Save.s.winsTowardBonus, Color("f3e6cd"), 900)
@@ -322,8 +325,9 @@ func landing(won: int, r: Dictionary) -> void: # won: 0 = my side
 	Road.opened(self, r)
 	if r.get("card"): face(r.card, Vector2(1360, 420), 300); text(Vector2(1360, 690), 24, A.L("The boss left this behind!", "บอสทิ้งการ์ดนี้ไว้!"), Color("8dff7a"))
 	y = clampf(y + 20.0, 560.0, 740.0); btn(Rect2(470, y + 8, 300, 108), A.L("Menu", "เมนู"), main._menu, 31)
-	if goal == "" and r.get("open", []).any(func(q): return q[0] == "hero") and Road.rival(): main.foe = Road.rival() # the next one worth beating is already waiting
-	var next: bool = won == 0 and goal == "climb" and Save.climb().state == "active"; lead(btn(Rect2(790, y, 370, 124), A.L("NEXT FLOOR", "ชั้นต่อไป") if next else A.L("THE STAIR", "กลับบันได") if goal else A.L("NEXT: ", "ต่อไป: ") + name_of(main.foe) if r.get("open", []).any(func(q): return q[0] == "hero") else A.L("AGAIN", "เล่นอีก"), _onward.bind(next), 38))
+	var loan: Array = r.get("open", []).filter(func(q): return q[0] == "lend")
+	if goal == "" and not loan and r.get("open", []).any(func(q): return q[0] == "hero") and Road.rival(): main.foe = Road.rival() # the next one worth beating is already waiting
+	var next: bool = won == 0 and goal == "climb" and Save.climb().state == "active"; lead(btn(Rect2(790, y, 370, 124), A.L("TRY THE DECK", "ลองเด็คนี้เลย") if loan and not goal else A.L("NEXT FLOOR", "ชั้นต่อไป") if next else A.L("THE STAIR", "กลับบันได") if goal else A.L("NEXT: ", "ต่อไป: ") + name_of(main.foe) if r.get("open", []).any(func(q): return q[0] == "hero") else A.L("AGAIN", "เล่นอีก"), (func(): Road.trial(self, loan[0][1])) if loan and not goal else _onward.bind(next), 34 if loan and not goal else 38))
 func _onward(next: bool) -> void:
 	floor_ = ""
 	if next: play("climb")

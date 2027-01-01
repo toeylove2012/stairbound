@@ -13,6 +13,12 @@ func _road(P: Pages) -> void: # --rooms --road: the way of a new player, page by
 func _ready() -> void:
 	var P: Pages = main.pages; A.th = main.arg.has("th"); A.tune = false; var F := "user://save_rooms.json"; DirAccess.remove_absolute(F); Save.open(F); Save.s.gold = 640; Save.s.packs = 3; Save.s.dust = 2100; seed(4)
 	if main.arg.has("road"): await _road(P); return
+	if main.arg.has("loan"): # a Hero is beaten, his deck is tried, it is won
+		Save.begin("magician"); main.me = "magician"; main.foe = "thief"; var r := Save.reward(true, "thief", true, "magician"); P.landing(0, r); await shot("lent"); Road.trial(P, "thief"); await shot("meet"); P.play(); await shot("play"); Road.heroes(P); await shot("heroes"); Road.track(P, "thief"); await shot("track")
+		for k in (Save.classes() if main.arg.has("all") else []): await Road.meet(P, k); await shot("meet_" + k)
+		main.me = "thief"; main.foe = "magician"; r = Save.reward(true, "magician", true, "thief"); P.landing(0, r)
+		for i in 6: await shot("yours")
+		P.box.find_children("*", "Button", false, false)[-1].pressed.emit(); await shot("won"); get_tree().quit(); return
 	if main.arg.has("old"): # a save from before the road: what its owner sees
 		Save.open_all(); Save.s.erase("free"); Save.s.classWins = {"ninja": 7, "magician": 2}; Save.new_deck("ninja", "balanced"); Save.new_deck("glasswright", "balanced"); Save.heal(); main._menu(); await shot("menu"); P.play(); await shot("play"); Road.heroes(P); await shot("heroes"); P.library(); await shot("library"); get_tree().quit(); return
 	Save.open_all()

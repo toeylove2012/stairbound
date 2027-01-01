@@ -33,41 +33,41 @@ static func disc(p: Node, at: Vector2, on: bool, gold := false) -> void: # one s
 static func portrait(P: Pages, k: String, r: Rect2) -> TextureRect: # golden once he has 25 wins
 	var gold := Save.reached(k, "golden"); var pn := P.plate(r.grow(7), Color("6b4a12") if gold else Color("1c120c")); (pn.get_theme_stylebox("panel") as StyleBox).set("border_color", Color("ffd35a") if gold else Pages.EDGE); var t := P.picture(A.face(k), r)
 	if gold: t.material = shine()
-	if not Save.opened(k): t.modulate = Color(0.42, 0.40, 0.50)
+	if not Save.usable(k): t.modulate = Color(0.42, 0.40, 0.50)
 	return t
 static func shine() -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://shaders/hero_gold.gdshader"); return m
 # ---------- the first time ----------
 static func welcome(P: Pages) -> void:
 	await P.want(["ui/room_bindery"] + Save.FIRST.map(func(k): return A.face(k))); P.room("ui/room_bindery", 0.5); P.text(Vector2(800, 74), 46, A.L("Choose your first Hero", "เลือกฮีโร่ตัวแรกของคุณ"), A.GOLD, 1200)
-	P.text(Vector2(800, 128), 25, A.L("Beat the others to unlock them.", "ตัวอื่นๆ ปลดล็อคได้ด้วยการเอาชนะมัน"), Color("f3e6cd"), 1200)
+	P.text(Vector2(800, 128), 25, A.L("Beat the others, try their decks, win with them: they are yours.", "ชนะตัวอื่นเพื่อยืมเด็คมาลอง ใช้เด็คนั้นชนะ ก็ได้เป็นเจ้าของ"), Color("f3e6cd"), 1200)
 	for i in 3:
 		var k: String = Save.FIRST[i]; var x := 170.0 + i * 430.0; P.plate(Rect2(x, 170, 400, 560)); portrait(P, k, Rect2(x + 50, 196, 300, 300)); P.text(Vector2(x + 200, 532), 34, P.name_of(k), A.GOLD, 380); stars(P, Vector2(x + 200, 572), k)
 		P.lines(Rect2(x + 26, 598, 348, 120), 24, how(k), Color("fff0d8")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; P.touch(Rect2(x, 170, 400, 560), func(): A.sound("seal_stamp", 0.8); Save.begin(k); ready_(P, k))
 	P.btn(Rect2(540, 778, 520, 76), A.L("I know card games: open everything", "เคยเล่นเกมการ์ดแล้ว เปิดทั้งหมดเลย"), func(): Save.open_all(); P.main._menu(); P.say(A.L("Everything is open. Have fun!", "เปิดครบทุกอย่างแล้ว ลุยได้เลย!"), Color("8dff7a")), 24)
 static func ready_(P: Pages, k: String) -> void: # short lessons first, or straight to the table
 	await P.want(["ui/room_training", A.face(k)]); P.room("ui/room_training", 0.5); portrait(P, k, Rect2(220, 220, 360, 360)); P.text(Vector2(400, 632), 38, P.name_of(k), A.GOLD, 500); P.lines(Rect2(700, 210, 720, 130), 34, how(k), Color("fff0d8")); P.lines(Rect2(700, 340, 720, 120), 26, A.L("Never played a card game? Three small lessons take about two minutes.", "ไม่เคยเล่นเกมการ์ด? มีบทเรียนสั้นๆ 3 บท ใช้เวลาราว 2 นาที"), Color("e6d6b8"))
-	P.lead(P.btn(Rect2(700, 480, 560, 110), A.L("SHOW ME HOW", "สอนเล่นก่อน"), func(): P.main.lesson("battlecry"), 36)); P.btn(Rect2(700, 612, 560, 88), A.L("Straight to the table", "เข้าเกมเลย"), func(): P.main.foe = rival(); P.play(), 28)
+	P.lead(P.btn(Rect2(700, 480, 560, 110), A.L("SHOW ME HOW", "สอนเล่นก่อน"), func(): P.main.lesson("battlecry"), 36)); P.btn(Rect2(700, 612, 560, 88), A.L("Straight to the table", "เข้าเกมเลย"), func(): P.main.foe = rival(); meet(P, k), 28)
 static func rival() -> String: # who is worth beating next
 	for k in ["thief", "acolyte", "striker", "merchant", "novice", "ninja", "gunslinger"] + Save.LATE:
-		if not Save.opened(k): return k if Save.may_meet(k) else ""
+		if not Save.usable(k): return k if Save.may_meet(k) else ""
 	return ""
 # ---------- all Heroes ----------
 static func heroes(P: Pages) -> void:
 	var ks: Array = Save.classes(); await P.want(["ui/room_bindery"] + ks.map(func(k): return A.face(k))); P.room("ui/room_bindery", 0.5); P.head(A.L("Heroes  %d / %d", "ฮีโร่  %d / %d") % [ks.filter(func(k): return Save.opened(k)).size(), ks.size()], func(): P.play())
 	for i in ks.size():
 		var k: String = ks[i]; var r := Rect2(66 + (i % 7) * 212, 112 + (i / 7) * 368, 196, 344); P.plate(r); portrait(P, k, Rect2(r.position + Vector2(14, 14), Vector2(168, 168))); P.text(r.position + Vector2(98, 210), 23, P.name_of(k), A.GOLD if Save.opened(k) else Color("b9ab94"), 190); stars(P, r.position + Vector2(98, 240), k, 20.0)
-		var q := Save.next_step(k); var t := A.L("Beat to unlock", "ชนะตัวนี้เพื่อปลดล็อค") if not Save.opened(k) else A.L("Golden!", "ฮีโร่ทองแล้ว!") if q == "" else "%s\n%d / %d" % [stop_name(q), Save.wins(k), Save.STEPS[q]]
+		var q := Save.next_step(k); var t := A.L("On loan: win once with it", "ยืมลองอยู่ ใช้ชนะ 1 ครั้ง") if Save.lent(k) else A.L("Beat to borrow the deck", "ชนะตัวนี้ เพื่อยืมเด็ค") if not Save.opened(k) else A.L("Golden!", "ฮีโร่ทองแล้ว!") if q == "" else "%s\n%d / %d" % [stop_name(q), Save.wins(k), Save.STEPS[q]]
 		if not Save.may_meet(k): t = A.L("Have %d Heroes first", "ต้องมีฮีโร่ครบ %d ตัวก่อน") % Save.LATE_AT
 		P.lines(Rect2(r.position + Vector2(10, 262), Vector2(176, 74)), 21, t, Color("f3e6cd")).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if not Save.opened(k): lock(P.box, r.position + Vector2(98, 98), 58.0)
+		if not Save.usable(k): lock(P.box, r.position + Vector2(98, 98), 58.0)
 		P.touch(r, func(): A.sound("card_brush", 0.7); track(P, k))
 static func track(P: Pages, k: String) -> void: # the way of one Hero
 	await P.want(["ui/room_bindery", A.face(k)]); P.room("ui/room_bindery", 0.5); P.head(P.name_of(k), func(): heroes(P)); portrait(P, k, Rect2(120, 130, 330, 330)); stars(P, Vector2(286, 500), k, 34.0); P.text(Vector2(286, 540), 23, A.L("How much there is to learn", "ความยากในการเล่น"), Color("cbbba0"), 400); P.lines(Rect2(520, 130, 960, 100), 34, how(k), Color("fff0d8")); var h: Dictionary = A.data.heroes[k]
 	P.plate(Rect2(520, 250, 960, 120)); P.lines(Rect2(544, 262, 912, 100), 24, "%s  —  %s" % [A.L("Hero Power: %s", "สกิลฮีโร่: %s") % h.power.name, RegEx.create_from_string("<[^>]+>").sub(A.text_of(h.power, true).replace("[b]", "").replace("[/b]", "").replace("\n", " "), "", true)], Color("f3e6cd")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var w: String = HOW[k][3]; P.btn(Rect2(520, 392, 470, 72), A.L("Learn the word: %s", "เรียนคำของตัวนี้: %s") % Lesson.title(w), func(): P.main.lesson(w), 24); var n := Save.wins(k)
-	if Save.opened(k): P.lead(P.btn(Rect2(1010, 392, 470, 72), A.L("Play this Hero", "เล่นด้วยตัวนี้"), func(): _take(P, k), 26))
-	else: P.lead(P.btn(Rect2(1010, 392, 470, 72), A.L("Challenge", "ท้าสู้เพื่อปลดล็อค"), func(): P.main.foe = k; P.play(), 26)).disabled = not Save.may_meet(k)
-	P.plate(Rect2(90, 590, 1420, 250)); P.text(Vector2(800, 624), 27, A.L("%d wins with this Hero", "ชนะด้วยฮีโร่ตัวนี้ %d ครั้ง") % n if Save.opened(k) else A.L("Win one match against this Hero to unlock", "ชนะตัวนี้ 1 ครั้ง ก็ได้มาใช้เลย") if Save.may_meet(k) else A.L("Shut until you have %d Heroes (%d now)", "ตัวนี้รออยู่จนกว่าคุณมีฮีโร่ครบ %d ตัว (ตอนนี้ %d)") % [Save.LATE_AT, Save.s.road.open.size()], A.GOLD, 1200)
+	if Save.usable(k): P.lead(P.btn(Rect2(1010, 392, 470, 72), A.L("Play this Hero", "เล่นด้วยตัวนี้") if Save.opened(k) else A.L("Try the deck", "ลองเด็คนี้"), func(): _take(P, k), 26))
+	else: P.lead(P.btn(Rect2(1010, 392, 470, 72), A.L("Challenge", "ท้าสู้เพื่อยืมเด็ค"), func(): P.main.foe = k; P.play(), 26)).disabled = not Save.may_meet(k)
+	P.plate(Rect2(90, 590, 1420, 250)); P.text(Vector2(800, 624), 27, A.L("%d wins with this Hero", "ชนะด้วยฮีโร่ตัวนี้ %d ครั้ง") % n if Save.opened(k) else A.L("Win one match with this deck: Hero and cards are yours", "ใช้เด็คนี้ชนะ 1 ครั้ง ฮีโร่กับการ์ดทั้งเด็คเป็นของคุณ") if Save.lent(k) else A.L("Beat this Hero, borrow the deck, win once with it", "ชนะตัวนี้ ยืมเด็คมาลอง แล้วใช้ชนะ 1 ครั้ง") if Save.may_meet(k) else A.L("Shut until you have %d Heroes (%d now)", "ตัวนี้รออยู่จนกว่าคุณมีฮีโร่ครบ %d ตัว (ตอนนี้ %d)") % [Save.LATE_AT, Save.s.road.open.size()], A.GOLD, 1200)
 	var c := Control.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; P.box.add_child(c); var full := 0.0
 	for i in 5: if Save.opened(k) and (Save.reached(k, STOPS[i][0])): full = float(i)
 	if Save.opened(k) and full < 4.0: var a: int = Save.STEPS.get(STOPS[int(full)][0], 0); full += clampf(float(n - a) / float(Save.STEPS[STOPS[int(full) + 1][0]] - a), 0.0, 1.0) * 0.9 if n > a else 0.0
@@ -76,10 +76,14 @@ static func track(P: Pages, k: String) -> void: # the way of one Hero
 		var q: Array = STOPS[i]; var at := Vector2(230 + i * 285, 708); var ok := Save.opened(k) and Save.reached(k, q[0]); var need: int = Save.STEPS.get(q[0], 0); disc(P.box, at, ok, q[0] == "golden")
 		if ok: P.picture("res://art/kit/icon_check.webp", Rect2(at - Vector2(22, 22), Vector2(44, 44)), P.box, false)
 		else: P.text(at, 28, str(need) if need else "", Color("e8d8b8"), 80)
-		P.text(at + Vector2(0, 62), 25, A.L(q[1], q[2]), A.GOLD if ok else Color("cbbba0"), 280); P.text(at + Vector2(0, 94), 20, A.L("%d wins", "ชนะ %d ครั้ง") % need if need else A.L("from the start", "ได้ตั้งแต่แรก"), Color("a89a80"), 280)
+		P.text(at + Vector2(0, 62), 25, A.L(q[1], q[2]), A.GOLD if ok else Color("cbbba0"), 280); P.text(at + Vector2(0, 94), 20, A.L("%d wins", "ชนะ %d ครั้ง") % need if need else A.L("from the start", "ได้ตั้งแต่แรก") if k in Save.FIRST else A.L("win with the loan", "ชนะด้วยเด็คที่ยืม"), Color("a89a80"), 280)
 static func _take(P: Pages, k: String) -> void:
 	for d in Save.s.deckList:
-		if d.classId == k: Save.pick(d.id); P.play(); return
+		if d.classId == k and Save.playable(d):
+			Save.pick(d.id)
+			if Save.wins(k) == 0: meet(P, k)
+			else: P.play()
+			return
 	Save.new_deck(k, "balanced"); P.play()
 # ---------- the first steps: small tasks, each paid once ----------
 static func steps(P: Pages) -> void:
@@ -95,5 +99,42 @@ static func opened(P: Pages, r: Dictionary) -> void:
 	if l.is_empty(): return
 	var h := 120.0 + l.size() * 128.0; var pn := P.plate(Rect2(40, 250, 410, h)); P.text(Vector2(245, 290), 30, A.L("OPENED!", "ปลดล็อคแล้ว!"), Color("8dff7a"), 380); A.sound("fanfare_rare", 0.8)
 	for i in l.size():
-		var q: String = l[i][0]; var k: String = l[i][1]; var y := 326.0 + i * 128.0; portrait(P, k, Rect2(64, y, 100, 100)); var t := A.L("New Hero", "ฮีโร่ใหม่") if q == "hero" else stop_name(q); P.lines(Rect2(186, y + 8, 250, 96), 26, "%s\n%s" % [t, P.name_of(k)], A.GOLD); P.touch(Rect2(50, y - 6, 390, 116), func(): track(P, k))
+		var q: String = l[i][0]; var k: String = l[i][1]; var y := 326.0 + i * 128.0; portrait(P, k, Rect2(64, y, 100, 100)); var t := A.L("Yours!", "เป็นของคุณ!") if q == "hero" else A.L("Deck on loan", "ยืมเด็คได้แล้ว") if q == "lend" else stop_name(q); P.lines(Rect2(186, y + 8, 250, 96), 26, "%s\n%s" % [t, P.name_of(k)], A.GOLD); P.touch(Rect2(50, y - 6, 390, 116), func(): track(P, k))
 	pn.modulate.a = 1.0
+static func trial(P: Pages, k: String) -> void: # the deck that was lent, against the Hero he has just played: the two change sides
+	var me: String = P.main.me; P.goal = ""
+	for d in Save.s.deckList:
+		if d.classId == k and Save.playable(d): Save.pick(d.id); break
+	P.main.foe = me; meet(P, k)
+static func key_cards(k: String, n: int) -> Array: # the cards of his first deck that say most about the class: its own ones first, then the rare ones
+	var own := func(id) -> int: return 1000 if A.data.cards[id].get("cardClass", "") == k else 0
+	var worth := func(id) -> int: return own.call(id) + {"legend": 300, "epic": 200, "rare": 100}.get(CardFace.rarity(A.data.cards[id], id), 0) + int(A.data.cards[id].cost)
+	var l: Array = A.data.heroes[k].deck.keys(); l.sort_custom(func(u, v): return worth.call(u) > worth.call(v) if worth.call(u) != worth.call(v) else u < v); return l.slice(0, n)
+# Before the first match with a Hero (the owner, 1 Jan 2027: "will somebody who plays for the first time know what this class does?"): one page, how he wins, his Hero Power, three cards to look for, his word to learn.
+static func meet(P: Pages, k: String) -> void:
+	var l := key_cards(k, 3); await P.want(["ui/room_training", A.face(k)], l); P.room("ui/room_training", 0.45); P.head(A.L("How this Hero plays", "ตัวนี้เล่นยังไง"), func(): P.play()); portrait(P, k, Rect2(110, 130, 300, 300)); P.text(Vector2(260, 474), 40, P.name_of(k), A.GOLD, 420); stars(P, Vector2(260, 520), k, 32.0)
+	P.lines(Rect2(480, 120, 1040, 100), 36, how(k), Color("fff0d8")); P.plate(Rect2(480, 234, 1040, 104)); var h: Dictionary = A.data.heroes[k]; P.lines(Rect2(504, 242, 992, 88), 25, A.L("Hero Power, once a turn: ", "สกิลฮีโร่ กดได้เทิร์นละครั้ง: ") + RegEx.create_from_string("<[^>]+>").sub(A.text_of(h.power, true).replace("[b]", "").replace("[/b]", "").replace("\n", " "), "", true), Color("f3e6cd")).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	P.text(Vector2(1000, 372), 27, A.L("Stars of this deck", "การ์ดเด่นของเด็คนี้"), A.GOLD, 900)
+	for i in l.size(): P.face(l[i], Vector2(660 + i * 340, 602), 268.0)
+	P.btn(Rect2(60, 580, 400, 84), A.L("Learn: %s", "เรียนคำสำคัญ: %s") % Lesson.title(HOW[k][3]), func(): P.main.lesson(HOW[k][3]), 24); P.lead(P.btn(Rect2(60, 690, 400, 124), A.L("LET'S PLAY", "เริ่มลองเด็ค") if Save.lent(k) else A.L("LET'S PLAY", "เริ่มเล่น"), func(): P.goal = ""; P.play(), 36))
+# The Hero is his for good: the padlock holds twice, breaks, the Hero lights up and four cards of his deck come out from behind him. A tap goes on.
+static func yours(P: Pages, k: String) -> void:
+	var l := key_cards(k, 4); await P.want(["ui/room_victory", A.face(k)], l); var b := P.room("ui/room_victory", 0.34); var bg := P.bg
+	var cards := []
+	for i in l.size(): var f := P.face(l[i], Vector2(800, 400), 218.0); f.modulate.a = 0.0; f.scale *= 0.5; cards.append(f)
+	var he := Control.new(); he.position = Vector2(800, 366); he.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(he); var glow := A.sprite(Unit.soft(), Vector2.ZERO, Vector2(820, 820), he); glow.modulate = Color(1.0, 0.72, 0.25, 0.0); var pc := P.picture(A.face(k), Rect2(-170, -170, 340, 340), he); P.picture("res://art/kit/frame_portrait_sq.webp", Rect2(-188, -188, 376, 376), he, false); pc.modulate = Color(0.30, 0.29, 0.38); var lk := lock(he, Vector2.ZERO, 120.0)
+	var w := he.create_tween(); w.tween_interval(0.35)
+	for i in 2: # it holds
+		w.tween_callback(func(): A.sound("snap", 0.8, 0.8 + i * 0.12)); w.tween_property(lk, "rotation", 0.22 - 0.44 * i, 0.05); w.tween_property(lk, "rotation", 0.0, 0.22).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); w.tween_interval(0.12)
+	w.tween_callback(func(): # it breaks
+		A.sound("crack", 1.0); A.sound("fanfare_rare", 0.9); _sparks(he); pc.modulate = Color(2.4, 2.1, 1.6); var t := he.create_tween().set_parallel(); t.tween_property(pc, "modulate", Color.WHITE, 0.45); t.tween_property(glow, "modulate:a", 0.75, 0.25); t.tween_property(lk, "position", Vector2(60, 420), 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); t.tween_property(lk, "rotation", 2.6, 0.7); t.tween_property(lk, "modulate:a", 0.0, 0.25).set_delay(0.45); t.tween_property(bg, "modulate", Color(0.8, 0.78, 0.8), 0.5); he.scale = Vector2.ONE * 1.12; t.tween_property(he, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	w.tween_interval(0.35); w.tween_callback(func():
+		for i in cards.size():
+			var f: CardFace = cards[i]; var at := Vector2([455, 1145, 205, 1395][i], [430, 430, 462, 462][i]); var t := f.create_tween().set_parallel(); t.tween_property(f, "position", at - CardFace.SIZE * 0.5, 0.42).set_delay(i * 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(f, "scale", Vector2.ONE * (218.0 / 453.0), 0.42).set_delay(i * 0.13); t.tween_property(f, "modulate:a", 1.0, 0.12).set_delay(i * 0.13); t.tween_property(f, "rotation", [-0.05, 0.05, -0.10, 0.10][i], 0.42).set_delay(i * 0.13); t.tween_callback(func(): A.sound("card_slide", 0.8, 0.9 + i * 0.06)).set_delay(i * 0.13))
+	w.tween_interval(0.5); w.tween_callback(func():
+		var a := P.text(Vector2(800, 636), 58, A.L("%s is yours!", "%s เป็นของคุณแล้ว!") % P.name_of(k), A.GOLD, 1400); var c := P.text(Vector2(800, 700), 27, A.L("The whole deck of 30 cards stays with you", "ได้การ์ดทั้งเด็ค 30 ใบไปเลย"), Color("f3e6cd"), 1100)
+		for x in [a, c]: x.modulate.a = 0.0; x.create_tween().tween_property(x, "modulate:a", 1.0, 0.2))
+	w.tween_interval(0.3); var gone := [false]; w.tween_callback(func(): P.lead(P.btn(Rect2(620, 756, 360, 104), A.L("WONDERFUL", "เยี่ยม!"), func(): gone[0] = true, 34)))
+	while not gone[0] and is_instance_valid(he): await P.get_tree().process_frame
+static func _sparks(p: Node) -> void:
+	var c := CPUParticles2D.new(); c.amount = 70; c.one_shot = true; c.explosiveness = 0.95; c.lifetime = 1.1; c.direction = Vector2(0, -1); c.spread = 180.0; c.initial_velocity_min = 220.0; c.initial_velocity_max = 760.0; c.gravity = Vector2(0, 900); c.scale_amount_min = 2.0; c.scale_amount_max = 7.0; c.color = Color(1.0, 0.82, 0.38); p.add_child(c); c.emitting = true
