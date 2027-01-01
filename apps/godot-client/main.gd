@@ -11,6 +11,7 @@ func _ready() -> void:
 	if arg.has("th"): A.th = true
 	if arg.has("nosong"): A.tune = false
 	if arg.has("lines"): var y16: Node = load("res://test/lines.gd").new(); y16.main = self; add_child(y16); return
+	if arg.has("entry"): var y17: Node = load("res://test/entry.gd").new(); y17.main = self; add_child(y17); return
 	if arg.has("voice"): var y15: Node = load("res://test/voice.gd").new(); y15.main = self; add_child(y15); return
 	if arg.has("drag"): var y14: Node = load("res://test/drag.gd").new(); y14.main = self; add_child(y14); return
 	if arg.has("promo"): var y13: Node = load("res://test/promo.gd").new(); y13.main = self; add_child(y13); return

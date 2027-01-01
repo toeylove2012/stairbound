@@ -167,7 +167,7 @@ var _lines := {}; var _mouth: AudioStreamPlayer; var _mouth_of := ""
 func _line_of(id: String, kind: String) -> String: var l: Dictionary = LINES.get(id, {}); return l.get(kind + "_th", l.get(kind, "")) if th else l.get(kind, "")
 func bring_lines(id: String) -> void: # on the web: fetch them while the card is still in the hand
 	if not OS.has_feature("web") or not LINES.has(id): return
-	for k in ["play", "attack", "death"]:
+	for k in ["play", "attack", "death", "enter", "leave"]:
 		var f := _line_of(id, k)
 		if f == "" or _lines.has(f) or _coming.has(f): continue
 		if base == "": base = str(JavaScriptBridge.eval("new URL('pics/', location.href).href"))
@@ -190,9 +190,21 @@ func line(id: String, kind: String) -> bool: # kind: play, attack, death. True: 
 		_lines[f] = load(p)
 	var m := AudioStreamPlayer.new(); m.stream = _lines[f]; m.volume_db = -3.0; add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
 	_quieter(true); m.finished.connect(func(): m.queue_free(); (_quieter(false) if _mouth == m else null)); return true
-func _quieter(on: bool) -> void:
+func _quieter(_on := true) -> void: # the song makes room: a little for a voice, more for the music of a legend
+	var said := is_instance_valid(_mouth) and _mouth.playing; var own := is_instance_valid(_sting) and _sting.playing
+	if own: create_tween().set_ignore_time_scale().tween_property(_sting, "volume_db", -9.0 if said else -4.0, 0.2)
 	if not is_instance_valid(_band) or not _band.playing: return
-	var full := -15.0 if part.is_empty() else -12.5; create_tween().set_ignore_time_scale().tween_property(_band, "volume_db", full - (5.0 if on else 0.0), 0.15 if on else 0.6)
+	var full := -15.0 if part.is_empty() else -12.5; create_tween().set_ignore_time_scale().tween_property(_band, "volume_db", full - (16.0 if own else 5.0 if said else 0.0), 0.15 if said or own else 0.8)
+var _sting: AudioStreamPlayer
+func sting(id: String, kind: String, from := 0.0) -> void: # the few notes that belong to one legend (entry.gd): "enter", "leave"
+	var f: String = LINES.get(id, {}).get(kind, "")
+	if f == "" or not sfx: return
+	if not _lines.has(f):
+		var p := "res://lines/%s.mp3" % f
+		if not ResourceLoader.exists(p): bring_lines(id); return
+		_lines[f] = load(p)
+	if is_instance_valid(_sting): var old := _sting; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -50.0, 0.15); w.tween_callback(old.queue_free)
+	var s := AudioStreamPlayer.new(); s.stream = _lines[f]; s.volume_db = -4.0; add_child(s); s.play(from); _sting = s; print("STING ", f); _quieter(); s.finished.connect(func(): s.queue_free(); (_quieter() if _sting == s else null))
 func speak(id: String, kind: String, v := 0.5, first := false) -> void: # kind: go, ow, end. One mouth at a time; only the end may cut in
 	if not sfx: return
 	if kind == "end" and line(id, "death"): return

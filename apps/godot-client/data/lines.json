@@ -387,7 +387,9 @@
  "lord_captain_drownbeard": {
   "attack": "lord_captain_drownbeard_attack_d5d87b",
   "death": "lord_captain_drownbeard_death_4b81e2",
-  "play": "lord_captain_drownbeard_play_de7593"
+  "play": "lord_captain_drownbeard_play_de7593",
+  "enter": "lord_captain_drownbeard_enter_6bb777",
+  "leave": "lord_captain_drownbeard_leave_0b3f5a"
  },
  "lord_doppelganger": {
   "attack": "lord_doppelganger_attack_b426ff",

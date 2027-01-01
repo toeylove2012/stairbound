@@ -31,6 +31,7 @@ for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library 
 want['frames/frame_golden'] = (999, 88)
 for k in {v.rsplit('/', 1)[-1] for v in arts.values()}: want['motion/' + k] = (224, 92) # golden cards: what flows in each picture
 want['pack_moonstair'] = (700, 86)
+for f in os.listdir(PUB + '/assets/fx'): want['fx/' + f[:-5]] = (2400, 88) # the painted layers of a legend's entrance (entry.gd)
 def one(it):
     k, (size, quality) = it; src, dst = f'{PUB}/assets/{k}.webp', f'{OUT}/pics/{k}.pic'
     if not os.path.exists(src): return k

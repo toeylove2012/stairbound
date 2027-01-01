@@ -82,7 +82,7 @@ func _ready() -> void:
 	if practice: return
 	_mulligan()
 func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
-func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5; if zoom != root.scale.x or zoom != 1.0: root.scale = Vector2.ONE * zoom; root.position += zoom_at * (1.0 - zoom)
+func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5; if zoom != root.scale.x or zoom != 1.0 or roll != root.rotation: root.scale = Vector2.ONE * zoom; root.rotation = roll; root.position += zoom_at - (zoom_at * zoom).rotated(roll)
 
 # ---------- the table ----------
 func _table() -> void:
@@ -279,6 +279,7 @@ func _sync_hand() -> void:
 		if not here.has(u): hand[u].queue_free(); hand.erase(u)
 	_fan(); _foe_fan(g.players[1].hand.size())
 func _add_card(c: Dictionary) -> void:
+	A.want(Entry.pics(c.id))
 	var f := CardFace.make(c.id, g.cards, c); hand_l.add_child(f); hand[c.uid] = f; f.scale = Vector2.ONE * 0.16; _place(f, DECK[0])
 	if CardFace.pics(f.d, f.gold).any(func(k): return not A._pics.has(k)): _late(c) # its frame can be missing too
 func _soar(f: CardFace) -> void: # out of the well, up in an arc, turned over on the way, down into the hand
@@ -476,7 +477,8 @@ func play() -> void:
 					var a := A.art_of(g.cards[e.id])
 					if not A._pics.has(a): await A.want([a])
 					if ghost and is_instance_valid(ghost) and ghost.id == e.id: await _glide(_seat(m))
-					_spawn(m, true); await wait(0.24)
+					if fresh_from_hand == e.id and Entry.has(e.id) and film.is_empty(): fresh_from_hand = ""; arrive = {}; await Entry.enter(self, m)
+					else: _spawn(m, true); await wait(0.24)
 					if arrive.get("id") == e.id and arrive.side == e.side: _sign_of(Vfx.of(e.id).sign, e.side, arrive.target, e.uid); arrive = {}
 			"die":
 				await _die(ev, i - 1)
@@ -651,7 +653,7 @@ func _answered(all: Array, next: Dictionary) -> void:
 	var u0 = units.get(s.pair[0].get("uid"))
 	if u0: u0.z_index = 0
 # Parry may never be mistaken for that: the table goes dark, the eye goes in, the blow (or the bullet) crawls the last bit, steel rings, and the very same blow flies back.
-var zoom := 1.0; var zoom_at := Vector2(800, 450)
+var zoom := 1.0; var roll := 0.0; var zoom_at := Vector2(800, 450)
 func _parried(e: Dictionary, n: Node2D, t: Unit, own: Dictionary, home: Vector2, to: Vector2, dir: Vector2) -> void:
 	swing["seen"] = true; swing["far"] = false; swing["back"] = swing.get("fx", swing.get("back")); var shot: bool = own.has("shot"); var at := to - dir * 58.0; var look := {"way": "dart", "thing": own.get("shot", ""), "mark": "dart", "paint": "gold", "chip": "spark"}; if shot: look = own.hit.merged({"way": "dart", "thing": own.shot})
 	t.z_index = 21; zoom_at = at.lerp(Vector2(800, 450), 0.25); create_tween().tween_property(self, "zoom", 1.5, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT); Vfx.night(self, 9); var w := n.create_tween(); w.tween_property(n, "position", home - dir * 24.0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); await wait(0.13)
@@ -709,6 +711,7 @@ func _die(ev: Array, i: int) -> void:
 		var u: Unit = units.get(ev[i].uid); i += 1
 		if u == null: continue
 		units.erase(u.uid); u.dead = true; graves[u.uid] = {"home": u.home, "id": u.id, "side": u.side}
+		if Entry.has(u.id) and not u.has_meta("gone") and not SB.T(u.state.get("silenced")): last += 1; A.speak(u.id, "end", 0.7); Entry.leave(self, u); continue
 		if heard < 3: heard += 1; A.voices(A.falling(u.d, u.id)) # many at once: three voices are enough
 		if last < 2 and (A.PEOPLE.has(u.id) or A.LINES.has(u.id)): last += 1; A.speak(u.id, "end", 0.7 if last == 1 else 0.45)
 		if u.has_meta("gone"): u.queue_free(); continue
@@ -722,7 +725,7 @@ func _greet(id: String) -> void:
 func _played(e: Dictionary) -> void:
 	cast = {}
 	if e.get("id") == null: await _reveal("", e.side, 0.7, A.L("Secret", "กับดักลับ")); return
-	var d: Dictionary = g.cards[e.id]; A.bring_lines(e.id); fresh_from_hand = e.id if d.type == "minion" else ""
+	var d: Dictionary = g.cards[e.id]; A.bring_lines(e.id); A.want(Entry.pics(e.id)); fresh_from_hand = e.id if d.type == "minion" else ""
 	if e.side == 1:
 		foe_hand_out()
 		await _reveal(e.id, 1, 0.95, "", d.type == "minion" and not Stage.made_for(e.id))
