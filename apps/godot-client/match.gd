@@ -190,7 +190,7 @@ func arch(s: int) -> PackedVector2Array: # the opening of the hero's frame, roun
 	var b: Rect2 = hero[s].box; return PackedVector2Array(Array(shape(b.size.x, b.size.y)).map(func(v): return v - b.size * 0.5))
 func _draw_mana() -> void: # one crystal with a number, as on the phone version of the web game
 	for s in 2:
-		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(420, 48); var w := 112.0 if s == 0 else 74.0; var fs := 41 if s == 0 else 28; var t := "%d/%d" % [p.mana, p.maxMana]
+		var p: Dictionary = g.players[s]; var at := Vector2(1538 + ext * 0.85, 828) if s == 0 else Vector2(556, 138); var w := 112.0 if s == 0 else 74.0; var fs := 41 if s == 0 else 28; var t := "%d/%d" % [p.mana, p.maxMana]
 		mana.draw_texture_rect(load("res://art/badge_mana.webp"), Rect2(at - Vector2(w, w * 1.18) * 0.5, Vector2(w, w * 1.18)), false, Color.WHITE if p.mana > 0 else Color(0.5, 0.52, 0.68))
 		mana.draw_string_outline(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, int(fs * 0.18), Color(0.04, 0.05, 0.13, 0.85)); mana.draw_string(A.title, at + Vector2(-80, fs * 0.34), t, HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color("fff6e2"))
 

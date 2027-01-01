@@ -54,19 +54,19 @@
  ],
  "last": ["Three lanterns. Pick one and go up.\nDo not look back at me.", "โคมสามดวง เลือกสักดวง\nแล้วเดินขึ้นไป อย่าหันมาดูฉัน"],
  "bosses": {
-  "boss_rakta_ember_tiger": [["Go home. Your flame is still too weak.", "กลับบ้านไป ไฟของเธอยังอ่อนเกินไป"], ["I only wanted nobody else to go out. Go up. Carefully.", "ฉันแค่ไม่อยากเห็นใครดับอีก ขึ้นไปเถอะ ระวังตัวด้วย"]],
+  "boss_rakta_ember_tiger": [["Go home. Your flame is still too weak.", "กลับบ้านไป ไฟของเธอยังอ่อนเกินไป"], ["I only tried to keep them lit. Go on. Carefully.", "ฉันแค่อยากให้โคมทุกดวงยังติดอยู่ ขึ้นไปเถอะ ระวังตัวด้วย"]],
   "boss_gilded_scarab": [["Touch it. Solid gold. What is inside? I forget.", "แตะดูสิ ทองแท้ทั้งตัว ข้างในน่ะเหรอ ลืมไปแล้ว"], ["There is still somebody in here. Thank you for knocking.", "ข้างในยังมีคนอยู่ ขอบใจที่เคาะดู"]],
   "boss_queen_of_wasps": [["Hush, the children are asleep. All of them are mine.", "เบาๆ เด็กๆ หลับอยู่ ทุกตัวเป็นลูกฉัน"], ["My girl is called Min. If you see her, say I am still looking.", "ลูกฉันชื่อมิน ถ้าเจอเขา บอกว่าแม่ยังตามหาอยู่"]],
-  "boss_antlion_empress": [["The short cut is down here. Trust me. Come down.", "ทางลัดอยู่ข้างล่าง เชื่อฉัน เดินลงมาสิ"], ["There is no short cut. I dug all my life to learn that.", "ไม่มีทางลัดหรอก ฉันขุดมาทั้งชีวิตถึงได้รู้"]],
+  "boss_antlion_empress": [["The shortcut is down here. I am almost through.", "ทางลัดอยู่ข้างล่างนี่เอง อีกนิดเดียวก็ทะลุแล้ว"], ["There is no shortcut. I dug all my life to learn that.", "ไม่มีทางลัดหรอก ฉันขุดมาทั้งชีวิตถึงได้รู้"]],
   "boss_captain_drownbeard": [["The tide is coming in. Hear it? My ship sails soon.", "น้ำกำลังขึ้น ได้ยินไหม เรือฉันใกล้ออกแล้ว"], ["It was only ever fog, was it? Go on. I will sit and watch it.", "ที่แท้ก็แค่หมอก เธอเดินต่อเถอะ ฉันขอนั่งดูมันสักพัก"]],
   "boss_lady_of_foxfires": [["Cold? Come here. My light is warmer.", "หนาวไหม มาตรงนี้สิ แสงของฉันอุ่นกว่า"], ["My fires were false. Wanting you all to be warm was not.", "ไฟของฉันเป็นของปลอม แต่ที่อยากให้ทุกคนอุ่น นั่นเรื่องจริง"]],
   "boss_pale_widow": [["Do not go yet. He will be coming down any moment.", "อย่าเพิ่งไป เขาใกล้จะลงมาแล้ว"], ["With all this web, he could never have passed. Go through.", "ใยเยอะขนาดนี้ เขาจะลงมาได้ยังไง ฉันเปิดทางให้ ผ่านไปเถอะ"]],
   "boss_general_stoneback": [["Nobody passes. I gave my word.", "ไม่ให้ใครผ่าน ฉันสัญญาไว้แล้ว"], ["The city is long gone, is it? Then I may put the gate down.", "เมืองนั้นไม่มีแล้วใช่ไหม งั้นฉันวางประตูลงได้แล้วสินะ"]],
-  "boss_nameless_ronin": [["Fight me. I only want somebody to remember it.", "ประลองกับฉันที ขอแค่มีใครสักคนจำฉันได้"], ["My name is... Thank you for asking.", "ฉันชื่อ... ขอบใจที่ถาม"]],
+  "boss_nameless_ronin": [["Nobody has ever asked my name. Draw.", "ไม่เคยมีใครถามชื่อฉันเลย ชักดาบเถอะ"], ["My name is... No. Almost. Thank you for asking.", "ฉันชื่อ... เกือบนึกออกแล้ว ขอบใจที่ถาม"]],
   "boss_osiris": [["Your name, please. I write it down before the lantern goes.", "ขอชื่อด้วย จะได้จดไว้ก่อนโคมเธอดับ"], ["This is the first name I have ever crossed out.", "นี่เป็นชื่อแรกที่ฉันได้ขีดออกจากสมุด"]],
   "boss_pharaoh_of_ash": [["More fuel. Burn it all. It must not go out.", "เติมไฟเข้าไป เผาให้หมด ห้ามให้มันดับ"], ["The fire never went out. Nobody was left to see by it.", "ไฟไม่เคยดับ แต่ไม่เหลือใครให้ส่องแล้ว"]],
   "boss_serpent_oracle": [["Not one more step. I have seen the end.", "อย่าก้าวต่อ ฉันเห็นตอนจบแล้ว"], ["You were not in the end I saw. Go and make another.", "ตอนจบที่ฉันเห็นไม่มีเธออยู่ ไปสร้างตอนจบใหม่เถอะ"]],
-  "boss_doppelganger": [["You are late. I have waited here since last time.", "ช้าจัง ฉันรออยู่ตรงนี้ตั้งแต่ครั้งที่แล้ว"], ["Remember now? You came this far before. This time, do not stop.", "จำได้หรือยัง เธอเคยมาถึงตรงนี้แล้ว คราวนี้อย่าหยุด"]],
+  "boss_doppelganger": [["You are late. I have waited here since last time.", "ช้าจัง ฉันรออยู่ตรงนี้ตั้งแต่ครั้งที่แล้ว"], ["You reached this step before. This time, keep climbing.", "เธอเคยมาถึงขั้นนี้แล้ว คราวนี้ขึ้นต่อไปนะ"]],
   "boss_red_moon_wolf": [["(It looks for somebody behind you.)", "(มันมองหาใครบางคนที่ข้างหลังคุณ)"], ["(It lays an old collar at your feet, and follows you.)", "(มันวางปลอกคอเก่าไว้ตรงหน้า แล้วเดินตามคุณมา)"]],
   "boss_warchief_ugarth": [["I brought three hundred. How many did you bring?", "ข้าพามาสามร้อยคน แล้วเจ้าล่ะ พามากี่คน"], ["I know all three hundred names. I will go back and call them.", "ข้าจำชื่อได้ครบสามร้อยคน ข้าจะกลับไปเรียกทีละคน"]],
   "boss_lord_of_the_last_candle": [["The last one. Mine. Stay back.", "ดวงสุดท้าย ของฉัน อย่าเข้ามาใกล้"], ["Light yours from it. Look, mine does not get any smaller.", "มาต่อไฟไปสิ ดูนั่น แบ่งแล้วของฉันไม่ได้เล็กลงเลย"]],
@@ -75,7 +75,7 @@
   "boss_ifrit": [["We were somebody's lanterns once. Every one of us.", "เราเคยเป็นโคมของใครสักคน ทุกดวงเลย"], ["It is quiet now. Each of us has gone back to its owner.", "เงียบลงแล้ว แต่ละดวงกลับไปหาเจ้าของแล้ว"]],
   "boss_valkyrie_of_dawn": [["Come with me. I am here to take you home.", "มากับฉันเถอะ ฉันมารับกลับบ้าน"], ["Where is your home? Nobody ever told me where home is.", "บ้านเธออยู่ไหน ไม่เคยมีใครบอกฉันเลยว่าบ้านอยู่ไหน"]],
   "boss_beelzebub": [["A name that nobody calls any more tastes best.", "ชื่อที่ไม่มีใครเรียกแล้ว อร่อยที่สุด"], ["Somebody still calls your name. That is why I could not eat it.", "ยังมีคนเรียกชื่อเธออยู่ ฉันถึงกินไม่ลง"]],
-  "boss_thorn_lich": [["I have been to the top. It does not open. Go back.", "ฉันไปถึงยอดมาแล้ว ประตูไม่เปิดหรอก กลับไปเถอะ"], ["You did not come alone. I should have waited for somebody.", "เธอไม่ได้มาคนเดียวนี่นา ตอนนั้นฉันน่าจะรอใครสักคน"]],
-  "boss_blade_of_nightfall": [["Whom did you bring with you?", "เธอพาใครมาด้วย"], ["So many? Then come in. The door was never locked.", "เยอะขนาดนี้เลยเหรอ งั้นเชิญ ประตูไม่เคยล็อกอยู่แล้ว"]]
+  "boss_thorn_lich": [["I have been to the top. It does not open. Go back.", "ฉันไปถึงยอดมาแล้ว ประตูไม่เปิดหรอก กลับไปเถอะ"], ["I climbed alone, and it stayed shut. Do it your way.", "ฉันขึ้นมาคนเดียว มันเลยไม่เปิด เธออย่าทำแบบฉัน"]],
+  "boss_blade_of_nightfall": [["Whose names are you carrying? Show me.", "เธอถือชื่อใครขึ้นมาบ้าง ขอดูหน่อย"], ["All of them. Then go in. The door was never locked.", "ครบทุกคนเลย งั้นเชิญ ประตูไม่เคยล็อกอยู่แล้ว"]]
  }
 }

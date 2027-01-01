@@ -37,7 +37,7 @@ func _word() -> void: # the word, what it means
 func _story() -> void: # a scene of the first chapter: Old Wick is there, and says one thing at the beginning and one at the end
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 16); row.mouse_filter = MOUSE_FILTER_IGNORE; words.add_child(row); row.add_child(Tale.wick(112.0)); var c := VBoxContainer.new(); c.alignment = BoxContainer.ALIGNMENT_CENTER; c.mouse_filter = MOUSE_FILTER_IGNORE; row.add_child(c)
 	for q in [[A.L("Old Wick", "ตาวิก"), 22, Color("cfc3ad"), A.body], [A.L(l.name[0], l.name[1]), 32, A.GOLD, A.title]]: var n := _line(q[0], q[1], q[2], q[3]); words.remove_child(n); n.text = A.wrap(q[0], 262.0, q[1], q[3]); c.add_child(n)
-	if at == 0 or done: var t: Array = l.end if done else l.say; _line(A.L("“%s”", "“%s”") % A.L(t[0], t[1]), 27, Color("ffe2a0"))
+	if at == 0 or done: var t: Array = l.end if done else l.say; _line(A.L("“%s”", "“%s”") % A.L(t[0], t[1]), 30 if done else 25, Color("e8c27a"))
 	_rule()
 func next() -> void: # the thing asked for has happened
 	at += 1

@@ -28,8 +28,10 @@ static func _out(P: Pages) -> void:
 static func intro(P: Pages) -> void:
 	await P.want(["ui/scene_stair", "tale/you", "tale/wick"]); var b := P.room("ui/scene_stair", 0.30); var pic := P.picture("tale/you", Rect2(150, 190, 520, 520)); _soft(pic); var ls: Array = []; var w := b.create_tween()
 	pic.modulate = Color(1, 1, 1, 0); w.tween_property(pic, "modulate:a", 1.0, 0.9)
-	for i in 3: var t := P.lines(Rect2(740, 236 + i * 112, 740, 104), 36, A.L(A.data.tale.intro[i][0], A.data.tale.intro[i][1]), Color("ffe2a0") if i == 2 else Color("fff0d8")); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; t.modulate.a = 0.0; ls.append(t); w.tween_property(t, "modulate:a", 1.0, 0.7).set_delay(0.15 if i == 0 else 1.1)
-	var go := P.lead(P.btn(Rect2(730, 640, 420, 92), A.L("Open your eyes", "ลืมตา"), func(): P.main.lesson(A.data.tale.scenes[0].k), 34)); var skip := P.btn(Rect2(1170, 640, 300, 92), A.L("Skip the story", "ข้ามเรื่อง"), func(): _out(P), 24)
+	for i in 3: # two quiet sentences, a breath, and the one that counts
+		var t := P.lines(Rect2(740, [226, 318, 470][i], 800, 90), [32, 32, 46][i], A.L(A.data.tale.intro[i][0], A.data.tale.intro[i][1]), Color("ffd98a") if i == 2 else Color("e9dcc4")); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; t.modulate.a = 0.0; ls.append(t); w.tween_property(t, "modulate:a", 1.0, 0.7).set_delay([0.15, 1.1, 1.7][i])
+		if i < 2: t.add_theme_font_override("font", A.body); t.text = A.wrap(A.L(A.data.tale.intro[i][0], A.data.tale.intro[i][1]), 794, 32, A.body)
+	var go := P.lead(P.btn(Rect2(740, 620, 440, 96), A.L("Open your eyes", "ลืมตา"), func(): P.main.lesson(A.data.tale.scenes[0].k), 34)); var skip := P.touch(Rect2(1230, 620, 260, 96), func(): _out(P)); A.label(skip, Vector2(130, 48), 25, A.L("Skip the story", "ข้ามเรื่อง"), Color("b9ab92"), 260)
 	for q in [go, skip]: q.modulate.a = 0.0; q.disabled = true
 	w.tween_callback(func(): go.disabled = false; skip.disabled = false); w.tween_property(go, "modulate:a", 1.0, 0.35); w.parallel().tween_property(skip, "modulate:a", 1.0, 0.35)
 	var quick := P.touch(Rect2(-400, -200, 2400, 830), func(): w.custom_step(20.0)); b.move_child(quick, 0)
