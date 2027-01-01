@@ -12,6 +12,7 @@ func _ready() -> void:
 	var need := CardFace.pics(g.cards[id]) + Entry.pics(id)
 	for k in ["sw_orc_warrior", "neu_kobold_archer", "ar_wolf_rider", "neu_ice_colossus", "sw_haunted_armor"]: need.append_array(CardFace.pics(g.cards[k]))
 	await A.want(need)
+	while Entry.pics(id).any(func(k): return A.pic(k).get_width() < 10): await get_tree().process_frame
 	for u in m.units.keys(): m.units[u].queue_free(); m.units.erase(u)
 	me.board = ["sw_orc_warrior", "neu_kobold_archer", "ar_wolf_rider"].map(func(k): return SB.makeMinion(g, k, s)); he.board = ["neu_ice_colossus", "sw_haunted_armor"].map(func(k): return SB.makeMinion(g, k, 1 - s)); g["events"] = []; me.maxMana = 10; me.mana = 10; me.hand = [SB.mk(g, id)]; g.active = s
 	A.music("battle"); m.sync(); await m.wait(1.2); print("ENTRY cards ", Engine.get_frames_drawn()); var before := [m.low.get_child_count(), m.mid.get_child_count(), m.fx.get_child_count()]

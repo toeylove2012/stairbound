@@ -42,6 +42,7 @@ func want(keys: Array, step := Callable()) -> void: # load what is missing; a fe
 			await get_tree().process_frame
 		return
 	for k in todo:
+		if k.begins_with("fx/") and OS.has_feature("threads"): _pics[k] = _blank(); _aside(k); continue # large: unpacked beside the picture, nobody waits for it
 		_put(k, FileAccess.get_file_as_bytes("res://pics/%s.pic" % k)); n += 1
 		if n % 3 == 0:
 			if step.is_valid(): step.call(n / float(todo.size()))
@@ -55,6 +56,10 @@ func _lane(queue: Array, left: Array) -> void:
 			_put(k, a[3] if a[1] == 200 else PackedByteArray())
 		left[0] -= 1
 	r.queue_free()
+func _aside(k: String) -> void:
+	var out := [null]; var t := WorkerThreadPool.add_task(func(): var i := Image.new(); out[0] = i if i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://pics/%s.pic" % k)) == OK else null)
+	while not WorkerThreadPool.is_task_completed(t): await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(t); if out[0]: _pics[k] = ImageTexture.create_from_image(out[0])
 func _put(k: String, b: PackedByteArray) -> void:
 	if b.is_empty(): push_warning("no picture " + k); _pics[k] = _blank(); return
 	var i := Image.new()

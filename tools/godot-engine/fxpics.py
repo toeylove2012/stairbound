@@ -24,6 +24,14 @@ def film(src, n, times, cx, w, cell=(480, 350), cols=5):
     for i, t in enumerate(times):
         im = Image.open(f'{d}/{fs[min(len(fs) - 1, int(t * 24))]}').convert('RGB'); im = im.crop((cx - w // 2, 0, cx + w // 2, im.size[1])).resize(cell, Image.LANCZOS); a = black(im) * feather(cell[1], cell[0], .04, .07, .03); y, x = divmod(i, cols); S[y * cell[1]:(y + 1) * cell[1], x * cell[0]:(x + 1) * cell[0]] = a
     save(S, n, 82)
+def living(src, n, times, box, cell, cols, q=84): # a film of a THING: every picture gets an edge of its own; box = left, top, right, bottom in the film
+    from PIL import ImageFilter
+    d = tempfile.mkdtemp(); subprocess.run(['ffmpeg', '-v', 'error', '-i', src, d + '/%04d.png'], check=True); fs = sorted(os.listdir(d)); rows = (len(times) + cols - 1) // cols; S = np.zeros((rows * cell[1], cols * cell[0], 4), np.float32); fe = feather(cell[1], cell[0], .03, .15, .07) ** 1.3
+    for i, t in enumerate(times):
+        a = black(Image.open(f'{d}/{fs[min(len(fs) - 1, int(t * 24))]}').convert('RGB').crop(box).resize(cell, Image.LANCZOS)) * fe; l = a.max(2); m = Image.fromarray(((l > .07) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(1.6))
+        near = np.asarray(Image.fromarray((np.clip(l / .16, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32) / 255; al = np.asarray(m).astype(np.float32) / 255 * np.clip(near * 3.0 - .8, 0, 1); y, x = divmod(i, cols); S[y * cell[1]:(y + 1) * cell[1], x * cell[0]:(x + 1) * cell[0]] = np.dstack([a, al * fe[..., 0]])
+    im = Image.fromarray((np.clip(S, 0, 1) * 255).astype(np.uint8), 'RGBA'); im.save(OUT + n + '.webp', 'WEBP', quality=q, method=6, exact=True); print(n, im.size, os.path.getsize(OUT + n + '.webp') // 1000, 'kB')
+SHIP = [.30, .45, .58, .70, .80, .90, 1.0, 1.08, 1.16, 1.25, 1.34, 1.45, 1.58, 1.72, 1.9, 2.1, 2.35, 2.6, 2.9, 3.2, 5.6, 5.9, 6.15, 6.4, 6.6, 6.8, 6.95, 7.08, 7.2, 7.3, 7.4, 7.5, 7.62, 7.75, 7.9, 8.08, 8.28, 8.5, 8.75, 9.05, 9.4, 9.8] # living(film, 'sea_ride', SHIP, (0, 0, 720, 1120), (360, 560), 7)
 if __name__ == '__main__':
     d = sys.argv[1].rstrip('/') + '/'; body(d + 'ghostship.png', 'sea_ship', 1300, veil=[(0.278, 0.440, .045)]); still(d + 'compass.png', 'sea_compass', 900); still(d + 'swirl.png', 'sea_swirl', 900, False); still(d + 'crown.png', 'sea_crown', 1000); still(d + 'wave.png', 'sea_wave', 1400)
     if len(sys.argv) > 2: film(sys.argv[2], 'sea_burst', [.08, .2, .32, .45, .6, .75, .95, 1.2, 1.45, 1.7, 1.9, 2.1, 2.3, 2.5, 2.75, 3.0, 3.3, 3.7, 4.2, 4.7, 5.1, 5.4, 5.7, 6.0, 6.3, 6.6, 6.9, 7.2, 7.6, 8.2], 640, 990)

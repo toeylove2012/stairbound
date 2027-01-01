@@ -2,7 +2,7 @@
    python3 tools/godot-engine/build_client.py          needs Pillow and node. The pictures go to pics/ (not in git) as small WebP files named .pic,
    with --pics only the pictures: rules and data are in git (this is what the deploy does)
    because Godot must not import them: a phone unpacks only the ones a match needs, the web version fetches them one by one."""
-import json, os, subprocess, sys
+import json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); OUT = ROOT + '/apps/godot-client'; PUB = ROOT + '/apps/web-client/public'; D = ROOT + '/packages/shared-data/src/'
@@ -36,6 +36,8 @@ def one(it):
     k, (size, quality) = it; src, dst = f'{PUB}/assets/{k}.webp', f'{OUT}/pics/{k}.pic'
     if not os.path.exists(src): return k
     if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src): return None
-    os.makedirs(os.path.dirname(dst), exist_ok=True); im = Image.open(src); im = im.convert('RGBA' if im.mode in ('RGBA', 'P', 'LA') else 'RGB'); im.thumbnail((size, size), Image.LANCZOS); im.save(dst, 'WEBP', quality=quality, method=4)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if k.startswith('fx/'): shutil.copyfile(src, dst); return None # as it is: saved again, the clear parts turn into grey squares
+    im = Image.open(src); im = im.convert('RGBA' if im.mode in ('RGBA', 'P', 'LA') else 'RGB'); im.thumbnail((size, size), Image.LANCZOS); im.save(dst, 'WEBP', quality=quality, method=4)
 with ThreadPoolExecutor(2) as ex: miss = [x for x in ex.map(one, want.items()) if x]
 n = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT + '/pics') for f in fs); print(len(want), 'pictures', n // 1000000, 'MB', 'missing:', miss[:8])
