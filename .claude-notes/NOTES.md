@@ -269,3 +269,8 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - 2 Jan 2027 20:43-21:30 DECISION (owner): voices English first, Thai "as far as we have them", own switch in the wheel. 20:51 he asked for a mark of the art: 6.5 of 10 (cards 5); 20:55 "harsh, change what can be changed" -> the price lantern lights the picture (GEMINI.md 2ct), my mark after it 7.5. Not judged by strangers.
   - ElevenLabs: word times come only with recordings under about 30 s, so orders are at most 300 letters (`eleven.py`, "arm.2"). Cutting by pauses alone is NOT reliable (dara, mek needed a transcript by Gemini and /tmp/fixcut.py). Done: aoi, nop1, nop2, dara, mek, arm.1. Next: arm.2 ... noon.2.
   - Portraits cut anew: sheets 1 and 2 of 5.
+
+## 2 Jan 2027, 21:45 - the funny clip
+- His words: silly with a little real information, ends so that people say "ห้ะ?", cut hard. Made: tools/promo/clip.py (one list SHOTS = pictures, captions, times; `tall` 9:16 and `wide` 16:9; `--still 10,55` test frames, `--sound` only the sound again) + test/clip.gd (`--clip_shot=sea|lamps|door|wolf`). 33.5 s. Running joke: everybody carries a door; the turtle's real line in the tale ("then I may put the gate down") -> the orc's face in silence -> "so that door is" -> cut. No end card; name and link stand under the picture all the time.
+- No narrator: ElevenLabs was busy (free). Voices in it: the game's own Thai lines. Free plan = non-commercial, credit elevenlabs.io where the clip is posted.
+- Stills of the paintings work better for jokes than the small standee: jump cuts door -> ladle.

@@ -29,6 +29,7 @@ func _ready() -> void:
 	if arg.has("mood"): var y4: Node = load("res://test/mood.gd").new(); y4.main = self; add_child(y4); return
 	if arg.has("parry"): var y12: Node = load("res://test/parry.gd").new(); y12.main = self; add_child(y12); return
 	if arg.has("show"): var y11: Node = load("res://test/show.gd").new(); y11.main = self; add_child(y11); return
+	if arg.has("clip_shot"): var y13c: Node = load("res://test/clip.gd").new(); y13c.main = self; add_child(y13c); return
 	if arg.has("events"): var y12: Node = load("res://test/events.gd").new(); y12.main = self; add_child(y12); return
 	if arg.has("fx"): var y10: Node = load("res://test/fx.gd").new(); y10.main = self; add_child(y10); return
 	if arg.has("fall"): var y14: Node = load("res://test/fall.gd").new(); y14.main = self; add_child(y14); return
