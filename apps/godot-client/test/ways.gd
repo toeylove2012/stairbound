@@ -11,6 +11,9 @@ func _ready() -> void:
 	if main.arg.ways == "film": await _film(); get_tree().quit(); return
 	var own: Array = Save.s.deckList.duplicate(true); Save.s.deckList[0].name = "Starter Swordsman"; Save.s.deckList[1].name = "Swordsman my way"; Save.heal() # an old save: the ready deck gets the new name of its class, a name of the player's own stays
 	if Save.s.deckList[0].name != "Starter " + str(A.data.heroes[Save.s.deckList[0].classId].name) or Save.s.deckList[1].name != "Swordsman my way": bad += 1; print("WAYS wrong: old deck names ", Save.s.deckList[0].name, " / ", Save.s.deckList[1].name)
+	for st in ["Balanced ", "Aggro ", "Control ", "Custom "]:
+		Save.s.deckList[0].name = st + "Archer"; Save.heal()
+		if Save.s.deckList[0].name != st + str(A.data.heroes[Save.s.deckList[0].classId].name): bad += 1; print("WAYS wrong: ", Save.s.deckList[0].name)
 	Save.s.deckList = own
 	A.tune = false; await main._menu(); await _w(0.3); var spots: Array = main.pages.box.get_children().filter(func(c): return c is Button)
 	if spots.size() != 8: bad += 1; print("WAYS places ", spots.size())

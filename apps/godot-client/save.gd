@@ -69,7 +69,8 @@ func heal() -> void:
 		if d is Dictionary and d.get("id") and d.get("cards") is Dictionary and d.get("classId", "") in classes():
 			for id in d.cards.keys():
 				if not A.data.cards.has(id) or int(d.cards[id]) < 1: d.cards.erase(id)
-			if str(d.get("name", "")) in WAS.map(func(n): return "Starter " + n) or str(d.get("name", "")) in WAS: d["name"] = str(d.name).replace(WAS.filter(func(n): return str(d.name).ends_with(n))[0], A.data.heroes[d.classId].name) # the classes got names of our own on 2 Jan 2027; a name the player wrote himself stays
+			for w in WAS: # the classes got names of our own on 2 Jan 2027: what the game called a deck is called anew, a name the player wrote himself stays
+				for st in ["", "Starter ", "Balanced ", "Aggro ", "Control ", "Custom "]: if str(d.get("name", "")) == st + w: d["name"] = st + str(A.data.heroes[d.classId].name)
 			l.append(d)
 	s["deckList"] = l
 	if l.is_empty():
