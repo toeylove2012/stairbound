@@ -48,6 +48,8 @@ func _ready() -> void:
 		var q2: Node = load("res://test/blows.gd").new(); q2.main = self; add_child(q2); return
 	if arg.has("cards"):
 		var q3: Node = load("res://test/cards.gd").new(); q3.main = self; add_child(q3); return
+	if arg.has("signs"): var cs: Node = load("res://test/signs.gd").new(); cs.main = self; add_child(cs); return
+	if arg.has("wall"): var cw: Node = load("res://test/wall.gd").new(); cw.main = self; add_child(cw); return
 	if arg.has("look"):
 		var k: Node = load("res://test/look.gd").new(); k.main = self; add_child(k); return
 	if arg.has("hands") or arg.has("soak"):

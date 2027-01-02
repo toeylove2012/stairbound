@@ -3,7 +3,7 @@ shader_type canvas_item;
 // weather per picture passes behind the figure (golden-kinds.json). What is near, what is light and which way it streams comes from a small map (tools/make_motion_maps.py). No extra art.
 // `whole`: UV already is the place in the picture (a card); else it is the place in the frame (a minion, cut to its oval). burn, flash, lightup, dark: as in card.gdshader
 uniform sampler2D noise : repeat_enable; uniform sampler2D art : filter_linear_mipmap, repeat_disable; uniform sampler2D map : filter_linear, repeat_disable;
-uniform float burn = 0.0; uniform float flash = 0.0; uniform vec3 lightup = vec3(0.0); uniform bool oval = true; uniform vec2 crop = vec2(0.45, 0.78); uniform vec2 mid = vec2(0.5, 0.5); uniform float dark = 0.0;
+uniform float burn = 0.0; uniform float flash = 0.0; uniform vec3 lightup = vec3(0.0); uniform bool oval = true; uniform bool cut = false; uniform sampler2D window; uniform vec3 tone = vec3(1.0); uniform float pale = 0.0; uniform vec2 crop = vec2(0.45, 0.78); uniform vec2 mid = vec2(0.5, 0.5); uniform float dark = 0.0;
 uniform bool whole = false; uniform int kind = 0; uniform vec3 tint = vec3(1.0, 0.82, 0.42); uniform float seed = 0.0; uniform float aspect = 1.0;
 float hs(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 vec2 hs2(vec2 p) { return vec2(hs(p), hs(p + 17.7)); }
@@ -35,7 +35,7 @@ vec3 living(vec2 a, vec2 uv, vec2 scale) { // a: place in the picture, uv: place
 	float pos = fract(t / 6.0 + s * 0.37) * 3.6 - 0.9, diag = (uv.x + (1.0 - uv.y) * 0.55) / 1.55, gd = abs(diag - pos); return c + vec3(1.0, 0.86, 0.5) * ((1.0 - smoothstep(0.0, 0.016, gd)) * 0.32 + (1.0 - smoothstep(0.0, 0.10, gd)) * 0.13) * (0.35 + 0.65 * dot(base, vec3(0.3, 0.6, 0.1))); // the gold glint
 }
 void fragment() {
-	vec2 a = whole ? UV : mid + (UV - 0.5) * crop; vec2 f = (a - mid) / crop + 0.5; vec4 c = vec4(living(vec2(a.x, 1.0 - a.y), vec2(f.x, 1.0 - f.y), crop), 1.0); if (oval) c.a = smoothstep(1.0, 0.96, length((UV - 0.5) * 2.0));
+	vec2 a = whole ? UV : mid + (UV - 0.5) * crop; vec2 f = (a - mid) / crop + 0.5; vec4 c = vec4(living(vec2(a.x, 1.0 - a.y), vec2(f.x, 1.0 - f.y), crop), 1.0); if (cut) c.a = texture(window, UV).a; else if (oval) c.a = smoothstep(1.0, 0.96, length((UV - 0.5) * 2.0)); c.rgb = mix(c.rgb, vec3(dot(c.rgb, vec3(0.3, 0.55, 0.15))), pale) * tone;
 	c.rgb *= 1.0 - dark * 0.62; c.rgb = c.rgb * (1.0 + lightup * 2.0) + lightup * 0.10 * c.a; c.rgb = mix(c.rgb, vec3(1.0, 0.95, 0.85), flash);
-	float n = texture(noise, UV * 0.7).r * 0.7 + UV.y * 0.5, e = burn * 1.35; float cut = smoothstep(e - 0.02, e + 0.02, 1.2 - n); c.rgb += vec3(1.0, 0.4, 0.06) * smoothstep(0.16, 0.0, abs(1.2 - n - e)) * step(0.001, burn) * 1.6; c.a *= cut; COLOR = vec4(c.rgb, c.a * COLOR.a);
+	float n = texture(noise, UV * 0.7).r * 0.7 + UV.y * 0.5, e = burn * 1.35; float eaten = smoothstep(e - 0.02, e + 0.02, 1.2 - n); c.rgb += vec3(1.0, 0.4, 0.06) * smoothstep(0.16, 0.0, abs(1.2 - n - e)) * step(0.001, burn) * 1.6; c.a *= eaten; COLOR = vec4(c.rgb, c.a * COLOR.a);
 }

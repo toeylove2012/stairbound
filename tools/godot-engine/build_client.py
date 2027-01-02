@@ -25,12 +25,9 @@ if not PICS:
     json.dump({'econ': econ, 'tale': {k: tale[k] for k in ('intro', 'scenes', 'last', 'bosses')}, 'thai': thai, 'lessons': lessons, 'kinds': {k.rsplit('.', 1)[0]: v for k, v in j('golden-kinds.json').items()}, 'rarity': rar, 'melee': melee, 'cards': cards, 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
               open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
-for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden', 'aldermere', 'the_long_stair', 'candlewick_court'): want[f'ui/load_{b}'], want[f'board_{b}_v2'] = (1800, 80), (2100, 86)
-for b in ('aldermere', 'the_long_stair', 'candlewick_court'):
-    for s in ('me', 'foe'): want[f'ui/board/hero_{b}_{s}'] = (999, 90)
-for k in 'swordsman magician archer acolyte thief merchant novice striker ninja gunslinger clockwright glasswright infernal_chef grave_conductor neutral overlord'.split(): want['frames/frame_' + k + ('_v2' if os.path.exists(f'{PUB}/assets/frames/frame_{k}_v2.webp') else '')] = (999, 90)
+for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden', 'aldermere', 'the_long_stair', 'candlewick_court'): want[f'ui/load_{b}'], want[f'stage_{b}'] = (1800, 80), (2100, 86)
+for f in os.listdir(PUB + '/assets/bust'): want['bust/' + f[:-5]] = (440, 88) # the Heroes at the table, cut out of their portraits
 for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge victory defeat stairwell training'.split()]: want[k] = (1600, 82)
-want['frames/frame_golden'] = (999, 88)
 for k in {v.rsplit('/', 1)[-1] for v in arts.values() if not v.startswith('tale/')}: want['motion/' + k] = (224, 92) # golden cards: what flows in each picture
 want['pack_moonstair'] = (700, 86)
 for f in os.listdir(PUB + '/assets/fx'): want['fx/' + f[:-5]] = (2400, 88) # the painted layers of a legend's entrance (entry.gd)

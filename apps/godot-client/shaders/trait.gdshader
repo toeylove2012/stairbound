@@ -1,10 +1,10 @@
 shader_type canvas_item;
 // What a minion can do is seen on its body, not read from a badge. mode 0: poison drips from it; 1: it drinks life; 2: a film of facets throws spells back; 3: arcane stars go round it (Spell Damage); 4: Ward, a dome of gold glass over the whole body, `burst` breaks it
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap; uniform int mode = 0; uniform float seed = 0.0; uniform float many = 1.0; uniform bool front = true; uniform float burst = 0.0; const vec2 SIZE = vec2(250.0, 250.0); const vec2 RIM = vec2(60.0, 78.0);
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap; uniform int mode = 0; uniform float seed = 0.0; uniform float many = 1.0; uniform bool front = true; uniform float burst = 0.0; const vec2 SIZE = vec2(250.0, 250.0); const vec2 RIM = vec2(68.0, 86.0);
 float h1(float x) { return fract(sin(x * 91.7) * 4375.5); }
 vec4 over(vec4 a, vec4 b) { float o = b.a + a.a * (1.0 - b.a); return vec4((b.rgb * b.a + a.rgb * a.a * (1.0 - b.a)) / max(o, 1e-4), o); }
 void fragment() {
-	vec2 p = (UV - 0.5) * SIZE; vec2 q = p / RIM; float l = length(q), a = atan(q.y, q.x); float d = (l - 1.0) / max(length(q / RIM) / max(l, 1e-3), 1e-4); vec4 o = vec4(0.0); float t = TIME + seed * 7.0;
+	vec2 p = (UV - 0.5) * SIZE; vec2 q = p / RIM; float l = pow(pow(abs(q.x), 6.0) + pow(abs(q.y), 6.0), 1.0 / 6.0), a = atan(q.y, q.x); float d = (l - 1.0) * 76.0; vec4 o = vec4(0.0); float t = TIME + seed * 7.0;
 	if (mode == 0) { // slime: a wet band on the lower rim, drops that grow, hang and fall, small bubbles
 		float low = smoothstep(-0.75, 0.35, q.y); float n = texture(noise, vec2(a * 0.35 + seed, t * 0.03)).r; float band = 5.0 + 9.0 * n;
 		float ooze = smoothstep(band, band - 2.5, abs(d - 1.0)) * low; float drip = 0.0;
@@ -23,11 +23,11 @@ void fragment() {
 			float body = smoothstep(thick, thick - 2.2, abs(e)) * (0.55 + 0.45 * br); float lip = exp(-pow((e - thick + 1.6) / 1.5, 2.0)) * along; float lit = pow(0.5 + 0.5 * sin(t * 1.5 + k * 1.9), 5.0); float sheen = exp(-pow((u - wide * 0.8 * sin(t * 0.9 + k)) / 0.10, 2.0)) * body;
 			vec3 c = mix(vec3(0.27, 0.13, 0.52), vec3(0.66, 0.50, 0.92), clamp(br * 0.7 + lit * 0.45 - e * 0.03, 0.0, 1.0)); c = mix(c, vec3(0.95, 0.89, 1.0), clamp(lip * 0.75 + sheen * (0.35 + 0.5 * lit), 0.0, 1.0)); o = over(o, vec4(c, clamp(body * 0.74 + lip * 0.55, 0.0, 0.92))); }
 	} else if (mode == 4) {
-		vec2 e = p / (vec2(71.0, 88.0) * (1.0 + 0.008 * sin(t * 2.2)) * (1.0 + burst * 0.30)); float r = length(e); float px = 1.0 / 80.0;
+		vec2 e = p / (vec2(74.0, 94.0) * (1.0 + 0.008 * sin(t * 2.2)) * (1.0 + burst * 0.30)); float r = pow(pow(abs(e.x), 5.0) + pow(abs(e.y), 5.0), 0.2); float px = 1.0 / 80.0;
 		vec2 hp = p / 15.0; const vec2 S = vec2(1.0, 1.732); vec2 h_a = mod(hp, S) - S * 0.5, h_b = mod(hp - S * 0.5, S) - S * 0.5; vec2 hx = dot(h_a, h_a) < dot(h_b, h_b) ? h_a : h_b; vec2 cell = hp - hx; hx = abs(hx); float hd = 0.5 - max(dot(hx, S * 0.5), hx.x); float net = smoothstep(0.085, 0.02, hd);
 		float ins = smoothstep(1.0 + px, 1.0 - px, r); float bow = pow(clamp(r, 0.0, 1.0), 4.5); float wave = pow(0.5 + 0.5 * sin(p.y * 0.030 + p.x * 0.012 + t * 1.9), 8.0); float tw = pow(0.5 + 0.5 * sin(t * 1.7 + h1(cell.x * 3.1 + cell.y * 7.7) * TAU), 9.0);
 		float rim = exp(-pow((r - 0.985) / 0.028, 2.0)); float aura = r > 1.0 ? exp(-(r - 1.0) / 0.040) * (0.62 + 0.10 * sin(t * 2.2)) * smoothstep(1.42, 1.2, r) * many : 0.0; float shade = exp(-pow((r - 1.045) / 0.022, 2.0)) * 0.55 * many;
-		vec2 g1 = (p - vec2(-2.0, -73.0)) * mat2(vec2(1.0, 0.0), vec2(0.0, 1.0)); float shine = exp(-dot(g1 * vec2(0.055, 0.17), g1 * vec2(0.055, 0.17))) * ins; float under = exp(-pow((r - 0.90) / 0.035, 2.0)) * smoothstep(0.35, 0.95, e.y / max(r, 0.01)) * 0.6;
+		vec2 g1 = (p - vec2(-2.0, -82.0)) * mat2(vec2(1.0, 0.0), vec2(0.0, 1.0)); float shine = exp(-dot(g1 * vec2(0.055, 0.17), g1 * vec2(0.055, 0.17))) * ins; float under = exp(-pow((r - 0.90) / 0.035, 2.0)) * smoothstep(0.35, 0.95, e.y / max(r, 0.01)) * 0.6;
 		float al = ins * (0.02 + 0.30 * bow + net * (0.34 * bow + 0.34 * wave) + tw * 0.14 * bow) + rim * 0.95 + under + shine * 0.85; vec3 c = mix(vec3(1.0, 0.72, 0.16), vec3(1.0, 0.97, 0.78), clamp(rim * 0.8 + net * wave * 0.6 + shine + tw * 0.4 + under * 0.5, 0.0, 1.0));
 		o = vec4(c, clamp(al, 0.0, 0.96)); o = over(o, vec4(0.62, 0.33, 0.02, shade)); o = over(o, vec4(1.0, 0.76, 0.20, aura * 0.85));
 		if (burst > 0.0) { float away = h1(cell.x * 5.3 + cell.y * 2.9 + seed); float gone = smoothstep(away * 0.6, away * 0.6 + 0.4, burst); o.rgb = mix(o.rgb, vec3(1.0, 0.98, 0.85), 0.6 * (1.0 - burst)); o.a = clamp(o.a * (1.0 + 0.8 * (1.0 - burst)), 0.0, 1.0) * (1.0 - gone); }

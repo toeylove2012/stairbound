@@ -24,7 +24,7 @@ func _ready() -> void:
 		if main.arg.has("out"): await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/p_%s_1.jpg" % [main.arg.out, k], 0.9)
 		m._hush_points(); m.g.players[0][k] = 2; m.sync(); await _w(0.1)
 		if is_instance_valid(m.told_): _no(c + ": explained twice")
-		var at: Vector2 = get_viewport().get_final_transform() * m.low.get_global_transform_with_canvas() * (p.position - Vector2(40, 0))
+		var at: Vector2 = get_viewport().get_final_transform() * m.low.get_global_transform_with_canvas() * (p.position + Vector2(40, 0))
 		for down in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = at; e.global_position = at; Input.parse_input_event(e); await _w(0.12)
 		if not is_instance_valid(m.told_): _no(c + ": a tap says nothing")
 		else:

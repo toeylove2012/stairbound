@@ -95,6 +95,7 @@ func _process(dt: float) -> void:
 		var k := clampf((t - HOME) / 0.42, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 4.0); var h: Rect2 = main.HOME; var z := minf(h.size.x / 1240.0, h.size.y / 269.0); name_.scale = Vector2.ONE * lerpf(1.0, z, k); name_.position = FROM.lerp(h.position + (h.size - Vector2(1240, 269) * z) * 0.5, k)
 	if t > HOME + 0.16 and _once("boards"):
 		for i in menu.size():
+			if not is_instance_valid(menu[i][0]): continue # the menu was built anew meanwhile
 			var c: Control = menu[i][0]
 			if c.is_queued_for_deletion() or c == main.logo: continue
 			c.position.y = menu[i][2] + 34.0; var w := c.create_tween().set_parallel(); w.tween_property(c, "modulate:a", menu[i][1], 0.20).set_delay(i * 0.035); w.tween_property(c, "position:y", menu[i][2], 0.30).set_delay(i * 0.035).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

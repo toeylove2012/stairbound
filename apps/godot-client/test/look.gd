@@ -3,8 +3,14 @@ extends Node
 var main: Node
 func _ready() -> void:
 	main.arg["auto"] = "1"; await main._go(); var m: Match = main.m; m.auto = false; await get_tree().create_timer(3.0).timeout
+	var t0 := Time.get_ticks_msec()
 	while m.busy or m.g.active != 0:
 		await get_tree().process_frame
+		if m.modal: # the first hand is kept (the match was not ready yet when AUTO went off)
+			var bs: Array = m.modal.find_children("*", "Button", true, false).filter(func(b): return not b.disabled)
+			if bs.size(): bs[-1].pressed.emit()
+			await get_tree().create_timer(0.4).timeout
+		if Time.get_ticks_msec() - t0 > 20000: print("LOOK waits: busy ", m.busy, " active ", m.g.active, " modal ", m.modal, " pending ", m.g.get("pending"), " turn ", m.g.turn); break
 		if not m.busy: m._end_turn()
 	var g := m.g; var pool := ["neu_ice_colossus", "lord_nameless_ronin", "sw_crimson_knight", "sw_sir_aldous_lord_knight", "neu_ghoul", "sw_haunted_armor", "sw_orc_warrior"]; var need := []
 	for id in pool: need.append_array(CardFace.pics(g.cards[id]))

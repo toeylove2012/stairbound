@@ -561,3 +561,13 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - **The web package holds no song and no spoken line**: all of `music/*.mp3`, `lines/*.mp3` and `pics/` lie beside it and are fetched (`_bring`), the menu song after the start. Pictures in `art/` are imported lossy (quality 0.92, plates 0.95). First load 21 MB (was 46). `*.jpg` and `test/*` are never exported; `--rooms` and friends need `--out=`, otherwise they write pictures into the project.
 - A hidden tab is silent (script in `html/head_include`).
 - Test `-- --keep`; songs.test.mjs holds the web rule.
+
+## 2co. The new look of the match (the owner's two pictures, `tools/look/owner/`, 2 Jan 2027)
+Look and layout only: rules, balance and lessons are untouched. All frames, plates, bells and stages were painted by Gemini in the owner's account (magenta sheets, cut by `tools/look/gemini/key.py`, baked by `bake*.py` there).
+- **Stage** `assets/stage_<board>.webp` (2100 x 900, seven boards, one composition): his landing above, four steps, mine below. Rows `Match.ROW`, no slots or wells in the painting, so a new board is one picture with the same composition.
+- **Minion** (`unit.gd`): the frame of its world (`Unit.world()`: element, then tribe, then class; legends only: iron with four stars in gold light). `art/fr/<world>.webp` + `<world>_in.webp` (the window mask). Golden = the same frame turned to gold. Element medal on the UPPER RIGHT corner, never over the face (the owner, 13:53). One plate at the foot: blue Attack, red Health; green half = Poisonous, pink half = Lifesteal, riveted = Taunt. At most two charms, on the left edge. Asleep, frozen, silenced = light on the picture (`_mood`), no letters.
+- **Card** (`card.gd`): four silver blanks in `art/cd/`, coloured by class in `cardtint.gdshader` (`CardFace.DYE`); legends and golden cards wear the gold one. Cost star, Attack, Health and gems stand on the left spine; tribe / trap / place in the lower right corner of the picture.
+- **Heroes** stand without frames (`assets/bust/<face>.webp`, `bust.gdshader`), name plate and Health plate under them (this replaces the old rule "no name on the hero"). Hero Power = diamond, weapon = medallion, mana = crystal balls, END TURN = the bell (warm: my turn, green with age: his), deck = small cards + number beside the Health.
+- A new minion needs nothing; a new Hero or boss needs a bust; a new class a colour. `look.test.mjs` says so.
+- Pictures to look at: `-- --signs` (every state), `-- --wall=id,id [--golden]` (cards), `-- --look [--touch|--mouse]` (the full table).
+

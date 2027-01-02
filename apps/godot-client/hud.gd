@@ -54,16 +54,14 @@ func light() -> void: # the three looks of the button: called whenever the marks
 	var b := m.end_btn; var now := "foe" if b.disabled else "more" if m.can_act() else "none"
 	if glow == null: glow = Node2D.new(); b.get_parent().add_child(glow); b.get_parent().move_child(glow, b.get_index()); glow.draw.connect(_glow)
 	if now == state: return
-	state = now; glow.queue_redraw(); var tint: Color = {"foe": Color(0.62, 0.50, 0.40), "more": Color(1.0, 0.80, 0.55), "none": Color(1.12, 1.14, 1.05)}[now]
-	for q in [["normal", tint], ["hover", tint * 1.1], ["pressed", tint * 0.8]]: b.add_theme_stylebox_override(q[0], A.painted("button_turn_on", 0.0, q[1]))
-	b.add_theme_stylebox_override("disabled", A.painted("button_turn", 0.0, tint)); b.add_theme_color_override("font_disabled_color", Color("b39c82"))
+	state = now; glow.queue_redraw(); var tint: Color = {"foe": Color.WHITE, "more": Color(0.92, 0.88, 0.84), "none": Color(1.14, 1.12, 1.04)}[now] # warm bronze while it is my turn, cold and green with age while it is his
+	for q in [["normal", "bell", tint], ["hover", "bell", tint * 1.08], ["pressed", "bell", tint * 0.8], ["disabled", "bell_off", Color(0.78, 0.80, 0.84)]]: var x := StyleBoxTexture.new(); x.texture = load("res://art/ui/%s.webp" % q[1]); x.modulate_color = q[2]; b.add_theme_stylebox_override(q[0], x)
 func _process(_dt: float) -> void:
 	if state == "none" and glow: glow.queue_redraw()
 func _glow() -> void:
 	if state != "none": return
-	var p := 0.5 + 0.5 * sin(m.clock * 4.2); var s := StyleBoxFlat.new(); s.draw_center = true; var r := Rect2(m.end_btn.position, m.end_btn.size)
-	for i in range(6, -1, -1): s.set_corner_radius_all(14 + i * 4); s.bg_color = Color(Color("38f07a").lerp(Color("ffe05a"), i / 6.0), 0.14 + 0.14 * p); glow.draw_style_box(s, r.grow(5.0 + i * (3.2 + 1.5 * p)))
-	s.set_corner_radius_all(14); s.bg_color = Color("c8ffb0").lerp(Color("4dff86"), p); glow.draw_style_box(s, r.grow(4.0))
+	var p := 0.5 + 0.5 * sin(m.clock * 4.2); var c := m.end_btn.position + m.end_btn.size * Vector2(0.5, 0.56)
+	for q in [[330.0, Color("38f07a"), 0.55], [230.0, Color("d8ff9a"), 0.5]]: var z: float = q[0] * (0.94 + 0.10 * p); glow.draw_texture_rect(m.dot(), Rect2(c - Vector2(z, z) * 0.5, Vector2(z, z)), false, Color(q[1], q[2] * (0.6 + 0.4 * p)))
 
 # ---------- the ribbon ----------
 # dark stone with a gold edge, only as wide as its words; it grows out of the middle, waits, and goes. Returns when it has been read.

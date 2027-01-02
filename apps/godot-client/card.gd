@@ -2,57 +2,53 @@ class_name CardFace
 extends Control
 # One card as it is held in the hand: 453 x 720 units (the size of the painted frame). Scale the node, never the parts.
 const SIZE := Vector2(453, 720)
-const FRAME_V2 := ["merchant", "gunslinger", "striker", "ninja", "grave_conductor", "clockwright"] # tools/tint_frames.py
-const TEXT_W := 306.0
-const TEXT_H := 146.0
+const TEXT_W := 312.0
+const TEXT_H := 152.0
 const TRIBE_TH := {"Minion": "มินเนี่ยน", "Spell": "เวทมนตร์", "Secret": "กับดักลับ", "Weapon": "อาวุธ", "Location": "สถานที่", "Job Card": "การ์ดอาชีพ", "Job Quest": "เควสต์อาชีพ"}
-const GEMS := {"common": Color("e8eef4"), "rare": Color("2f8dff"), "epic": Color("b23df0"), "legend": Color("ff9c1a")}
-var id := ""; var uid := -1; var d := {}; var glow: Panel; var cost_l: Label; var _name := ""; var _fs := 34; var gold := false
+# one colour for each class: the frame is painted once, in silver (shaders/cardtint.gdshader)
+const GEMS := {"common": Color("e8eef4"), "rare": Color("2f8dff"), "epic": Color("b23df0"), "legend": Color("ffc23a")}
+const DYE := {"neutral": Color(0.36, 0.31, 0.47), "swordsman": Color(0.50, 0.27, 0.16), "magician": Color(0.17, 0.35, 0.62), "archer": Color(0.24, 0.42, 0.22), "thief": Color(0.42, 0.22, 0.52), "acolyte": Color(0.62, 0.54, 0.34), "merchant": Color(0.58, 0.40, 0.16), "novice": Color(0.36, 0.44, 0.48), "striker": Color(0.60, 0.24, 0.20), "ninja": Color(0.24, 0.27, 0.34), "gunslinger": Color(0.46, 0.36, 0.28), "clockwright": Color(0.52, 0.42, 0.22), "glasswright": Color(0.20, 0.50, 0.52), "infernal_chef": Color(0.62, 0.28, 0.12), "grave_conductor": Color(0.28, 0.40, 0.36), "overlord": Color(0.40, 0.10, 0.16)}
+var id := ""; var uid := -1; var d := {}; var glow: Panel; var cost_l: Label; var _fs := 34; var gold := false
 static func make(card: String, cards: Dictionary, inst := {}) -> CardFace: var c := CardFace.new(); c.id = card; c.d = cards[card]; c.uid = inst.get("uid", -1); c._build(inst); return c
-static func pics(x: Dictionary, golden := false) -> Array: return [A.art_of(x), frame(x)] + ([A.motion(A.art_of(x)), "frames/frame_golden"] if golden else [])
-static func frame(x: Dictionary) -> String: var k := skin(x); return "frames/frame_%s%s" % [k, "_v2" if k in FRAME_V2 else ""]
-static func skin(x: Dictionary) -> String: return "overlord" if x.get("overlordDrop") or x.get("overlordPower") else str(x.get("cardClass", "neutral")) if A.data.heroes.has(x.get("cardClass", "")) else "neutral"
+static func pics(x: Dictionary, golden := false) -> Array: return [A.art_of(x)] + ([A.motion(A.art_of(x))] if golden else [])
+static func skin(x: Dictionary) -> String: return "overlord" if x.get("overlordDrop") or x.get("overlordPower") else str(x.get("cardClass", "neutral")) if DYE.has(x.get("cardClass", "")) else "neutral"
 func _tex(t: Texture2D, r: Rect2, cover := false) -> TextureRect:
 	var n := TextureRect.new(); n.texture = t; n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; n.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; n.position = r.position; n.size = r.size; n.clip_contents = cover; n.mouse_filter = MOUSE_FILTER_IGNORE; n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; add_child(n); return n
-func _build(inst: Dictionary) -> void:
+func _build(inst: Dictionary) -> void: # the owner's card (2 Jan 2027, tools/look/owner/cards.jpg): all numbers stand on the spine at the left, so a closed fan can be read
 	size = SIZE; pivot_offset = SIZE * 0.5; mouse_filter = MOUSE_FILTER_IGNORE
-	glow = Panel.new(); var g := StyleBoxFlat.new(); g.bg_color = Color(0.3, 1.0, 0.35, 0.0); g.set_corner_radius_all(30); g.shadow_color = Color(0.25, 1.0, 0.35, 0.85); g.shadow_size = 26; glow.add_theme_stylebox_override("panel", g); glow.position = Vector2(14, 34); glow.size = Vector2(425, 660); glow.mouse_filter = MOUSE_FILTER_IGNORE; glow.visible = false; add_child(glow)
-	gold = SB.T(inst.get("golden")); var pc := _tex(A.pic(A.art_of(d)), Rect2(38, 50, 377, 356), true); var fr := _tex(A.pic("frames/frame_golden" if gold else frame(d)), Rect2(Vector2.ZERO, SIZE))
+	glow = Panel.new(); var g := StyleBoxFlat.new(); g.bg_color = Color(0.3, 1.0, 0.35, 0.0); g.set_corner_radius_all(26); g.shadow_color = Color(0.25, 1.0, 0.35, 0.85); g.shadow_size = 26; glow.add_theme_stylebox_override("panel", g); glow.position = Vector2(4, 6); glow.size = Vector2(445, 708); glow.mouse_filter = MOUSE_FILTER_IGNORE; glow.visible = false; add_child(glow)
+	gold = SB.T(inst.get("golden")); var rare := rarity(d, id); var rich := rare == "legend" or gold; var body: bool = d.type in ["minion", "weapon", "location"]
+	var pc := _tex(A.pic(A.art_of(d)), Rect2(88, 18, 348, 430), true); var fr := _tex(load("res://art/cd/%s.webp" % ("legend" if rich else "weapon" if d.type == "weapon" else "minion" if body else "spell")), Rect2(Vector2.ZERO, SIZE)); fr.stretch_mode = TextureRect.STRETCH_SCALE
+	if not rich: var m := ShaderMaterial.new(); m.shader = load("res://shaders/cardtint.gdshader"); var k: Color = DYE[skin(d)]; m.set_shader_parameter("col", Vector3(k.r, k.g, k.b)); fr.material = m
 	if gold: _gild(pc, fr)
-	var gem := Panel.new(); var s := StyleBoxFlat.new(); s.bg_color = GEMS.get(rarity(d, id), Color.WHITE); s.set_corner_radius_all(20); s.border_color = Color("e8c476"); s.set_border_width_all(5); s.shadow_size = 5; s.shadow_color = Color(0, 0, 0, 0.7); gem.add_theme_stylebox_override("panel", s); gem.size = Vector2(34, 34); gem.position = Vector2(209, 446); gem.mouse_filter = MOUSE_FILTER_IGNORE; add_child(gem)
-	var cut := A.pieces(A.text_of(d), A.bold); var tw := TEXT_W if d.type in ["minion", "weapon", "location"] else TEXT_W + 20.0; tw = tw if not SB.T(inst.get("golden")) else 288.0; _fs = 44 # as large as fits between the ornaments, the plate below and the two badges
+	var many: int = {"common": 1, "rare": 2, "epic": 3, "legend": 3}.get(rare, 1)
+	for i in many: _tex(load("res://art/cd/gem_%s.webp" % (rare if rare in ["rare", "epic", "legend"] else "common")), Rect2(33, 514 - i * 50, 49, 53))
+	_name()
+	var cut := A.pieces(A.text_of(d), A.bold); var tw := TEXT_W - (18.0 if rich else 0.0); _fs = 44 # as large as fits into the dark panel
 	while _fs > 18 and (A.fold(cut, tw, _fs).size() * (A.bold.get_height(_fs) - 1.0) > TEXT_H or cut.any(func(q): return q != null and q[2] * _fs > tw * 100.0)): _fs -= 1
 	var t := "\n".join(A.fold(cut, tw, _fs))
-	var r := RichTextLabel.new(); r.bbcode_enabled = true; r.scroll_active = false; r.fit_content = false; r.mouse_filter = MOUSE_FILTER_IGNORE; r.add_theme_font_override("normal_font", A.body); r.add_theme_font_override("bold_font", A.bold); r.add_theme_font_size_override("normal_font_size", _fs); r.add_theme_font_size_override("bold_font_size", _fs); r.add_theme_color_override("default_color", Color("f7ecd2") if gold else A.INK); r.add_theme_constant_override("line_separation", -1)
-	r.text = "[center]" + A.drawn(t, _fs).replace("[b]", "[b][color=#ffd36a]" if gold else "[b][color=#6e1606]").replace("[/b]", "[/color][/b]") + "[/center]"; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(226.5 - 190, 483); r.size = Vector2(380, 154); add_child(r)
-	A.label(self, Vector2(226, 666), 28, kind(d), A.GOLD, 200)
-	_tex(load("res://art/badge_mana2.webp"), Rect2(-18, -4, 104, 118)); cost_l = A.label(self, Vector2(34, 54), 62, str(int(d.get("cost", 0))), Color.WHITE, 130)
+	var r := RichTextLabel.new(); r.bbcode_enabled = true; r.scroll_active = false; r.fit_content = false; r.mouse_filter = MOUSE_FILTER_IGNORE; r.add_theme_font_override("normal_font", A.body); r.add_theme_font_override("bold_font", A.bold); r.add_theme_font_size_override("normal_font_size", _fs); r.add_theme_font_size_override("bold_font_size", _fs); r.add_theme_color_override("default_color", Color("f4f2ee")); r.add_theme_constant_override("line_separation", -1); r.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8)); r.add_theme_constant_override("shadow_offset_y", 2); r.add_theme_constant_override("shadow_offset_x", 0)
+	r.text = A.drawn(t, _fs).replace("[b]", "[b][color=#ffc46b]").replace("[/b]", "[/color][/b]"); r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(108, 529 - (5 if rich else 0)); r.size = Vector2(340, 160); add_child(r)
+	var what := kind(d) # a tribe, a trap, a place: what the other cards speak of
+	if what != "" and not what in ["Minion", "Spell", "Weapon", TRIBE_TH.Minion, TRIBE_TH.Spell, TRIBE_TH.Weapon] and not (d.type == "spell" and not d.get("isSecret") and sign_of(d) != null): var kl := A.label(self, Vector2(263, 424), 23, what, Color("ffe9c0"), 320); kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_tex(load("res://art/cd/star.webp"), Rect2(-32, -30, 146, 146)); cost_l = A.label(self, Vector2(41, 42), 54, str(int(d.get("cost", 0))), Color.WHITE, 130)
 	var a: int = d.get("atk", 0) + inst.get("bonusAtk", 0) + inst.get("atkBuff", 0); var h: int = d.get("hp", d.get("durability", 2)) + inst.get("bonusDur", 0) + inst.get("hpBuff", 0)
-	if d.type in ["minion", "weapon"]: _tex(load("res://art/badge_atk2.webp"), Rect2(-32, 590, 132, 132)); _n(A.label(self, Vector2(36, 652), 58, str(a), Color.WHITE, 130), a, d.get("atk", 0))
-	if d.type == "minion": _tex(load("res://art/badge_hp.webp"), Rect2(362, 588, 122, 136)); _n(A.label(self, Vector2(423, 664), 58, str(h), Color.WHITE, 130), h, d.get("hp", 0))
-	elif d.type in ["weapon", "location"]: _tex(load("res://art/badge_dur.webp"), Rect2(362, 590, 124, 132)); A.label(self, Vector2(424, 658), 58, str(h), Color.WHITE, 130)
+	if d.type in ["minion", "weapon"]: _tex(load("res://art/cd/atk.webp"), Rect2(-16, 122, 136, 72)); _n(A.label(self, Vector2(75, 157), 46, str(a), Color.WHITE, 90), a, d.get("atk", 0))
+	if d.type == "minion": _tex(load("res://art/cd/hp.webp"), Rect2(-16, 200, 136, 70)); _n(A.label(self, Vector2(75, 234), 46, str(h), Color.WHITE, 90), h, d.get("hp", 0))
+	elif d.type in ["weapon", "location"]: _tex(load("res://art/cd/dur.webp"), Rect2(-16, 200, 136, 70)); A.label(self, Vector2(75, 234), 46, str(h), Color.WHITE, 90)
+	else: _tex(load("res://art/cd/scroll.webp"), Rect2(16, 126, 83, 105))
 	var e = sign_of(d)
-	if A.ELEM.has(e): _tex(load("res://art/el9_%s.webp" % e), Rect2(376, 6, 92, 92))
-	_name = str(d.name).replace("&amp;", "&")
-	var over := Control.new(); over.size = SIZE; over.mouse_filter = MOUSE_FILTER_IGNORE; over.draw.connect(_draw_name.bind(over)); add_child(over)
+	if A.ELEM.has(e): _tex(load("res://art/el9_%s.webp" % e), Rect2(344, 30, 84, 84))
 func _gild(pc: TextureRect, fr: TextureRect) -> void: # at once when its map is here, else as soon as it has come
-	var a := A.art_of(d); var need := pics(d, true)
+	var a := A.art_of(d); var need := pics(d, true); fr.material = A.gilt(id)
 	if need.any(func(k): return not A._pics.has(k)): await A.want(need)
-	if is_instance_valid(pc): pc.material = A.living(a, pc.size); fr.texture = A.pic("frames/frame_golden"); fr.material = A.gilt(id)
+	if is_instance_valid(pc): pc.material = A.living(a, pc.size)
 func _n(l: Label, now: int, was: int) -> void: l.add_theme_color_override("font_color", Color("a6ee84") if now > was else Color.WHITE)
-func _draw_name(o: Control) -> void: # the letters follow the painted ribbon
-	var f := A.title; var fs := 38
-	while fs > 21 and f.get_string_size(_name, 0, -1, fs).x > 330: fs -= 1
-	var w := f.get_string_size(_name, 0, -1, fs).x; var x := -w * 0.5
-	for pass_ in 2:
-		x = -w * 0.5
-		for i in _name.length():
-			var cw := f.get_string_size(_name.substr(i, 1), 0, -1, fs).x; var m := x + cw * 0.5; var y := 414.0 + m * m * 0.00072
-			o.draw_set_transform(Vector2(226.0 + m, y), m * 0.00144 * 0.9)
-			if pass_ == 0: o.draw_char_outline(f, Vector2(-cw * 0.5, 0), _name[i], fs, 12, Color(0.12, 0.06, 0.02))
-			else: o.draw_char(f, Vector2(-cw * 0.5, 0), _name[i], fs, Color("fff3d6"))
-			x += cw
-	o.draw_set_transform(Vector2.ZERO)
+func _name() -> void:
+	var t := str(d.name).replace("&amp;", "&"); var rich := gold or rarity(d, id) == "legend"; var wide := 262.0 if rich else 312.0; var fs := 38
+	while fs > 19 and A.title.get_string_size(t, 0, -1, fs).x > wide: fs -= 1
+	var l := A.label(self, Vector2(263, 481), fs, t, Color("ffe9c4"), wide + 20.0)
+	if not rich: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.position.x = 108.0
 static func rarity(x: Dictionary, id_ := "") -> String: var r = A.data.rarity.get(id_, x.get("rarity", "common")); return "legend" if x.get("overlordDrop") or r == "legendary" else str(r)
 static func kind(x: Dictionary) -> String:
 	var k: String = {"minion": x.get("tribe", "Minion") if x.get("tribe") else "Minion", "spell": "Secret" if x.get("isSecret") else A.ELEM_NAME[x.elem][0] if x.get("elem") else "Spell", "weapon": "Weapon", "location": "Location", "hero": "Job Card", "quest": "Job Quest"}.get(x.type, "")
