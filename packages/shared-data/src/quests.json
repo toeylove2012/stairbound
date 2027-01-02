@@ -1,7 +1,7 @@
 {
   "QUESTS": {
     "q_trial_of_the_knight": {
-      "name": "Trial of the Knight",
+      "name": "Trial of the Ridge",
       "goal": 4,
       "track": [
         "play_minion",
@@ -17,7 +17,7 @@
       "branches": [
         {
           "evolveTo": "knight",
-          "path": "Knight → Dragonblade",
+          "path": "Ridge Rider → Dragonblade",
           "tag": "Path A: Offense & Armor",
           "tagTH": "สาย A บุกทะลวง & เกราะ",
           "sigs": [
@@ -27,7 +27,7 @@
         },
         {
           "evolveTo": "crusader",
-          "path": "Crusader → Lion Guard",
+          "path": "Dawnshield → Lion Guard",
           "tag": "Path B: Holy Shield & Reflect",
           "tagTH": "สาย B โล่สะท้อน & แทงก์ศักดิ์สิทธิ์",
           "sigs": [
@@ -66,7 +66,7 @@
       }
     },
     "q_trial_of_the_wizard": {
-      "name": "Trial of the Wizard",
+      "name": "Trial of the Lamp",
       "goal": 3,
       "track": [
         "play_spell"
@@ -80,7 +80,7 @@
       "branches": [
         {
           "evolveTo": "wizard",
-          "path": "Wizard → Warlock",
+          "path": "Frostcaller → Starbringer",
           "tag": "Path A: Freeze & Mire",
           "tagTH": "สาย A แช่แข็ง & โคลนดูด",
           "sigs": [
@@ -90,7 +90,7 @@
         },
         {
           "evolveTo": "sage",
-          "path": "Sage → Sorcerer",
+          "path": "Unbinder → Weather Witch",
           "tag": "Path B: Ground & Ice Control",
           "tagTH": "สาย B คุมพื้นที่ & คุมธาตุ",
           "sigs": [
@@ -127,7 +127,7 @@
       }
     },
     "q_trial_of_the_assassin": {
-      "name": "Trial of the Assassin",
+      "name": "Trial of the Night",
       "goal": 2,
       "track": [
         "face_or_kill"
@@ -141,7 +141,7 @@
       "branches": [
         {
           "evolveTo": "assassin",
-          "path": "Assassin → Veilblade",
+          "path": "Twinfang → Veilblade",
           "tag": "Path A: Deadly Poison & Daggers",
           "tagTH": "สาย A เคลือบพิษ & มีดคู่",
           "sigs": [
@@ -151,7 +151,7 @@
         },
         {
           "evolveTo": "rogue",
-          "path": "Rogue → Phantom",
+          "path": "Lightfinger → Phantom",
           "tag": "Path B: Strip Weapon & Knife in the Back",
           "tagTH": "สาย B ปลดอาวุธ & ลอบแทง",
           "sigs": [
@@ -188,7 +188,7 @@
       }
     },
     "q_trial_of_the_hunter": {
-      "name": "Trial of the Hunter",
+      "name": "Trial of the Falcon",
       "goal": 6,
       "track": [
         "play_spell",
@@ -204,7 +204,7 @@
       "branches": [
         {
           "evolveTo": "hunter",
-          "path": "Hunter → Ranger",
+          "path": "Falconer → Stormbow",
           "tag": "Path A: Snares & Rapid Shots",
           "tagTH": "สาย A กับดักขา & ยิงรัว",
           "sigs": [
@@ -214,7 +214,7 @@
         },
         {
           "evolveTo": "bard",
-          "path": "Bard → Minstrel",
+          "path": "Songkeeper → Bellsinger",
           "tag": "Path B: Songs & Sound Waves",
           "tagTH": "สาย B เพลงลดร่าย & คลื่นเสียง",
           "sigs": [
@@ -252,7 +252,7 @@
       }
     },
     "q_trial_of_the_priest": {
-      "name": "Trial of the Priest",
+      "name": "Trial of the Candle",
       "goal": 3,
       "track": [
         "heal_or_buff"
@@ -267,7 +267,7 @@
       "branches": [
         {
           "evolveTo": "priest",
-          "path": "Priest → High Priest",
+          "path": "Lightmender → Beaconkeeper",
           "tag": "Path A: Judgment & Shelter",
           "tagTH": "สาย A ตราพิพากษา & บัฟคุ้มครอง",
           "sigs": [
@@ -277,7 +277,7 @@
         },
         {
           "evolveTo": "monk",
-          "path": "Monk → Grandmaster",
+          "path": "Breathfist → Grandmaster",
           "tag": "Path B: All-In Punch & Tiger's Roar",
           "tagTH": "สาย B หมัดเทหมดหน้าตัก & ระเบิดปราณ",
           "sigs": [
@@ -314,7 +314,7 @@
       }
     },
     "q_forge_of_blacksmith": {
-      "name": "Forge of Blacksmith",
+      "name": "Forge of Bells",
       "goal": 5,
       "track": [
         "play_minion"
@@ -328,7 +328,7 @@
       "branches": [
         {
           "evolveTo": "blacksmith",
-          "path": "Blacksmith → Engineer",
+          "path": "Bellfounder → Engineer",
           "tag": "Path A: Meltdown & Forge Rush",
           "tagTH": "สาย A ทำลายอาวุธ & เร่งตีบวก",
           "sigs": [
@@ -338,7 +338,7 @@
         },
         {
           "evolveTo": "alchemist",
-          "path": "Alchemist → Botanist",
+          "path": "Brewer → Botanist",
           "tag": "Path B: Acid & Helpers",
           "tagTH": "สาย B ปากรดเจาะเกราะ & ผู้ช่วยขนฟู",
           "sigs": [

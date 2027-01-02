@@ -13,11 +13,11 @@ const rows = (m) => (m.ench || []).map((e) => [e.n, e.a, e.h, e.kw.join(), e.c])
 
 test('a buff names its card, in the order it came; the same card twice is one row; Silence clears the list', () => {
   const g = game(), m = put(g, 0, 'neu_stalactite_golem'); assert.deepEqual(rows(m), []);
-  cast(g, 'ac_blessing', M(m)); cast(g, 'sig_deadly_coating', M(m)); cast(g, 'ac_blessing', M(m)); const b = CARDS.ac_blessing.effect; assert.equal(rows(m).length, 2); assert.deepEqual([rows(m)[0][0], rows(m)[0][4], rows(m)[1][0], rows(m)[1][3]], ['Blessing', 2, 'Deadly Coating', 'poison']); assert.equal(rows(m)[0][1], b.atk * 2);
+  cast(g, 'ac_blessing', M(m)); cast(g, 'sig_deadly_coating', M(m)); cast(g, 'ac_blessing', M(m)); const b = CARDS.ac_blessing.effect; assert.equal(rows(m).length, 2); assert.deepEqual([rows(m)[0][0], rows(m)[0][4], rows(m)[1][0], rows(m)[1][3]], ['Kind Word', 2, 'Deadly Coating', 'poison']); assert.equal(rows(m)[0][1], b.atk * 2);
   E.silenceMinion(g, M(m)); assert.deepEqual(rows(m), []); cast(g, 'ac_blessing', M(m)); assert.equal(rows(m).length, 1);
 });
 test('a debuff, a duel and a buff got in hand are listed too; plain damage is not', () => {
-  const g = game(), v = put(g, 1, 'neu_stalactite_golem'); v.hp = v.maxHp = 20; v.atk = 2; v.seen = null; E.dealDamage(g, M(v), 3, 0, {}); cast(g, 'lord_doppelganger', M(v)); const d = g.players[0].board[0]; assert.deepEqual(rows(d), [['Doppelganger', 1, 1, '', 1]]);
+  const g = game(), v = put(g, 1, 'neu_stalactite_golem'); v.hp = v.maxHp = 20; v.atk = 2; v.seen = null; E.dealDamage(g, M(v), 3, 0, {}); cast(g, 'lord_doppelganger', M(v)); const d = g.players[0].board[0]; assert.deepEqual(rows(d), [['The Other You', 1, 1, '', 1]]);
   cast(g, 'neu_stalactite_golem', null, { atkBuff: 2, hpBuff: 1 }); assert.deepEqual(rows(g.players[0].board.at(-1))[0], ['*hand', 2, 1, '', 1]);
 });
 test('what a minion does to itself is its own: Elder Sourdough adapts, whoever hit it', () => {

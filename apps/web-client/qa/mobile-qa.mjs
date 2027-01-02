@@ -407,7 +407,7 @@ for (const vp of VIEWPORTS) {
       if (r && !(r.above && r.clear && r.under)) fail(vp, 'board', `the rows cover each other: ${JSON.stringify(r)}`); else if (r) console.log(`  ${vp.width}x${vp.height} board: charms of the upper row stay clear of the shields below`); }
     // long-press a minion on the board: the inspect card is big (>= 40% of the screen even above its longest list) and fully on screen
     { const m = await boxOf(page, '#board-0 .minion, #board-1 .minion');
-      if (m) { await page.evaluate(() => { for (const p of __T.g.players) for (const q of p.board) if (!q.isLocation) { q.ench = ['Blessing', 'Deadly Coating', 'Doppelganger', '*hand', 'Medusa', 'Gloria', 'Ghoul', 'Blessing'].map((n) => ({ n, a: 1, h: 1, kw: [], c: 1 })); q.frozen = true; } }); // the longest list there can be
+      if (m) { await page.evaluate(() => { for (const p of __T.g.players) for (const q of p.board) if (!q.isLocation) { q.ench = ['Kind Word', 'Deadly Coating', 'The Other You', '*hand', 'Medusa', 'Gloria', 'Ghoul', 'Kind Word'].map((n) => ({ n, a: 1, h: 1, kw: [], c: 1 })); q.frozen = true; } }); // the longest list there can be
         await touch('touchStart', [[m.x + m.w / 2, m.y + m.h / 2]]); await page.waitForTimeout(650); await touch('touchEnd', []); await page.waitForTimeout(250);
         const pb = await page.evaluate(() => { const b = document.getElementById('pvBig'), c = b && b.querySelector('.card'); if (!c || !b.classList.contains('on')) return null; const r = c.getBoundingClientRect(), q = b.getBoundingClientRect(); return { h: r.height, rows: b.querySelectorAll('.pv-ench .en').length, under: (() => { const e = b.querySelector('.pv-ench'), t = b.querySelector('.pb-tips'); if (!e) return false; const v = e.getBoundingClientRect(); return v.top >= r.bottom - 2 && (!t || t.getBoundingClientRect().left >= r.right - 2); })(), in: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight }; });
         if (!pb || pb.h < vp.height * 0.4 || !pb.in || pb.rows !== 4 || !pb.under) fail(vp, 'touch', `long-press inspect of a minion: ${JSON.stringify(pb)}`);
@@ -598,22 +598,22 @@ if (process.env.QA_DESKTOP !== '0') {
   for (const k of ['play', 'back', 'coll', 'modes', 'hero']) if (!book[k]) fail(vp, 'choose-deck', `${k} is not fully on screen`);
   // Starter Originals: Swordsman + Clockwright ready on a fresh save; 1 click from an empty slot; Load Starter Original in My Collection
   { const st = await page.evaluate(() => [...document.querySelectorAll('.hp-deck[data-deck]')].map((d) => ({ t: d.querySelector('.hp-dname').textContent, n: d.querySelector('.hp-count').textContent, s: !!d.querySelector('.hp-starter') })));
-    for (const nm of ['Starter Swordsman', 'Starter Clockwright']) { const x = st.find((d) => d.t === nm); if (!x || x.n !== '30/30' || !x.s) fail(vp, 'starter', `${nm} is not a ready 30/30 Starter deck (${JSON.stringify(x)})`); }
+    for (const nm of ['Starter Stairguard', 'Starter Clockwright']) { const x = st.find((d) => d.t === nm); if (!x || x.n !== '30/30' || !x.s) fail(vp, 'starter', `${nm} is not a ready 30/30 Starter deck (${JSON.stringify(x)})`); }
     await page.click('[data-newslot]'); await page.click('.cs-arch[data-id="ninja"]'); await page.click('#csStarter'); await page.waitForTimeout(600);
     const sel = await page.evaluate(() => { const d = document.querySelector('.hp-deck.sel'); return d && { t: d.querySelector('.hp-dname').textContent, n: d.querySelector('.hp-count').textContent, s: !!d.querySelector('.hp-starter'), play: !document.getElementById('hpPlay').disabled }; });
-    if (!sel || sel.t !== 'Starter Ninja' || sel.n !== '30/30' || !sel.s || !sel.play) fail(vp, 'starter', `1-click Starter Ninja from an empty slot: ${JSON.stringify(sel)}`);
+    if (!sel || sel.t !== 'Starter Roofrunner' || sel.n !== '30/30' || !sel.s || !sel.play) fail(vp, 'starter', `1-click Starter Roofrunner from an empty slot: ${JSON.stringify(sel)}`);
     await page.click('#hpCollection'); await page.waitForTimeout(700); await page.click('#hbNew'); await page.click('.cs-arch[data-id="magician"]'); await page.click('#csStarter'); await page.waitForTimeout(700);
     const ed = await page.evaluate(() => ({ count: (document.querySelector('.hb-count span') || {}).textContent, name: (document.getElementById('hbName') || {}).value, loadDisabled: document.getElementById('hbStarter').disabled }));
-    if (ed.count !== '30/30' || ed.name !== 'Starter Magician' || !ed.loadDisabled) fail(vp, 'starter', `1-click Starter Magician in My Collection: ${JSON.stringify(ed)}`);
+    if (ed.count !== '30/30' || ed.name !== 'Starter Lampmage' || !ed.loadDisabled) fail(vp, 'starter', `1-click Starter Lampmage in My Collection: ${JSON.stringify(ed)}`);
     await page.click('.hb-li'); await page.waitForTimeout(200); await page.click('#hbStarter'); await page.waitForTimeout(200);
     const ask = await page.evaluate(() => document.getElementById('hbStarter').textContent); if (!/Replace/.test(ask)) fail(vp, 'starter', `Load Starter Original did not ask before replacing cards ("${ask}")`);
     await page.click('#hbStarter'); await page.waitForTimeout(300);
     const back = await page.evaluate(() => (document.querySelector('.hb-count span') || {}).textContent); if (back !== '30/30') fail(vp, 'starter', `Load Starter Original left the deck at ${back}`);
     if (process.env.QA_SHOTS) await page.screenshot({ path: `${process.env.QA_SHOTS}/1280_starter-collection.png` });
     await page.click('#hbDone'); await page.waitForTimeout(300);
-    if (!(await page.evaluate(() => [...document.querySelectorAll('.hb-deckrow')].some((r) => /Starter Magician/.test(r.textContent) && r.querySelector('.hb-starter'))))) fail(vp, 'starter', 'My Decks list has no Starter badge on Starter Magician');
+    if (!(await page.evaluate(() => [...document.querySelectorAll('.hb-deckrow')].some((r) => /Starter Lampmage/.test(r.textContent) && r.querySelector('.hb-starter'))))) fail(vp, 'starter', 'My Decks list has no Starter badge on Starter Lampmage');
     await page.click('#hbBack'); await page.waitForTimeout(500); await page.click('#bDuel'); await page.waitForTimeout(500); }
-  await page.evaluate(() => [...document.querySelectorAll('.hp-deck[data-deck]')].find((d) => /Starter Swordsman/.test(d.textContent))?.click()); await page.waitForTimeout(300);
+  await page.evaluate(() => [...document.querySelectorAll('.hp-deck[data-deck]')].find((d) => /Starter Stairguard/.test(d.textContent))?.click()); await page.waitForTimeout(300);
   await page.evaluate(() => document.getElementById('hpPlay').click()); await mullReady(page);
   await page.evaluate(() => document.getElementById('mullOk') && document.getElementById('mullOk').click()); await page.waitForTimeout(2200);
   await page.mouse.move(3, 400); await page.waitForFunction(() => { const y = [...document.querySelectorAll('#hand .card')].map((c) => Math.round(c.getBoundingClientRect().top)).join(); const same = window.__handY === y; window.__handY = y; return same && y; }, null, { timeout: 9000, polling: 400 }).catch(() => {}); // the hand at rest: a card still flying in passes over the hero

@@ -9,6 +9,9 @@ func _mid(n: String) -> Vector2: var b: Control = main.pages.box.get_node(n); re
 func _ready() -> void:
 	var F := "user://save_ways.json"; DirAccess.remove_absolute(F); Save.open(F); Save.open_all(); Save.s.gold = 640; Save.s.packs = 3; Save.s.dust = 2100; A.th = true
 	if main.arg.ways == "film": await _film(); get_tree().quit(); return
+	var own: Array = Save.s.deckList.duplicate(true); Save.s.deckList[0].name = "Starter Swordsman"; Save.s.deckList[1].name = "Swordsman my way"; Save.heal() # an old save: the ready deck gets the new name of its class, a name of the player's own stays
+	if Save.s.deckList[0].name != "Starter " + str(A.data.heroes[Save.s.deckList[0].classId].name) or Save.s.deckList[1].name != "Swordsman my way": bad += 1; print("WAYS wrong: old deck names ", Save.s.deckList[0].name, " / ", Save.s.deckList[1].name)
+	Save.s.deckList = own
 	A.tune = false; await main._menu(); await _w(0.3); var spots: Array = main.pages.box.get_children().filter(func(c): return c is Button)
 	if spots.size() != 8: bad += 1; print("WAYS places ", spots.size())
 	for i in spots.size():

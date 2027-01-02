@@ -27,3 +27,10 @@ test('the new words are the same in both languages: lanterns and lamp oil, no pa
   const pages = ['pages.gd', 'main.gd', 'road.gd'].map((f) => read('apps/godot-client/' + f)).join('\n'); const said = [...pages.matchAll(/A\.L\("([^"]*)",\s*"([^"]*)"/g)].filter((m) => !/Sound Pack|Audio Pack/.test(m[1]));
   assert.ok(said.length > 120); assert.deepEqual(said.filter((m) => /\bpacks?\b|\bdust\b/i.test(m[1]) || /ซอง(?!อ)|ผง/.test(m[2])).map((m) => m[1]), []);
 });
+// Names of our own (the owner, 2 Jan 2027): the whole class tree and its skills read like one well-known MMO before. None of those names may come back as a class, a skill or a promotion.
+test('no class, skill or quest carries a job name of another game', () => {
+  const theirs = /\b(Swordsman|Swordman|Knight|Crusader|Paladin|Magician|Mage|Wizard|Warlock|Sage|Sorcerer|Thief|Assassin|Rogue|Stalker|Archer|Hunter|Ranger|Bard|Dancer|Minstrel|Acolyte|Priest|Monk|Champion|Merchant|Blacksmith|Alchemist|Novice|Ninja|Gunslinger)\b/;
+  const mine = Object.entries(data.heroes).filter(([, h]) => !h.boss).flatMap(([, h]) => [h.name, h.className, h.path, h.power && h.power.name]).filter(Boolean), quests = Object.values(data.cards).filter((c) => c.type === 'quest').flatMap((c) => [c.name, c.text, c.textTH]).filter(Boolean);
+  assert.ok(mine.length > 80 && quests.length > 30); assert.deepEqual([...mine, ...quests].filter((n) => theirs.test(n)), []);
+  for (const n of ['Fire Bolt', 'Heal', 'Overcharge', 'Double Shot', 'Fire Ball', 'Lightning Bolt', 'Blessing', 'Orc Warrior', 'Kobold Archer', 'Stalactite Golem', 'Whisper', 'Baphomet', 'Doppelganger', 'Hunter Bow', 'Novice Cutter']) assert.ok(![...Object.values(data.cards), ...Object.values(data.heroes), ...Object.values(data.heroes).map((h) => h.power || {})].some((x) => x.name === n), n);
+});

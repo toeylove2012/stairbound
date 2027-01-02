@@ -36,7 +36,7 @@
   { "k": "tale3", "g": "tale", "name": ["The child behind the rail", "เด็กหลังรั้ว"], "say": ["Stand in front. That child cannot outrun them.", "ยืนบังไว้ เขาวิ่งหนีไม่ทัน"],
     "me": "tale_you", "foe": "tale_hush", "board": [["tale_child"]], "hand": ["sw_orc_warrior"], "foes": [["tale_dimling"], ["tale_dimling"]],
     "steps": [
-     { "do": ["play", 0], "t": ["Orc Warrior has Taunt: the enemy must strike it first. Put it on the table.", "Orc Warrior มียั่วยุ ศัตรูต้องตีตัวนี้ก่อน ลากลงสนาม"], "see": { "0.board.length": 2, "0.armor": 2 } },
+     { "do": ["play", 0], "t": ["Doorshield Orc has Taunt: the enemy must strike it first. Put it on the table.", "Doorshield Orc มียั่วยุ ศัตรูต้องตีตัวนี้ก่อน ลากลงสนาม"], "see": { "0.board.length": 2, "0.armor": 2 } },
      { "do": ["end", [["hit", "e0", "m1"], ["hit", "e0", "m1"]]], "t": ["End the turn, and keep an eye on the child.", "กดจบเทิร์น แล้วคอยดูเด็กไว้"], "see": { "0.board.length": 2, "0.board.0.hp": 1, "1.board.length": 0 } }
     ], "end": ["Not a scratch. Somebody stood like that for me once.", "ไม่เป็นรอยเลย เคยมีคนยืนบังให้ฉันแบบนี้เหมือนกัน"] },
   { "k": "tale4", "g": "tale", "name": ["The gate of ice", "ประตูน้ำแข็ง"], "say": ["A small flame is enough, in the right place.", "ไฟดวงเล็กก็พอ ถ้าใช้ถูกที่"],

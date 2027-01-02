@@ -265,7 +265,7 @@ test('presence: a light blow does not move a healthy Hero, and what a won match 
 
 test('the enemy answers low Health when it can be heard, and only Brutes and Insects growl', async () => {
   const A = await import(new URL('src/classic/stage/aura.js', client)), tribe = (re) => { const c = Object.values(D.CARDS).find((x) => x.type === 'minion' && re.test(x.name)); return c && (c.tribe || c.race); };
-  const NAMES = { boss_pharaoh_of_ash: 'Pharaoh', boss_baphomet: 'Baphomet', boss_doppelganger: 'Doppelganger' };
+  const NAMES = { boss_pharaoh_of_ash: 'Pharaoh', boss_baphomet: 'The Goat King', boss_doppelganger: 'The Other You' };
   const bosses = Object.entries(D.HEROES).filter(([id]) => /^boss_/.test(id)); assert.equal(bosses.length, 23);
   for (const [id, h] of bosses) { const n = NAMES[id] || h.name.replace(/^Overlord /, ''), r = tribe(new RegExp('^' + n)); assert.ok(r, `${id} ${n}`); assert.equal(A.BEASTS.has(id), ['Brute', 'Insect'].includes(r), `${id} is ${r}`); }
   const was = globalThis.document, V = { SPEED: 1, closeUp: false, lastG: { players: [{ heroId: 'magician', maxHp: 30 }, { heroId: 'boss_rakta_ember_tiger', maxHp: 30 }] } }, made = [];

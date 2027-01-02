@@ -277,7 +277,9 @@ func play(to := "") -> void:
 			if k: picture(A.face(k), Rect2(r.position + Vector2(6, 6), Vector2(96, 96))).modulate = Color.WHITE if Save.usable(k) else Color(0.85, 0.80, 0.86) if Save.may_meet(k) else Color(0.32, 0.30, 0.40)
 			if k and not Save.usable(k): Road.lock(box, r.position + Vector2(86, 22), 24.0)
 			if k == "": text(r.position + Vector2(54, 54), 60, "?", A.GOLD, 90)
-			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); var two := " " in nm; var nl := text(r.position + Vector2(54, 121), 16 if two else 18, nm.replace(" ", "\n"), Color.WHITE, 108); nl.add_theme_constant_override("line_spacing", -7); touch(r, func(): (_pick_foe(k) if k == "" or Save.may_meet(k) else say(A.L("Shut until you have %d Heroes", "ตัวนี้รออยู่จนกว่าคุณมีฮีโร่ครบ %d ตัว") % Save.LATE_AT, RED)))
+			var nm := name_of(k) if k else A.L("Anybody", "สุ่ม"); var two := " " in nm; var nl := text(r.position + Vector2(54, 121), 16 if two else 18, nm.replace(" ", "\n"), Color.WHITE, 108); nl.add_theme_constant_override("line_spacing", -7)
+			while A.title.get_string_size(nm, 0, -1, nl.get_theme_font_size("font_size")).x > 102.0 and not two: nl.add_theme_font_size_override("font_size", nl.get_theme_font_size("font_size") - 1)
+			touch(r, func(): (_pick_foe(k) if k == "" or Save.may_meet(k) else say(A.L("Shut until you have %d Heroes", "ตัวนี้รออยู่จนกว่าคุณมีฮีโร่ครบ %d ตัว") % Save.LATE_AT, RED)))
 		if Save.beginner(): text(Vector2(900, 790), 22, A.L("Win once with this deck and it is yours", "ใช้เด็คนี้ชนะ 1 ครั้ง แล้วเป็นของคุณ") if Save.lent(cur.classId) else A.L("Beat a locked Hero to borrow that deck", "ชนะฮีโร่ที่มีแม่กุญแจ แล้วยืมเด็คมาลองได้"), Color("ffe9b0"), 520)
 	else: var b: String = Save.next_floor() if to == "climb" else to; await A.want([A.face(b)]); picture(A.face(b), Rect2(960, 390, 300, 300)); text(Vector2(1110, 366), 28, "%s · %s" % [A.data.heroes[b].etFloorLabel, A.data.heroes[b].name], A.GOLD, 800)
 	lead(btn(Rect2(1180, 752, 390, 120), A.L("TO THE STAIR", "เริ่มเล่น") if to != "climb" or Save.climb().state == "active" else A.L("START CLIMBING", "เริ่มไต่บันได"), _sit, 34)).disabled = not ok

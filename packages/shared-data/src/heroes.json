@@ -4,8 +4,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Swordsman",
-      "path": "Swordsman → Knight → Dragonblade",
+      "name": "Stairguard",
+      "path": "Stairguard → Ridge Rider → Dragonblade",
       "tags": [
         "Armor",
         "Taunt",
@@ -56,7 +56,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Knight",
+      "name": "Ridge Rider",
       "nextQuest": "q_dragons_lesson",
       "power": {
         "name": "Sweeping Blow",
@@ -103,8 +103,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Magician",
-      "path": "Magician → Wizard → Warlock",
+      "name": "Lampmage",
+      "path": "Lampmage → Frostcaller → Starbringer",
       "tags": [
         "Spell Damage",
         "Freeze",
@@ -134,7 +134,7 @@
         "neu_headsmans_blade": 1
       },
       "power": {
-        "name": "Fire Bolt",
+        "name": "Wick Spark",
         "cost": 2,
         "text": "Deal 1 damage (scales with Spell Dmg).",
         "target": "any",
@@ -156,7 +156,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Wizard",
+      "name": "Frostcaller",
       "nextQuest": "q_beyond_the_tower",
       "power": {
         "name": "Creeping Frost",
@@ -182,7 +182,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 3,
-      "name": "Warlock",
+      "name": "Starbringer",
       "power": {
         "name": "Comet Shard",
         "cost": 2,
@@ -206,8 +206,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Thief",
-      "path": "Thief → Assassin → Veilblade",
+      "name": "Nightstep",
+      "path": "Nightstep → Twinfang → Veilblade",
       "tags": [
         "Poisonous",
         "Stealth",
@@ -259,7 +259,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Assassin",
+      "name": "Twinfang",
       "nextQuest": "q_behind_the_veil",
       "power": {
         "name": "Twin Daggers",
@@ -305,8 +305,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Archer",
-      "path": "Archer → Hunter → Ranger",
+      "name": "Skybow",
+      "path": "Skybow → Falconer → Stormbow",
       "tags": [
         "Traps",
         "Falcon",
@@ -335,7 +335,7 @@
         "neu_porcelain_violinist": 1
       },
       "power": {
-        "name": "Double Shot",
+        "name": "Twin Arrows",
         "cost": 2,
         "text": "Fire 2 random arrows (1 dmg each).",
         "target": null,
@@ -358,7 +358,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Hunter",
+      "name": "Falconer",
       "nextQuest": "q_way_of_the_wilds",
       "power": {
         "name": "Falcon Dive",
@@ -383,7 +383,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 3,
-      "name": "Ranger",
+      "name": "Stormbow",
       "power": {
         "name": "Storm Volley",
         "cost": 2,
@@ -408,8 +408,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Acolyte",
-      "path": "Acolyte → Priest → High Priest",
+      "name": "Candlekeeper",
+      "path": "Candlekeeper → Lightmender → Beaconkeeper",
       "tags": [
         "Heal",
         "Buff",
@@ -440,7 +440,7 @@
         "neu_glacier_wyrm": 1
       },
       "power": {
-        "name": "Heal",
+        "name": "Warm Light",
         "cost": 2,
         "text": "Restore 2 Health.",
         "target": "any",
@@ -460,7 +460,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Priest",
+      "name": "Lightmender",
       "nextQuest": "q_grace_of_the_high_altar",
       "power": {
         "name": "Holy Ground",
@@ -483,7 +483,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 3,
-      "name": "High Priest",
+      "name": "Beaconkeeper",
       "power": {
         "name": "Light's Verdict",
         "cost": 2,
@@ -506,8 +506,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Merchant",
-      "path": "Merchant → Blacksmith → Engineer",
+      "name": "Lantern Trader",
+      "path": "Lantern Trader → Bellfounder → Engineer",
       "tags": [
         "Collect Crowns",
         "Spend Crowns",
@@ -535,7 +535,7 @@
         "neu_orc_veteran": 1
       },
       "power": {
-        "name": "Overcharge",
+        "name": "Hard Bargain",
         "cost": 2,
         "text": "Deal 1 dmg &amp; gain +2 Crowns.",
         "target": "any",
@@ -556,7 +556,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Blacksmith",
+      "name": "Bellfounder",
       "nextQuest": "q_war_gear_license",
       "power": {
         "name": "Perfect Edge",
@@ -604,8 +604,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Novice",
-      "path": "Novice → Prodigy",
+      "name": "Stairling",
+      "path": "Stairling → Prodigy",
       "tags": [
         "Random Class Spells",
         "Mossling Swarm"
@@ -770,8 +770,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Ninja",
-      "path": "Ninja → Shadowmaster",
+      "name": "Roofrunner",
+      "path": "Roofrunner → Shadowmaster",
       "tags": [
         "Smoke Doubles",
         "Ninjutsu",
@@ -843,8 +843,8 @@
       "faction": "stair",
       "selectable": true,
       "tier": 1,
-      "name": "Gunslinger",
-      "path": "Gunslinger → Outlaw",
+      "name": "Dustshot",
+      "path": "Dustshot → Outlaw",
       "tags": [
         "Collect Coins",
         "Rapid-Fire Barrage"
@@ -916,7 +916,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Crusader",
+      "name": "Dawnshield",
       "nextQuest": "q_oath_of_the_lion",
       "power": {
         "name": "Faith Shield",
@@ -965,7 +965,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Sage",
+      "name": "Unbinder",
       "nextQuest": "q_elemental_convergence",
       "power": {
         "name": "Unravel",
@@ -990,7 +990,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 3,
-      "name": "Sorcerer",
+      "name": "Weather Witch",
       "power": {
         "name": "Mind Wave",
         "cost": 2,
@@ -1014,7 +1014,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Rogue",
+      "name": "Lightfinger",
       "nextQuest": "q_borrowed_faces",
       "power": {
         "name": "Light Fingers",
@@ -1061,7 +1061,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Bard",
+      "name": "Songkeeper",
       "nextQuest": "q_ballad_of_the_realm",
       "power": {
         "name": "Battle Theme",
@@ -1086,7 +1086,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 3,
-      "name": "Minstrel",
+      "name": "Bellsinger",
       "power": {
         "name": "One More Song",
         "cost": 2,
@@ -1111,7 +1111,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Monk",
+      "name": "Breathfist",
       "nextQuest": "q_last_lesson",
       "power": {
         "name": "Fists of Breath",
@@ -1157,7 +1157,7 @@
       "faction": "stair",
       "selectable": false,
       "tier": 2,
-      "name": "Alchemist",
+      "name": "Brewer",
       "nextQuest": "q_seeds_of_tomorrow",
       "power": {
         "name": "Acid Splash",
@@ -2226,7 +2226,7 @@
       "bossHp": 40,
       "bossArmor": 0,
       "tier": 3,
-      "name": "Doppelganger",
+      "name": "The Other You",
       "etFloor": 60,
       "etFloorLabel": "60F",
       "etSec": 3,
@@ -2552,7 +2552,7 @@
       "bossHp": 50,
       "bossArmor": 0,
       "tier": 3,
-      "name": "Baphomet",
+      "name": "The Goat King",
       "etFloor": 75,
       "etFloorLabel": "75F-B",
       "etSec": 3,

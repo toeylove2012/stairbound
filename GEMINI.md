@@ -580,3 +580,9 @@ The owner: nobody may be able to say that we copy any game, and the game needs a
 - **Words**: card pack = **card lantern / โคมการ์ด** (five cards, `pages.parcel`, `_cut`, `_flip`: it is lit, rises, five lights come down like steps), dust = **lamp oil / น้ำมันตะเกียง** (made in the oil press), stall = **lantern market / ตลาดโคม**. In the save and in the economy data the keys are still `packs` and `dust`.
 - Difficulty, tasks, wins to the next gold and cleared floors are all lamps, lit or dark.
 - Sheets were painted by Gemini for us; cut with `tools/look/gemini/{key,bake6,rooms6,light}.py`.
+
+## 2cq. Names of our own (the owner chose them on 2 Jan 2027, APK 0.46)
+The old class tree carried the job names of Ragnarok Online. Ids in the code stay as they were (`swordsman`, `mg_fire_ball`, ...), only what a player reads has changed; `look.test.mjs` keeps the old names out.
+- Stairguard > Ridge Rider > Dragonblade / Dawnshield > Lion Guard. Lampmage > Frostcaller > Starbringer / Unbinder > Weather Witch. Nightstep > Twinfang > Veilblade / Lightfinger > Phantom. Skybow > Falconer > Stormbow / Songkeeper > Bellsinger. Candlekeeper > Lightmender > Beaconkeeper / Breathfist > Grandmaster. Lantern Trader > Bellfounder > Engineer / Brewer > Botanist. Stairling > Prodigy. Roofrunner > Shadowmaster. Dustshot > Outlaw. The others keep their names.
+- Skills: Wick Spark, Warm Light, Hard Bargain, Twin Arrows. Cards: Little Sun, Sky Needle, Kind Word, Doorshield Orc, Tunnel Archer, Dripstone Golem, Faint Murmur, Sir Aldous Last Oath, Ysolde Tidemage, The Goat King, The Other You, Falcon Bow, First-Step Blade. Quests: Trial of the Ridge / Lamp / Night / Falcon / Candle, Forge of Bells.
+- An old save: `Save.heal` gives the ready decks ("Starter Swordsman") the new name, a name written by the player stays. Myth names (Ifrit, Osiris, Valkyrie, Beelzebub) belong to everybody and stay.

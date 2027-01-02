@@ -7,15 +7,15 @@
 const O = (n) => `sfx/own/${n}.mp3`, F = (n) => `sfx/film/film_${n}.mp3`; // both synthesised here: tools/make_own_sfx.py, tools/make_film_sfx.py
 const R = [0.95, 1.05], LOW = [0.96, 1.04];
 export const RECIPES = {
-  gunshot: { name: ['Gunshot', 'ยิงปืน'], when: ['Gunslinger attacks, Bullet Storm, Marked Shot', 'Gunslinger โจมตี, Bullet Storm, Marked Shot'], hit: 110, layers: [
+  gunshot: { name: ['Gunshot', 'ยิงปืน'], when: ['Dustshot attacks, Bullet Storm, Marked Shot', 'Dustshot โจมตี, Bullet Storm, Marked Shot'], hit: 110, layers: [
     { file: O('gun_cock'), delayMs: 0, gain: 0.6, rate: R, lenMs: 120 }, { file: O('gun_blast'), delayMs: 110, gain: 1.1, rate: R }, { file: O('bass_hit'), delayMs: 115, gain: 0.45, rate: LOW }] },
   gun_ready: { name: ['Reload', 'บรรจุกระสุน'], when: ['A gun spell winds up', 'ง้างเวทปืน'], hit: 0, layers: [
     { file: O('reload'), delayMs: 0, gain: 0.95, rate: R }, { file: O('click'), delayMs: 285, gain: 0.4, rate: R }] },
-  fist: { name: ['Heavy Fist', 'หมัดหนัก'], when: ['Striker, Monk, Grandmaster, All-In Punch', 'Striker, Monk, Grandmaster, All-In Punch'], hit: 85, layers: [
+  fist: { name: ['Heavy Fist', 'หมัดหนัก'], when: ['Striker, Breathfist, Grandmaster, All-In Punch', 'Striker, Breathfist, Grandmaster, All-In Punch'], hit: 85, layers: [
     { file: O('swish_burst'), delayMs: 0, gain: 0.9, rate: R, hp: 200 }, { file: O('punch'), delayMs: 85, gain: 1.05, rate: R }, { file: O('bass_hit'), delayMs: 95, gain: 0.55, rate: LOW }] },
   fist_light: { name: ['Quick Fist', 'หมัดเร็ว'], when: ['A light martial blow (3 damage or less)', 'หมัดเบา (ดาเมจไม่เกิน 3)'], hit: 85, layers: [
     { file: O('swish_quick'), delayMs: 0, gain: 0.4, rate: R }, { file: O('slap'), delayMs: 85, gain: 0.85, rate: R }] },
-  slash: { name: ['Slash', 'ฟันดาบ'], when: ['Swordsman and Assassin blades', 'ดาบ Swordsman และมีด Assassin'], hit: 70, layers: [
+  slash: { name: ['Slash', 'ฟันดาบ'], when: ['Stairguard and Twinfang blades', 'ดาบ Stairguard และมีด Twinfang'], hit: 70, layers: [
     { file: O('glint'), delayMs: 0, gain: 0.45, rate: R }, { file: O('cut_light'), delayMs: 70, gain: 0.85, rate: R }, { file: O('clash'), delayMs: 72, gain: 0.5, rate: R }] },
   heavy_slash: { name: ['Heavy Slash', 'ฟันหนัก'], when: ['A blade that deals 6 or more', 'ดาบที่ทำ 6 ดาเมจขึ้นไป'], hit: 70, layers: [
     { file: O('glint'), delayMs: 0, gain: 0.5, rate: R }, { file: O('clash'), delayMs: 70, gain: 0.95, rate: R }, { file: O('bass_hit'), delayMs: 74, gain: 0.7, rate: LOW }] },
@@ -31,7 +31,7 @@ export const RECIPES = {
     { file: O('glint'), delayMs: 0, gain: 0.6, rate: R }, { file: O('slam'), delayMs: 130, gain: 1.1, rate: R, hp: 150 }, { file: O('bass_hit'), delayMs: 134, gain: 1.05, rate: LOW }] },
   boss_entry: { name: ['Boss / Colossus Entry', 'บอส / ยักษ์ใหญ่ลงสนาม'], when: ['An Overlord or Colossus lands', 'Overlord หรือยักษ์ใหญ่ลงสนาม'], hit: 130, layers: [
     { file: O('bell_toll'), delayMs: 0, gain: 1, rate: LOW, hp: 120 }, { file: O('shockwave'), delayMs: 130, gain: 1.25, rate: LOW, hp: 60 }, { file: O('sub_drop'), delayMs: 134, gain: 0.6, rate: LOW }] },
-  dark_boss_entry: { name: ['Dark Boss Entry', 'บอสความมืดลงสนาม'], when: ['Lord of the Last Candle, Baphomet, Beelzebub land', 'Lord of the Last Candle, Baphomet, Beelzebub ลงสนาม'], hit: 420, layers: [
+  dark_boss_entry: { name: ['Dark Boss Entry', 'บอสความมืดลงสนาม'], when: ['Lord of the Last Candle, The Goat King, Beelzebub land', 'Lord of the Last Candle, The Goat King, Beelzebub ลงสนาม'], hit: 420, layers: [
     { file: O('dark_rise'), delayMs: 0, gain: 0.95, rate: LOW, hp: 110 }, { file: F('dinner_bell'), delayMs: 420, gain: 1.15, rate: LOW }, { file: O('wail'), delayMs: 470, gain: 0.35, rate: [0.84, 0.92] }] },
   boss_phase: { name: ['Boss Phase 2', 'บอสเข้าเฟส 2'], when: ['A Stair boss reaches phase 2', 'บอสบันไดเข้าเฟส 2'], hit: 0, layers: [
     { file: O('shockwave'), delayMs: 0, gain: 1.05, rate: LOW }, { file: O('bell_toll'), delayMs: 40, gain: 0.75, rate: [0.8, 0.88] }] },
@@ -74,13 +74,13 @@ export const RECIPES = {
     { file: O('zap'), delayMs: 0, gain: 0.45, rate: [0.84, 0.92], hp: 200 }, { file: O('sub_drop'), delayMs: 0, gain: 0.8, rate: LOW }] },
   storm_burst: { name: ['Great Storm', 'พายุใหญ่'], when: ['Howling Blizzard, Glittering Frost', 'Howling Blizzard, Glittering Frost'], hit: 0, layers: [
     { file: O('ice_break'), delayMs: 0, gain: 0.8, rate: R, hp: 260 }, { file: O('frost_wave'), delayMs: 0, gain: 1.3, rate: LOW }] },
-  meteor: { name: ['Meteor', 'อุกกาบาต'], when: ['Fire Ball, the Last Candle\'s meteors', 'Fire Ball, อุกกาบาตของ Lord of the Last Candle'], hit: 0, layers: [
+  meteor: { name: ['Meteor', 'อุกกาบาต'], when: ['Little Sun, the Last Candle\'s meteors', 'Little Sun, อุกกาบาตของ Lord of the Last Candle'], hit: 0, layers: [
     { file: O('crunch'), delayMs: 0, gain: 0.7, rate: R }, { file: O('fire_burst'), delayMs: 0, gain: 0.6, rate: R }, { file: O('shockwave'), delayMs: 0, gain: 1.05, rate: LOW }] },
   ult_open: { name: ['Ultimate opens', 'เปิดอัลติเมต'], when: ['The crest of a class ultimate', 'ตราประจำคลาสตอนเปิดอัลติเมต'], hit: 0, layers: [
     { file: F('crest'), delayMs: 0, gain: 0.85, rate: LOW }, { file: O('zap'), delayMs: 10, gain: 0.35, rate: R, hp: 300 }] },
   all_in_ult: { name: ['All-In Punch, ultimate', 'All-In Punch อัลติเมต'], when: ['The All-In Punch film', 'หนัง All-In Punch'], hit: 0, layers: [
     { file: F('chi_fist'), delayMs: 0, gain: 1.05, rate: LOW, hp: 140 }, { file: F('glass_world'), delayMs: 60, gain: 0.75, rate: R, hp: 260 }, { file: O('shockwave'), delayMs: 0, gain: 1.2, rate: LOW }] },
-  meteor_fall_ult: { name: ['Meteor, ultimate', 'อุกกาบาต อัลติเมต'], when: ['The Fire Ball and Four-Element Vortex film', 'หนัง Fire Ball และ Four-Element Vortex'], hit: 0, layers: [
+  meteor_fall_ult: { name: ['Meteor, ultimate', 'อุกกาบาต อัลติเมต'], when: ['The Little Sun and Four-Element Vortex film', 'หนัง Little Sun และ Four-Element Vortex'], hit: 0, layers: [
     { file: O('shockwave'), delayMs: 0, gain: 1.0, rate: LOW, hp: 130 }, { file: O('crunch'), delayMs: 0, gain: 0.6, rate: R, hp: 120 }, { file: O('quake'), delayMs: 0, gain: 1.15, rate: LOW }] },
   eightfold_ult: { name: ['Eightfold Slash, ultimate', 'Eightfold Slash อัลติเมต'], when: ['The Eightfold Slash film', 'หนัง Eightfold Slash'], hit: 0, layers: [
     { file: F('ribbons'), delayMs: 0, gain: 0.95, rate: LOW, hp: 140 }, { file: O('cut_ring'), delayMs: 0, gain: 0.85, rate: R, hp: 300 }, { file: O('sub_drop'), delayMs: 0, gain: 0.95, rate: LOW }] },

@@ -327,12 +327,12 @@
     "elem": "fire"
   },
   "q_trial_of_the_knight": {
-    "name": "Trial of the Knight",
+    "name": "Trial of the Ridge",
     "type": "quest",
     "cost": 1,
     "questId": "q_trial_of_the_knight",
     "artKey": "knight",
-    "text": "<b>Job Quest:</b> Play minions or attack 4 times.<br><b>Reward:</b> Evolve to <b>Knight</b>.",
+    "text": "<b>Job Quest:</b> Play minions or attack 4 times.<br><b>Reward:</b> Evolve to <b>Ridge Rider</b>.",
     "art": {
       "icon": "quest",
       "c1": "#ffcf6a",
@@ -354,13 +354,13 @@
     }
   },
   "q_trial_of_the_wizard": {
-    "name": "Trial of the Wizard",
+    "name": "Trial of the Lamp",
     "type": "quest",
     "cost": 1,
     "questId": "q_trial_of_the_wizard",
     "elem": "wind",
     "artKey": "art_trial_of_the_wizard",
-    "text": "<b>Job Quest:</b> Cast 3 Spells.<br><b>Reward:</b> Evolve to <b>Wizard</b>.",
+    "text": "<b>Job Quest:</b> Cast 3 Spells.<br><b>Reward:</b> Evolve to <b>Frostcaller</b>.",
     "art": {
       "icon": "quest",
       "c1": "#8ad0ff",
@@ -374,7 +374,7 @@
     "questId": "q_beyond_the_tower",
     "elem": "fire",
     "artKey": "art_beyond_the_tower",
-    "text": "<b>Job Quest:</b> Cast 6 Spells.<br><b>Reward:</b> Evolve to <b>Warlock</b>.",
+    "text": "<b>Job Quest:</b> Cast 6 Spells.<br><b>Reward:</b> Evolve to <b>Starbringer</b>.",
     "art": {
       "icon": "quest",
       "c1": "#d48aff",
@@ -382,12 +382,12 @@
     }
   },
   "q_trial_of_the_assassin": {
-    "name": "Trial of the Assassin",
+    "name": "Trial of the Night",
     "type": "quest",
     "cost": 1,
     "questId": "q_trial_of_the_assassin",
     "artKey": "art_trial_of_the_assassin",
-    "text": "<b>Job Quest:</b> Hit Hero or kill minions 2 times.<br><b>Reward:</b> Evolve to <b>Assassin</b>.",
+    "text": "<b>Job Quest:</b> Hit Hero or kill minions 2 times.<br><b>Reward:</b> Evolve to <b>Twinfang</b>.",
     "art": {
       "icon": "quest",
       "c1": "#c098ff",
@@ -408,12 +408,12 @@
     }
   },
   "q_trial_of_the_hunter": {
-    "name": "Trial of the Hunter",
+    "name": "Trial of the Falcon",
     "type": "quest",
     "cost": 1,
     "questId": "q_trial_of_the_hunter",
     "artKey": "art_trial_of_the_hunter",
-    "text": "<b>Job Quest:</b> Cast Spells or attack 6 times.<br><b>Reward:</b> Evolve to <b>Hunter</b>.",
+    "text": "<b>Job Quest:</b> Cast Spells or attack 6 times.<br><b>Reward:</b> Evolve to <b>Falconer</b>.",
     "art": {
       "icon": "quest",
       "c1": "#9be88a",
@@ -427,7 +427,7 @@
     "questId": "q_way_of_the_wilds",
     "elem": "wind",
     "artKey": "art_way_of_the_wilds",
-    "text": "<b>Job Quest:</b> Deal 10 damage to enemies.<br><b>Reward:</b> Evolve to <b>Ranger</b>.",
+    "text": "<b>Job Quest:</b> Deal 10 damage to enemies.<br><b>Reward:</b> Evolve to <b>Stormbow</b>.",
     "art": {
       "icon": "quest",
       "c1": "#6affc4",
@@ -435,12 +435,12 @@
     }
   },
   "q_trial_of_the_priest": {
-    "name": "Trial of the Priest",
+    "name": "Trial of the Candle",
     "type": "quest",
     "cost": 1,
     "questId": "q_trial_of_the_priest",
     "artKey": "art_trial_of_the_priest",
-    "text": "<b>Job Quest:</b> Heal or Buff friendly targets 3 times.<br><b>Reward:</b> Evolve to <b>Priest</b>.",
+    "text": "<b>Job Quest:</b> Heal or Buff friendly targets 3 times.<br><b>Reward:</b> Evolve to <b>Lightmender</b>.",
     "art": {
       "icon": "quest",
       "c1": "#fff2a8",
@@ -453,7 +453,7 @@
     "cost": 1,
     "questId": "q_grace_of_the_high_altar",
     "artKey": "art_grace_of_the_high_altar",
-    "text": "<b>Job Quest:</b> Play 5 cards.<br><b>Reward:</b> Evolve to <b>High Priest</b>.",
+    "text": "<b>Job Quest:</b> Play 5 cards.<br><b>Reward:</b> Evolve to <b>Beaconkeeper</b>.",
     "art": {
       "icon": "quest",
       "c1": "#c8f2ff",
@@ -461,12 +461,12 @@
     }
   },
   "q_forge_of_blacksmith": {
-    "name": "Forge of Blacksmith",
+    "name": "Forge of Bells",
     "type": "quest",
     "cost": 1,
     "questId": "q_forge_of_blacksmith",
     "artKey": "art_forge_of_blacksmith",
-    "text": "<b>Job Quest:</b> Play 5 minions.<br><b>Reward:</b> Evolve to <b>Blacksmith</b>.",
+    "text": "<b>Job Quest:</b> Play 5 minions.<br><b>Reward:</b> Evolve to <b>Bellfounder</b>.",
     "art": {
       "icon": "quest",
       "c1": "#ffb870",
@@ -570,7 +570,7 @@
     "cost": 1,
     "questId": "q_elemental_convergence",
     "artKey": "art_elemental_convergence",
-    "text": "<b>Job Quest:</b> Cast 4 Spells.<br><b>Reward:</b> Evolve to <b>Sorcerer</b>.",
+    "text": "<b>Job Quest:</b> Cast 4 Spells.<br><b>Reward:</b> Evolve to <b>Weather Witch</b>.",
     "art": {
       "icon": "quest",
       "c1": "#98e0ff",
@@ -597,7 +597,7 @@
     "questId": "q_ballad_of_the_realm",
     "elem": "wind",
     "artKey": "art_ballad_of_the_realm",
-    "text": "<b>Job Quest:</b> Cast Spells or attack 4 times.<br><b>Reward:</b> Evolve to <b>Minstrel</b>.",
+    "text": "<b>Job Quest:</b> Cast Spells or attack 4 times.<br><b>Reward:</b> Evolve to <b>Bellsinger</b>.",
     "art": {
       "icon": "quest",
       "c1": "#a8f8d0",
@@ -1512,7 +1512,7 @@
   },
   "sw_orc_warrior": {
     "id": "sw_orc_warrior",
-    "name": "Orc Warrior",
+    "name": "Doorshield Orc",
     "type": "minion",
     "artKey": "art_orc_warrior",
     "cost": 2,
@@ -1697,7 +1697,7 @@
   },
   "sw_sir_aldous_lord_knight": {
     "id": "sw_sir_aldous_lord_knight",
-    "name": "Sir Aldous, Lord Knight",
+    "name": "Sir Aldous, Last Oath",
     "type": "minion",
     "artKey": "art_sir_aldous_lord_knight",
     "cost": 6,
@@ -1878,7 +1878,7 @@
   },
   "mg_fire_ball": {
     "id": "mg_fire_ball",
-    "name": "Fire Ball",
+    "name": "Little Sun",
     "type": "spell",
     "cost": 3,
     "artKey": "fire",
@@ -1899,7 +1899,7 @@
   },
   "mg_ysolde_high_wizard": {
     "id": "mg_ysolde_high_wizard",
-    "name": "Ysolde, High Wizard",
+    "name": "Ysolde, Tidemage",
     "type": "minion",
     "artKey": "art_ysolde_high_wizard",
     "cost": 3,
@@ -1918,7 +1918,7 @@
   },
   "mg_lightning_bolt": {
     "id": "mg_lightning_bolt",
-    "name": "Lightning Bolt",
+    "name": "Sky Needle",
     "type": "spell",
     "artKey": "lightning",
     "cost": 2,
@@ -2175,7 +2175,7 @@
   },
   "th_whisper": {
     "id": "th_whisper",
-    "name": "Whisper",
+    "name": "Faint Murmur",
     "type": "minion",
     "artKey": "art_whisper",
     "cost": 2,
@@ -2741,7 +2741,7 @@
   },
   "ac_heal": {
     "id": "ac_heal",
-    "name": "Heal",
+    "name": "Warm Light",
     "type": "spell",
     "elem": "holy",
     "artKey": "holy",
@@ -2780,7 +2780,7 @@
   },
   "ac_blessing": {
     "id": "ac_blessing",
-    "name": "Blessing",
+    "name": "Kind Word",
     "type": "spell",
     "elem": "holy",
     "artKey": "art_blessing",
@@ -4929,7 +4929,7 @@
   "wpn_hunter_bow": {
     "id": "wpn_hunter_bow",
     "cardClass": "archer",
-    "name": "Hunter Bow",
+    "name": "Falcon Bow",
     "type": "weapon",
     "cost": 3,
     "atk": 3,
@@ -4955,7 +4955,7 @@
   "wpn_hunter_bow_forged": {
     "id": "wpn_hunter_bow_forged",
     "cardClass": "archer",
-    "name": "Hunter Bow",
+    "name": "Falcon Bow",
     "type": "weapon",
     "cost": 3,
     "atk": 5,
@@ -5031,7 +5031,7 @@
   "wpn_novice_cutter": {
     "id": "wpn_novice_cutter",
     "cardClass": "novice",
-    "name": "Novice Cutter",
+    "name": "First-Step Blade",
     "type": "weapon",
     "cost": 2,
     "atk": 3,
@@ -5055,7 +5055,7 @@
   "wpn_novice_cutter_forged": {
     "id": "wpn_novice_cutter_forged",
     "cardClass": "novice",
-    "name": "Novice Cutter",
+    "name": "First-Step Blade",
     "type": "weapon",
     "cost": 2,
     "atk": 5,
@@ -5241,7 +5241,7 @@
   "neu_stalactite_golem": {
     "id": "neu_stalactite_golem",
     "cardClass": "neutral",
-    "name": "Stalactite Golem",
+    "name": "Dripstone Golem",
     "type": "minion",
     "cost": 4,
     "atk": 3,
@@ -5651,8 +5651,8 @@
   "lord_doppelganger": {
     "id": "lord_doppelganger",
     "cardClass": "neutral",
-    "name": "Doppelganger",
-    "nameTH": "Doppelganger",
+    "name": "The Other You",
+    "nameTH": "The Other You",
     "type": "minion",
     "cost": 6,
     "atk": 6,
@@ -5748,8 +5748,8 @@
   "lord_baphomet": {
     "id": "lord_baphomet",
     "cardClass": "neutral",
-    "name": "Baphomet",
-    "nameTH": "Baphomet",
+    "name": "The Goat King",
+    "nameTH": "The Goat King",
     "type": "minion",
     "cost": 7,
     "atk": 7,
@@ -8276,7 +8276,7 @@
   "neu_kobold_archer": {
     "id": "neu_kobold_archer",
     "cardClass": "neutral",
-    "name": "Kobold Archer",
+    "name": "Tunnel Archer",
     "nameTH": "โคโบลด์นักธนู",
     "type": "minion",
     "cost": 2,

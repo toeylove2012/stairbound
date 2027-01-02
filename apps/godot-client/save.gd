@@ -39,6 +39,7 @@ func kept_match(path := MATCH) -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path)); return SB.ints(d) if d is Dictionary and d.get("v") == 1.0 else {}
 func today() -> String: return Time.get_date_string_from_system()
 # whatever is not usable is dropped: no screen can be locked by a pasted code
+const WAS := ["Swordsman", "Magician", "Thief", "Archer", "Acolyte", "Merchant", "Novice", "Ninja", "Gunslinger"]
 func heal() -> void:
 	s.erase("chronicle")
 	for k in ["gold", "dust", "packs", "winsTowardBonus", "dailyWinGold", "pityEpic", "pityLeg", "packsOpened", "tale"]: s[k] = maxi(0, int(s[k])) if s.get(k) is int or s.get(k) is float else 0
@@ -68,6 +69,7 @@ func heal() -> void:
 		if d is Dictionary and d.get("id") and d.get("cards") is Dictionary and d.get("classId", "") in classes():
 			for id in d.cards.keys():
 				if not A.data.cards.has(id) or int(d.cards[id]) < 1: d.cards.erase(id)
+			if str(d.get("name", "")) in WAS.map(func(n): return "Starter " + n) or str(d.get("name", "")) in WAS: d["name"] = str(d.name).replace(WAS.filter(func(n): return str(d.name).ends_with(n))[0], A.data.heroes[d.classId].name) # the classes got names of our own on 2 Jan 2027; a name the player wrote himself stays
 			l.append(d)
 	s["deckList"] = l
 	if l.is_empty():
