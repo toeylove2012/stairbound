@@ -279,3 +279,10 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - "ไม่สวยสักอัน": plates on the spine (A), lying (B), three lanterns (C), bare numbers on the spine (D) all refused: the PLACE was wrong, not the shape ("ไม่ควรอยู่ตรงขอบ"). He chose E: large numbers in the foot of the picture, no plate.
 - DECISION: with a mouse the resting hand stands 90 px higher (HAND_Y 852, was 942), or the numbers would hang below the edge. Checked in hud.gd (7 cards, mouse and phone). With 10 cards the Health is partly covered: pointing at the card shows it.
 - Old Wick's sentences of chapters 3-5 were cut at the wrong pauses (Gemini's transcript 22:00): mended with /tmp/fixcut.py (split where the letters say), 13 new files. LESSON: always get a transcript before a long recording goes into the game.
+
+## 2 Jan 2027, 22:50 - promo clip, third version (the one he asked for)
+- v1 (33 s, captions), v2 ("คดีประตูหาย", 64 s, paintings with voices): refused, "ภาพนิ่งๆมันไม่ดึงดูด, เน้น gameplay". v3 = `tools/promo/clip.py --game`: 69 s, only running game, Thai narrator (ElevenLabs, voice Korn, 551 credits; `tools/promo/voice`), lead() shown live over the table, the real song snap, the 1/1 candle ends the match, last word cut ("คุณเคยเล่นแล้วเห").
+- Shots: test/clip.gd (`--clip_shot=...`). An enemy blow must go through `SB.attack` + `m.play()`, not `m.do` (his whole turn would follow and the film hangs).
+- ffmpeg `amix` with `adelay` lost up to 0.8 s over a minute: the sound is now laid sample by sample in numpy (measured: 10 ms).
+- Theme check of all 389 card pictures: 6 out of tone (Runaway Dumpling, Runaway Dumplings, Burnt Tongue, Dough Man, Bubbling Flask, Sentry Turret), 6 on the edge (Slip of the Tongue, Call the Flock, Mossling, Copycat Scroll, Ace of the Outlaws, Noonday Blade). Not repainted yet: waits for his yes.
+- Web published 22:23 (bbfe131): new place of Attack / Health, mended Old Wick.
