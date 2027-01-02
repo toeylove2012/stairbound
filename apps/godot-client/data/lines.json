@@ -109,9 +109,9 @@
   "attack": "chf_elder_sourdough_attack_bcebcc",
   "death": "chf_elder_sourdough_death_61ec8d",
   "play": "chf_elder_sourdough_play_046a44",
-  "attack_th": "chf_elder_sourdough_attack_th_29d93c",
-  "death_th": "chf_elder_sourdough_death_th_a9ca88",
-  "play_th": "chf_elder_sourdough_play_th_834c70"
+  "attack_th": "chf_elder_sourdough_attack_th_340df8",
+  "death_th": "chf_elder_sourdough_death_th_d0642c",
+  "play_th": "chf_elder_sourdough_play_th_2a6c79"
  },
  "chf_grease_fire": {
   "attack": "chf_grease_fire_attack_1669ea",
@@ -208,9 +208,9 @@
   "attack": "clk_minute_hand_duelist_attack_42b78f",
   "death": "clk_minute_hand_duelist_death_212f2e",
   "play": "clk_minute_hand_duelist_play_c83b0e",
-  "attack_th": "clk_minute_hand_duelist_attack_th_8d71ec",
-  "death_th": "clk_minute_hand_duelist_death_th_8e0e45",
-  "play_th": "clk_minute_hand_duelist_play_th_dab046"
+  "attack_th": "clk_minute_hand_duelist_attack_th_8d29a1",
+  "death_th": "clk_minute_hand_duelist_death_th_1a9f19",
+  "play_th": "clk_minute_hand_duelist_play_th_1b42ae"
  },
  "clk_noon_blade_of_day": {
   "attack": "clk_noon_blade_of_day_attack_37f61c",
@@ -264,9 +264,9 @@
   "attack": "clk_vault_doorman_attack_688d89",
   "death": "clk_vault_doorman_death_92987c",
   "play": "clk_vault_doorman_play_d0eb89",
-  "attack_th": "clk_vault_doorman_attack_th_7547f2",
-  "death_th": "clk_vault_doorman_death_th_9f2789",
-  "play_th": "clk_vault_doorman_play_th_d81b59"
+  "attack_th": "clk_vault_doorman_attack_th_3ec4c7",
+  "death_th": "clk_vault_doorman_death_th_a96328",
+  "play_th": "clk_vault_doorman_play_th_d05bfa"
  },
  "clk_veteran_of_yesterday": {
   "attack": "clk_veteran_of_yesterday_attack_45bbc1",
@@ -430,9 +430,9 @@
   "attack": "gls_stained_glass_giant_attack_0f95dc",
   "play": "gls_stained_glass_giant_play_1fcace",
   "death": "gls_stained_glass_giant_death_8ba13a",
-  "attack_th": "gls_stained_glass_giant_attack_th_56bd4d",
-  "death_th": "gls_stained_glass_giant_death_th_eab793",
-  "play_th": "gls_stained_glass_giant_play_th_377eb0"
+  "attack_th": "gls_stained_glass_giant_attack_th_cbc2c5",
+  "death_th": "gls_stained_glass_giant_death_th_525cd9",
+  "play_th": "gls_stained_glass_giant_play_th_b51710"
  },
  "gls_workshop_medic": {
   "attack": "gls_workshop_medic_attack_34da05",
@@ -475,9 +475,9 @@
   "attack": "gs_ruin_sentinel_attack_d99748",
   "death": "gs_ruin_sentinel_death_133fce",
   "play": "gs_ruin_sentinel_play_2f172f",
-  "attack_th": "gs_ruin_sentinel_attack_th_8cc9b0",
-  "death_th": "gs_ruin_sentinel_death_th_36c84b",
-  "play_th": "gs_ruin_sentinel_play_th_459a99"
+  "attack_th": "gs_ruin_sentinel_attack_th_4e794d",
+  "death_th": "gs_ruin_sentinel_death_th_cee4db",
+  "play_th": "gs_ruin_sentinel_play_th_6bbec3"
  },
  "gs_scrap_gunner": {
   "attack": "gs_scrap_gunner_attack_1288ed",
@@ -555,9 +555,9 @@
   "attack": "lord_nameless_ronin_attack_83916b",
   "death": "lord_nameless_ronin_death_7e7590",
   "play": "lord_nameless_ronin_play_93e39a",
-  "attack_th": "lord_nameless_ronin_attack_th_b09b30",
-  "death_th": "lord_nameless_ronin_death_th_66f0d1",
-  "play_th": "lord_nameless_ronin_play_th_f4bfd2"
+  "attack_th": "lord_nameless_ronin_attack_th_865bcd",
+  "death_th": "lord_nameless_ronin_death_th_88fc19",
+  "play_th": "lord_nameless_ronin_play_th_99ab6b"
  },
  "lord_osiris": {
   "attack": "lord_osiris_attack_6a776a",
@@ -575,9 +575,9 @@
   "play": "lord_pharaoh_of_ash_play_a63d77",
   "enter": "lord_pharaoh_of_ash_enter_71071f",
   "leave": "lord_pharaoh_of_ash_leave_8de19e",
-  "attack_th": "lord_pharaoh_of_ash_attack_th_97273f",
-  "death_th": "lord_pharaoh_of_ash_death_th_52fe3f",
-  "play_th": "lord_pharaoh_of_ash_play_th_92d562"
+  "attack_th": "lord_pharaoh_of_ash_attack_th_26b8bf",
+  "death_th": "lord_pharaoh_of_ash_death_th_1ede8a",
+  "play_th": "lord_pharaoh_of_ash_play_th_386ffd"
  },
  "lord_queen_of_wasps": {
   "attack": "lord_queen_of_wasps_attack_6f5fd3",
@@ -622,9 +622,9 @@
   "attack": "lord_warchief_ugarth_attack_73ca13",
   "death": "lord_warchief_ugarth_death_141b27",
   "play": "lord_warchief_ugarth_play_c0c33c",
-  "attack_th": "lord_warchief_ugarth_attack_th_96f2e6",
-  "death_th": "lord_warchief_ugarth_death_th_17012b",
-  "play_th": "lord_warchief_ugarth_play_th_fae488"
+  "attack_th": "lord_warchief_ugarth_attack_th_89863f",
+  "death_th": "lord_warchief_ugarth_death_th_c5c807",
+  "play_th": "lord_warchief_ugarth_play_th_2aae6d"
  },
  "mc_bram_master_smith": {
   "attack": "mc_bram_master_smith_attack_ab77ad",
@@ -805,9 +805,9 @@
   "attack": "nj_cursed_ronin_attack_9dbab8",
   "death": "nj_cursed_ronin_death_d514f8",
   "play": "nj_cursed_ronin_play_30ecc8",
-  "attack_th": "nj_cursed_ronin_attack_th_f0f9b4",
-  "death_th": "nj_cursed_ronin_death_th_4f8d2d",
-  "play_th": "nj_cursed_ronin_play_th_df902a"
+  "attack_th": "nj_cursed_ronin_attack_th_70a695",
+  "death_th": "nj_cursed_ronin_death_th_8ae1b8",
+  "play_th": "nj_cursed_ronin_play_th_341581"
  },
  "nj_karakasa": {
   "attack": "nj_karakasa_attack_9dbbc2",
@@ -834,9 +834,9 @@
   "attack": "nj_shinobi_attack_0662c8",
   "death": "nj_shinobi_death_bad1d5",
   "play": "nj_shinobi_play_c30be7",
-  "attack_th": "nj_shinobi_attack_th_a3980d",
-  "death_th": "nj_shinobi_death_th_f69990",
-  "play_th": "nj_shinobi_play_th_dcc647"
+  "attack_th": "nj_shinobi_attack_th_50a067",
+  "death_th": "nj_shinobi_death_th_3c3cfe",
+  "play_th": "nj_shinobi_play_th_6874c3"
  },
  "nj_tengu": {
   "attack": "nj_tengu_attack_b3d78d",
@@ -911,9 +911,9 @@
   "attack": "sw_crimson_knight_attack_42055b",
   "death": "sw_crimson_knight_death_c2046e",
   "play": "sw_crimson_knight_play_9834a9",
-  "attack_th": "sw_crimson_knight_attack_th_642735",
-  "death_th": "sw_crimson_knight_death_th_c8bcdf",
-  "play_th": "sw_crimson_knight_play_th_ea8ce6"
+  "attack_th": "sw_crimson_knight_attack_th_536716",
+  "death_th": "sw_crimson_knight_death_th_928b85",
+  "play_th": "sw_crimson_knight_play_th_1f3d7f"
  },
  "sw_frostbound_guard": {
   "attack": "sw_frostbound_guard_attack_96cd49",
@@ -932,9 +932,9 @@
   "attack": "sw_orc_warrior_attack_75de6d",
   "death": "sw_orc_warrior_death_b8ee0f",
   "play": "sw_orc_warrior_play_337bb3",
-  "attack_th": "sw_orc_warrior_attack_th_33b857",
-  "death_th": "sw_orc_warrior_death_th_570194",
-  "play_th": "sw_orc_warrior_play_th_73a0af"
+  "attack_th": "sw_orc_warrior_attack_th_bc0d06",
+  "death_th": "sw_orc_warrior_death_th_ba617e",
+  "play_th": "sw_orc_warrior_play_th_e31beb"
  },
  "sw_rider_of_the_deep": {
   "attack": "sw_rider_of_the_deep_attack_5d2a67",
@@ -963,9 +963,9 @@
   "attack": "th_corvin_master_assassin_attack_e6e796",
   "death": "th_corvin_master_assassin_death_fc0d06",
   "play": "th_corvin_master_assassin_play_c4764a",
-  "attack_th": "th_corvin_master_assassin_attack_th_3fc585",
-  "death_th": "th_corvin_master_assassin_death_th_594a98",
-  "play_th": "th_corvin_master_assassin_play_th_231e41"
+  "attack_th": "th_corvin_master_assassin_attack_th_37d54c",
+  "death_th": "th_corvin_master_assassin_death_th_d63011",
+  "play_th": "th_corvin_master_assassin_play_th_960edc"
  },
  "th_desert_viper": {
   "attack": "th_desert_viper_attack_d82164",

@@ -266,3 +266,6 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
   - DECISION one purse: same word must mean the same money, so p.crowns is gone.
   - Audit old client v Godot: 19 events unseen, now shown (GEMINI.md 2cs).
   - OPEN: portraits with background left in (about 28 of 70), sheets cut1-cut5 ordered from Gemini on magenta; adventure mode waits for the owner's yes.
+- 2 Jan 2027 20:43-21:30 DECISION (owner): voices English first, Thai "as far as we have them", own switch in the wheel. 20:51 he asked for a mark of the art: 6.5 of 10 (cards 5); 20:55 "harsh, change what can be changed" -> the price lantern lights the picture (GEMINI.md 2ct), my mark after it 7.5. Not judged by strangers.
+  - ElevenLabs: word times come only with recordings under about 30 s, so orders are at most 300 letters (`eleven.py`, "arm.2"). Cutting by pauses alone is NOT reliable (dara, mek needed a transcript by Gemini and /tmp/fixcut.py). Done: aoi, nop1, nop2, dara, mek, arm.1. Next: arm.2 ... noon.2.
+  - Portraits cut anew: sheets 1 and 2 of 5.
