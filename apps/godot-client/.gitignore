@@ -2,3 +2,7 @@
 pics/
 *.uid
 art/ronin/*.raw
+
+# pictures of the tests, when --out was forgotten
+/*.jpg
+/*.jpg.import

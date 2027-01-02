@@ -11,6 +11,6 @@ test('the pools hold the right songs: no menu song in a fight, every pool song h
   for (const k of table('HERO_POOL')) assert.ok(T[k].hero && T[k].climax, k); for (const k of table('TURN_POOL')) assert.ok(T[k].turn, k); for (const k of Object.values(table('CLASS_HERO_TRACK'))) assert.ok(T[k].hero && T[k].climax, k); for (const f of table('BOSS_POOL')) assert.ok(there(f), f);
   assert.ok(![...table('HERO_POOL'), ...table('TURN_POOL'), ...table('BOSS_POOL')].some((k) => k.startsWith('menu')));
 });
-test('on the web the newer songs lie beside the package', () => {
-  assert.match(read('apps/godot-client/export_presets.cfg'), /name="Web"[\s\S]*?exclude_filter="[^"]*music\/\*_\*\.mp3/); assert.match(read('.github/workflows/pages.yml'), /cp music\/\*_\*\.mp3/);
+test('on the web every song and every sentence lies beside the package, none inside (first load 21 MB, was 46)', () => {
+  assert.match(read('apps/godot-client/export_presets.cfg'), /name="Web"[\s\S]*?exclude_filter="[^"]*test\/\*,\*\.jpg[^"]*music\/\*\.mp3,lines\/\*\.mp3/); assert.match(read('.github/workflows/pages.yml'), /cp music\/\*\.mp3/);
 });

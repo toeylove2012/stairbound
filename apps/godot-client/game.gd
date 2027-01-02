@@ -342,11 +342,11 @@ func pick_match_tracks(me: String, boss := false) -> void: # never the song of t
 	tracks.hero = own if own != "" and randf() < 0.6 else of.call(HERO_POOL, last_songs[0]); tracks.turn = of.call(TURN_POOL, last_songs[1]); last_songs = [tracks.hero, tracks.turn]; save()
 	lobby = "menu2" if lobby == "menu" else "menu"; var need := [tracks.hero, tracks.turn, tracks.menu] + ([tracks.boss] if boss else []); print("TRACKS ", tracks.hero, " ", tracks.turn, " bar ", TRACKS[tracks.hero].bar)
 	for f in _songs.keys(): if "_" in f and not f in need: _songs.erase(f)
-	for k in need: await _bring(TRACKS[k].file)
-# The eleven newer songs (their names have a "_") are not in the package of the web game, 21 MB would keep everybody waiting: a match brings its own two or three while it is played. Until one is here the old song plays.
-var _songs := {}; var _coming := {}; var last_songs := ["", ""]
+	for f in (["boss"] if boss else ["battle"]) + need.map(func(k): return TRACKS[k].file) + ["hero", "turn", "victory", "defeat"]: await _bring(f) # in the order in which they are heard
+# No song lies in the package of the web game (32 MB would keep everybody waiting): the menu fetches its own, a match its two or three while it is played. Until one of the newer songs is here the old one plays.
+var fetched := OS.has_feature("web"); var _songs := {}; var _coming := {}; var last_songs := ["", ""]
 func _bring(f: String) -> void:
-	if _songs.has(f) or _coming.has(f) or not (OS.has_feature("web") and "_" in f): return
+	if _songs.has(f) or _coming.has(f) or not fetched: return
 	if base == "": base = str(JavaScriptBridge.eval("new URL('pics/', location.href).href"))
 	_coming[f] = true; var r := HTTPRequest.new(); add_child(r)
 	if r.request(base.replace("/pics/", "/music/") + f + ".mp3") == OK:
@@ -355,11 +355,11 @@ func _bring(f: String) -> void:
 	_coming.erase(f); r.queue_free()
 func _song(f: String) -> AudioStreamMP3:
 	if _songs.has(f): return _songs[f]
-	var p := "res://music/%s.mp3" % f; return load(p) if ResourceLoader.exists(p) else null
+	var p := "res://music/%s.mp3" % f; return load(p) if not fetched and ResourceLoader.exists(p) else null
 func _cut(n: String) -> Dictionary: # the cut for what is asked; the same song all through a match; {} when it is not here
 	var w: String = CUTS[n]; var k: String = used.get(w, tracks[w])
 	if _song(TRACKS[k].file) == null: k = w + "_default"
-	if not TRACKS.has(k): return {}
+	if not TRACKS.has(k) or _song(TRACKS[k].file) == null: return {} # on the web nothing may be here yet
 	used[w] = k; var q: Dictionary = TRACKS[k][{"boss2": "boss", "menu2": "menu"}.get(n, n)].duplicate(); q["file"] = TRACKS[k].file; q["bar"] = TRACKS[k].bar; return q
 func bar() -> float: return part.get("bar", 0.0) # four beats of the song that plays now; 0 when it has no cut
 var part := {}; var _fell := false
@@ -378,6 +378,7 @@ func snap(n: String) -> void: # the match turns over at one blow: the old song i
 	if _band and has: var old := _band; _band = null; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -60.0, 0.04); w.tween_callback(old.queue_free)
 	sound("bell_toll", 0.5, 1.2); await get_tree().create_timer(0.38, true, false, true).timeout
 	if asked != n: return
+	if has and _cut(n).is_empty(): music(n); return
 	if has: part = _cut(n); _fell = true; _start(part.file, part.drop - 0.03, 0.04)
 	drop.emit()
 func _start(file: String, at: float, fade: float, loop := false) -> void:
@@ -386,10 +387,9 @@ func _start(file: String, at: float, fade: float, loop := false) -> void:
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
 var held := false # the opening wants silence: the song comes when the dark is cut
 func music(n: String) -> void:
-	asked = n # also while the music is off: it can be turned on in the middle
+	asked = n; var want_ := n # also while the music is off: it can be turned on in the middle
 	if held: return
 	if not tune: n = ""
-	elif n in ["victory", "defeat"] and not ResourceLoader.exists("res://music/%s.mp3" % n): n = "menu"
 	if n == _now: return
 	var cut := _cut(n) if CUTS.has(n) else {}
 	if n == "menu2" and cut.is_empty(): n = "menu"
@@ -399,8 +399,14 @@ func music(n: String) -> void:
 		var same: bool = part.get("file") == cut.file and is_instance_valid(_band); var now: float = _band.get_playback_position() if same else 0.0; part = cut; _now = n; _fell = false; _start(part.file, part.enter + (fposmod(now - part.enter, part.bar) if same else 0.0), 0.35 if same else 1.4); return
 	_now = n; part = {}
 	if _band: var old := _band; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_linear", 0.0, 0.75).set_trans(Tween.TRANS_SINE); w.tween_callback(old.queue_free); _band = null # the old one goes while the new one comes
-	if n == "" or not ResourceLoader.exists("res://music/%s.mp3" % n): return
-	_band = AudioStreamPlayer.new(); var st: AudioStreamMP3 = load("res://music/%s.mp3" % n); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -60.0; add_child(_band); _band.play(); create_tween().set_ignore_time_scale().tween_property(_band, "volume_linear", db_to_linear(-17.0), 0.75).set_trans(Tween.TRANS_SINE)
+	if n == "": return
+	var st := _song(n)
+	if st == null: # it is still on its way: when it comes and is still wanted, it begins
+		var f: String = {"climax": "hero"}.get(n, n); _now = ""; await _bring(f)
+		while _coming.has(f): await get_tree().create_timer(0.2, true, false, true).timeout
+		if asked == want_ and _now == "" and _song(f): music(want_)
+		return
+	_band = AudioStreamPlayer.new(); st.loop = not n in ["victory", "defeat"]; _band.stream = st; _band.volume_db = -60.0; add_child(_band); _band.play(); create_tween().set_ignore_time_scale().tween_property(_band, "volume_linear", db_to_linear(-17.0), 0.75).set_trans(Tween.TRANS_SINE)
 func any(l: Array, v := 1.0, pitch := 1.0) -> void: sound(l[randi() % l.size()], v, pitch)
 const LIGHT := ["slash_quick", "slash_crisp", "slash_short", "slash_sharp"]; const CLASH := ["clash_1", "clash_2", "clash_3", "clash_4", "clash_5", "clash_6", "clash_heavy"]; const DUEL := ["duel_1", "duel_2", "duel_3", "duel_4"]
 # does this card strike with steel? (the web game's table of what each picture holds)

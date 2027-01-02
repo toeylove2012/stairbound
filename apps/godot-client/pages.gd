@@ -82,7 +82,7 @@ func library(d := {}) -> void:
 	if ids.is_empty(): text(Vector2(594, 480), 28, A.L("Nothing on this shelf", "ชั้นนี้ว่าง"))
 	btn(Rect2(30, 836, 96, 56), "<", func(): _turn(-1, pages), 30); btn(Rect2(1062, 836, 96, 56), ">", func(): _turn(1, pages), 30); text(Vector2(200, 864), 21, "%d / %d" % [leaf + 1, pages], A.GOLD, 100)
 	for i in 9: # what it costs
-		var v := i - 1; var b := btn(Rect2(270 + i * 84, 838, 76, 52), A.L("All", "ทั้งหมด") if v < 0 else "7+" if v == 7 else str(v), func(): mana_ = v; leaf = 0; library(edit), 19 if v < 0 else 24); b.modulate = Color.WHITE if v == mana_ else Color(0.62, 0.6, 0.66)
+		var v := i - 1; var b := btn(Rect2(270 + i * 84, 838, 76, 52), A.L("All", "ทั้งหมด") if v < 0 else "7+" if v == 7 else str(v), func(): mana_ = v; leaf = 0; library(edit), 20 if v < 0 else 26); b.modulate = Color.WHITE if v == mana_ else Color(0.62, 0.6, 0.66)
 	if edit: _bench()
 	else: _booklets()
 func _turn(n: int, pages: int) -> void:
@@ -95,7 +95,7 @@ func _booklets() -> void:
 func _scroll(r: Rect2) -> ScrollContainer: var sc := ScrollContainer.new(); sc.position = r.position; sc.size = r.size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; box.add_child(sc); return sc
 func booklet(p: Node, d: Dictionary, w: float, f: Callable, on := false) -> Control: # a deck as a small bound book
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 74); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var ok := Save.playable(d); plate(Rect2(0, 0, w, 74), Color("4a2c10") if on else Color("22160f"), c); picture(A.face(d.classId), Rect2(6, 6, 62, 62), c)
-	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 21, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 19, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d) if Save.usable(d.classId) else A.L("  locked", "  ล็อคอยู่")), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var l := A.label(c, Vector2(76 + (w - 86) * 0.5, 26), 23, str(d.name), A.GOLD, w - 86); l.clip_text = true; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; var s := A.label(c, Vector2(76 + (w - 86) * 0.5, 54), 21, name_of(d.classId) + ("" if ok else A.L("  not complete %d/30", "  ยังไม่ครบ %d/30") % Save.count(d) if Save.usable(d.classId) else A.L("  locked", "  ล็อคอยู่")), Color("d8c8a8") if ok else RED, w - 86); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	touch(Rect2(0, 0, w, 74), func(): A.sound("card_brush", 0.7); f.call(), Callable(), c); return c
 func tome(p: Node, d: Dictionary, w: float, f: Callable, on: bool) -> void: # a deck to play with: the Hero as a wide flag, the sign of the class, how many cards
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 180); c.mouse_filter = Control.MOUSE_FILTER_PASS; p.add_child(c); var ok := Save.playable(d); var n := Save.count(d); c.set_meta("deck", d.id)
@@ -144,8 +144,8 @@ func _bench() -> void:
 	var sc := _scroll(Rect2(1196, 252, 376, 548)); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 3); sc.add_child(v); var ids: Array = edit.cards.keys(); ids.sort_custom(func(a, b): return [int(A.data.cards[a].get("cost", 0)), str(A.data.cards[a].name)] < [int(A.data.cards[b].get("cost", 0)), str(A.data.cards[b].name)])
 	for id in ids:
 		var r := Control.new(); r.custom_minimum_size = Vector2(372, 38); r.mouse_filter = Control.MOUSE_FILTER_PASS; v.add_child(r); plate(Rect2(0, 0, 372, 38), Color("22160f"), r); A.label(r, Vector2(22, 19), 22, str(int(A.data.cards[id].get("cost", 0))), Color("8fd0ff"), 40); var l := A.label(r, Vector2(190, 19), 21, str(A.data.cards[id].name).replace("&amp;", "&"), CardFace.GEMS.get(Save.rarity(id), Color.WHITE), 292); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.clip_text = true
-		A.label(r, Vector2(350, 19), 20, "x%d" % edit.cards[id], A.GOLD, 40); touch(Rect2(0, 0, 372, 38), _out.bind(id), press.bind(id), r)
-	btn(Rect2(1196, 812, 120, 66), A.L("Delete", "ลบ"), func(): _ask(A.L("Delete this deck?", "ลบเด็คนี้?"), func(): Save.drop_deck(edit.id); library()), 20); btn(Rect2(1322, 812, 118, 66), A.L("Fill up", "เติมให้"), func(): Save.fill(edit); _keep(); A.sound("card_riffle", 0.8); library(edit), 20).disabled = n >= 30; btn(Rect2(1446, 812, 124, 66), A.L("Done", "เสร็จ"), func(): A.sound("seal_stamp", 0.8); library(), 22)
+		A.label(r, Vector2(350, 19), 23, "x%d" % edit.cards[id], A.GOLD, 40); touch(Rect2(0, 0, 372, 38), _out.bind(id), press.bind(id), r)
+	btn(Rect2(1196, 812, 120, 66), A.L("Delete", "ลบ"), func(): _ask(A.L("Delete this deck?", "ลบเด็คนี้?"), func(): Save.drop_deck(edit.id); library()), 24); btn(Rect2(1322, 812, 118, 66), A.L("Fill up", "เติมให้"), func(): Save.fill(edit); _keep(); A.sound("card_riffle", 0.8); library(edit), 24).disabled = n >= 30; btn(Rect2(1446, 812, 124, 66), A.L("Done", "เสร็จ"), func(): A.sound("seal_stamp", 0.8); library(), 22)
 func _out(id: String) -> void:
 	edit.cards[id] -= 1
 	if edit.cards[id] < 1: edit.cards.erase(id)

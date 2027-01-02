@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/poison.webp-1545df25c7d6bf87b5f7a96f9ce01c48.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

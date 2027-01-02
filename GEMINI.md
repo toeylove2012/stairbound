@@ -553,3 +553,11 @@ Do not push if either fails. CI (`.github/workflows/pages.yml`) runs the same ch
 - Writing rule: short, plain, warm and a little sad; nobody explains the plot; no jokes at the cost of the one who forgot.
 - Pictures: `assets/tale/*` by Gemini (ordered with the stair painting and three portraits as the measure of style), all original.
 - The look after Gemini's review (match 48 -> 61 -> 73 of 100): one bronze for all badges (`badge_hp, badge_armor, badge_mana2, badge_atk2, badge_count`, element coins, `kit/plaque`), cut by `tools/godot-engine/badges.py <sheet> [two|three]`. The meeting page has worn bronze frames, wooden name boards (`Gate.plank`) and the crossed swords with the lantern (`badge_duel`) in place of the letters VS. The enemy's mana stands beside his Hero (556, 138), the weapon between them.
+
+## 2cn. Phone basics and the light web package (the owner: "1,2", 2 Jan 2027)
+- **Three faders** (music, effects, voices; `A.fader`, settings `vol_music / vol_effects / vol_voices`) in the match drawer and the gear. Buses "Music", "Effects", "Voices": a new player of sound must go to one of them, never to the master bus. Spoken lines (`vo_*`) and the mouths go to Voices.
+- **A match that is cut off goes on.** `Match.keep()` writes `user://match.json` after every deed (0.7 ms, about 8 KB); the next start asks first ("Your match is waiting": go on / give up). Deleted when the match ends. It is the state of one running match, not a history: no replay data is kept.
+- **Back button / Esc** = one step back (`main.back()`, `Match.step_back()`, `Pages.back_`); a new page must set `back_` through `head()` or `room()`. On Android the menu asks for a second press.
+- **The web package holds no song and no spoken line**: all of `music/*.mp3`, `lines/*.mp3` and `pics/` lie beside it and are fetched (`_bring`), the menu song after the start. Pictures in `art/` are imported lossy (quality 0.92, plates 0.95). First load 21 MB (was 46). `*.jpg` and `test/*` are never exported; `--rooms` and friends need `--out=`, otherwise they write pictures into the project.
+- A hidden tab is silent (script in `html/head_include`).
+- Test `-- --keep`; songs.test.mjs holds the web rule.
