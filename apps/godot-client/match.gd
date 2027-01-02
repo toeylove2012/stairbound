@@ -31,11 +31,27 @@ func start(me: String, foe: String, seed_ := 0, where := "", deck := []) -> void
 	for k in A._pics.keys(): if k.begins_with("fx/"): A._pics.erase(k) # the large layers of the last match go; who is drawn again brings his own
 	board = where if where != "" else SLOTS.keys().pick_random(); A.air(board); A.pick_match_tracks(me, SB.T(A.data.heroes[foe].get("boss")))
 	g = SB.createGame({"calm": true, "cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar, "hero0": me, "hero1": foe, "seed": seed_ if seed_ else randi() % 2000000000, "first": randi() % 2, "deck0": deck if deck.size() else null})
-	g["human1"] = false
+	g["human1"] = false; _words(me)
+func _words(me: String) -> void: # what some cards say depends on who holds them
 	var coin: Dictionary = g.cards.ember_coin
 	if not coin.has("full"): coin["full"] = [coin.text, coin.textTH] # Crowns are said only to who may have a use for them: a new player asked himself what they are
 	var plain: bool = not me in ["merchant", "novice", "thief"]; coin["text"] = "Gain 1 Mana this turn." if plain else coin.full[0]; coin["textTH"] = "รับ 1 มานาในเทิร์นนี้" if plain else coin.full[1]
 	for k in A.data.thai.jobs: g.cards[k]["text"] = A.data.thai.jobs[k][0]; g.cards[k]["textTH"] = A.data.thai.jobs[k][1]
+# A match that was cut off (the phone rang, the browser was shut) goes on where it was. Written after every deed, gone when the match is over; only ever the one that is being played, no history.
+var tag := {}; var going := false # tag: who, where and what for, from main.gd; empty = not kept (lessons, trying, tests)
+func keep() -> void:
+	if tag.is_empty(): return
+	if SB.T(g.get("over")) or over: Save.drop_match(); return
+	Save.keep_match(tag.merged({"v": 1, "board": board, "story": story, "g": SB.saveGame(g)}))
+func resume(d: Dictionary) -> bool:
+	var was = SB.loadGame(d.g, {"cards": A.data.cards, "heroes": A.data.heroes, "quests": A.data.quests, "lodestar": A.data.lodestar}) if d.get("g") is Dictionary and SLOTS.has(d.get("board", "")) else null
+	if was == null: return false
+	g = was; g["human1"] = false; board = d.board; going = true; risen = SB.T(g.players[1].get("enraged")); story = d.story if d.get("story") is Array else []; A.air(board); A.pick_match_tracks(g.players[0].baseHeroId, SB.T(A.data.heroes[g.players[1].baseHeroId].get("boss"))); _words(g.players[0].baseHeroId); return true
+func _again() -> void:
+	turn_lead = lead(); keep(); await _banner(A.L("WHERE WE WERE", "เล่นต่อจากเดิม"), 0.9); _feel()
+	if g.active == 1: await _foe_turn()
+	elif g.get("pending"): _choice()
+	else: left = TURN; busy = false; sync(); _aim_lock()
 # a lesson of the training hall: its own small table, one step at a time
 var lesson: Lesson; var lesson_ := {}
 func start_lesson(l: Dictionary) -> void:
@@ -56,7 +72,7 @@ func pics() -> Array:
 	var l := ["board_%s_v2" % board, "ui/board/hero_%s_me" % kin(board), "ui/board/hero_%s_foe" % kin(board)]
 	for p in g.players:
 		l.append(A.face(p.heroId)); l.append(A.art_of(A.data.heroes[p.heroId].power))
-		for c in p.deck + p.hand + p.board:
+		for c in p.deck + p.hand + p.board + p.secrets + ([p.weapon] if p.get("weapon") else []):
 			_need(c.id, l, 0)
 			if SB.T(c.get("golden")): l.append_array(CardFace.pics(g.cards[c.id], true))
 	return l
@@ -84,7 +100,8 @@ func _ready() -> void:
 	if practice: busy = false; sync()
 	if not lesson_.is_empty(): lesson = Lesson.make(self, lesson_)
 	if practice: return
-	_mulligan()
+	if going: _again()
+	else: _mulligan()
 func _layer(p: Node) -> Node2D: var n := Node2D.new(); p.add_child(n); return n
 func _fit() -> void: ext = maxf(0.0, (get_viewport().get_visible_rect().size.x - 1600.0) * 0.5); root.position = (get_viewport().get_visible_rect().size - Vector2(1600, 900)) * 0.5; if zoom != root.scale.x or zoom != 1.0 or roll != root.rotation: root.scale = Vector2.ONE * zoom; root.rotation = roll; root.position += zoom_at - (zoom_at * zoom).rotated(roll)
 
@@ -897,7 +914,7 @@ func _drop() -> void: # the great moment of the song: the table feels it
 func after() -> void: # after anything that happened: play it, then whoever is next
 	await play()
 	if not is_inside_tree() or over: return
-	_feel()
+	keep(); _feel()
 	if g.active == 1: _aim_lock(); await _foe_turn()
 	elif g.get("pending") and not auto:
 		if lesson: lesson.next()
@@ -935,12 +952,12 @@ func _pause() -> void: # between two things that a bot or AUTO does: a breath, a
 func _end_turn() -> void:
 	if busy or g.active != 0 or over: return
 	if lesson and not lesson.allows(["end"]): _not_now(); return
-	open_ = false; _cancel(); busy = true; SB.endTurn(g); after()
+	open_ = false; _cancel(); busy = true; SB.endTurn(g); keep(); after()
 func do(f: Callable, act := []) -> bool: # an action of the player; act: what it is, for a lesson
 	if busy: return false
 	if lesson and not lesson.allows(act): return _not_now()
 	if not SB.T(f.call()): A.sound("latch", 0.5, 0.7); return false
-	busy = true; after(); return true
+	busy = true; keep(); after(); return true
 func _finish() -> void:
 	A.music("victory" if g.winner == 0 else "defeat"); A.sound("bell_toll", 0.0 if g.winner == 0 else 1.0); var l: int = 0 if g.winner == 1 else 1
 	if g.winner >= 0: var n: Node2D = hero[l].node; _burst(hero[l].home, Color("ff8a3a"), 80); shake = 1.0; _to(n, "modulate", Color(0.2, 0.15, 0.2), 0.5); A.sound("hit_big", 1.0)
@@ -1189,6 +1206,12 @@ func _peek(h: Dictionary) -> void:
 			y += 26
 
 # ---------- choices ----------
+func step_back() -> void: # the back button of the phone, Esc at the desk: whatever lies on top is put away first, then the menu opens; it never leaves the match by itself
+	if stage and stage.on: stage.tap()
+	elif peek: _close_peek()
+	elif hud.drawer or log_: hud._press()
+	elif open_ or not src.is_empty(): open_ = false; _cancel()
+	else: top.move_child(hud, -1); hud._open()
 func _dialog(title: String, sub := "") -> VBoxContainer:
 	modal = ColorRect.new(); modal.color = Color(0.02, 0.02, 0.06, 0.74); modal.set_anchors_preset(Control.PRESET_FULL_RECT); top.add_child(modal); var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.set_anchors_preset(Control.PRESET_FULL_RECT); v.add_theme_constant_override("separation", 18); modal.add_child(v)
 	var l := A.label(v, Vector2.ZERO, 46, title, A.GOLD, 1000); l.custom_minimum_size = Vector2(0, 62)

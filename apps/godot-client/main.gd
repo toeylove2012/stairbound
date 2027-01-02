@@ -9,7 +9,7 @@ func _ready() -> void:
 	Match.know()
 	if arg.has("shot"): _shots()
 	if arg.has("th"): A.th = true
-	if arg.has("nosong"): A.tune = false
+	if arg.has("nosong"): A.loud("Music", 0.0)
 	if arg.has("lines"): var y16: Node = load("res://test/lines.gd").new(); y16.main = self; add_child(y16); return
 	if arg.has("entry"): var y17: Node = load("res://test/entry.gd").new(); y17.main = self; add_child(y17); return
 	if arg.has("voice"): var y15: Node = load("res://test/voice.gd").new(); y15.main = self; add_child(y15); return
@@ -37,6 +37,7 @@ func _ready() -> void:
 	if arg.has("hero"): var y4: Node = load("res://test/hero.gd").new(); y4.main = self; add_child(y4); return
 	if arg.has("signs"): var y3: Node = load("res://test/signs.gd").new(); y3.main = self; add_child(y3); return
 	if arg.has("tale"): var y3: Node = load("res://test/tale.gd").new(); y3.main = self; add_child(y3); return
+	if arg.has("keep"): var y4: Node = load("res://test/keep.gd").new(); y4.main = self; add_child(y4); return
 	if arg.has("lessons"): var y2: Node = load("res://test/lessons.gd").new(); y2.main = self; add_child(y2); return
 	if arg.has("elements"): var y1: Node = load("res://test/elements.gd").new(); y1.main = self; add_child(y1); return
 	if arg.has("economy"):
@@ -74,7 +75,7 @@ func _spot(b: Control, n: String, r: Rect2, f: Callable) -> Button: # a place on
 	for z in [[k.mouse_entered, 1.06], [k.mouse_exited, 1.0], [k.button_down, 0.95], [k.button_up, 1.0]]: z[0].connect(func(): k.create_tween().tween_property(k, "scale", Vector2.ONE * z[1], 0.10))
 	return k
 func _menu() -> void:
-	trying = false; var d := Save.deck(); await pages.want(["ui/scene_hub", "ui/scene_stair"]); var b: Control = pages.room("ui/scene_hub", 0.98); A.music(A.lobby)
+	trying = false; var d := Save.deck(); await pages.want(["ui/scene_hub", "ui/scene_stair"]); var b: Control = pages.room("ui/scene_hub", 0.98); pages.home = true; A.music(A.lobby)
 	for q in [[Rect2(-700, -200, 3000, 350), 0.66, 0.0], [Rect2(-700, 640, 3000, 460), 0.0, 1.0]]:
 		var gt := GradientTexture2D.new(); gt.gradient = Gradient.new(); gt.fill_from = Vector2.ZERO; gt.fill_to = Vector2(0, 1); gt.gradient.set_color(0, Color(0.03, 0.02, 0.07, q[1])); gt.gradient.set_color(1, Color(0.03, 0.02, 0.07, q[2]))
 		var t := TextureRect.new(); t.texture = gt; t.stretch_mode = TextureRect.STRETCH_SCALE; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.position = q[0].position; t.size = q[0].size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
@@ -111,9 +112,11 @@ func _wheel() -> void: # what is set once: language, music, sounds, save code, c
 	var old := pages.box.get_node_or_null("drawer")
 	if old: pages.box.remove_child(old); old.queue_free()
 	var o := ColorRect.new(); o.name = "drawer"; o.color = Color(0, 0, 0, 0.45); o.position = Vector2(-2000, -1000); o.size = Vector2(5600, 2900); o.z_index = 60; pages.box.add_child(o); o.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: o.queue_free())
-	var c := Panel.new(); c.add_theme_stylebox_override("panel", A.leather()); c.position = Vector2(3180, 1096); c.size = Vector2(392, 536); o.add_child(c); var y := 28.0
-	for q in [["ภาษาไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); await _menu(); _wheel()], [A.L("Music: on", "เพลง: เปิด") if A.tune else A.L("Music: off", "เพลง: ปิด"), func(): A.tune = not A.tune; A.save(); A.music(A.lobby); _wheel()], [A.L("Sounds: on", "เสียง: เปิด") if A.sfx else A.L("Sounds: off", "เสียง: ปิด"), func(): A.sfx = not A.sfx; A.save(); _wheel()], [A.L("Save code", "โค้ดเซฟ"), pages.codes], [A.L("Credits", "เครดิต"), pages.credits]]:
+	var c := Panel.new(); c.add_theme_stylebox_override("panel", A.leather()); c.position = Vector2(3180, 1096); c.size = Vector2(392, 638); o.add_child(c); var y := 28.0
+	for q in [["ภาษาไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); await _menu(); _wheel()], [A.L("Save code", "โค้ดเซฟ"), pages.codes], [A.L("Credits", "เครดิต"), pages.credits]]:
 		pages.btn(Rect2(26, y, 340, 84), q[0], q[1], 27, c); y += 97.0
+		if y < 200.0:
+			for z in [["Music", "เพลง", "Music"], ["Effects", "เอฟเฟกต์", "Effects"], ["Voices", "เสียงพูด", "Voices"]]: A.fader(c, A.L(z[0], z[1]), z[2], 340).position = Vector2(26, y); y += 97.0
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.table(d); _go()
 var mine := [] # my own thirty cards; empty = the class's ready-made deck
 # every big move on a practice table, to try and to check
@@ -132,6 +135,24 @@ func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return s
 func _go() -> void:
 	A.sound("latch", 0.6); A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); over = false; m = Match.new(); m.start(me, foe, int(arg.get("seed", "0")), ["", "night_garden", "ember_forge", "frost_lake", "the_long_stair"][int(A.data.heroes[foe].get("etSec", 4))] if A.data.heroes[foe].get("boss") else arg.get("board", ""), mine); m.auto = arg.has("auto"); m.g.players[0]["goldenHero"] = Save.reached(me, "golden") and not trying
 	if table != "": m.set_table(table); table = ""
+	elif not trying and (arg.is_empty() or arg.has("keep")): m.tag = {"me": me, "foe": foe, "purpose": purpose, "day": Save.today()}
+	await _way()
+func _resume(d: Dictionary) -> void: # the match that was cut off
+	me = str(d.get("me", me)); foe = str(d.get("foe", foe)); purpose = str(d.get("purpose", "")); mine = []; trying = false; over = false; m = Match.new()
+	if not A.data.heroes.has(me) or not A.data.heroes.has(foe) or not m.resume(d): m.free(); m = null; Save.drop_match(); await _menu(); pages.say(A.L("That match is from an older version and cannot go on.", "แมตช์ที่ค้างมาจากเวอร์ชันเก่า เล่นต่อไม่ได้แล้ว"), Color("ff9a80"), 3.0); return
+	m.tag = {"me": me, "foe": foe, "purpose": purpose, "day": d.get("day", "")}; A.music("boss" if A.data.heroes[foe].get("boss") else "battle"); await _way()
+func waiting(d: Dictionary) -> void: # the first page after the opening, when a match lies there
+	var h: Dictionary = A.data.heroes; var a: String = str(d.get("me", "")); var b: String = str(d.get("foe", ""))
+	if not h.has(a) or not h.has(b) or not d.get("g") is Dictionary: Save.drop_match(); return
+	await pages.want(["ui/scene_stair", A.face(a), A.face(b)]); pages.room("ui/scene_stair", 0.32); pages.text(Vector2(800, 130), 50, A.L("Your match is waiting", "แมตช์ของคุณยังค้างอยู่"), A.GOLD, 1200)
+	for i in 2: var r := Rect2(440 + i * 420, 210, 300, 300); pages.plate(r.grow(8), INK).add_theme_stylebox_override("panel", A.box(Color("20160f"), Color("c89a4a"), 4, 12)); pages.heads(pages.picture(A.face([a, b][i]), r)); pages.text(Vector2(r.get_center().x, 548), 30, str(h[[a, b][i]].name).trim_prefix("Overlord "), Color("f3e3c0"), 400)
+	A.sprite(load("res://art/badge_duel.webp"), Vector2(800, 360), Vector2(150, 150), pages.box); var p: Array = d.g.get("players", [{}, {}]); pages.text(Vector2(800, 606), 25, A.L("Turn %d   Health %d : %d", "เทิร์น %d   เลือด %d : %d") % [int(d.g.get("turn", 1)), int(p[0].get("hp", 0)), int(p[1].get("hp", 0))], Color("cfc3ad"), 700)
+	pages.lead(pages.btn(Rect2(800, 668, 380, 116), A.L("Go on", "เล่นต่อ"), func(): _resume(d), 38)); pages.btn(Rect2(420, 676, 340, 100), A.L("Give up", "ยอมแพ้"), func(): _give_up(d), 30); A.music(A.lobby)
+func _give_up(d: Dictionary) -> void:
+	Save.drop_match()
+	if str(d.get("purpose", "")) == "climb" and SB.T(Save.climb().get("state") == "active"): Save.climbed(false)
+	_menu()
+func _way() -> void:
 	var pic := "ui/load_" + m.board; await A.want([pic, A.face(me), A.face(foe)]); var r: Control = pages.room(pic) # the way to the place of the match, the two Heroes at its sides
 	var bar := Gate.meet(r, me, foe); var since := Time.get_ticks_msec(); var quick := arg.has("soak") or arg.has("hands")
 	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x)
@@ -153,15 +174,29 @@ func _lesson_out(where: String) -> void:
 	elif where != "again" and Save.beginner() and not Save.s.road.done.has("first") and A.learnt.size() == 3: foe = Road.rival(); pages.goal = ""; await pages.play(); pages.say(A.L("That is enough for a start. Now a real match!", "พอเริ่มเล่นได้แล้ว ลองแมตช์จริงกันเลย!"), Color("8dff7a"))
 	else: lesson(k if where == "again" else Lesson.after_(k))
 func _end(won: int) -> void:
-	over = true
+	over = true; (Save.drop_match() if m.tag else null)
 	if trying or arg.has("soak") or arg.has("hands") or arg.has("auto"): _leave(); return
 	m.queue_free(); A.air(""); Engine.time_scale = 1.0; A.speed = 1.0; var r := Save.reward(won == 0, foe, purpose != "climb", me)
 	if purpose == "climb": Save.climbed(won == 0)
 	pages.landing(won, r)
 func _leave() -> void:
+	if m.tag: Save.drop_match()
 	m.queue_free(); A.air(""); Engine.time_scale = 1.0; A.speed = 1.0
 	if purpose == "climb" and not over: Save.climbed(false) # walking out of a climb ends it
 	(_moves if trying else _menu).call()
+# the back button of the phone (and Esc): one step back, never out of the game by accident
+var asked_out := -9999
+func _notification(n: int) -> void: if n == NOTIFICATION_WM_GO_BACK_REQUEST: back()
+func _unhandled_key_input(e: InputEvent) -> void: if e.is_action_pressed("ui_cancel"): back(); get_viewport().set_input_as_handled()
+func back() -> void:
+	if m and is_instance_valid(m) and m.is_inside_tree() and ui == null: m.step_back(); return
+	if ui == null or not is_instance_valid(pages.box): return
+	var d := pages.box.get_node_or_null("drawer")
+	if d: pages.box.remove_child(d); d.queue_free()
+	elif pages.back_.is_valid(): A.sound("ui_click", 0.38); pages.back_.call()
+	elif pages.home and OS.has_feature("android"):
+		if Time.get_ticks_msec() - asked_out < 2500: get_tree().quit()
+		else: asked_out = Time.get_ticks_msec(); pages.say(A.L("Press back again to close the game", "กดย้อนกลับอีกครั้งเพื่อปิดเกม"))
 func _shots() -> void:
 	var i := 0
 	for s in (arg.shot as String).split(","): await get_tree().create_timer(float(s), true, false, true).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/m%02d.jpg" % [arg.get("out", "."), i], 0.88); i += 1

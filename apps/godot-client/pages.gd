@@ -7,7 +7,9 @@ var tab := ""; var mana_ := -1; var leaf := 0; var edit := {} # the library: who
 const W := Vector2(1600, 900); const INKY := Color(0.05, 0.035, 0.06, 0.82); const EDGE := Color("8a6a3a"); const RED := Color("ff9a80")
 
 # ---------- pieces ----------
+var back_ := Callable(); var home := false # what the back button of the phone does on this page; home: the main menu
 func room(k: String, dim := 1.0) -> Control:
+	back_ = Callable(); home = false
 	main._clear(); main.ui = Control.new(); main.ui.set_anchors_preset(Control.PRESET_FULL_RECT); main.layer.add_child(main.ui)
 	bg = TextureRect.new(); bg.texture = A.pic(k); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; bg.set_anchors_preset(Control.PRESET_FULL_RECT); bg.modulate = Color(dim, dim, dim); main.ui.add_child(bg)
 	box = Control.new(); box.set_anchors_preset(Control.PRESET_CENTER); box.size = W; box.position = -W * 0.5; box.offset_left = -800; box.offset_top = -450; box.offset_right = 800; box.offset_bottom = 450; main.ui.add_child(box); return box
@@ -44,7 +46,7 @@ func purse() -> void:
 	var x := 1580.0
 	for q in [["pack", int(Save.s.packs), Color("bfe3ff")], ["dust", int(Save.s.dust), Color("d6c2ff")], ["gold", int(Save.s.gold), Color("ffd98a")]]:
 		plate(Rect2(x - 138, 14, 138, 54)).add_theme_stylebox_override("panel", A.pill()); picture("res://art/kit/icon_%s.webp" % q[0], Rect2(x - 146, 10, 60, 60), box, false); text(Vector2(x - 46, 41), 25, str(q[1]), q[2], 100); x -= 158
-func head(t: String, back: Callable) -> void: btn(Rect2(20, 12, 130, 58), A.L("Back", "กลับ"), back, 23); text(Vector2(420, 41), 36, t, A.GOLD, 520).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; purse()
+func head(t: String, back: Callable) -> void: back_ = back; btn(Rect2(20, 12, 130, 58), A.L("Back", "กลับ"), back, 23); text(Vector2(420, 41), 36, t, A.GOLD, 520).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; purse()
 func say(t: String, c := Color.WHITE, hold := 1.3) -> void: # a word at the bottom, gone by itself
 	var l := text(Vector2(800, 800), 30, t, c, minf(1100.0, A.title.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 80.0)); l.z_index = 50; l.add_theme_stylebox_override("normal", A.box(Color(0.04, 0.03, 0.05, 0.86), EDGE, 2, 12)); l.modulate.a = 0.0; var w := l.create_tween(); w.tween_property(l, "modulate:a", 1.0, 0.1); w.tween_interval(hold); w.tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
 func face(id: String, at: Vector2, w: float, p: Node = box, gold := false) -> CardFace: # at = the middle
@@ -325,7 +327,7 @@ func landing(won: int, r: Dictionary) -> void: # won: 0 = my side
 	for q in r.get("tasks", []): var tw := Panel.new(); tw.add_theme_stylebox_override("panel", A.pill()); tw.position = Vector2(490, y - 32); tw.size = Vector2(620, 62); tw.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_child(tw); text(Vector2(800, y), 25, "%s   +%s" % [q.name, "%d %s" % [q.packs, A.L("pack" if q.packs == 1 else "packs", "ซอง")] if q.packs else "%d %s" % [q.gold, A.L("gold", "ทอง")]], Color("8dff7a"), 600); y += 72
 	Road.opened(self, r)
 	if r.get("card"): face(r.card, Vector2(1360, 420), 300); text(Vector2(1360, 690), 24, A.L("The boss left this behind!", "บอสทิ้งการ์ดนี้ไว้!"), Color("8dff7a"))
-	y = clampf(y + 20.0, 560.0, 740.0); btn(Rect2(470, y + 8, 300, 108), A.L("Menu", "เมนู"), main._menu, 31)
+	y = clampf(y + 20.0, 560.0, 740.0); btn(Rect2(470, y + 8, 300, 108), A.L("Menu", "เมนู"), main._menu, 31); back_ = main._menu
 	var loan: Array = r.get("open", []).filter(func(q): return q[0] == "lend")
 	if goal == "" and not loan and r.get("open", []).any(func(q): return q[0] == "hero") and Road.rival(): main.foe = Road.rival() # the next one worth beating is already waiting
 	var next: bool = won == 0 and goal == "climb" and Save.climb().state == "active"; lead(btn(Rect2(790, y, 370, 124), A.L("TRY THE DECK", "ลองเด็คนี้เลย") if loan and not goal else A.L("NEXT FLOOR", "ชั้นต่อไป") if next else A.L("THE STAIR", "กลับบันได") if goal else A.L("NEXT: ", "ต่อไป: ") + name_of(main.foe) if r.get("open", []).any(func(q): return q[0] == "hero") else A.L("AGAIN", "เล่นอีก"), (func(): Road.trial(self, loan[0][1])) if loan and not goal else _onward.bind(next), 34 if loan and not goal else 38))

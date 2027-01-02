@@ -43,10 +43,9 @@ func _open() -> void:
 	if m.lesson == null:
 		l.append(["AUTO: play for me", "AUTO: เล่นแทน", func(): m.auto = true; fold(); m._auto()] if not m.auto else ["AUTO: stop", "AUTO: หยุด", func(): m.auto = false; fold()])
 		l.append(["Combat log", "บันทึกการต่อสู้", func(): fold(); m._log(); refresh()]); l.append(["ภาษาไทย", "English", func(): A.th = not A.th; A.save(); _build(); m.tongue()])
-	l.append(["Music: on" if A.tune else "Music: off", "เพลง: เปิด" if A.tune else "เพลง: ปิด", func(): A.tune = not A.tune; A.save(); A.music(A.asked); _again()])
-	l.append(["Sounds: on" if A.sfx else "Sounds: off", "เสียง: เปิด" if A.sfx else "เสียง: ปิด", func(): A.sfx = not A.sfx; A.save(); _again()])
-	drawer = Panel.new(); drawer.add_theme_stylebox_override("panel", A.leather()); drawer.position = Vector2(row.position.x, 112); drawer.size = Vector2(344, 44 + l.size() * 92); add_child(drawer); var y := 26.0
-	for q in l: A.button(drawer, A.L(q[0], q[1]), Vector2(300, 82), q[2], 26).position = Vector2(22, y); y += 92.0
+	drawer = Panel.new(); drawer.add_theme_stylebox_override("panel", A.leather()); drawer.position = Vector2(row.position.x, 112); drawer.size = Vector2(344, 58 + (l.size() + 3) * 88); add_child(drawer); var y := 26.0
+	for q in l: A.button(drawer, A.L(q[0], q[1]), Vector2(300, 82), q[2], 26).position = Vector2(22, y); y += 88.0
+	for q in [["Music", "เพลง", "Music"], ["Effects", "เอฟเฟกต์", "Effects"], ["Voices", "เสียงพูด", "Voices"]]: A.fader(drawer, A.L(q[0], q[1]), q[2], 300).position = Vector2(22, y); y += 88.0
 	drawer.pivot_offset = Vector2(40, 0); drawer.scale = Vector2(0.9, 0.7); drawer.modulate.a = 0.0; var w := create_tween().set_parallel(); w.tween_property(drawer, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_property(drawer, "modulate:a", 1.0, 0.1); refresh()
 func _again() -> void: drawer.free(); shade.free(); _open(); drawer.modulate.a = 1.0
 

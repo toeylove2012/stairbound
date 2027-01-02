@@ -10,14 +10,15 @@ func _enter_tree() -> void:
 	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
 	title = load("res://art/bitter-card.woff"); body = load("res://art/Loma.otf"); bold = load("res://art/Loma-Bold.otf"); title.fallbacks = [bold]
 	var c := ConfigFile.new()
-	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); tune = c.get_value("a", "tune", true); sfx = c.get_value("a", "sfx", true); last_songs = c.get_value("a", "songs", ["", ""]); learnt = c.get_value("a", "learnt", {})
+	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); var was: Array = [1.0 if c.get_value("a", "tune", true) else 0.0, 1.0 if c.get_value("a", "sfx", true) else 0.0]; vol = {"Music": clampf(c.get_value("a", "vol_music", was[0]), 0.0, 1.0), "Effects": clampf(c.get_value("a", "vol_effects", was[1]), 0.0, 1.0), "Voices": clampf(c.get_value("a", "vol_voices", was[1]), 0.0, 1.0)}; last_songs = c.get_value("a", "songs", ["", ""]); learnt = c.get_value("a", "learnt", {})
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
+	for k in vol: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, k); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master"); loud(k, vol[k])
 	for f in ResourceLoader.list_directory("res://sfx/"):
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for k in _sounds: if k[-1].is_valid_int() and "_" in k: var b: String = k.get_slice("_", 0) if k.get_slice_count("_") == 2 else k.substr(0, k.rfind("_")); _sets[b] = _sets.get(b, []) + [k]
 	for i in 26: var p := AudioStreamPlayer2D.new(); p.max_distance = 100000.0; p.panning_strength = 3.2; add_child(p); _players.append(p)
-func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "tune", tune); c.set_value("a", "sfx", sfx); c.set_value("a", "songs", last_songs); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
+func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "vol_music", vol.Music); c.set_value("a", "vol_effects", vol.Effects); c.set_value("a", "vol_voices", vol.Voices); c.set_value("a", "songs", last_songs); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
 var learnt := {} # lessons of the training hall that were played to the end
 func learn(k: String) -> void: learnt[k] = true; save()
 func L(en: String, thai: String) -> String: return thai if th else en
@@ -134,7 +135,7 @@ const TAIL := {"slam": ["low", 1.00], "shock_debris": ["low", 0.80], "hit_big": 
 	"metal_break": ["high", 0.56], "ward_break": ["high", 0.61], "slash_cleave": ["high", 0.48], "slash_impact": ["high", 0.48], "burst_light": ["high", 0.56], "el_big": ["low", 0.80], "fire_burst": ["low", 0.56], "crack": ["high", 0.48], "cast_out": ["mid", 0.29], "bell_toll": ["high", 0.56]}
 func sound(n: String, v := 1.0, pitch := 1.0) -> void:
 	var where := _here; _here = Vector2.INF
-	if not sfx or v <= 0.0: return
+	if v <= 0.0 or not (talk if n.begins_with("vo_") else sfx): return
 	if _sets.has(n) and not _sounds.has(n):
 		var l: Array = _sets[n]; var q: String = l[randi() % l.size()]
 		if q == _last_take.get(n, "") and l.size() > 1: q = l[(l.find(q) + 1 + randi() % (l.size() - 1)) % l.size()]
@@ -156,7 +157,7 @@ func _play(n: String, k: String, v: float, pitch: float, where: Vector2) -> void
 	var old := func(a: AudioStreamPlayer2D, b: AudioStreamPlayer2D) -> bool: return a.get_playback_position() > b.get_playback_position()
 	if mine.size() >= (3 if k == "tail" else 4): mine.sort_custom(old); p = mine[0]
 	elif p == null: var all := _players.duplicate(); all.sort_custom(old); p = all[0]
-	p.position = Vector2(800.0 if where == Vector2.INF else 800.0 + clampf((where.x - 800.0) * 1.7, -390.0, 390.0), 450.0); p.stream = _sounds[n]; p.set_meta("kin", k); p.volume_db = linear_to_db(v) - 5.0 + 6.0; p.pitch_scale = pitch; p.play() # + 6: what lies in the middle of two loudspeakers is shared by both
+	p.position = Vector2(800.0 if where == Vector2.INF else 800.0 + clampf((where.x - 800.0) * 1.7, -390.0, 390.0), 450.0); p.stream = _sounds[n]; p.bus = "Voices" if n.begins_with("vo_") else "Effects"; p.set_meta("kin", k); p.volume_db = linear_to_db(v) - 5.0 + 6.0; p.pitch_scale = pitch; p.play() # + 6: what lies in the middle of two loudspeakers is shared by both
 # The great silence: when the picture is at its wildest everything bright goes away, only something deep is left and grows, and then comes the blow. (What people praise in the best action games: "I thought it had gone silent ... and then BOOM".)
 var _hush := 0
 func hollow(t: float) -> void: # t seconds before the blow
@@ -190,7 +191,7 @@ func air(board: String) -> void: # "" = leave the place
 	if room == "" or not sfx: return
 	await _bring("air_" + room); var st := _song("air_" + room)
 	if me != _airs: return
-	if st: st.loop = true; _air = AudioStreamPlayer.new(); _air.stream = st; _air.volume_db = -50.0; add_child(_air); _air.play(); create_tween().set_ignore_time_scale().tween_property(_air, "volume_db", AIR, 2.0)
+	if st: st.loop = true; _air = AudioStreamPlayer.new(); _air.stream = st; _air.bus = "Effects"; _air.volume_db = -50.0; add_child(_air); _air.play(); create_tween().set_ignore_time_scale().tween_property(_air, "volume_db", AIR, 2.0)
 	var l := []; for q in FAR[room]: for i in q[3]: l.append(q)
 	while me == _airs:
 		await get_tree().create_timer(randf_range(5.0, 13.0), true, false, true).timeout
@@ -255,14 +256,14 @@ func _may(id: String, kind: String) -> bool:
 	return pause > 600.0 and (not bot or randf() < 0.6) if kind == "play" else pause > 4500.0 if kind == "attack" else pause > 3000.0 and randf() < 0.6
 func line(id: String, kind: String) -> bool: # kind: play, attack, death. True: it is being said. The music steps back a little while somebody speaks
 	var where := _here; _here = Vector2.INF; var f := _line_of(id, kind)
-	if f == "" or not sfx or _ear - _told.get(f, -99999.0) < 45000.0 or not _may(id, kind): return false # nobody says the same thing twice in a row
+	if f == "" or not talk or _ear - _told.get(f, -99999.0) < 45000.0 or not _may(id, kind): return false # nobody says the same thing twice in a row
 	if is_instance_valid(_mouth) and _mouth.playing:
 		var old := _mouth; var w0 := create_tween().set_ignore_time_scale(); w0.tween_property(old, "volume_db", -50.0, 0.12); w0.tween_callback(old.queue_free); _mouth = null
 	if not _lines.has(f):
 		var p := "res://lines/%s.mp3" % f
 		if not ResourceLoader.exists(p): bring_lines(id); return false
 		_lines[f] = load(p)
-	_told[f] = _ear; var m := AudioStreamPlayer2D.new(); m.max_distance = 100000.0; m.panning_strength = 2.2; m.position = Vector2(800.0 if where == Vector2.INF else where.x, 450.0); m.stream = _lines[f]; m.volume_db = -0.5 if where == Vector2.INF or where.y > 440.0 else -4.5; m.set_meta("great", CardFace.rarity(data.cards.get(id, {}), id) == "legend"); add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
+	_told[f] = _ear; var m := AudioStreamPlayer2D.new(); m.max_distance = 100000.0; m.panning_strength = 2.2; m.position = Vector2(800.0 if where == Vector2.INF else where.x, 450.0); m.stream = _lines[f]; m.bus = "Voices"; m.volume_db = -0.5 if where == Vector2.INF or where.y > 440.0 else -4.5; m.set_meta("great", CardFace.rarity(data.cards.get(id, {}), id) == "legend"); add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
 	_quieter(true); m.finished.connect(func(): m.queue_free(); _hushed = _ear; (_quieter(false) if _mouth == m else null)); return true
 var _rest := 0
 func _quieter(_on := true) -> void: # the song makes room: a little for a voice, more for the music of a legend
@@ -278,16 +279,16 @@ func _settle(me: int, full: float) -> void: # the song does not jump up in every
 var _sting: AudioStreamPlayer
 func sting(id: String, kind: String, from := 0.0) -> void: # the few notes that belong to one legend (entry.gd): "enter", "leave"
 	var f: String = LINES.get(id, {}).get(kind, "")
-	if f == "" or not sfx: return
+	if f == "" or not tune: return
 	if not _lines.has(f):
 		var p := "res://lines/%s.mp3" % f
 		if not ResourceLoader.exists(p): bring_lines(id); return
 		_lines[f] = load(p)
 	if is_instance_valid(_sting): var old := _sting; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -50.0, 0.15); w.tween_callback(old.queue_free)
-	var s := AudioStreamPlayer.new(); s.stream = _lines[f]; s.volume_db = -4.0; add_child(s); s.play(from); _sting = s; print("STING ", f); _quieter(); s.finished.connect(func(): s.queue_free(); (_quieter() if _sting == s else null))
+	var s := AudioStreamPlayer.new(); s.stream = _lines[f]; s.bus = "Music"; s.volume_db = -4.0; add_child(s); s.play(from); _sting = s; print("STING ", f); _quieter(); s.finished.connect(func(): s.queue_free(); (_quieter() if _sting == s else null))
 func speak(id: String, kind: String, v := 0.5, first := false) -> void: # kind: go, ow, end. One mouth at a time; only the end may cut in
 	var where := _here; _here = Vector2.INF
-	if not sfx: return
+	if not talk: return
 	if kind == "end" and at(where).line(id, "death"): return
 	if kind == "go" and (first or randf() < 0.35) and at(where).line(id, "attack"): return
 	if not PEOPLE.has(id) or (is_instance_valid(_mouth) and _mouth.playing): return
@@ -305,7 +306,12 @@ func hitch(ms: int) -> void:
 	_stop += 1; var me := _stop; Engine.time_scale = 0.04; await get_tree().create_timer(ms / 1000.0, true, false, true).timeout
 	if me == _stop: Engine.time_scale = speed
 
-var tune := true; var sfx := true; var asked := ""; var _now := ""; var _band: AudioStreamPlayer
+# Three faders, each its own bus: songs, what things sound like (with the air of a place), and everything that has a mouth. At nought nothing is even started.
+var vol := {"Music": 1.0, "Effects": 1.0, "Voices": 1.0}; var tune := true; var sfx := true; var talk := true
+func loud(k: String, v: float) -> void: # v: 0..1 as the hand feels it (half the way sounds half as loud)
+	vol[k] = v; var b := AudioServer.get_bus_index(k); AudioServer.set_bus_mute(b, v <= 0.0); AudioServer.set_bus_volume_db(b, linear_to_db(maxf(v, 0.01)) * 1.66); var had := tune; tune = vol.Music > 0.0; sfx = vol.Effects > 0.0; talk = vol.Voices > 0.0
+	if had != tune and is_inside_tree(): music(asked)
+var asked := ""; var _now := ""; var _band: AudioStreamPlayer
 # The songs of a match. A cut: a quiet run-up from `enter`, the great moment at `drop` (the table answers it), then round and round between `from` and `to`. `bar` = four beats, in seconds.
 # Every number was measured on the song itself (tools/audio/songs.py): `drop`, `from` and `to` lie on the beat, from..to are whole bars, and the music sounds alike at both ends. The numbers that came with
 # music pack 2 and 3 (30 Dec 2026) had the wrong tempo for eight of eleven songs. A new song: measure first, then a line here; packages/game-engine/test/songs.test.mjs checks the table.
@@ -375,7 +381,7 @@ func snap(n: String) -> void: # the match turns over at one blow: the old song i
 	if has: part = _cut(n); _fell = true; _start(part.file, part.drop - 0.03, 0.04)
 	drop.emit()
 func _start(file: String, at: float, fade: float, loop := false) -> void:
-	var old := _band; _band = AudioStreamPlayer.new(); var st := _song(file); st.loop = loop; _band.stream = st; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -17.0 if part.is_empty() else -14.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	var old := _band; _band = AudioStreamPlayer.new(); var st := _song(file); st.loop = loop; _band.stream = st; _band.bus = "Music"; _band.volume_db = -40.0; add_child(_band); _band.play(at); create_tween().tween_property(_band, "volume_db", -17.0 if part.is_empty() else -14.5, fade).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(old): var w := create_tween(); w.tween_property(old, "volume_db", -50.0, maxf(fade, 0.06)); w.tween_callback(old.queue_free)
 # one tune at a time, softly over from one to the next. The files lie in music/ (made with Gemini for this game).
 var held := false # the opening wants silence: the song comes when the dark is cut
@@ -414,6 +420,24 @@ func wood(h: float, lit := false, tint := Color.WHITE) -> StyleBoxTexture:
 func painted(k: String, m := 0.0, tint := Color.WHITE) -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/%s.webp" % k); s.set_texture_margin_all(m); s.modulate_color = tint; return s
 func pill() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/plaque.webp"); s.texture_margin_left = 24; s.texture_margin_right = 24; s.texture_margin_top = 18; s.texture_margin_bottom = 18; return s # a plaque of wood and bronze; the oval before it looked like a web page
 func leather() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/panel_dark.webp"); s.set_texture_margin_all(48); return s
+func fader(p: Node, name_: String, bus_: String, w: float) -> Control: # a finger anywhere on it moves it; ten steps, each with a small click
+	var c := Control.new(); c.custom_minimum_size = Vector2(w, 84); c.size = c.custom_minimum_size; c.name = "fader_" + bus_; p.add_child(c); var held := [false]
+	c.draw.connect(func():
+		var v: float = vol[bus_]; var x0 := 20.0; var x1 := w - 20.0; var y := 60.0; var x := lerpf(x0, x1, v); c.draw_string(title, Vector2(4, 28), name_, HORIZONTAL_ALIGNMENT_LEFT, w * 0.7, 25, GOLD); c.draw_string(title, Vector2(w - 104, 28), L("off", "ปิด") if v <= 0.0 else "%d" % roundi(v * 10.0), HORIZONTAL_ALIGNMENT_RIGHT, 100, 25, Color("cfc3ad"))
+		c.draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.05, 0.03, 0.02), 16.0); c.draw_line(Vector2(x0, y), Vector2(x1, y), Color("4a3826"), 9.0)
+		if v > 0.0: c.draw_line(Vector2(x0, y), Vector2(x, y), Color("e0a848"), 9.0)
+		c.draw_circle(Vector2(x, y + 2), 20.0, Color(0, 0, 0, 0.5)); c.draw_circle(Vector2(x, y), 18.0, Color("6a4522")); c.draw_circle(Vector2(x, y), 14.5, Color("d8a45a")); c.draw_circle(Vector2(x, y), 6.0, Color("7d5128")))
+	c.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			held[0] = e.pressed
+			if not e.pressed: save(); (line_of_proof() if bus_ == "Voices" else sound("coin_ring", 0.6) if bus_ == "Effects" else null)
+		if held[0] and (e is InputEventMouseMotion or e is InputEventMouseButton):
+			var v := roundf(clampf((e.position.x - 20.0) / (w - 40.0), 0.0, 1.0) * 10.0) / 10.0
+			if v != vol[bus_]: loud(bus_, v); sound("ui_tick", 0.3, 0.8 + v * 0.5); c.queue_redraw()
+		c.accept_event())
+	return c
+func line_of_proof() -> void: # one short human sound, so that the ear can judge
+	if talk: sound("vo_%s_go1" % PEOPLE.values()[0][0], 0.7)
 func button(p: Node, text: String, size: Vector2, f: Callable, font_size := 27) -> Button:
 	var b := Button.new(); b.text = text; b.custom_minimum_size = size; b.size = size; b.focus_mode = Control.FOCUS_NONE; b.add_theme_font_override("font", title); b.add_theme_font_size_override("font_size", font_size)
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, GOLD)

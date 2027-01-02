@@ -31,6 +31,12 @@ func write(path := FILE) -> bool:
 	f.store_string(JSON.stringify(s)); f.close()
 	if FileAccess.file_exists(path): DirAccess.rename_absolute(path, path + ".prev") # a phone that dies in the middle still has one whole save
 	return DirAccess.rename_absolute(path + ".new", path) == OK
+const MATCH := "user://match.json"
+func keep_match(d: Dictionary, path := MATCH) -> void: var f := FileAccess.open(path + ".new", FileAccess.WRITE); (f.store_string(JSON.stringify(d)) if f else null); (f.close() if f else null); DirAccess.rename_absolute(path + ".new", path)
+func drop_match(path := MATCH) -> void: if FileAccess.file_exists(path): DirAccess.remove_absolute(path)
+func kept_match(path := MATCH) -> Dictionary:
+	if not FileAccess.file_exists(path): return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path)); return SB.ints(d) if d is Dictionary and d.get("v") == 1.0 else {}
 func today() -> String: return Time.get_date_string_from_system()
 # whatever is not usable is dropped: no screen can be locked by a pasted code
 func heal() -> void:
