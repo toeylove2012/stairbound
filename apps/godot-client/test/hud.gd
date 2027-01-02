@@ -27,6 +27,19 @@ func _ready() -> void:
 		me["weapon"] = {"id": "wpn_claymore", "name": "Claymore", "atk": 3, "durability": 2}; var few: Array = me.hand
 		for n in range(1, 11): me.hand = range(n).map(func(_i): return few[0]); var q := m._lane(); _ok(q[0] - (n - 1) * q[1] * 0.5 - 95.0 >= 540.0 and q[0] + (n - 1) * q[1] * 0.5 + 95.0 <= 1410.0, "%d cards lie over the weapon or the bell" % n)
 		me.hand = range(7).map(func(i): return SB.mk(g, few[i % few.size()].id)); m.sync(); await m.wait(0.7); await _shot("seven"); me.hand = few; me["weapon"] = null; m.sync(); await m.wait(0.4)
+	# before I let go it is said who falls and who else is hurt, and it comes true
+	var mine_: Array = me.board; var his: Array = g.players[1].board; var put := func(k: String, sd: int, a: int, h: int) -> Dictionary: var x: Dictionary = SB.makeMinion(g, k, sd); x.atk = a; x.hp = h; x.maxHp = maxi(h, x.maxHp); x.sick = false; x.attacks = 1; x.taunt = false; x.shield = false; x.block = 0; x.dodge = false; x.parry = false; return x
+	me.board = [put.call("sw_rider_of_the_deep", 0, 3, 4), put.call("neu_ghoul", 0, 3, 9)]; g.players[1].board = [put.call("neu_ghoul", 1, 1, 2), put.call("neu_ghoul", 1, 1, 3), put.call("neu_ghoul", 1, 1, 8), put.call("neu_ghoul", 1, 1, 8)]; me.board[0].cleave = true; await A.want(CardFace.pics(g.cards.sw_rider_of_the_deep) + CardFace.pics(g.cards.neu_ghoul)); m.sync(); await m.wait(0.5)
+	var foe_: Array = g.players[1].board.map(func(x): return x.uid); var at_: Dictionary = SB.MR(me.board[0]); m._aim_with({"kind": "attack", "ref": at_, "at": m.units[at_.uid].home}, SB.minionTargets(g, me.board[0])); m._hot(SB.MR(g.players[1].board[1])); m.aim.visible = true; await m.wait(0.3); await _shot("foresee")
+	var left := {}; for x in m.then_: left[x.ref.uid] = x.hp
+	_ok(left.get(foe_[1]) == 0 and left.get(foe_[0]) == 0 and left.get(foe_[2], 0) > 0 and not left.has(foe_[3]), "foreseen wrongly: %s" % left); _ok(m.hurt.has(foe_[0]) and m.hurt.has(foe_[2]) and not m.hurt.has(foe_[3]), "the neighbours of a Cleave are not marked")
+	m._cancel(); await m.wait(0.1); _ok(m.hurt.is_empty() and not m.units[foe_[0]].hit_, "the marks stay"); m.do(func(): return SB.attack(g, 0, at_, SB.MR(g.players[1].board[1])))
+	while m.busy: await get_tree().process_frame
+	for u in left: if u in foe_: var now = m._m(u); _ok((0 if now == null else int(now.hp)) == left[u], "it came differently %s" % left[u])
+	me.board = mine_; g.players[1].board = his; m.sync(); await m.wait(0.5)
+	me["secrets"] = [{"id": "ar_land_mine"}, {"id": "ar_sleep_dust_trap"}]; g.players[1]["secrets"] = [{"id": "gs_mine_trap"}]; await A.want(CardFace.pics(g.cards.ar_land_mine) + CardFace.pics(g.cards.ar_sleep_dust_trap)); m.sync(); await m.wait(0.3) # my own trap may be read again, his may not
+	for i in 2: m._hover((m.hero[0].secrets as Node2D).position + Vector2(0, i * 25.0)); await m.wait(0.35); _ok(m.trap_ == i and m.peek != null, "my trap %d does not show its card" % i); (await _shot("trap") if i == 1 else null)
+	m._hover((m.hero[1].secrets as Node2D).position); await m.wait(0.1); _ok(m.trap_ == -1 and m.peek == null, "the enemy's trap can be read"); m._hover(Vector2(800, 430)); me.secrets = []; g.players[1].secrets = []; m.sync()
 	me.mana = 0; me.powerUsed = true; me.board = []; me.heroAttacks = 0; m.sync(); await m.wait(0.5); _ok(m.hud.state == "none", "END TURN with nothing to do is " + m.hud.state); m._banner(A.L("YOUR TURN", "ตาคุณ"), 0.42); await m.wait(0.4); await _shot("none")
 	g.active = 1; m.sync(); m._banner(A.L("ENEMY TURN", "ตาศัตรู"), 0.42, Color(0.86, 0.72, 0.70), 0.8); await m.wait(0.7); _ok(m.hud.state == "foe", "END TURN in his turn is " + m.hud.state); await _shot("foe")
 	await m.wait(0.6); m._banner(A.L("DEFEAT", "แพ้"), 1.0, Color(0.72, 0.80, 1.0), 1.35); await m.wait(0.6); await _shot("defeat")

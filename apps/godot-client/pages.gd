@@ -23,6 +23,8 @@ func sign_(ic: String, r: Rect2, t: String, f: Callable, fs := 26) -> Button: # 
 	return b
 func picture(k: String, r: Rect2, p: Node = box, cover := true) -> TextureRect:
 	var t := TextureRect.new(); t.texture = A.pic(k) if not k.begins_with("res://") else load(k); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.position = r.position; t.size = r.size; t.clip_contents = cover; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(t); return t
+static func notch(t: TextureRect, cut := 16.0, foot := 0.0) -> void: # a picture in a plate with cut corners
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/notch.gdshader"); m.set_shader_parameter("size", t.size); m.set_shader_parameter("cut", cut); m.set_shader_parameter("foot", foot); t.material = m
 func heads(t: TextureRect, at := 0.18) -> void: # what does not fit is cut from below: nobody loses his head
 	var z := t.texture.get_size(); var w := minf(z.x, z.y * t.size.x / t.size.y); var h := w * t.size.y / t.size.x; var a := AtlasTexture.new(); a.atlas = t.texture; a.region = Rect2((z.x - w) * 0.5, (z.y - h) * at, w, h); t.texture = a
 func text(at: Vector2, fs: int, t: String, c := A.GOLD, w := 600.0, p: Node = box) -> Label: return A.label(p, at, fs, t, c, w)
@@ -51,10 +53,13 @@ func say(t: String, c := Color.WHITE, hold := 1.3) -> void: # a word at the bott
 	var l := text(Vector2(800, 800), 30, t, c, minf(1100.0, A.title.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 80.0)); l.z_index = 50; l.add_theme_stylebox_override("normal", A.box(Color(0.03, 0.04, 0.08, 0.90), EDGE, 2, 12)); l.modulate.a = 0.0; var w := l.create_tween(); w.tween_property(l, "modulate:a", 1.0, 0.1); w.tween_interval(hold); w.tween_property(l, "modulate:a", 0.0, 0.3); w.tween_callback(l.queue_free)
 func face(id: String, at: Vector2, w: float, p: Node = box, gold := false) -> CardFace: # at = the middle
 	var c := CardFace.make(id, A.data.cards, {"golden": gold}); c.scale = Vector2.ONE * (w / 453.0); c.position = at - CardFace.SIZE * 0.5; p.add_child(c); return c
-func want(rooms: Array, ids := []) -> void:
-	var l := rooms.duplicate()
+signal _never
+var _asked := 0
+func want(rooms: Array, ids := []) -> void: # what a page needs. Who asked for another page meanwhile (slow net, two quick taps) does not get the older one pushed in front of it: that one waits for ever
+	_asked += 1; var me := _asked; var l := rooms.duplicate()
 	for id in ids: l.append_array(CardFace.pics(A.data.cards[id]))
 	await A.want(l)
+	if me != _asked: await _never
 func name_of(k: String) -> String: return main._class(k) if k != "neutral" else A.L("Neutral", "กลาง")
 
 # ---------- the library, with the deck on the bench ----------

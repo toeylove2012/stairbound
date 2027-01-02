@@ -38,6 +38,7 @@ func fold() -> void:
 	if drawer: drawer.queue_free(); shade.queue_free(); drawer = null; shade = null
 	refresh()
 func _open() -> void:
+	move_to_front() # over everything, the words of a lesson too
 	shade = Control.new(); shade.set_anchors_preset(PRESET_FULL_RECT); add_child(shade); move_child(shade, 0); shade.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: fold()) # a tap beside it shuts it
 	var l := [["Leave", "ออกจากแมตช์", func(): m.quit.emit()]]
 	if m.lesson == null:

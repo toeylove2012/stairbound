@@ -7,7 +7,7 @@ const HOW := { # lit lamps: how much there is to learn; how he plays, in one bre
 	"archer": [1, "Quick minions and a rain of arrows from the first turn.", "ตัวเร็ว ยิงธนูรัว กดดันตั้งแต่ต้นเกม", "charge"],
 	"acolyte": [2, "Heal, protect your minions and outlast everybody.", "ฮีลและใส่บาเรีย ยืนระยะจนอีกฝั่งหมดแรง", "shield"],
 	"thief": [2, "Play two cards in a turn: the second one hits harder.", "เล่นหลายใบในเทิร์นเดียว ใบหลังจะแรงขึ้น", "combo"],
-	"merchant": [2, "Save Crowns, then spend them all in one big turn.", "เก็บเงิน Crowns แล้วทุ่มทีเดียวในเทิร์นใหญ่", "crowns"],
+	"merchant": [2, "Save Coins, then spend them all in one big turn.", "เก็บเงิน Coins แล้วทุ่มทีเดียวในเทิร์นใหญ่", "crowns"],
 	"novice": [2, "Random spells of every class. No two games are alike.", "สุ่มเวทของทุกอาชีพ ไม่มีเกมไหนซ้ำกัน", "discover"],
 	"striker": [2, "Make one minion strong, then let it strike twice.", "ปั้นมินเนี่ยนตัวเดียวให้แรง แล้วให้มันตีสองครั้ง", "windfury"],
 	"ninja": [3, "Hide, throw knives, then strike from the shadow.", "ซ่อนตัว ปาดาว แล้วโผล่มาฟันจากเงา", "stealth"],

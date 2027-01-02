@@ -27,6 +27,12 @@ func _ready() -> void:
 		await get_tree().process_frame
 		if u.plate.find_children("*", "Button", true, false).size() != (2 if l.g == "tale" else 3) or not (Tale.at() >= 1 if l.g == "tale" else A.learnt.has(l.k)): bad += 1; print("NO END ", l.k)
 		if u.plate.get_global_rect().end.y > 890: print("LONG ", l.k, " ", u.plate.get_global_rect().end.y)
+	if only.is_empty() or main.arg.has("menu"): # the menu stands over the words, and its Leave really leaves
+		Engine.time_scale = 1.0; main.lesson(A.data.lessons[0].k); await get_tree().process_frame
+		while main.m == null or main.m.lesson == null: await get_tree().process_frame
+		var q: Match = main.m; await get_tree().create_timer(1.0).timeout; var left := [false]; q.quit.connect(func(): left[0] = true); q.hud._press(); await get_tree().create_timer(0.5).timeout; await _shot("menu"); var b: Button = q.hud.drawer.find_children("*", "Button", true, false)[0]; var at := b.get_global_transform_with_canvas() * (b.size * 0.5)
+		for down in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = at; e.global_position = at; get_viewport().push_input(e, true); await get_tree().process_frame
+		if not left[0]: bad += 1; print("COVERED the menu of a lesson cannot be used")
 	print("LESSONS ", n, " bad ", bad, " learnt ", A.learnt.size()); get_tree().quit()
 func _shot(k: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/L_%s.jpg" % [main.arg.get("out", "."), k], 0.86)
 func _do(m: Match, s: Array) -> void:

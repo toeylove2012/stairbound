@@ -373,10 +373,10 @@ export function clockEval(c, side) {
     + W.memory * me.memory + W.spent * Math.min(me.totalMemorySpent, 12) + (me.weapon ? W.weapon * me.weapon.atk * me.weapon.durability + ((c.cards[me.weapon.id] || {}).lifesteal ? 2 : 0) + ((c.cards[me.weapon.id] || {}).text || '').includes('After your Hero attacks') * 2 : 0) + danger
     - 1.6 * (me.overload || 0) + 1.6 * (en.overload || 0) + clockClassResources(c, me) + kilnResources(me, en) + musicResources(c, me, side) + me.hand.reduce((s, h) => s + (h.atkBuff || 0) * 0.7 + (h.hpBuff || 0) * 0.6, 0);
 }
-const purse = (n) => Math.min(n || 0, 6) * 1.25 + Math.max(0, (n || 0) - 6) * 0.2; // Crowns and Coins pay for the strong half of a card; a full purse is worth little more
-// class resources the generic board/hand terms do not see: Job Quest + job change, Crowns/Coins, Secrets
+const purse = (n) => Math.min(n || 0, 6) * 1.25 + Math.max(0, (n || 0) - 6) * 0.2; // Coins pay for the strong half of a card; a full purse is worth little more
+// class resources the generic board/hand terms do not see: Job Quest + job change, Coins, Secrets
 function clockClassResources(c, me) {
-  let v = (me.secrets || []).reduce((n, x) => n + 5.2 + 1.8 * Math.max(0, c.cards[x.id].cost - 2), 0) + purse(me.crowns) + purse(me.coins);
+  let v = (me.secrets || []).reduce((n, x) => n + 5.2 + 1.8 * Math.max(0, c.cards[x.id].cost - 2), 0) + purse(me.coins);
   if (me.quest) { const q = c.quests[me.quest.id]; v += 4 + (q && q.goal ? (3 * me.quest.progress) / q.goal : 0); }
   // a finished quest is worth more than one that is nearly finished (the bot stopped attacking to keep it), and the changed job more than its card in hand
   const tier = (c.heroes[me.heroId] || {}).tier || 1; if (me.heroId !== me.baseHeroId) v += tier === 3 ? 28 : 14;
@@ -504,7 +504,7 @@ export function calmChoose(g, side) {
 // Everything goes for the enemy Hero (or the Taunt in the way), tried on three copies with different dice: only a win on all three counts.
 // The greedy search above weighs one or two moves and walked past one sure win in three (apps/balance-cli/src/bot.mjs counts them).
 const wall = (x, side) => { const q = x.players[foe(side)]; return x.over && x.winner === side ? -1e3 : q.hp + q.armor + q.board.reduce((s, m) => s + (m.taunt && !m.isLocation && m.hp > 0 ? 0.6 * m.hp + (m.shield ? 1 : 0) : 0), 0); };
-const reach = (g, side) => { const p = g.players[side]; return p.board.reduce((s, m) => s + (m.isLocation ? 2 : m.atk * Math.max(1, m.attacks || 0)), 0) + (p.weapon ? p.weapon.atk * 2 : 0) + (p.mana + p.crowns + p.coins) * 3 + 6; };
+const reach = (g, side) => { const p = g.players[side]; return p.board.reduce((s, m) => s + (m.isLocation ? 2 : m.atk * Math.max(1, m.attacks || 0)), 0) + (p.weapon ? p.weapon.atk * 2 : 0) + (p.mana + p.coins) * 3 + 6; };
 export function killingMove(g, side) {
   const en = g.players[foe(side)]; if (reach(g, side) < en.hp + en.armor) return null; let first = null;
   for (const seed of [11, 222, 3333]) {

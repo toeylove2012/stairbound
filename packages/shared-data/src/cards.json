@@ -5,7 +5,7 @@
     "cost": 0,
     "token": true,
     "artKey": "art_lucky_crown",
-    "text": "Gain 1 Mana this turn &amp; <b>+1 Crowns</b>.",
+    "text": "Gain 1 Mana this turn &amp; <b>+1 Coins</b>.",
     "effect": {
       "kind": "gainManaAndCrowns",
       "n": 1,
@@ -856,8 +856,8 @@
       "crowns": 2,
       "elem": "fire"
     },
-    "text": "Deal <b>4–9 Fire</b> damage: more to a tougher enemy. Gain <b>+2 Crowns</b>.",
-    "textTH": "ทำดาเมจไฟ <b>4–9</b> ใส่ศัตรู 1 ตัว ยิ่งอึดยิ่งโดนแรง และรับ <b>+2 Crowns</b>",
+    "text": "Deal <b>4–9 Fire</b> damage: more to a tougher enemy. Gain <b>+2 Coins</b>.",
+    "textTH": "ทำดาเมจไฟ <b>4–9</b> ใส่ศัตรู 1 ตัว ยิ่งอึดยิ่งโดนแรง และรับ <b>+2 Coins</b>",
     "art": {
       "icon": "tonic",
       "c1": "#c8ff7a",
@@ -1208,8 +1208,8 @@
       "draw": 1,
       "elem": "fire"
     },
-    "text": "Destroy enemy Weapon. Deal 4 Fire dmg to a random enemy. <b>+2 Crowns</b>. Draw 1.",
-    "textTH": "ทำลายอาวุธศัตรู ทำดาเมจไฟ 4 ใส่ศัตรูแบบสุ่ม รับ <b>+2 Crowns</b> จั่วการ์ด 1 ใบ",
+    "text": "Destroy enemy Weapon. Deal 4 Fire dmg to a random enemy. <b>+2 Coins</b>. Draw 1.",
+    "textTH": "ทำลายอาวุธศัตรู ทำดาเมจไฟ 4 ใส่ศัตรูแบบสุ่ม รับ <b>+2 Coins</b> จั่วการ์ด 1 ใบ",
     "art": {
       "icon": "hammer",
       "c1": "#ffaa58",
@@ -1420,8 +1420,8 @@
     "locEffect": {
       "kind": "locRuins"
     },
-    "text": "<b>Location (3):</b> Gain <b>+2 Crowns/+2 Coins</b> &amp; deal <b>2 dmg</b> to a random enemy.",
-    "textTH": "<b>สถานที่ (3):</b> รับ <b>+2 Crowns</b> และ <b>+2 Coins</b> ทำดาเมจ <b>2</b> ใส่ศัตรูแบบสุ่ม",
+    "text": "<b>Location (3):</b> Gain <b>+2 Coins</b> &amp; deal <b>2 dmg</b> to a random enemy.",
+    "textTH": "<b>สถานที่ (3):</b> รับ <b>+2 Coins</b> ทำดาเมจ <b>2</b> ใส่ศัตรูแบบสุ่ม",
     "art": {
       "icon": "nova",
       "c1": "#ffb068",
@@ -3076,7 +3076,7 @@
       "kind": "gainCrowns",
       "n": 2
     },
-    "text": "Gain <b>+2 Crowns</b>.",
+    "text": "Gain <b>+2 Coins</b>.",
     "cardClass": "merchant",
     "art": {
       "icon": "coin",
@@ -3096,7 +3096,7 @@
       "kind": "gainCrowns",
       "n": 1
     },
-    "text": "<b>Arrival:</b> Gain <b>+1 Crowns</b>.",
+    "text": "<b>Arrival:</b> Gain <b>+1 Coins</b>.",
     "cardClass": "merchant",
     "art": {
       "icon": "golem",
@@ -3117,7 +3117,7 @@
       "maxSpend": 3,
       "perCrown": 2
     },
-    "text": "Deal 2 dmg. Spend up to 3 <b>Crowns</b> for +2 dmg each.",
+    "text": "Deal 2 dmg. Spend up to 3 <b>Coins</b> for +2 dmg each.",
     "cardClass": "merchant",
     "art": {
       "icon": "coin",
@@ -3140,7 +3140,7 @@
       "bonusAtk": 2,
       "bonusHp": 2
     },
-    "text": "Give +1/+1 (Spend 2 <b>Crowns</b> for <b>+3/+3</b>!).",
+    "text": "Give +1/+1 (Spend 2 <b>Coins</b> for <b>+3/+3</b>!).",
     "cardClass": "merchant",
     "art": {
       "icon": "hammer",
@@ -3161,7 +3161,7 @@
       "n": 2,
       "draw": 1
     },
-    "text": "<b>Arrival:</b> Gain <b>+2 Crowns</b> &amp; Draw a card.",
+    "text": "<b>Arrival:</b> Gain <b>+2 Coins</b> &amp; Draw a card.",
     "cardClass": "merchant",
     "art": {
       "icon": "scroll",
@@ -3222,7 +3222,7 @@
       "amount": 2,
       "crowns": 1
     },
-    "text": "Deal 2 dmg to all enemy minions &amp; gain <b>+1 Crowns</b>.",
+    "text": "Deal 2 dmg to all enemy minions &amp; gain <b>+1 Coins</b>.",
     "cardClass": "merchant",
     "art": {
       "icon": "nova",
@@ -3243,7 +3243,7 @@
       "kind": "gainCrowns",
       "n": 1
     },
-    "text": "<b>Charge</b>. <b>Arrival:</b> Gain <b>+1 Crowns</b>.",
+    "text": "<b>Charge</b>. <b>Arrival:</b> Gain <b>+1 Coins</b>.",
     "cardClass": "merchant",
     "art": {
       "icon": "hammer",
@@ -3287,7 +3287,7 @@
       "n": 3,
       "draw": 2
     },
-    "text": "Gain <b>+3 Crowns</b> &amp; Draw 2 cards.",
+    "text": "Gain <b>+3 Coins</b> &amp; Draw 2 cards.",
     "cardClass": "merchant",
     "art": {
       "icon": "coin",
@@ -3330,7 +3330,7 @@
       "maxSpend": 6,
       "perCrown": 1
     },
-    "text": "Deal 4 dmg. Spend all <b>Crowns</b> for +1 dmg each.",
+    "text": "Deal 4 dmg. Spend all <b>Coins</b> for +1 dmg each.",
     "cardClass": "merchant",
     "art": {
       "icon": "hammer",
@@ -3376,7 +3376,7 @@
       "costCrowns": 2,
       "bonus": 2
     },
-    "text": "<b>War Gear</b>. <b>Arrival:</b> 1 AoE (Spend 2 Crowns: <b>3 AoE</b>).",
+    "text": "<b>War Gear</b>. <b>Arrival:</b> 1 AoE (Spend 2 Coins: <b>3 AoE</b>).",
     "cardClass": "merchant",
     "art": {
       "icon": "gun",
@@ -4994,13 +4994,13 @@
       "kind": "gainCrowns",
       "n": 2
     },
-    "text": "<b>Arrival:</b> +2 Crowns. <b>Forge:</b> +2 Attack.",
+    "text": "<b>Arrival:</b> +2 Coins. <b>Forge:</b> +2 Attack.",
     "art": {
       "icon": "hammer",
       "c1": "#ffd278",
       "c2": "#5a2808"
     },
-    "textTH": "<b>ลงสนาม:</b> +2 Crowns <b>หลอม:</b> พลังโจมตี +2",
+    "textTH": "<b>ลงสนาม:</b> +2 Coins <b>หลอม:</b> พลังโจมตี +2",
     "forge": "wpn_foundry_axe_forged"
   },
   "wpn_foundry_axe_forged": {
@@ -5018,13 +5018,13 @@
       "kind": "gainCrowns",
       "n": 2
     },
-    "text": "<b>Arrival:</b> +2 Crowns.",
+    "text": "<b>Arrival:</b> +2 Coins.",
     "art": {
       "icon": "hammer",
       "c1": "#ffd278",
       "c2": "#5a2808"
     },
-    "textTH": "<b>ลงสนาม:</b> +2 Crowns",
+    "textTH": "<b>ลงสนาม:</b> +2 Coins",
     "token": true,
     "forged": true
   },

@@ -31,12 +31,12 @@ func _build(inst: Dictionary) -> void: # the owner's card (2 Jan 2027, tools/loo
 	r.text = A.drawn(t, _fs).replace("[b]", "[b][color=#ffc46b]").replace("[/b]", "[/color][/b]"); r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(108, 529 - (5 if rich else 0)); r.size = Vector2(340, 160); add_child(r)
 	var what := kind(d) # a tribe, a trap, a place: what the other cards speak of
 	if what != "" and not what in ["Minion", "Spell", "Weapon", TRIBE_TH.Minion, TRIBE_TH.Spell, TRIBE_TH.Weapon] and not (d.type == "spell" and not d.get("isSecret") and sign_of(d) != null): var kl := A.label(self, Vector2(263, 424), 23, what, Color("ffe9c0"), 320); kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_tex(load("res://art/cd/cost.webp"), Rect2(-32, -30, 146, 146)); cost_l = A.label(self, Vector2(41, 42), 54, str(int(d.get("cost", 0))), Color.WHITE, 130)
+	_tex(load("res://art/cd/price.webp"), Rect2(-22, -32, 126, 142)); cost_l = A.label(self, Vector2(41, 43), 54, str(int(d.get("cost", 0))), Color.WHITE, 130)
 	var a: int = d.get("atk", 0) + inst.get("bonusAtk", 0) + inst.get("atkBuff", 0); var h: int = d.get("hp", d.get("durability", 2)) + inst.get("bonusDur", 0) + inst.get("hpBuff", 0)
 	if d.type in ["minion", "weapon"]: _tex(load("res://art/cd/atk.webp"), Rect2(-16, 122, 136, 72)); _n(A.label(self, Vector2(75, 157), 46, str(a), Color.WHITE, 90), a, d.get("atk", 0))
 	if d.type == "minion": _tex(load("res://art/cd/hp.webp"), Rect2(-16, 200, 136, 70)); _n(A.label(self, Vector2(75, 234), 46, str(h), Color.WHITE, 90), h, d.get("hp", 0))
 	elif d.type in ["weapon", "location"]: _tex(load("res://art/cd/dur.webp"), Rect2(-16, 200, 136, 70)); A.label(self, Vector2(75, 234), 46, str(h), Color.WHITE, 90)
-	else: _tex(load("res://art/cd/scroll.webp"), Rect2(16, 126, 83, 105))
+	else: _tex(load("res://art/cd/spellbook.webp"), Rect2(10, 126, 95, 107))
 	var e = sign_of(d)
 	if A.ELEM.has(e): _tex(load("res://art/el9_%s.webp" % e), Rect2(344, 30, 84, 84))
 func _gild(pc: TextureRect, fr: TextureRect) -> void: # at once when its map is here, else as soon as it has come

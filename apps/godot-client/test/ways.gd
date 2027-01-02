@@ -28,6 +28,9 @@ func _ready() -> void:
 		while is_instance_valid(was) and main.ui == was and Time.get_ticks_msec() - t < 6000: await get_tree().process_frame
 		if main.ui == was or main.ui == null: _no(n)
 		else: print("WAYS ", n); await _w(0.8)
+	var P: Pages = main.pages; for k in A._pics.keys(): (A._pics.erase(k) if str(k).begins_with("ui/") or str(k).begins_with("ow/") else null) # two quick taps: the page asked for last stays, the slower one before it does not come after it
+	Road.heroes(P); P.goal = ""; P.backs(); await _w(3.0)
+	if not P.box.find_children("*", "Label", true, false).any(func(x): return x.text.contains(A.L("In use", "ใช้อยู่"))): _no("an older page covers the newer one")
 	await main._menu(); var th: bool = A.th; main._wheel(); await _w(0.2); await _tap(Vector2(1380, 166)); await _w(0.8)
 	if A.th == th or not main.pages.box.has_node("drawer"): _no("language")
 	await main._menu(); await _w(0.2); var r: Rest = main.pages.box.get_node("rest"); r.idle = Rest.AFTER + 1.0; await _w(2.0) # at rest: only the painting and the name; the first touch wakes it and presses nothing

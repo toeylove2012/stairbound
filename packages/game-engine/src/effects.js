@@ -293,14 +293,14 @@ const EFFECTS = {
   },
   gainCrowns({ g, e, side, p }) { gainCrowns(g, p, e.n); if (e.draw) for (let i = 0; i < e.draw; i++) draw(g, side); },
   gainManaAndCrowns({ g, e, p }) { p.mana = Math.min(MAX_MANA, p.mana + e.n); gainCrowns(g, p, (e.crowns || 0)); },
-  spendCrownsDmg({ e, target, p, sd, hit }) { if (!target) return; const sp = Math.min(p.crowns, e.maxSpend); p.crowns -= sp; hit(target, e.base + sp * e.perCrown + sd); },
+  spendCrownsDmg({ e, target, p, sd, hit }) { if (!target) return; const sp = Math.min(p.coins, e.maxSpend); p.coins -= sp; hit(target, e.base + sp * e.perCrown + sd); },
   spendCrownsBuff({ g, e, side, target, p }) {
     if (!target) return; const f = findMinion(g, target.uid); if (!f) return;
-    let a = e.baseAtk, h = e.baseHp; if (p.crowns >= e.costCrowns) { p.crowns -= e.costCrowns; a += e.bonusAtk; h += e.bonusHp; }
+    let a = e.baseAtk, h = e.baseHp; if (p.coins >= e.costCrowns) { p.coins -= e.costCrowns; a += e.bonusAtk; h += e.bonusHp; }
     f.m.atk += a; f.m.hp += h; f.m.maxHp += h;
     if (f.side === side) { trackQuest(g, side, 'heal_or_buff'); trackQuest(g, side, 'attack_or_buff'); }
   },
-  spendCrownsAoE({ e, p, sd, hit, enemyMin }) { let amt = e.base; if (p.crowns >= e.costCrowns) { p.crowns -= e.costCrowns; amt += e.bonus; } enemyMin().forEach((m) => hit(MR(m), amt + sd)); },
+  spendCrownsAoE({ e, p, sd, hit, enemyMin }) { let amt = e.base; if (p.coins >= e.costCrowns) { p.coins -= e.costCrowns; amt += e.bonus; } enemyMin().forEach((m) => hit(MR(m), amt + sd)); },
   gainCoins({ g, e, side, p }) { gainCoins(g, p, e.n); if (e.draw) for (let i = 0; i < e.draw; i++) draw(g, side); },
   spendCoinsMulti({ g, e, side, p, o, sd, hit }) {
     const sp = p.coins; p.coins = 0; const hits = e.minHits + sp * (e.perCoin || 1) + sd;
@@ -320,7 +320,7 @@ const EFFECTS = {
     p.board.forEach((m) => { if (!m.isLocation && m.hp > 0) m.atk += 1; });
   },
   locRuins({ g, side, p, elem, hit }) {
-    gainCrowns(g, p, 2); gainCoins(g, p, 2);
+    gainCoins(g, p, 2);
     const t = pick(g, enemyCands(g, side)); if (t) hit(t, 2);
   },
   kiln(ctx) { runKiln(ctx); }, ...KILN_POWERS, music(ctx) { runMusic(ctx, draw); }, ...MUSIC_POWERS,

@@ -29,7 +29,9 @@ func _ready() -> void:
 	if arg.has("mood"): var y4: Node = load("res://test/mood.gd").new(); y4.main = self; add_child(y4); return
 	if arg.has("parry"): var y12: Node = load("res://test/parry.gd").new(); y12.main = self; add_child(y12); return
 	if arg.has("show"): var y11: Node = load("res://test/show.gd").new(); y11.main = self; add_child(y11); return
+	if arg.has("events"): var y12: Node = load("res://test/events.gd").new(); y12.main = self; add_child(y12); return
 	if arg.has("fx"): var y10: Node = load("res://test/fx.gd").new(); y10.main = self; add_child(y10); return
+	if arg.has("fall"): var y14: Node = load("res://test/fall.gd").new(); y14.main = self; add_child(y14); return
 	if arg.has("slash"): var y9: Node = load("res://test/slash.gd").new(); y9.main = self; add_child(y9); return
 	if arg.has("feel"): var y8: Node = load("res://test/feel.gd").new(); y8.main = self; add_child(y8); return
 	if arg.has("gate"): var y7: Node = load("res://test/gate.gd").new(); y7.main = self; add_child(y7); return
@@ -48,7 +50,6 @@ func _ready() -> void:
 		var q2: Node = load("res://test/blows.gd").new(); q2.main = self; add_child(q2); return
 	if arg.has("cards"):
 		var q3: Node = load("res://test/cards.gd").new(); q3.main = self; add_child(q3); return
-	if arg.has("signs"): var cs: Node = load("res://test/signs.gd").new(); cs.main = self; add_child(cs); return
 	if arg.has("wall"): var cw: Node = load("res://test/wall.gd").new(); cw.main = self; add_child(cw); return
 	if arg.has("look"):
 		var k: Node = load("res://test/look.gd").new(); k.main = self; add_child(k); return
@@ -91,7 +92,7 @@ func _menu() -> void:
 		var k := _spot(b, "shelf_" + q[0], Rect2(36 + i * 172, 738, 168, 156), q[3]); var sh := A.sprite(Unit.soft(), Vector2(84, 104), Vector2(130, 34), k); sh.modulate = Color(0, 0, 0, 0.7); pages.picture("res://art/kit/ic_%s.webp" % q[0], Rect2(36, 8, 96, 96), k, false); pages.text(Vector2(84, 126), 24, q[1], Color("f3e3c0"), 168, k)
 		if q[2] != "": var w: float = maxf(34.0, A.title.get_string_size(q[2], 0, -1, 21).x + 20.0); pages.plate(Rect2(106, 6, w, 34), INK, k).add_theme_stylebox_override("panel", A.box(Color("9a5a12") if q[0] == "shut" else Color("1c2638"), Color("c98a52"), 2, 17)); pages.text(Vector2(106 + w * 0.5, 23), 21, q[2], Color.WHITE, 90, k)
 		i += 1
-	var up := _spot(b, "stair", Rect2(1157, 557, 406, 138), func(): pages.floor_ = ""; pages.stair()); pages.plate(Rect2(0, 0, 406, 138), INK, up).add_theme_stylebox_override("panel", A.wood(138)); var tw := pages.picture("ui/night_tower", Rect2(22, 20, 362, 98), up); var ta := AtlasTexture.new(); ta.atlas = tw.texture; var tz := ta.atlas.get_size(); ta.region = Rect2(tz.x * 0.05, tz.y * 0.30, tz.x * 0.62, tz.x * 0.62 * 98.0 / 362.0); tw.texture = ta; tw.modulate = Color(0.86, 0.86, 0.95)
+	var up := _spot(b, "stair", Rect2(1157, 557, 406, 138), func(): pages.floor_ = ""; pages.stair()); pages.plate(Rect2(0, 0, 406, 138), INK, up).add_theme_stylebox_override("panel", A.wood(138)); var tw := pages.picture("ui/night_tower", Rect2(24, 22, 358, 94), up); Pages.notch(tw, 20.0); var ta := AtlasTexture.new(); ta.atlas = tw.texture; var tz := ta.atlas.get_size(); ta.region = Rect2(tz.x * 0.05, tz.y * 0.30, tz.x * 0.62, tz.x * 0.62 * 94.0 / 358.0); tw.texture = ta; tw.modulate = Color(0.86, 0.86, 0.95)
 	pages.text(Vector2(203, 55), 33, A.L("The Long Stair", "บันไดไร้สิ้นสุด"), Color("fff0cf"), 390, up); pages.text(Vector2(203, 99), 22, A.L("%d of %d floors", "ผ่านแล้ว %d จาก %d ชั้น") % [Save.floors().filter(func(k): return Save.s.etCleared.has(k)).size(), Save.floors().size()], Color("e6d6b4"), 390, up)
 	var go := _spot(b, "go", Rect2(1140, 712, 440, 168), func(): pages.play()); pages.picture("res://art/kit/go.webp", Rect2(-6, -12, 452, 190), go, false).stretch_mode = TextureRect.STRETCH_SCALE; pages.text(Vector2(228 if d.has("classId") else 220, 72), 60, A.L("PLAY", "เล่น"), Color("fff6de"), 400, go)
 	if d.has("classId"): pages.picture("res://art/kit/sign_%s.webp" % d.classId, Rect2(70, 38, 88, 88), go, false); pages.text(Vector2(242, 116), 20, pages.name_of(d.classId), Color("fff0c8"), 250, go)
@@ -127,8 +128,9 @@ func _moves() -> void:
 	var v := VBoxContainer.new(); v.set_anchors_preset(Control.PRESET_FULL_RECT); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 12); ui.add_child(v); A.label(v, Vector2.ZERO, 34, A.L("Choose a big move", "เลือกท่าใหญ่ที่จะลอง"), A.GOLD, 900).custom_minimum_size = Vector2(0, 50)
 	var grid := GridContainer.new(); grid.columns = 6; grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; grid.add_theme_constant_override("h_separation", 12); grid.add_theme_constant_override("v_separation", 12); v.add_child(grid)
 	for k in ids:
-		var b := A.button(grid, "", Vector2(236, 214), func(): me = MOVES[k] if MOVES[k] != "" else me; mine = []; purpose = ""; foe = foe if foe in _heroes() else "magician"; table = k; _go()); var t := TextureRect.new(); t.texture = A.pic(A.art_of(A.data.cards[k])); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.position = Vector2(8, 8); t.size = Vector2(220, 152); t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
-		A.label(b, Vector2(118, 186), 17, str(A.data.cards[k].name), Color.WHITE, 224)
+		var b := A.button(grid, "", Vector2(236, 214), func(): me = MOVES[k] if MOVES[k] != "" else me; mine = []; purpose = ""; foe = foe if foe in _heroes() else "magician"; table = k; _go()); var t := TextureRect.new(); t.texture = A.pic(A.art_of(A.data.cards[k])); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.position = Vector2(18, 16); t.size = Vector2(200, 182); t.clip_contents = true; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t); Pages.notch(t, 24.0, 42.0)
+		var nm := A.label(b, Vector2(118, 178), 18, str(A.data.cards[k].name), Color.WHITE, 200)
+		while A.title.get_string_size(nm.text, 0, -1, nm.get_theme_font_size("font_size")).x > 186.0: nm.add_theme_font_size_override("font_size", nm.get_theme_font_size("font_size") - 1)
 	A.button(v, A.L("Back", "กลับ"), Vector2(220, 70), func(): trying = false; _menu(), 26).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 func _class(k: String) -> String: var h: Dictionary = A.data.heroes[k]; return str(h.get("className", h.name)) # names are the same in both languages; every class by its class name, also those whose Hero has a name of his own
 func _go() -> void:
@@ -152,17 +154,18 @@ func _give_up(d: Dictionary) -> void:
 	if str(d.get("purpose", "")) == "climb" and SB.T(Save.climb().get("state") == "active"): Save.climbed(false)
 	_menu()
 func _way() -> void:
-	var pic := "ui/load_" + m.board; await A.want([pic, A.face(me), A.face(foe)]); var r: Control = pages.room(pic) # the way to the place of the match, the two Heroes at its sides
+	A.bring_tale([foe + "_meet", foe + "_lit"])
+	var pic := "ui/load_" + m.board; await pages.want([pic, A.face(me), A.face(foe)]); var r: Control = pages.room(pic) # the way to the place of the match, the two Heroes at its sides
 	var bar := Gate.meet(r, me, foe); var since := Time.get_ticks_msec(); var quick := arg.has("soak") or arg.has("hands")
 	await A.want(m.pics(), func(x: float): bar.size.x = 500.0 * x)
 	bar.size.x = 500.0
-	var stay := 1150.0 if Tale.says(foe) == "" else 1150.0 + 46.0 * Tale.says(foe).replace("\u200b", "").length() * (0.45 if Tale.lit(foe) else 1.0); var hurry := [false]; r.mouse_filter = Control.MOUSE_FILTER_STOP; r.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: hurry[0] = true)
+	var stay := 1150.0 if Tale.says(foe) == "" else 1150.0 + 46.0 * Tale.says(foe).replace("\u200b", "").length() * (0.45 if Tale.lit(foe) else 1.0); stay = maxf(stay, 0.0 if Tale.lit(foe) else A.told_s(foe + "_meet") * 1000.0 + 900.0); var hurry := [false]; r.mouse_filter = Control.MOUSE_FILTER_STOP; r.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: hurry[0] = true; A.hush(foe))
 	while not quick and Time.get_ticks_msec() - since < (1150.0 if hurry[0] else stay) / A.speed: await get_tree().process_frame # both have arrived, and what he says can be read; a tap goes on
 	if not is_instance_valid(r) or not r.is_inside_tree(): return # somebody has left
 	m.ready_now.connect(func(): var u := ui; ui = null; Gate.clash(u, r), CONNECT_ONE_SHOT); add_child(m); (m._log() if arg.has("log") else null); m.open_ = arg.has("open"); m.finished.connect(_end); m.quit.connect(_leave)
 func lesson(k: String) -> void: # a small table is laid in a moment: no way there, no VS
 	if m and is_instance_valid(m): m.queue_free()
-	var l := Lesson.find(k); var hall_ := "ui/scene_stair" if l.g == "tale" else "ui/night_yard"; await A.want([hall_]); pages.room(hall_, 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics() + (["tale/wick"] if l.g == "tale" else [])); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
+	var l := Lesson.find(k); var hall_ := "ui/scene_stair" if l.g == "tale" else "ui/night_yard"; await pages.want([hall_]); pages.room(hall_, 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics() + (["tale/wick"] if l.g == "tale" else [])); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
 	m.quit.connect(_lesson_out.bind("hall"))
 	while m.lesson == null: await get_tree().process_frame
 	m.lesson.leave.connect(_lesson_out)

@@ -147,8 +147,9 @@ func show_state(m: Dictionary) -> void:
 func set_hp(n: int) -> void: hp_l.text = str(maxi(0, n)); hp_l.add_theme_color_override("font_color", Color("ffd95a") if n < state.get("maxHp", n) and not state.get("isLocation") else Color("9dff7a") if n > d.get("hp", n) else Color.WHITE)
 func par(k: String, v: Variant) -> void:
 	for m in mats: m.set_shader_parameter(k, v)
-func set_ready(on: bool, hot_ := false) -> void:
-	if on != ready_ or hot_ != hot: ready_ = on; hot = hot_; back.queue_redraw()
+var hit_ := false # will be hurt if the player lets go now: a red edge, neighbours of a Cleave too
+func set_ready(on: bool, hot_ := false, hit := false) -> void:
+	if on != ready_ or hot_ != hot or hit != hit_: ready_ = on; hot = hot_; hit_ = hit; back.queue_redraw()
 func _oval(c: Node2D, rx: float, ry: float, col: Color, w := 0.0, at := Vector2.ZERO) -> void:
 	var p := PackedVector2Array()
 	for i in 41: p.append(at + Vector2(cos(TAU * i / 40.0) * rx, sin(TAU * i / 40.0) * ry))
@@ -163,8 +164,9 @@ func _halo(col: Color, n: int, step: float, first := 2.0) -> void:
 	if glow_ == null: glow_ = StyleBoxFlat.new()
 	for i in range(n - 1, -1, -1): glow_.bg_color = col if i == 0 else Color(col, col.a * 0.55 * pow(1.0 - float(i) / n, 1.3)); glow_.set_corner_radius_all(int(7 + i * step)); back.draw_style_box(glow_, Rect2(-box * 0.5 + Vector2(3, 5), box - Vector2(6, 6)).grow(first + i * step))
 func _draw_back() -> void:
-	if looks.has("shield"): (looks.shield[1][0].material as ShaderMaterial).set_shader_parameter("many", 0.0 if ready_ or hot else 1.0) # its own light makes room for green and red
-	if ready_ or hot: _halo(Color("ff6a3c") if hot else Color("9be34a"), 7, 3.0, 9.0 if looks.has("shield") else 3.0)
+	if looks.has("shield"): (looks.shield[1][0].material as ShaderMaterial).set_shader_parameter("many", 0.0 if ready_ or hot or hit_ else 1.0) # its own light makes room for green and red
+	if hit_: _halo(Color("ff2418"), 8, 3.4, 9.0 if looks.has("shield") else 4.0)
+	elif ready_ or hot: _halo(Color("ff6a3c") if hot else Color("9be34a"), 7, 3.0, 9.0 if looks.has("shield") else 3.0)
 	elif SB.T(state.get("golden")): _halo(Color(1.0, 0.78, 0.25, 0.6), 6, 2.8, 1.0) # a golden one has a light of its own
 func _draw_over() -> void:
 	if SB.T(state.get("titan")) and not SB.T(state.get("silenced")): # a Colossus: three gems over its head, a used skill goes dark

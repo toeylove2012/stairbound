@@ -98,7 +98,7 @@ export function makePlayer(g, side, heroId, customDeck) {
   return {
     side, heroId, baseHeroId: heroId, name: h.name, hp, maxHp: hp, armor: h.bossArmor || 0, frozen: false, frozenTurn: 0,
     mana: 0, maxMana: 0, deck, hand: [], board: [], graveyard: [], secrets: [], weapon: null, quest: null,
-    powerUsed: false, fatigue: 0, heroAttacks: 0, heroAttacked: false, played: 0, crowns: 0, coins: 0, spellDiscount: 0, enraged: false, overload: 0, overloaded: 0, // overload: Mana locked next turn; overloaded: locked now
+    powerUsed: false, fatigue: 0, heroAttacks: 0, heroAttacked: false, played: 0, coins: 0, spellDiscount: 0, enraged: false, overload: 0, overloaded: 0, // overload: Mana locked next turn; overloaded: locked now
     // Clockwright (Clockwright) state — kept for every player so effects never read undefined; only a Clockwright hero gains Memory from deaths
     memory: 0, memoryGainedThisTurn: false, minionDiedSinceLastTurn: false, totalMemorySpent: 0, healthAtStartOfLastTurn: hp, deadFriendlyHistory: [],
     ...kilnState(), ...musicState() // the Glasswright / the Infernal Chef (kiln.js), the Grave Conductor (music.js)
@@ -127,7 +127,7 @@ export function findMinion(g, uid) {
 export const liveMinions = (g, side) => g.players[side].board.filter((m) => !m.isLocation && m.hp > 0);
 export const spellBonus = (g, side) => g.players[side].board.reduce((s, m) => s + (m.hp > 0 ? m.spellDmg || 0 : 0), 0);
 export const enemyCands = (g, side) => [...liveMinions(g, foe(side)).map(MR), R(foe(side))];
-// ---------- status helpers that also tell the UI (freeze / Crowns / coins) ----------
+// ---------- status helpers that also tell the UI (freeze / Coins) ----------
 const refOf = (ent) => (!g0isPlayer(ent) ? { kind: 'minion', uid: ent.uid, side: ent.side } : { kind: 'hero', side: ent.side });
 function g0isPlayer(ent) { return ent.heroId !== undefined; }
 export function setFrozen(g, ent) { if (!ent) return; const was = ent.frozen; ent.frozen = true; ent.frozenTurn = g.turn; if (!was) emit(g, 'freeze', { ref: refOf(ent) }); }
@@ -138,5 +138,6 @@ export function freezeRef(g, ref) {
 }
 // Flurry grants ONE more attack this turn (a minion that already swung gets its second, never a third)
 export function grantWindfury(m) { if (m.windfury) return; m.windfury = true; m.attacks += 1; }
-export function gainCrowns(g, p, n) { const b = p.crowns; p.crowns = Math.min(20, p.crowns + n); if (p.crowns > b) emit(g, 'coin', { side: p.side, kind: 'crowns', n: p.crowns - b }); }
-export function gainCoins(g, p, n) { const b = p.coins; p.coins = Math.min(10, p.coins + n); if (p.coins > b) emit(g, 'coin', { side: p.side, kind: 'coins', n: p.coins - b }); }
+// one purse: the Lantern Trader and Dustshot call it Coins alike; only Dustshot's gun holds no more than 10
+export function gainCoins(g, p, n) { const b = p.coins; p.coins = Math.max(b, Math.min(p.baseHeroId === 'gunslinger' ? 10 : 20, b + n)); if (p.coins > b) emit(g, 'coin', { side: p.side, kind: 'coins', n: p.coins - b }); }
+export const gainCrowns = gainCoins;

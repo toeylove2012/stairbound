@@ -267,8 +267,8 @@ export function mountStage({ parent, E, cards, heroes, quests, asset, manifest, 
     const sd = P.board.reduce((s, m) => s + (m.hp > 0 ? m.spellDmg || 0 : 0), 0);
     if (E.isKiln(g, o) || P.lenses || P.spice || P.temperedGlass || P.castCobalt || P.castRuby || P.castDice || P.castSlice) return renderKiln(g, o, el, sd);
     if (E.isConductor(g, o) || P.echoes) return renderEchoes(g, o, el, sd);
-    const isM = P.baseHeroId === 'merchant' || P.crowns > 0, isG = P.baseHeroId === 'gunslinger' || P.coins > 0, parts = [];
-    if (isM) parts.push(`&#128176; Crowns: <b>${P.crowns}</b>`);
+    const isM = P.baseHeroId === 'merchant' , isG = P.baseHeroId === 'gunslinger' || (!isM && P.coins > 0), parts = [];
+    if (isM) parts.push(`&#128176; Coins: <b>${P.coins}</b>`);
     if (isG) parts.push(`&#129689; Coins: <b>${P.coins}</b>`);
     if (sd > 0) parts.push(`&#10024; Spell Dmg: <b>+${sd}</b>`);
     if (!parts.length) { el.classList.remove('on'); return; }

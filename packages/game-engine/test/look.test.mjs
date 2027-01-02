@@ -7,7 +7,7 @@ test('every frame a minion can wear is there, with the mask of its window', () =
   assert.ok(worlds.size >= 12); assert.deepEqual([...worlds].flatMap((k) => [`${k}.webp`, `${k}_in.webp`]).filter((f) => !has('apps/godot-client/art/fr/' + f)), []);
 });
 test('every face has a portrait for the table, every board a stage', () => {
-  assert.deepEqual([...new Set(Object.values(data.faces))].map((f) => f.split('/').pop()).filter((f) => !has(`apps/web-client/public/assets/bust/${f}.webp`)), []);
+  assert.deepEqual([...new Set(Object.values(data.faces))].map((f) => f.split('/').pop()).filter((f) => !has(`apps/web-client/public/assets/bust/${f}${data.cut.includes(f) ? '_c' : ''}.webp`)), []);
   const boards = [...match.match(/const SLOTS := \[(.*?)\]/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]); assert.equal(boards.length, 7); assert.deepEqual(boards.filter((b) => !has(`apps/web-client/public/assets/stage_${b}.webp`)), []);
 });
 test('every class has its own colour on the card, and no two are alike', () => {

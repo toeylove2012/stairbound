@@ -2,7 +2,7 @@ class_name Lesson
 extends Control
 # One lesson of the training hall: a small laid table (tools/godot-engine/lessons.json, played with the real rules by lessons.test.mjs), one thing to do at a time, shown by a moving hand.
 signal leave(where: String) # "next", "again", "hall"
-var m: Match; var l := {}; var at := -1; var plate: Panel; var words: VBoxContainer; var hint: Node2D; var clock := 0.0; var done := false
+var m: Match; var l := {}; var at := -1; var plate: Panel; var words: VBoxContainer; var hint: Node2D; var clock := 0.0; var done := false; var lamp: Texture2D = load("res://art/ln/lit.webp")
 static func find(k: String) -> Dictionary: return (A.data.lessons + A.data.tale.scenes).filter(func(x): return x.k == k)[0]
 static func after_(k: String) -> String: # the next one not yet done, going round
 	var ks: Array = A.data.lessons.map(func(x): return x.k); var i := ks.find(k)
@@ -39,11 +39,15 @@ func _story() -> void: # a scene of the first chapter: Old Wick is there, and sa
 	for q in [[A.L("Old Wick", "ตาวิก"), 22, Color("cfc3ad"), A.body], [A.L(l.name[0], l.name[1]), 32, A.GOLD, A.title]]: var n := _line(q[0], q[1], q[2], q[3]); words.remove_child(n); n.text = A.wrap(q[0], 262.0, q[1], q[3]); c.add_child(n)
 	if at == 0 or done: var t: Array = l.end if done else l.say; _line(A.L("“%s”", "“%s”") % A.L(t[0], t[1]), 30 if done else 25, Color("e8c27a"))
 	_rule()
+func _told() -> void: # the same words, spoken
+	var n := "tale_%s_" % str(l.k).right(1); var ks: Array = l.steps.map(func(s): return n + "step%d" % (l.steps.find(s) + 1))
+	if at == 0: A.bring_tale([n + "say"] + ks + [n + "end"])
+	A.tell([n + "end"] if done else ([n + "say"] if at == 0 else []) + [ks[at]], 0.9 if done else 0.5 if at == 0 else 0.1)
 func next() -> void: # the thing asked for has happened
 	at += 1
 	for c in words.get_children(): c.queue_free(); words.remove_child(c)
 	done = at >= l.steps.size()
-	if l.g == "tale": _story()
+	if l.g == "tale": _story(); _told()
 	else: _word()
 	if l.k == "elements": words.add_child(ring())
 	if not done:
@@ -73,7 +77,7 @@ func tried(a: Array) -> void: # a blow the rules refuse: here that is the lesson
 	if not done and str(step().do[0]) in ["no", "noplay"] and allows(a): next()
 func foe_turn() -> Array: return step().do[1] if not done and str(step().do[0]) == "end" else []
 # ---------- the hand that shows it
-func _process(dt: float) -> void: clock += dt; plate.visible = m.peek == null and m.modal == null and not (m.stage and m.stage.on); hint.visible = plate.visible and not done and not m.busy and m.held.is_empty() and not m.src.has("targets"); hint.queue_redraw()
+func _process(dt: float) -> void: clock += dt; plate.visible = m.hud.drawer == null and m.peek == null and m.modal == null and not (m.stage and m.stage.on); hint.visible = plate.visible and not done and not m.busy and m.held.is_empty() and not m.src.has("targets"); hint.queue_redraw()
 func _spot(w) -> Vector2: var r = SB.lessonRef(m.g, w); return m.pos(r) if r else Vector2(800, m.ROW[0])
 func _draw_hint() -> void:
 	var s: Array = step().get("do", []); if s.is_empty(): return
@@ -87,13 +91,15 @@ func _draw_hint() -> void:
 		"titan": a = _spot(s[1])
 		"end": a = m.end_btn.position + m.end_btn.size * 0.5
 		_: return
-	var t := fmod(clock, 1.7) / 1.7; var c := Color("ffe07a"); var beat := 0.5 + 0.5 * sin(clock * 5.0)
-	hint.draw_arc(a, 46 + 6 * beat, 0, TAU, 40, Color(0.1, 0.05, 0.0, 0.5), 11.0, true); hint.draw_arc(a, 46 + 6 * beat, 0, TAU, 40, Color(c, 0.95), 5.0, true); hint.draw_arc(a, 58 + 9 * beat, 0, TAU, 40, Color(c, 0.3), 4.0, true)
-	if b == null: _finger(a + Vector2(0, 10.0 * beat), c); return
+	var t := fmod(clock, 1.7) / 1.7; var c := Color("ffc35a"); var beat := 0.5 + 0.5 * sin(clock * 5.0)
+	_light(a, 150 + 26 * beat, Color(c, 0.55)); hint.draw_arc(a, 48 + 5 * beat, 0, TAU, 48, Color(c, 0.85), 3.0, true)
+	if b == null: _lantern(a + Vector2(0, 10.0 * beat - 20.0), 1.0); return
 	var way := func(k: float) -> Vector2: return a.lerp(b, k) + Vector2(0, -70.0 * sin(k * PI))
-	var n := maxi(6, int(a.distance_to(b) / 30.0))
-	for i in range(1, n): var k := i / float(n); hint.draw_circle(way.call(k), 8.5, Color(0.1, 0.05, 0.0, 0.55 if k < smoothstep(0.1, 0.75, t) else 0.25)); hint.draw_circle(way.call(k), 5.5, Color(c, 0.85 if k < smoothstep(0.1, 0.75, t) else 0.28))
-	hint.draw_arc(b, 40, 0, TAU, 40, Color(c, 0.35 + 0.55 * smoothstep(0.7, 0.85, t)), 5.0, true); _finger(way.call(smoothstep(0.1, 0.75, t)), Color(c, 1.0 - smoothstep(0.88, 1.0, t)))
-func _finger(p: Vector2, c: Color) -> void: hint.draw_circle(p, 21, Color(0, 0, 0, 0.45 * c.a)); hint.draw_circle(p, 17, c); hint.draw_circle(p, 9, Color(1, 1, 1, c.a))
+	var n := maxi(8, int(a.distance_to(b) / 24.0)); var h := smoothstep(0.1, 0.75, t); var gone := 1.0 - smoothstep(0.88, 1.0, t)
+	for i in range(1, n): var k := i / float(n); var near := clampf(1.0 - (h - k) * 2.2, 0.0, 1.0) if k < h else 0.0; _light(way.call(k), 16.0 + 30.0 * near, Color(c, 0.35 + 0.5 * near * gone)) # the light it leaves on its way
+	_light(b, 130, Color(c, 0.2 + 0.5 * smoothstep(0.7, 0.85, t))); hint.draw_arc(b, 42, 0, TAU, 48, Color(c, 0.3 + 0.55 * smoothstep(0.7, 0.85, t)), 3.0, true); _lantern(way.call(h), gone)
+func _light(p: Vector2, d: float, c: Color) -> void: hint.draw_texture_rect(m.dot(), Rect2(p - Vector2(d, d) * 0.5, Vector2(d, d)), false, c)
+func _lantern(p: Vector2, on: float) -> void: _light(p, 150, Color(1.0, 0.72, 0.3, 0.6 * on)); hint.draw_set_transform(p, 0.10 * sin(clock * 3.1)); hint.draw_texture_rect(lamp, Rect2(-27, -33, 54, 66), false, Color(1, 1, 1, on)); hint.draw_set_transform(Vector2.ZERO) # a small sky lantern shows the way
 func _exit_tree() -> void:
+	if l.get("g") == "tale": A.hush("tale")
 	if is_instance_valid(hint): hint.queue_free()

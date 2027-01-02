@@ -1,0 +1,722 @@
+{
+ "tale_intro1": {
+  "en": [
+   "tale_intro1_en_c0951c",
+   4.75
+  ],
+  "th": [
+   "tale_intro1_th_6bad7f",
+   2.13
+  ]
+ },
+ "tale_intro2": {
+  "en": [
+   "tale_intro2_en_366264",
+   6.17
+  ],
+  "th": [
+   "tale_intro2_th_bf6738",
+   2.42
+  ]
+ },
+ "tale_intro3": {
+  "en": [
+   "tale_intro3_en_3f4627",
+   3.11
+  ],
+  "th": [
+   "tale_intro3_th_eadda3",
+   1.22
+  ]
+ },
+ "tale_1_say": {
+  "en": [
+   "tale_1_say_en_ecb344",
+   6.24
+  ],
+  "th": [
+   "tale_1_say_th_210cbd",
+   4.27
+  ]
+ },
+ "tale_1_step1": {
+  "en": [
+   "tale_1_step1_en_83f814",
+   6.38
+  ],
+  "th": [
+   "tale_1_step1_th_8cdf11",
+   5.6
+  ]
+ },
+ "tale_1_step2": {
+  "en": [
+   "tale_1_step2_en_225ee1",
+   2.26
+  ],
+  "th": [
+   "tale_1_step2_th_22350f",
+   2.28
+  ]
+ },
+ "tale_1_step3": {
+  "en": [
+   "tale_1_step3_en_bd54dc",
+   4.9
+  ],
+  "th": [
+   "tale_1_step3_th_855ef0",
+   3.96
+  ]
+ },
+ "tale_1_end": {
+  "en": [
+   "tale_1_end_en_fa1c74",
+   4.88
+  ],
+  "th": [
+   "tale_1_end_th_ce485a",
+   3.62
+  ]
+ },
+ "tale_2_say": {
+  "en": [
+   "tale_2_say_en_7a784e",
+   4.04
+  ],
+  "th": [
+   "tale_2_say_th_a29ce2",
+   1.63
+  ]
+ },
+ "tale_2_step1": {
+  "en": [
+   "tale_2_step1_en_859a0c",
+   6.91
+  ],
+  "th": [
+   "tale_2_step1_th_e8a92a",
+   4.63
+  ]
+ },
+ "tale_2_step2": {
+  "en": [
+   "tale_2_step2_en_c0acc2",
+   3.19
+  ],
+  "th": [
+   "tale_2_step2_th_69727e",
+   3.11
+  ]
+ },
+ "tale_2_step3": {
+  "en": [
+   "tale_2_step3_en_c70f23",
+   5.67
+  ],
+  "th": [
+   "tale_2_step3_th_30e571",
+   4.12
+  ]
+ },
+ "tale_2_end": {
+  "en": [
+   "tale_2_end_en_729f04",
+   3.77
+  ],
+  "th": [
+   "tale_2_end_th_81ab9e",
+   3.13
+  ]
+ },
+ "tale_3_say": {
+  "en": [
+   "tale_3_say_en_fbc6a0",
+   3.24
+  ],
+  "th": [
+   "tale_3_say_th_07d334",
+   2.02
+  ]
+ },
+ "tale_3_step1": {
+  "en": [
+   "tale_3_step1_en_4edc90",
+   5.61
+  ],
+  "th": [
+   "tale_3_step1_th_f71163",
+   2.7
+  ]
+ },
+ "tale_3_step2": {
+  "en": [
+   "tale_3_step2_en_5dd773",
+   3.04
+  ],
+  "th": [
+   "tale_3_step2_th_a85241",
+   1.69
+  ]
+ },
+ "tale_3_end": {
+  "en": [
+   "tale_3_end_en_9d9a5a",
+   4.38
+  ],
+  "th": [
+   "tale_3_end_th_68a726",
+   2.45
+  ]
+ },
+ "tale_4_say": {
+  "en": [
+   "tale_4_say_en_4865ed",
+   3.64
+  ],
+  "th": [
+   "tale_4_say_th_6867cf",
+   1.64
+  ]
+ },
+ "tale_4_step1": {
+  "en": [
+   "tale_4_step1_en_0be23f",
+   6.36
+  ],
+  "th": [
+   "tale_4_step1_th_fd20b9",
+   3.59
+  ]
+ },
+ "tale_4_step2": {
+  "en": [
+   "tale_4_step2_en_d86d11",
+   6.44
+  ],
+  "th": [
+   "tale_4_step2_th_73941e",
+   3.76
+  ]
+ },
+ "tale_4_end": {
+  "en": [
+   "tale_4_end_en_b64e44",
+   4.64
+  ],
+  "th": [
+   "tale_4_end_th_75c3a2",
+   3.26
+  ]
+ },
+ "tale_5_say": {
+  "en": [
+   "tale_5_say_en_2e1a9a",
+   3.8
+  ],
+  "th": [
+   "tale_5_say_th_17d24d",
+   1.71
+  ]
+ },
+ "tale_5_step1": {
+  "en": [
+   "tale_5_step1_en_eeb00e",
+   6.17
+  ],
+  "th": [
+   "tale_5_step1_th_a55d2c",
+   3.22
+  ]
+ },
+ "tale_5_step2": {
+  "en": [
+   "tale_5_step2_en_756b25",
+   6.32
+  ],
+  "th": [
+   "tale_5_step2_th_45d564",
+   3.34
+  ]
+ },
+ "tale_5_end": {
+  "en": [
+   "tale_5_end_en_a27fe6",
+   5.73
+  ],
+  "th": [
+   "tale_5_end_th_d1055c",
+   2.75
+  ]
+ },
+ "tale_last": {
+  "en": [
+   "tale_last_en_462336",
+   6.1
+  ],
+  "th": [
+   "tale_last_th_92d21e",
+   2.41
+  ]
+ },
+ "boss_rakta_ember_tiger_meet": {
+  "en": [
+   "boss_rakta_ember_tiger_meet_en_bbe18b",
+   4.67
+  ],
+  "th": [
+   "boss_rakta_ember_tiger_meet_th_4cb98b",
+   1.93
+  ]
+ },
+ "boss_rakta_ember_tiger_lit": {
+  "en": [
+   "boss_rakta_ember_tiger_lit_en_d61375",
+   6.75
+  ],
+  "th": [
+   "boss_rakta_ember_tiger_lit_th_7d3d38",
+   4.06
+  ]
+ },
+ "boss_gilded_scarab_meet": {
+  "en": [
+   "boss_gilded_scarab_meet_en_bfe213",
+   6.12
+  ],
+  "th": [
+   "boss_gilded_scarab_meet_th_3fd094",
+   3.41
+  ]
+ },
+ "boss_gilded_scarab_lit": {
+  "en": [
+   "boss_gilded_scarab_lit_en_03c389",
+   4.16
+  ],
+  "th": [
+   "boss_gilded_scarab_lit_th_ccb74a",
+   1.51
+  ]
+ },
+ "boss_queen_of_wasps_meet": {
+  "en": [
+   "boss_queen_of_wasps_meet_en_20a834",
+   4.8
+  ],
+  "th": [
+   "boss_queen_of_wasps_meet_th_9269ba",
+   3.0
+  ]
+ },
+ "boss_queen_of_wasps_lit": {
+  "en": [
+   "boss_queen_of_wasps_lit_en_20fb4e",
+   5.7
+  ],
+  "th": [
+   "boss_queen_of_wasps_lit_th_420064",
+   3.14
+  ]
+ },
+ "boss_antlion_empress_meet": {
+  "en": [
+   "boss_antlion_empress_meet_en_58e196",
+   4.17
+  ],
+  "th": [
+   "boss_antlion_empress_meet_th_7b9708",
+   2.61
+  ]
+ },
+ "boss_antlion_empress_lit": {
+  "en": [
+   "boss_antlion_empress_lit_en_4f31f3",
+   5.81
+  ],
+  "th": [
+   "boss_antlion_empress_lit_th_0e7d64",
+   2.47
+  ]
+ },
+ "boss_captain_drownbeard_meet": {
+  "en": [
+   "boss_captain_drownbeard_meet_en_b03155",
+   5.03
+  ],
+  "th": [
+   "boss_captain_drownbeard_meet_th_2953b3",
+   2.91
+  ]
+ },
+ "boss_captain_drownbeard_lit": {
+  "en": [
+   "boss_captain_drownbeard_lit_en_5bb1f8",
+   6.86
+  ],
+  "th": [
+   "boss_captain_drownbeard_lit_th_b1f0b3",
+   2.96
+  ]
+ },
+ "boss_lady_of_foxfires_meet": {
+  "en": [
+   "boss_lady_of_foxfires_meet_en_d9b02a",
+   3.97
+  ],
+  "th": [
+   "boss_lady_of_foxfires_meet_th_c6399d",
+   1.8
+  ]
+ },
+ "boss_lady_of_foxfires_lit": {
+  "en": [
+   "boss_lady_of_foxfires_lit_en_d60231",
+   5.4
+  ],
+  "th": [
+   "boss_lady_of_foxfires_lit_th_b9e68b",
+   3.22
+  ]
+ },
+ "boss_pale_widow_meet": {
+  "en": [
+   "boss_pale_widow_meet_en_ceaf7b",
+   3.68
+  ],
+  "th": [
+   "boss_pale_widow_meet_th_920952",
+   1.83
+  ]
+ },
+ "boss_pale_widow_lit": {
+  "en": [
+   "boss_pale_widow_lit_en_5625be",
+   5.11
+  ],
+  "th": [
+   "boss_pale_widow_lit_th_f83a82",
+   4.52
+  ]
+ },
+ "boss_general_stoneback_meet": {
+  "en": [
+   "boss_general_stoneback_meet_en_ade062",
+   5.68
+  ],
+  "th": [
+   "boss_general_stoneback_meet_th_cbcf38",
+   1.5
+  ]
+ },
+ "boss_general_stoneback_lit": {
+  "en": [
+   "boss_general_stoneback_lit_en_896272",
+   8.33
+  ],
+  "th": [
+   "boss_general_stoneback_lit_th_c64cf5",
+   2.66
+  ]
+ },
+ "boss_nameless_ronin_meet": {
+  "en": [
+   "boss_nameless_ronin_meet_en_1a02d2",
+   4.16
+  ],
+  "th": [
+   "boss_nameless_ronin_meet_th_473b73",
+   2.14
+  ]
+ },
+ "boss_nameless_ronin_lit": {
+  "en": [
+   "boss_nameless_ronin_lit_en_5aacda",
+   6.66
+  ],
+  "th": [
+   "boss_nameless_ronin_lit_th_9a2eab",
+   2.53
+  ]
+ },
+ "boss_osiris_meet": {
+  "en": [
+   "boss_osiris_meet_en_650cbb",
+   4.33
+  ],
+  "th": [
+   "boss_osiris_meet_th_552b4a",
+   1.62
+  ]
+ },
+ "boss_osiris_lit": {
+  "en": [
+   "boss_osiris_lit_en_f0ebf1",
+   3.49
+  ],
+  "th": [
+   "boss_osiris_lit_th_f15861",
+   1.91
+  ]
+ },
+ "boss_pharaoh_of_ash_meet": {
+  "en": [
+   "boss_pharaoh_of_ash_meet_en_b96658",
+   4.86
+  ],
+  "th": [
+   "boss_pharaoh_of_ash_meet_th_33feae",
+   2.41
+  ]
+ },
+ "boss_pharaoh_of_ash_lit": {
+  "en": [
+   "boss_pharaoh_of_ash_lit_en_f4d89c",
+   5.46
+  ],
+  "th": [
+   "boss_pharaoh_of_ash_lit_th_3c4b77",
+   2.37
+  ]
+ },
+ "boss_serpent_oracle_meet": {
+  "en": [
+   "boss_serpent_oracle_meet_en_c1d5cb",
+   6.68
+  ],
+  "th": [
+   "boss_serpent_oracle_meet_th_c01d87",
+   1.26
+  ]
+ },
+ "boss_serpent_oracle_lit": {
+  "en": [
+   "boss_serpent_oracle_lit_en_8a6437",
+   5.26
+  ],
+  "th": [
+   "boss_serpent_oracle_lit_th_015941",
+   2.21
+  ]
+ },
+ "boss_doppelganger_meet": {
+  "en": [
+   "boss_doppelganger_meet_en_f5e244",
+   4.5
+  ],
+  "th": [
+   "boss_doppelganger_meet_th_8f22d8",
+   1.89
+  ]
+ },
+ "boss_doppelganger_lit": {
+  "en": [
+   "boss_doppelganger_lit_en_7d0258",
+   3.94
+  ],
+  "th": [
+   "boss_doppelganger_lit_th_bc3502",
+   1.85
+  ]
+ },
+ "boss_red_moon_wolf_meet": {
+  "en": [
+   "boss_red_moon_wolf_meet_en_c7054c",
+   3.08
+  ],
+  "th": [
+   "boss_red_moon_wolf_meet_th_d403b5",
+   1.62
+  ]
+ },
+ "boss_red_moon_wolf_lit": {
+  "en": [
+   "boss_red_moon_wolf_lit_en_523908",
+   4.61
+  ],
+  "th": [
+   "boss_red_moon_wolf_lit_th_593131",
+   2.12
+  ]
+ },
+ "boss_warchief_ugarth_meet": {
+  "en": [
+   "boss_warchief_ugarth_meet_en_cdc196",
+   4.53
+  ],
+  "th": [
+   "boss_warchief_ugarth_meet_th_140bdf",
+   2.58
+  ]
+ },
+ "boss_warchief_ugarth_lit": {
+  "en": [
+   "boss_warchief_ugarth_lit_en_f1daf4",
+   6.65
+  ],
+  "th": [
+   "boss_warchief_ugarth_lit_th_735e02",
+   2.68
+  ]
+ },
+ "boss_lord_of_the_last_candle_meet": {
+  "en": [
+   "boss_lord_of_the_last_candle_meet_en_a0b9eb",
+   4.46
+  ],
+  "th": [
+   "boss_lord_of_the_last_candle_meet_th_7b6244",
+   1.94
+  ]
+ },
+ "boss_lord_of_the_last_candle_lit": {
+  "en": [
+   "boss_lord_of_the_last_candle_lit_en_32dd18",
+   4.73
+  ],
+  "th": [
+   "boss_lord_of_the_last_candle_lit_th_278121",
+   2.84
+  ]
+ },
+ "boss_baphomet_meet": {
+  "en": [
+   "boss_baphomet_meet_en_0a3bc7",
+   3.66
+  ],
+  "th": [
+   "boss_baphomet_meet_th_beca0c",
+   3.02
+  ]
+ },
+ "boss_baphomet_lit": {
+  "en": [
+   "boss_baphomet_lit_en_b2b57c",
+   5.36
+  ],
+  "th": [
+   "boss_baphomet_lit_th_e54803",
+   3.22
+  ]
+ },
+ "boss_fallen_bishop_meet": {
+  "en": [
+   "boss_fallen_bishop_meet_en_965eff",
+   3.39
+  ],
+  "th": [
+   "boss_fallen_bishop_meet_th_055ccf",
+   1.89
+  ]
+ },
+ "boss_fallen_bishop_lit": {
+  "en": [
+   "boss_fallen_bishop_lit_en_14b7c9",
+   6.24
+  ],
+  "th": [
+   "boss_fallen_bishop_lit_th_2aa890",
+   3.85
+  ]
+ },
+ "boss_ifrit_meet": {
+  "en": [
+   "boss_ifrit_meet_en_1bf9ee",
+   3.81
+  ],
+  "th": [
+   "boss_ifrit_meet_th_a68009",
+   1.92
+  ]
+ },
+ "boss_ifrit_lit": {
+  "en": [
+   "boss_ifrit_lit_en_eb23ee",
+   3.55
+  ],
+  "th": [
+   "boss_ifrit_lit_th_cc55fe",
+   2.55
+  ]
+ },
+ "boss_valkyrie_of_dawn_meet": {
+  "en": [
+   "boss_valkyrie_of_dawn_meet_en_b08522",
+   2.91
+  ],
+  "th": [
+   "boss_valkyrie_of_dawn_meet_th_2c8846",
+   1.93
+  ]
+ },
+ "boss_valkyrie_of_dawn_lit": {
+  "en": [
+   "boss_valkyrie_of_dawn_lit_en_3182ac",
+   5.17
+  ],
+  "th": [
+   "boss_valkyrie_of_dawn_lit_th_725cfd",
+   2.23
+  ]
+ },
+ "boss_beelzebub_meet": {
+  "en": [
+   "boss_beelzebub_meet_en_40e4fd",
+   6.14
+  ],
+  "th": [
+   "boss_beelzebub_meet_th_f2c94b",
+   1.41
+  ]
+ },
+ "boss_beelzebub_lit": {
+  "en": [
+   "boss_beelzebub_lit_en_4458f9",
+   5.63
+  ],
+  "th": [
+   "boss_beelzebub_lit_th_fd7290",
+   1.9
+  ]
+ },
+ "boss_thorn_lich_meet": {
+  "en": [
+   "boss_thorn_lich_meet_en_76c6a8",
+   6.17
+  ],
+  "th": [
+   "boss_thorn_lich_meet_th_824766",
+   3.19
+  ]
+ },
+ "boss_thorn_lich_lit": {
+  "en": [
+   "boss_thorn_lich_lit_en_8273a3",
+   4.69
+  ],
+  "th": [
+   "boss_thorn_lich_lit_th_706cd8",
+   2.95
+  ]
+ },
+ "boss_blade_of_nightfall_meet": {
+  "en": [
+   "boss_blade_of_nightfall_meet_en_3e76b8",
+   3.73
+  ],
+  "th": [
+   "boss_blade_of_nightfall_meet_th_a9cfb7",
+   1.56
+  ]
+ },
+ "boss_blade_of_nightfall_lit": {
+  "en": [
+   "boss_blade_of_nightfall_lit_en_08b96f",
+   4.72
+  ],
+  "th": [
+   "boss_blade_of_nightfall_lit_th_6926de",
+   1.94
+  ]
+ }
+}

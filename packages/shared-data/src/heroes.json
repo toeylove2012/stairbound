@@ -509,8 +509,8 @@
       "name": "Lantern Trader",
       "path": "Lantern Trader → Bellfounder → Engineer",
       "tags": [
-        "Collect Crowns",
-        "Spend Crowns",
+        "Collect Coins",
+        "Spend Coins",
         "War Gear"
       ],
       "startQuest": "q_forge_of_blacksmith",
@@ -537,7 +537,7 @@
       "power": {
         "name": "Hard Bargain",
         "cost": 2,
-        "text": "Deal 1 dmg &amp; gain +2 Crowns.",
+        "text": "Deal 1 dmg &amp; gain +2 Coins.",
         "target": "any",
         "artKey": "pow_merchant",
         "effect": {
@@ -561,7 +561,7 @@
       "power": {
         "name": "Perfect Edge",
         "cost": 2,
-        "text": "Give a friendly minion +1/+1 &amp; +2 Crowns.",
+        "text": "Give a friendly minion +1/+1 &amp; +2 Coins.",
         "target": "friendlyMinion",
         "artKey": "pow_blacksmith",
         "effect": {
@@ -585,7 +585,7 @@
       "power": {
         "name": "Steam Fist",
         "cost": 2,
-        "text": "Deal 3 dmg &amp; gain +2 Crowns.",
+        "text": "Deal 3 dmg &amp; gain +2 Coins.",
         "target": "any",
         "artKey": "pow_engineer",
         "effect": {
@@ -1162,7 +1162,7 @@
       "power": {
         "name": "Acid Splash",
         "cost": 2,
-        "text": "Deal 2 damage &amp; gain +2 Crowns.",
+        "text": "Deal 2 damage &amp; gain +2 Coins.",
         "target": "any",
         "artKey": "pow_alchemist",
         "effect": {
@@ -1185,7 +1185,7 @@
       "power": {
         "name": "Pumpkin Cannon",
         "cost": 2,
-        "text": "Deal 2 AoE dmg to enemy minions &amp; gain +2 Crowns.",
+        "text": "Deal 2 AoE dmg to enemy minions &amp; gain +2 Coins.",
         "target": null,
         "artKey": "pow_botanist",
         "effect": {

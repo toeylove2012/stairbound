@@ -7,12 +7,18 @@
  "ac_chapel_caretaker": {
   "attack": "ac_chapel_caretaker_attack_a7d8d3",
   "death": "ac_chapel_caretaker_death_123cf1",
-  "play": "ac_chapel_caretaker_play_6e75be"
+  "play": "ac_chapel_caretaker_play_6e75be",
+  "attack_th": "ac_chapel_caretaker_attack_th_f157dd",
+  "death_th": "ac_chapel_caretaker_death_th_ded36f",
+  "play_th": "ac_chapel_caretaker_play_th_16aeb4"
  },
  "ac_clemence_high_priestess": {
   "attack": "ac_clemence_high_priestess_attack_50772a",
   "death": "ac_clemence_high_priestess_death_1513b9",
-  "play": "ac_clemence_high_priestess_play_2946c8"
+  "play": "ac_clemence_high_priestess_play_2946c8",
+  "attack_th": "ac_clemence_high_priestess_attack_th_52468c",
+  "death_th": "ac_clemence_high_priestess_death_th_8b0e8a",
+  "play_th": "ac_clemence_high_priestess_play_th_487cc0"
  },
  "ac_halo_moth": {
   "attack": "ac_halo_moth_attack_b74260",
@@ -27,17 +33,26 @@
  "ac_little_shield_angel": {
   "attack": "ac_little_shield_angel_attack_282abd",
   "death": "ac_little_shield_angel_death_7b190a",
-  "play": "ac_little_shield_angel_play_a238f6"
+  "play": "ac_little_shield_angel_play_a238f6",
+  "attack_th": "ac_little_shield_angel_attack_th_2c03db",
+  "death_th": "ac_little_shield_angel_death_th_6d2e4e",
+  "play_th": "ac_little_shield_angel_play_th_bc4496"
  },
  "ac_seraph_of_dawn": {
   "attack": "ac_seraph_of_dawn_attack_f62429",
   "death": "ac_seraph_of_dawn_death_3fa5b8",
-  "play": "ac_seraph_of_dawn_play_5a5cdc"
+  "play": "ac_seraph_of_dawn_play_5a5cdc",
+  "attack_th": "ac_seraph_of_dawn_attack_th_85b948",
+  "death_th": "ac_seraph_of_dawn_death_th_3a0887",
+  "play_th": "ac_seraph_of_dawn_play_th_48b721"
  },
  "ac_sister_clemence": {
   "attack": "ac_sister_clemence_attack_9d9ca0",
   "death": "ac_sister_clemence_death_d77046",
-  "play": "ac_sister_clemence_play_3d4646"
+  "play": "ac_sister_clemence_play_3d4646",
+  "attack_th": "ac_sister_clemence_attack_th_d0b962",
+  "death_th": "ac_sister_clemence_death_th_35a462",
+  "play_th": "ac_sister_clemence_play_th_5eb00f"
  },
  "ar_condor_blitz": {
   "attack": "ar_condor_blitz_attack_24843f",
@@ -57,7 +72,10 @@
  "ar_linnea_eagle_eye": {
   "attack": "ar_linnea_eagle_eye_attack_60eb4f",
   "death": "ar_linnea_eagle_eye_death_873c77",
-  "play": "ar_linnea_eagle_eye_play_b887ad"
+  "play": "ar_linnea_eagle_eye_play_b887ad",
+  "attack_th": "ar_linnea_eagle_eye_attack_th_768be6",
+  "death_th": "ar_linnea_eagle_eye_death_th_548ae2",
+  "play_th": "ar_linnea_eagle_eye_play_th_5c2696"
  },
  "ar_steel_falcon": {
   "attack": "ar_steel_falcon_attack_7d150d",
@@ -67,7 +85,10 @@
  "ar_wolf_rider": {
   "attack": "ar_wolf_rider_attack_bc53c6",
   "death": "ar_wolf_rider_death_e8bc9f",
-  "play": "ar_wolf_rider_play_49087e"
+  "play": "ar_wolf_rider_play_49087e",
+  "attack_th": "ar_wolf_rider_attack_th_538748",
+  "death_th": "ar_wolf_rider_death_th_f7c342",
+  "play_th": "ar_wolf_rider_play_th_03fc00"
  },
  "chf_bottomless_stockpot": {
   "attack": "chf_bottomless_stockpot_attack_118356",
@@ -87,7 +108,10 @@
  "chf_elder_sourdough": {
   "attack": "chf_elder_sourdough_attack_bcebcc",
   "death": "chf_elder_sourdough_death_61ec8d",
-  "play": "chf_elder_sourdough_play_046a44"
+  "play": "chf_elder_sourdough_play_046a44",
+  "attack_th": "chf_elder_sourdough_attack_th_29d93c",
+  "death_th": "chf_elder_sourdough_death_th_a9ca88",
+  "play_th": "chf_elder_sourdough_play_th_834c70"
  },
  "chf_grease_fire": {
   "attack": "chf_grease_fire_attack_1669ea",
@@ -102,7 +126,10 @@
  "chf_ice_box_attendant": {
   "attack": "chf_ice_box_attendant_attack_2eac02",
   "play": "chf_ice_box_attendant_play_7293da",
-  "death": "chf_ice_box_attendant_death_e70a3d"
+  "death": "chf_ice_box_attendant_death_e70a3d",
+  "attack_th": "chf_ice_box_attendant_attack_th_11a586",
+  "death_th": "chf_ice_box_attendant_death_th_1d8a19",
+  "play_th": "chf_ice_box_attendant_play_th_d1cdc8"
  },
  "chf_kettle_walker": {
   "attack": "chf_kettle_walker_attack_700e02",
@@ -117,7 +144,10 @@
  "chf_pastry_moulder": {
   "attack": "chf_pastry_moulder_attack_67c544",
   "death": "chf_pastry_moulder_death_1400a5",
-  "play": "chf_pastry_moulder_play_962bd2"
+  "play": "chf_pastry_moulder_play_962bd2",
+  "attack_th": "chf_pastry_moulder_attack_th_b5efea",
+  "death_th": "chf_pastry_moulder_death_th_fdc1b3",
+  "play_th": "chf_pastry_moulder_play_th_295e86"
  },
  "chf_sink_leviathan": {
   "attack": "chf_sink_leviathan_attack_69bd73",
@@ -127,27 +157,42 @@
  "chf_spice_smuggler": {
   "attack": "chf_spice_smuggler_attack_99249d",
   "death": "chf_spice_smuggler_death_bfc483",
-  "play": "chf_spice_smuggler_play_668e9a"
+  "play": "chf_spice_smuggler_play_668e9a",
+  "attack_th": "chf_spice_smuggler_attack_th_7d1af7",
+  "death_th": "chf_spice_smuggler_death_th_60d096",
+  "play_th": "chf_spice_smuggler_play_th_e3f916"
  },
  "clk_archivist_of_what_ifs": {
   "attack": "clk_archivist_of_what_ifs_attack_e0f2e4",
   "death": "clk_archivist_of_what_ifs_death_300c73",
-  "play": "clk_archivist_of_what_ifs_play_efc3aa"
+  "play": "clk_archivist_of_what_ifs_play_efc3aa",
+  "attack_th": "clk_archivist_of_what_ifs_attack_th_1df219",
+  "death_th": "clk_archivist_of_what_ifs_death_th_4fefd2",
+  "play_th": "clk_archivist_of_what_ifs_play_th_fdf448"
  },
  "clk_belltower_bruiser": {
   "attack": "clk_belltower_bruiser_attack_69708c",
   "death": "clk_belltower_bruiser_death_6c1f71",
-  "play": "clk_belltower_bruiser_play_9008ec"
+  "play": "clk_belltower_bruiser_play_9008ec",
+  "attack_th": "clk_belltower_bruiser_attack_th_98c9c2",
+  "death_th": "clk_belltower_bruiser_death_th_9a3cf3",
+  "play_th": "clk_belltower_bruiser_play_th_e873fb"
  },
  "clk_captain_of_the_hours": {
   "attack": "clk_captain_of_the_hours_attack_600859",
   "death": "clk_captain_of_the_hours_death_22119f",
-  "play": "clk_captain_of_the_hours_play_1f6b02"
+  "play": "clk_captain_of_the_hours_play_1f6b02",
+  "attack_th": "clk_captain_of_the_hours_attack_th_dff505",
+  "death_th": "clk_captain_of_the_hours_death_th_30e9c0",
+  "play_th": "clk_captain_of_the_hours_play_th_53fb6c"
  },
  "clk_caravan_timekeeper": {
   "attack": "clk_caravan_timekeeper_attack_10012f",
   "death": "clk_caravan_timekeeper_death_fb9635",
-  "play": "clk_caravan_timekeeper_play_9a5a36"
+  "play": "clk_caravan_timekeeper_play_9a5a36",
+  "attack_th": "clk_caravan_timekeeper_attack_th_e85a72",
+  "death_th": "clk_caravan_timekeeper_death_th_761688",
+  "play_th": "clk_caravan_timekeeper_play_th_d3ced6"
  },
  "clk_hour_that_ate_the_sun": {
   "attack": "clk_hour_that_ate_the_sun_attack_800e8f",
@@ -162,47 +207,74 @@
  "clk_minute_hand_duelist": {
   "attack": "clk_minute_hand_duelist_attack_42b78f",
   "death": "clk_minute_hand_duelist_death_212f2e",
-  "play": "clk_minute_hand_duelist_play_c83b0e"
+  "play": "clk_minute_hand_duelist_play_c83b0e",
+  "attack_th": "clk_minute_hand_duelist_attack_th_8d71ec",
+  "death_th": "clk_minute_hand_duelist_death_th_8e0e45",
+  "play_th": "clk_minute_hand_duelist_play_th_dab046"
  },
  "clk_noon_blade_of_day": {
   "attack": "clk_noon_blade_of_day_attack_37f61c",
   "death": "clk_noon_blade_of_day_death_cc0760",
-  "play": "clk_noon_blade_of_day_play_90532c"
+  "play": "clk_noon_blade_of_day_play_90532c",
+  "attack_th": "clk_noon_blade_of_day_attack_th_19499e",
+  "death_th": "clk_noon_blade_of_day_death_th_1d8c6c",
+  "play_th": "clk_noon_blade_of_day_play_th_a70bec"
  },
  "clk_pendulum_wrecker": {
   "attack": "clk_pendulum_wrecker_attack_ca2f6b",
   "death": "clk_pendulum_wrecker_death_2dcec3",
-  "play": "clk_pendulum_wrecker_play_c82a20"
+  "play": "clk_pendulum_wrecker_play_c82a20",
+  "attack_th": "clk_pendulum_wrecker_attack_th_0042df",
+  "death_th": "clk_pendulum_wrecker_death_th_e08d94",
+  "play_th": "clk_pendulum_wrecker_play_th_93be6b"
  },
  "clk_pocketwatch_thief": {
   "attack": "clk_pocketwatch_thief_attack_93463c",
   "death": "clk_pocketwatch_thief_death_05331e",
-  "play": "clk_pocketwatch_thief_play_952f4d"
+  "play": "clk_pocketwatch_thief_play_952f4d",
+  "attack_th": "clk_pocketwatch_thief_attack_th_719832",
+  "death_th": "clk_pocketwatch_thief_death_th_146a83",
+  "play_th": "clk_pocketwatch_thief_play_th_7dc364"
  },
  "clk_queen_of_the_stopped_lake": {
   "attack": "clk_queen_of_the_stopped_lake_attack_945399",
   "death": "clk_queen_of_the_stopped_lake_death_4370ef",
-  "play": "clk_queen_of_the_stopped_lake_play_7db454"
+  "play": "clk_queen_of_the_stopped_lake_play_7db454",
+  "attack_th": "clk_queen_of_the_stopped_lake_attack_th_be47ac",
+  "death_th": "clk_queen_of_the_stopped_lake_death_th_3a188c",
+  "play_th": "clk_queen_of_the_stopped_lake_play_th_ef9559"
  },
  "clk_spyglass_sentry": {
   "attack": "clk_spyglass_sentry_attack_9e19ce",
   "death": "clk_spyglass_sentry_death_3a0c71",
-  "play": "clk_spyglass_sentry_play_aa6a4e"
+  "play": "clk_spyglass_sentry_play_aa6a4e",
+  "attack_th": "clk_spyglass_sentry_attack_th_2914ad",
+  "death_th": "clk_spyglass_sentry_death_th_36854e",
+  "play_th": "clk_spyglass_sentry_play_th_eaed3d"
  },
  "clk_sundial_vendor": {
   "attack": "clk_sundial_vendor_attack_9f8bbc",
   "death": "clk_sundial_vendor_death_4f39bb",
-  "play": "clk_sundial_vendor_play_f2849f"
+  "play": "clk_sundial_vendor_play_f2849f",
+  "attack_th": "clk_sundial_vendor_attack_th_888356",
+  "death_th": "clk_sundial_vendor_death_th_3795a2",
+  "play_th": "clk_sundial_vendor_play_th_274639"
  },
  "clk_vault_doorman": {
   "attack": "clk_vault_doorman_attack_688d89",
   "death": "clk_vault_doorman_death_92987c",
-  "play": "clk_vault_doorman_play_d0eb89"
+  "play": "clk_vault_doorman_play_d0eb89",
+  "attack_th": "clk_vault_doorman_attack_th_7547f2",
+  "death_th": "clk_vault_doorman_death_th_9f2789",
+  "play_th": "clk_vault_doorman_play_th_d81b59"
  },
  "clk_veteran_of_yesterday": {
   "attack": "clk_veteran_of_yesterday_attack_45bbc1",
   "death": "clk_veteran_of_yesterday_death_a6d4ab",
-  "play": "clk_veteran_of_yesterday_play_2b99ce"
+  "play": "clk_veteran_of_yesterday_play_2b99ce",
+  "attack_th": "clk_veteran_of_yesterday_attack_th_d27378",
+  "death_th": "clk_veteran_of_yesterday_death_th_542444",
+  "play_th": "clk_veteran_of_yesterday_play_th_e4a982"
  },
  "clk_windup_courser": {
   "attack": "clk_windup_courser_attack_abb2b8",
@@ -272,52 +344,82 @@
  "gls_bellows_boy": {
   "attack": "gls_bellows_boy_attack_152ae8",
   "death": "gls_bellows_boy_death_95f4c5",
-  "play": "gls_bellows_boy_play_5cbbc4"
+  "play": "gls_bellows_boy_play_5cbbc4",
+  "attack_th": "gls_bellows_boy_attack_th_5f3c7c",
+  "death_th": "gls_bellows_boy_death_th_a96b35",
+  "play_th": "gls_bellows_boy_play_th_9f703c"
  },
  "gls_copyist_and_reflection": {
   "death": "gls_copyist_and_reflection_death_7b3333",
   "play": "gls_copyist_and_reflection_play_7ad0b4",
-  "attack": "gls_copyist_and_reflection_attack_385f44"
+  "attack": "gls_copyist_and_reflection_attack_385f44",
+  "attack_th": "gls_copyist_and_reflection_attack_th_aef7c3",
+  "death_th": "gls_copyist_and_reflection_death_th_ed14cb",
+  "play_th": "gls_copyist_and_reflection_play_th_420634"
  },
  "gls_diamond_cutter": {
   "attack": "gls_diamond_cutter_attack_4b95b6",
   "death": "gls_diamond_cutter_death_a9ff31",
-  "play": "gls_diamond_cutter_play_bcc07f"
+  "play": "gls_diamond_cutter_play_bcc07f",
+  "attack_th": "gls_diamond_cutter_attack_th_38a2b7",
+  "death_th": "gls_diamond_cutter_death_th_576ff2",
+  "play_th": "gls_diamond_cutter_play_th_6fba64"
  },
  "gls_hushing_chime": {
   "attack": "gls_hushing_chime_attack_f63a9d",
   "death": "gls_hushing_chime_death_397a89",
-  "play": "gls_hushing_chime_play_c96751"
+  "play": "gls_hushing_chime_play_c96751",
+  "attack_th": "gls_hushing_chime_attack_th_5749f2",
+  "death_th": "gls_hushing_chime_death_th_a9c5fd",
+  "play_th": "gls_hushing_chime_play_th_0326b8"
  },
  "gls_keeper_of_glass_hounds": {
   "attack": "gls_keeper_of_glass_hounds_attack_30a4ab",
   "death": "gls_keeper_of_glass_hounds_death_a1aeb1",
-  "play": "gls_keeper_of_glass_hounds_play_e3f5cb"
+  "play": "gls_keeper_of_glass_hounds_play_e3f5cb",
+  "attack_th": "gls_keeper_of_glass_hounds_attack_th_ba9351",
+  "death_th": "gls_keeper_of_glass_hounds_death_th_287c6b",
+  "play_th": "gls_keeper_of_glass_hounds_play_th_7553a5"
  },
  "gls_master_of_measures": {
   "attack": "gls_master_of_measures_attack_ee0d45",
   "death": "gls_master_of_measures_death_942215",
-  "play": "gls_master_of_measures_play_9ebfef"
+  "play": "gls_master_of_measures_play_9ebfef",
+  "attack_th": "gls_master_of_measures_attack_th_32e6f2",
+  "death_th": "gls_master_of_measures_death_th_75b593",
+  "play_th": "gls_master_of_measures_play_th_bd5283"
  },
  "gls_mirror_juggler": {
   "attack": "gls_mirror_juggler_attack_358fd3",
   "death": "gls_mirror_juggler_death_fa5d1c",
-  "play": "gls_mirror_juggler_play_aa7d60"
+  "play": "gls_mirror_juggler_play_aa7d60",
+  "attack_th": "gls_mirror_juggler_attack_th_36f881",
+  "death_th": "gls_mirror_juggler_death_th_56ac94",
+  "play_th": "gls_mirror_juggler_play_th_1adc61"
  },
  "gls_molten_thread": {
   "attack": "gls_molten_thread_attack_17fa2c",
   "death": "gls_molten_thread_death_421c50",
-  "play": "gls_molten_thread_play_981334"
+  "play": "gls_molten_thread_play_981334",
+  "attack_th": "gls_molten_thread_attack_th_bae178",
+  "death_th": "gls_molten_thread_death_th_46fac8",
+  "play_th": "gls_molten_thread_play_th_29eed4"
  },
  "gls_needle_etcher": {
   "attack": "gls_needle_etcher_attack_68ed06",
   "death": "gls_needle_etcher_death_265a79",
-  "play": "gls_needle_etcher_play_aa74a9"
+  "play": "gls_needle_etcher_play_aa74a9",
+  "attack_th": "gls_needle_etcher_attack_th_2fb7e0",
+  "death_th": "gls_needle_etcher_death_th_8b6cfb",
+  "play_th": "gls_needle_etcher_play_th_867fc7"
  },
  "gls_pane_bearer": {
   "attack": "gls_pane_bearer_attack_a31a51",
   "death": "gls_pane_bearer_death_c66ac4",
-  "play": "gls_pane_bearer_play_f2bc4f"
+  "play": "gls_pane_bearer_play_f2bc4f",
+  "attack_th": "gls_pane_bearer_attack_th_1992bf",
+  "death_th": "gls_pane_bearer_death_th_70f82a",
+  "play_th": "gls_pane_bearer_play_th_628dab"
  },
  "gls_recast_figurine": {
   "attack": "gls_recast_figurine_attack_ae5da9",
@@ -327,22 +429,34 @@
  "gls_stained_glass_giant": {
   "attack": "gls_stained_glass_giant_attack_0f95dc",
   "play": "gls_stained_glass_giant_play_1fcace",
-  "death": "gls_stained_glass_giant_death_8ba13a"
+  "death": "gls_stained_glass_giant_death_8ba13a",
+  "attack_th": "gls_stained_glass_giant_attack_th_56bd4d",
+  "death_th": "gls_stained_glass_giant_death_th_eab793",
+  "play_th": "gls_stained_glass_giant_play_th_377eb0"
  },
  "gls_workshop_medic": {
   "attack": "gls_workshop_medic_attack_34da05",
   "death": "gls_workshop_medic_death_2b51e4",
-  "play": "gls_workshop_medic_play_dc58a9"
+  "play": "gls_workshop_medic_play_dc58a9",
+  "attack_th": "gls_workshop_medic_attack_th_439070",
+  "death_th": "gls_workshop_medic_death_th_97f9a9",
+  "play_th": "gls_workshop_medic_play_th_a14fb2"
  },
  "gs_ace_of_the_outlaws": {
   "attack": "gs_ace_of_the_outlaws_attack_f4de85",
   "death": "gs_ace_of_the_outlaws_death_940741",
-  "play": "gs_ace_of_the_outlaws_play_eeffd1"
+  "play": "gs_ace_of_the_outlaws_play_eeffd1",
+  "attack_th": "gs_ace_of_the_outlaws_attack_th_9a7d7f",
+  "death_th": "gs_ace_of_the_outlaws_death_th_26c611",
+  "play_th": "gs_ace_of_the_outlaws_play_th_92c800"
  },
  "gs_dust_road_outlaw": {
   "attack": "gs_dust_road_outlaw_attack_4abec7",
   "death": "gs_dust_road_outlaw_death_43663b",
-  "play": "gs_dust_road_outlaw_play_6ab9b8"
+  "play": "gs_dust_road_outlaw_play_6ab9b8",
+  "attack_th": "gs_dust_road_outlaw_attack_th_d7b9cb",
+  "death_th": "gs_dust_road_outlaw_death_th_9a4d47",
+  "play_th": "gs_dust_road_outlaw_play_th_482a4c"
  },
  "gs_mine_ghoul": {
   "attack": "gs_mine_ghoul_attack_344e2c",
@@ -352,12 +466,18 @@
  "gs_puppet_heir": {
   "attack": "gs_puppet_heir_attack_78de17",
   "death": "gs_puppet_heir_death_d154ea",
-  "play": "gs_puppet_heir_play_ada0e8"
+  "play": "gs_puppet_heir_play_ada0e8",
+  "attack_th": "gs_puppet_heir_attack_th_c07124",
+  "death_th": "gs_puppet_heir_death_th_5cf6c0",
+  "play_th": "gs_puppet_heir_play_th_54d518"
  },
  "gs_ruin_sentinel": {
   "attack": "gs_ruin_sentinel_attack_d99748",
   "death": "gs_ruin_sentinel_death_133fce",
-  "play": "gs_ruin_sentinel_play_2f172f"
+  "play": "gs_ruin_sentinel_play_2f172f",
+  "attack_th": "gs_ruin_sentinel_attack_th_8cc9b0",
+  "death_th": "gs_ruin_sentinel_death_th_36c84b",
+  "play_th": "gs_ruin_sentinel_play_th_459a99"
  },
  "gs_scrap_gunner": {
   "attack": "gs_scrap_gunner_attack_1288ed",
@@ -389,7 +509,10 @@
   "death": "lord_captain_drownbeard_death_4b81e2",
   "play": "lord_captain_drownbeard_play_de7593",
   "enter": "lord_captain_drownbeard_enter_6bb777",
-  "leave": "lord_captain_drownbeard_leave_0b3f5a"
+  "leave": "lord_captain_drownbeard_leave_0b3f5a",
+  "attack_th": "lord_captain_drownbeard_attack_th_43f4dc",
+  "death_th": "lord_captain_drownbeard_death_th_ac0e94",
+  "play_th": "lord_captain_drownbeard_play_th_eed67d"
  },
  "lord_doppelganger": {
   "attack": "lord_doppelganger_attack_b426ff",
@@ -431,7 +554,10 @@
  "lord_nameless_ronin": {
   "attack": "lord_nameless_ronin_attack_83916b",
   "death": "lord_nameless_ronin_death_7e7590",
-  "play": "lord_nameless_ronin_play_93e39a"
+  "play": "lord_nameless_ronin_play_93e39a",
+  "attack_th": "lord_nameless_ronin_attack_th_b09b30",
+  "death_th": "lord_nameless_ronin_death_th_66f0d1",
+  "play_th": "lord_nameless_ronin_play_th_f4bfd2"
  },
  "lord_osiris": {
   "attack": "lord_osiris_attack_6a776a",
@@ -448,7 +574,10 @@
   "death": "lord_pharaoh_of_ash_death_37e14b",
   "play": "lord_pharaoh_of_ash_play_a63d77",
   "enter": "lord_pharaoh_of_ash_enter_71071f",
-  "leave": "lord_pharaoh_of_ash_leave_8de19e"
+  "leave": "lord_pharaoh_of_ash_leave_8de19e",
+  "attack_th": "lord_pharaoh_of_ash_attack_th_97273f",
+  "death_th": "lord_pharaoh_of_ash_death_th_52fe3f",
+  "play_th": "lord_pharaoh_of_ash_play_th_92d562"
  },
  "lord_queen_of_wasps": {
   "attack": "lord_queen_of_wasps_attack_6f5fd3",
@@ -484,17 +613,26 @@
   "death": "lord_valkyrie_of_dawn_death_04914c",
   "play": "lord_valkyrie_of_dawn_play_25349d",
   "enter": "lord_valkyrie_of_dawn_enter_8b0b17",
-  "leave": "lord_valkyrie_of_dawn_leave_e0329f"
+  "leave": "lord_valkyrie_of_dawn_leave_e0329f",
+  "attack_th": "lord_valkyrie_of_dawn_attack_th_83d681",
+  "death_th": "lord_valkyrie_of_dawn_death_th_9b0b3d",
+  "play_th": "lord_valkyrie_of_dawn_play_th_1d6aa2"
  },
  "lord_warchief_ugarth": {
   "attack": "lord_warchief_ugarth_attack_73ca13",
   "death": "lord_warchief_ugarth_death_141b27",
-  "play": "lord_warchief_ugarth_play_c0c33c"
+  "play": "lord_warchief_ugarth_play_c0c33c",
+  "attack_th": "lord_warchief_ugarth_attack_th_96f2e6",
+  "death_th": "lord_warchief_ugarth_death_th_17012b",
+  "play_th": "lord_warchief_ugarth_play_th_fae488"
  },
  "mc_bram_master_smith": {
   "attack": "mc_bram_master_smith_attack_ab77ad",
   "death": "mc_bram_master_smith_death_54ad35",
-  "play": "mc_bram_master_smith_play_ef1eaf"
+  "play": "mc_bram_master_smith_play_ef1eaf",
+  "attack_th": "mc_bram_master_smith_attack_th_6575be",
+  "death_th": "mc_bram_master_smith_death_th_263ee5",
+  "play_th": "mc_bram_master_smith_play_th_fa06f8"
  },
  "mc_clockwork_guard": {
   "attack": "mc_clockwork_guard_attack_c35418",
@@ -514,7 +652,10 @@
  "mg_clocktower_witch": {
   "attack": "mg_clocktower_witch_attack_0ab556",
   "death": "mg_clocktower_witch_death_9d532d",
-  "play": "mg_clocktower_witch_play_be744a"
+  "play": "mg_clocktower_witch_play_be744a",
+  "attack_th": "mg_clocktower_witch_attack_th_736b6b",
+  "death_th": "mg_clocktower_witch_death_th_12cc1e",
+  "play_th": "mg_clocktower_witch_play_th_2fa63c"
  },
  "mg_grumbling_willow": {
   "attack": "mg_grumbling_willow_attack_54109b",
@@ -534,12 +675,18 @@
  "mg_tempest_rider": {
   "attack": "mg_tempest_rider_attack_5b69fc",
   "death": "mg_tempest_rider_death_680f0d",
-  "play": "mg_tempest_rider_play_e2d9f7"
+  "play": "mg_tempest_rider_play_e2d9f7",
+  "attack_th": "mg_tempest_rider_attack_th_3f8b84",
+  "death_th": "mg_tempest_rider_death_th_3c71f9",
+  "play_th": "mg_tempest_rider_play_th_8bf628"
  },
  "mg_ysolde_high_wizard": {
   "attack": "mg_ysolde_high_wizard_attack_677cab",
   "death": "mg_ysolde_high_wizard_death_2259c8",
-  "play": "mg_ysolde_high_wizard_play_1e9894"
+  "play": "mg_ysolde_high_wizard_play_1e9894",
+  "attack_th": "mg_ysolde_high_wizard_attack_th_56398e",
+  "death_th": "mg_ysolde_high_wizard_death_th_752eb7",
+  "play_th": "mg_ysolde_high_wizard_play_th_d88f86"
  },
  "neu_chimera": {
   "attack": "neu_chimera_attack_11dd71",
@@ -559,7 +706,10 @@
  "neu_duchess_of_thorns": {
   "attack": "neu_duchess_of_thorns_attack_6c00c1",
   "death": "neu_duchess_of_thorns_death_0f2b6e",
-  "play": "neu_duchess_of_thorns_play_c483f0"
+  "play": "neu_duchess_of_thorns_play_c483f0",
+  "attack_th": "neu_duchess_of_thorns_attack_th_7f4215",
+  "death_th": "neu_duchess_of_thorns_death_th_ddcf0f",
+  "play_th": "neu_duchess_of_thorns_play_th_3178c5"
  },
  "neu_dune_gulper": {
   "attack": "neu_dune_gulper_attack_e428c2",
@@ -601,27 +751,42 @@
  "neu_kobold_archer": {
   "attack": "neu_kobold_archer_attack_844b7a",
   "death": "neu_kobold_archer_death_8dca4c",
-  "play": "neu_kobold_archer_play_27bde9"
+  "play": "neu_kobold_archer_play_27bde9",
+  "attack_th": "neu_kobold_archer_attack_th_0ffbcc",
+  "death_th": "neu_kobold_archer_death_th_fe8d28",
+  "play_th": "neu_kobold_archer_play_th_5914b4"
  },
  "neu_lodestar_storage": {
   "attack": "neu_lodestar_storage_attack_0a6478",
   "death": "neu_lodestar_storage_death_9bd2b5",
-  "play": "neu_lodestar_storage_play_a56032"
+  "play": "neu_lodestar_storage_play_a56032",
+  "attack_th": "neu_lodestar_storage_attack_th_6e541a",
+  "death_th": "neu_lodestar_storage_death_th_a98db6",
+  "play_th": "neu_lodestar_storage_play_th_236f9a"
  },
  "neu_medusa": {
   "attack": "neu_medusa_attack_bf6d06",
   "death": "neu_medusa_death_4f2928",
-  "play": "neu_medusa_play_964e68"
+  "play": "neu_medusa_play_964e68",
+  "attack_th": "neu_medusa_attack_th_f784da",
+  "death_th": "neu_medusa_death_th_83e5b3",
+  "play_th": "neu_medusa_play_th_a3d2c9"
  },
  "neu_orc_veteran": {
   "attack": "neu_orc_veteran_attack_2e620c",
   "death": "neu_orc_veteran_death_a834ca",
-  "play": "neu_orc_veteran_play_1dc0cc"
+  "play": "neu_orc_veteran_play_1dc0cc",
+  "attack_th": "neu_orc_veteran_attack_th_ea376f",
+  "death_th": "neu_orc_veteran_death_th_2fbfd0",
+  "play_th": "neu_orc_veteran_play_th_4bcf96"
  },
  "neu_porcelain_violinist": {
   "attack": "neu_porcelain_violinist_attack_6ded3a",
   "death": "neu_porcelain_violinist_death_393625",
-  "play": "neu_porcelain_violinist_play_e3002e"
+  "play": "neu_porcelain_violinist_play_e3002e",
+  "attack_th": "neu_porcelain_violinist_attack_th_279abf",
+  "death_th": "neu_porcelain_violinist_death_th_927613",
+  "play_th": "neu_porcelain_violinist_play_th_56abd8"
  },
  "neu_stalactite_golem": {
   "attack": "neu_stalactite_golem_attack_33d69d",
@@ -631,12 +796,18 @@
  "neu_vengeful_prisoner": {
   "attack": "neu_vengeful_prisoner_attack_b48422",
   "death": "neu_vengeful_prisoner_death_2a093d",
-  "play": "neu_vengeful_prisoner_play_107a9d"
+  "play": "neu_vengeful_prisoner_play_107a9d",
+  "attack_th": "neu_vengeful_prisoner_attack_th_1c168b",
+  "death_th": "neu_vengeful_prisoner_death_th_24fa16",
+  "play_th": "neu_vengeful_prisoner_play_th_96c8b0"
  },
  "nj_cursed_ronin": {
   "attack": "nj_cursed_ronin_attack_9dbab8",
   "death": "nj_cursed_ronin_death_d514f8",
-  "play": "nj_cursed_ronin_play_30ecc8"
+  "play": "nj_cursed_ronin_play_30ecc8",
+  "attack_th": "nj_cursed_ronin_attack_th_f0f9b4",
+  "death_th": "nj_cursed_ronin_death_th_4f8d2d",
+  "play_th": "nj_cursed_ronin_play_th_df902a"
  },
  "nj_karakasa": {
   "attack": "nj_karakasa_attack_9dbbc2",
@@ -646,22 +817,34 @@
  "nj_kimono_doll": {
   "attack": "nj_kimono_doll_attack_7ef9ac",
   "death": "nj_kimono_doll_death_6884a3",
-  "play": "nj_kimono_doll_play_346ca7"
+  "play": "nj_kimono_doll_play_346ca7",
+  "attack_th": "nj_kimono_doll_attack_th_5855fc",
+  "death_th": "nj_kimono_doll_death_th_d46dd5",
+  "play_th": "nj_kimono_doll_play_th_257cd1"
  },
  "nj_shadowmaster": {
   "attack": "nj_shadowmaster_attack_7d2097",
   "death": "nj_shadowmaster_death_7c6536",
-  "play": "nj_shadowmaster_play_85827b"
+  "play": "nj_shadowmaster_play_85827b",
+  "attack_th": "nj_shadowmaster_attack_th_c20240",
+  "death_th": "nj_shadowmaster_death_th_fbd52d",
+  "play_th": "nj_shadowmaster_play_th_c9fbd1"
  },
  "nj_shinobi": {
   "attack": "nj_shinobi_attack_0662c8",
   "death": "nj_shinobi_death_bad1d5",
-  "play": "nj_shinobi_play_c30be7"
+  "play": "nj_shinobi_play_c30be7",
+  "attack_th": "nj_shinobi_attack_th_a3980d",
+  "death_th": "nj_shinobi_death_th_f69990",
+  "play_th": "nj_shinobi_play_th_dcc647"
  },
  "nj_tengu": {
   "attack": "nj_tengu_attack_b3d78d",
   "death": "nj_tengu_death_38554e",
-  "play": "nj_tengu_play_2e379f"
+  "play": "nj_tengu_play_2e379f",
+  "attack_th": "nj_tengu_attack_th_f27437",
+  "death_th": "nj_tengu_death_th_cab1de",
+  "play_th": "nj_tengu_play_th_b0d4c7"
  },
  "nv_amber_mossling": {
   "attack": "nv_amber_mossling_attack_ef6efe",
@@ -696,12 +879,18 @@
  "nv_moth_guardian": {
   "attack": "nv_moth_guardian_attack_c2c18a",
   "death": "nv_moth_guardian_death_6afff6",
-  "play": "nv_moth_guardian_play_f68778"
+  "play": "nv_moth_guardian_play_f68778",
+  "attack_th": "nv_moth_guardian_attack_th_f9ac88",
+  "death_th": "nv_moth_guardian_death_th_8e3ce0",
+  "play_th": "nv_moth_guardian_play_th_ae390f"
  },
  "nv_prodigy": {
   "attack": "nv_prodigy_attack_8a9b89",
   "death": "nv_prodigy_death_e8dbce",
-  "play": "nv_prodigy_play_9799dc"
+  "play": "nv_prodigy_play_9799dc",
+  "attack_th": "nv_prodigy_attack_th_2273af",
+  "death_th": "nv_prodigy_death_th_2193e2",
+  "play_th": "nv_prodigy_play_th_c7d44a"
  },
  "nv_tide_mossling": {
   "attack": "nv_tide_mossling_attack_e8cbad",
@@ -721,12 +910,18 @@
  "sw_crimson_knight": {
   "attack": "sw_crimson_knight_attack_42055b",
   "death": "sw_crimson_knight_death_c2046e",
-  "play": "sw_crimson_knight_play_9834a9"
+  "play": "sw_crimson_knight_play_9834a9",
+  "attack_th": "sw_crimson_knight_attack_th_642735",
+  "death_th": "sw_crimson_knight_death_th_c8bcdf",
+  "play_th": "sw_crimson_knight_play_th_ea8ce6"
  },
  "sw_frostbound_guard": {
   "attack": "sw_frostbound_guard_attack_96cd49",
   "death": "sw_frostbound_guard_death_4c1c37",
-  "play": "sw_frostbound_guard_play_aa9bcb"
+  "play": "sw_frostbound_guard_play_aa9bcb",
+  "attack_th": "sw_frostbound_guard_attack_th_ad9fb4",
+  "death_th": "sw_frostbound_guard_death_th_6f0347",
+  "play_th": "sw_frostbound_guard_play_th_32bd9c"
  },
  "sw_haunted_armor": {
   "attack": "sw_haunted_armor_attack_e62960",
@@ -736,7 +931,10 @@
  "sw_orc_warrior": {
   "attack": "sw_orc_warrior_attack_75de6d",
   "death": "sw_orc_warrior_death_b8ee0f",
-  "play": "sw_orc_warrior_play_337bb3"
+  "play": "sw_orc_warrior_play_337bb3",
+  "attack_th": "sw_orc_warrior_attack_th_33b857",
+  "death_th": "sw_orc_warrior_death_th_570194",
+  "play_th": "sw_orc_warrior_play_th_73a0af"
  },
  "sw_rider_of_the_deep": {
   "attack": "sw_rider_of_the_deep_attack_5d2a67",
@@ -746,7 +944,10 @@
  "sw_sir_aldous_lord_knight": {
   "attack": "sw_sir_aldous_lord_knight_attack_976f0c",
   "death": "sw_sir_aldous_lord_knight_death_871d67",
-  "play": "sw_sir_aldous_lord_knight_play_9264aa"
+  "play": "sw_sir_aldous_lord_knight_play_9264aa",
+  "attack_th": "sw_sir_aldous_lord_knight_attack_th_bb1036",
+  "death_th": "sw_sir_aldous_lord_knight_death_th_13ec09",
+  "play_th": "sw_sir_aldous_lord_knight_play_th_98947c"
  },
  "sw_young_ridgebird": {
   "attack": "sw_young_ridgebird_attack_59c9f5",
@@ -761,7 +962,10 @@
  "th_corvin_master_assassin": {
   "attack": "th_corvin_master_assassin_attack_e6e796",
   "death": "th_corvin_master_assassin_death_fc0d06",
-  "play": "th_corvin_master_assassin_play_c4764a"
+  "play": "th_corvin_master_assassin_play_c4764a",
+  "attack_th": "th_corvin_master_assassin_attack_th_3fc585",
+  "death_th": "th_corvin_master_assassin_death_th_594a98",
+  "play_th": "th_corvin_master_assassin_play_th_231e41"
  },
  "th_desert_viper": {
   "attack": "th_desert_viper_attack_d82164",
@@ -806,7 +1010,10 @@
  "tk_club_goblin": {
   "attack": "tk_club_goblin_attack_e6df95",
   "death": "tk_club_goblin_death_df6aac",
-  "play": "tk_club_goblin_play_701729"
+  "play": "tk_club_goblin_play_701729",
+  "attack_th": "tk_club_goblin_attack_th_36bb88",
+  "death_th": "tk_club_goblin_death_th_36f612",
+  "play_th": "tk_club_goblin_play_th_c46c6a"
  },
  "tk_ember_fox": {
   "attack": "tk_ember_fox_attack_49d0b2",
@@ -831,17 +1038,26 @@
  "tk_paper_charm_boy": {
   "attack": "tk_paper_charm_boy_attack_4a7d07",
   "death": "tk_paper_charm_boy_death_4fc1a5",
-  "play": "tk_paper_charm_boy_play_7c4a8f"
+  "play": "tk_paper_charm_boy_play_7c4a8f",
+  "attack_th": "tk_paper_charm_boy_attack_th_ff723e",
+  "death_th": "tk_paper_charm_boy_death_th_40cc93",
+  "play_th": "tk_paper_charm_boy_play_th_cde6df"
  },
  "tk_paper_charm_girl": {
   "attack": "tk_paper_charm_girl_attack_a23c93",
   "death": "tk_paper_charm_girl_death_362022",
-  "play": "tk_paper_charm_girl_play_911966"
+  "play": "tk_paper_charm_girl_play_911966",
+  "attack_th": "tk_paper_charm_girl_attack_th_7e0ec9",
+  "death_th": "tk_paper_charm_girl_death_th_69ba12",
+  "play_th": "tk_paper_charm_girl_play_th_0f9d9b"
  },
  "tk_sunfist_champion": {
   "attack": "tk_sunfist_champion_attack_256e7b",
   "death": "tk_sunfist_champion_death_e1ba53",
-  "play": "tk_sunfist_champion_play_b43717"
+  "play": "tk_sunfist_champion_play_b43717",
+  "attack_th": "tk_sunfist_champion_attack_th_94f69b",
+  "death_th": "tk_sunfist_champion_death_th_775796",
+  "play_th": "tk_sunfist_champion_play_th_671828"
  },
  "tok_bone_fiddler": {
   "attack": "tok_bone_fiddler_attack_c8a926",
@@ -861,12 +1077,18 @@
  "tok_dawn_maiden": {
   "attack": "tok_dawn_maiden_attack_309f5e",
   "death": "tok_dawn_maiden_death_109f82",
-  "play": "tok_dawn_maiden_play_ba37d8"
+  "play": "tok_dawn_maiden_play_ba37d8",
+  "attack_th": "tok_dawn_maiden_attack_th_2e2fcd",
+  "death_th": "tok_dawn_maiden_death_th_7837c2",
+  "play_th": "tok_dawn_maiden_play_th_c71b7b"
  },
  "tok_dough_man": {
   "attack": "tok_dough_man_attack_cfb2f3",
   "death": "tok_dough_man_death_811c9c",
-  "play": "tok_dough_man_play_5282cb"
+  "play": "tok_dough_man_play_5282cb",
+  "attack_th": "tok_dough_man_attack_th_17207b",
+  "death_th": "tok_dough_man_death_th_39831f",
+  "play_th": "tok_dough_man_play_th_cc7a92"
  },
  "tok_ember_fox": {
   "attack": "tok_ember_fox_attack_7dfece",
@@ -896,7 +1118,10 @@
  "tok_holy_spirit": {
   "attack": "tok_holy_spirit_attack_f3c98b",
   "death": "tok_holy_spirit_death_f12570",
-  "play": "tok_holy_spirit_play_12cb92"
+  "play": "tok_holy_spirit_play_12cb92",
+  "attack_th": "tok_holy_spirit_attack_th_91d780",
+  "death_th": "tok_holy_spirit_death_th_e957d6",
+  "play_th": "tok_holy_spirit_play_th_19fe07"
  },
  "tok_kick_spirit": {
   "attack": "tok_kick_spirit_attack_d0720d",

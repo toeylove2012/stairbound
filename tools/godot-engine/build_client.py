@@ -22,7 +22,7 @@ if not PICS:
     for k, t in thai.pop('powers').items(): a, b = k.split('.'); h['HEROES'][a][b]['textTH'] = t
     for k, t in thai.pop('bosses').items(): h['HEROES'][k]['p2DescTH'] = t
     cards.update(tale['cards']); h['HEROES'].update(tale['heroes']); rar.update({k: 'common' for k in tale['cards']})
-    json.dump({'econ': econ, 'tale': {k: tale[k] for k in ('intro', 'scenes', 'last', 'bosses')}, 'thai': thai, 'lessons': lessons, 'kinds': {k.rsplit('.', 1)[0]: v for k, v in j('golden-kinds.json').items()}, 'rarity': rar, 'melee': melee, 'cards': cards, 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
+    json.dump({'cut': sorted(f[:-7] for f in os.listdir(PUB + '/assets/bust') if f.endswith('_c.webp')), 'econ': econ, 'tale': {k: tale[k] for k in ('intro', 'scenes', 'last', 'bosses')}, 'thai': thai, 'lessons': lessons, 'kinds': {k.rsplit('.', 1)[0]: v for k, v in j('golden-kinds.json').items()}, 'rarity': rar, 'melee': melee, 'cards': cards, 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
               open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
 for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden', 'aldermere', 'the_long_stair', 'candlewick_court'): want[f'ui/load_{b}'], want[f'stage_{b}'] = (1800, 80), (2100, 86)

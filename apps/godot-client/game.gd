@@ -266,6 +266,42 @@ func line(id: String, kind: String) -> bool: # kind: play, attack, death. True: 
 		_lines[f] = load(p)
 	_told[f] = _ear; var m := AudioStreamPlayer2D.new(); m.max_distance = 100000.0; m.panning_strength = 2.2; m.position = Vector2(800.0 if where == Vector2.INF else where.x, 450.0); m.stream = _lines[f]; m.bus = "Voices"; m.volume_db = -0.5 if where == Vector2.INF or where.y > 440.0 else -4.5; m.set_meta("great", CardFace.rarity(data.cards.get(id, {}), id) == "legend"); add_child(m); m.play(); _mouth = m; _mouth_of = f.get_slice(id + "_", 1).get_slice("_", 0); _spoke = Time.get_ticks_msec(); print("LINE ", f)
 	_quieter(true); m.finished.connect(func(): m.queue_free(); _hushed = _ear; (_quieter(false) if _mouth == m else null)); return true
+# The story, spoken (data/tale_lines.json: key -> {en, th: [file, seconds]}; order tools/audio/vo_tale.tsv, intake lines.py): the teller, Old Wick, the bosses. One after the other; whoever goes on does not listen any longer. A card that is just speaking is heard out first, and no card cuts in.
+var TALE: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tale_lines.json")) if FileAccess.file_exists("res://data/tale_lines.json") else {}
+var _telling := 0
+func _told_as(k: String) -> Array: var l: Dictionary = TALE.get(k, {}); return l.get("th" if th else "en", l.get("en", []))
+func told_s(k: String) -> float: var l := _told_as(k); return float(l[1]) if talk and not l.is_empty() else 0.0 # how long it takes; 0 = nothing is said
+func bring_tale(ks: Array) -> void: # on the web: fetch them before they are needed
+	if not OS.has_feature("web"): return
+	if base == "": base = str(JavaScriptBridge.eval("new URL('pics/', location.href).href"))
+	for k in ks:
+		var l := _told_as(k)
+		if not l.is_empty() and not _lines.has(l[0]) and not _coming.has(l[0]): _coming[l[0]] = true; _fetch_line(l[0])
+func hush(part_ := "") -> void: # the teller stops (only when he says something that begins like this)
+	if part_ != "" and not (is_instance_valid(_mouth) and str(_mouth.get_meta("tale", "")).begins_with(part_)): return
+	_telling += 1
+	if is_instance_valid(_mouth) and _mouth.has_meta("tale"):
+		var old := _mouth; _mouth = null; _hushed = _ear; var w := create_tween().set_ignore_time_scale(); w.tween_property(old, "volume_db", -50.0, 0.15); w.tween_callback(old.queue_free); _quieter(false)
+func tell(ks: Array, after := 0.0) -> void:
+	hush(); var me := _telling
+	if not talk: return
+	bring_tale(ks)
+	if after > 0.0: await get_tree().create_timer(after, true, false, true).timeout
+	for k in ks:
+		var l := _told_as(k); var w := Time.get_ticks_msec()
+		if l.is_empty(): continue
+		while me == _telling and Time.get_ticks_msec() - w < 2500 and ((is_instance_valid(_mouth) and _mouth.playing) or (OS.has_feature("web") and not _lines.has(l[0]))): await get_tree().process_frame
+		if me != _telling or not talk: return
+		if not _lines.has(l[0]):
+			if not ResourceLoader.exists("res://lines/%s.mp3" % l[0]): continue
+			_lines[l[0]] = load("res://lines/%s.mp3" % l[0])
+		if is_instance_valid(_mouth): _mouth.queue_free()
+		var m := AudioStreamPlayer2D.new(); m.max_distance = 100000.0; m.position = Vector2(800, 450); m.stream = _lines[l[0]]; m.bus = "Voices"; m.volume_db = 0.0; m.set_meta("great", true); m.set_meta("tale", k); add_child(m); m.play(); _mouth = m; _mouth_of = "tale"; _spoke = Time.get_ticks_msec(); print("TELL ", l[0]); _quieter(true)
+		while me == _telling and is_instance_valid(m) and m.playing: await get_tree().process_frame
+		if me != _telling: return
+		if is_instance_valid(m): m.queue_free()
+		_hushed = _ear; _quieter(false); await get_tree().create_timer(0.3, true, false, true).timeout
+		if me != _telling: return
 var _rest := 0
 func _quieter(_on := true) -> void: # the song makes room: a little for a voice, more for the music of a legend
 	var said := is_instance_valid(_mouth) and _mouth.playing; var own := is_instance_valid(_sting) and _sting.playing

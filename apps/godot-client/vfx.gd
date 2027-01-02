@@ -137,7 +137,19 @@ func fan(c: Vector2, R: PackedVector2Array, k := 1, hot := true) -> void: # a fi
 		for i in n: L.P.append(c + (R[i] + R[i].normalized() * pen if q[1] == 0 else R[i] * float(q[2]))); L.C.append(col[q[1]])
 		for i in n: L.P.append(L.P[s + 1 + i] + R[i].normalized() * 1.3); L.C.append(Color(col[q[1]], 0.0))
 		for i in n: var j := (i + 1) % n; L.I.append_array([s, s + 1 + i, s + 1 + j, s + 1 + i, s + 1 + n + i, s + 1 + j, s + 1 + j, s + 1 + n + i, s + 1 + n + j])
+# what flies is PAINTED where we have a painting of it (art/fly/<name>.webp, upright, pointing up; the owner, 2 Jan 2027: the drawn arrow is not our style); the rest is still drawn from THING
+static var painted := {}; const LONG := {"arrow": 4.0, "spear": 4.2, "sword": 3.6, "axe": 3.2, "hammer": 3.0, "knife": 3.0, "feather": 2.8, "candle": 2.8, "bullet": 1.9}
+static func picture(n: String) -> Texture2D:
+	if not painted.has(n): var f := "res://art/fly/%s.webp" % n; painted[n] = load(f) if ResourceLoader.exists(f) else null
+	return painted[n]
+var shown := [] # [picture, where, how large, tint] of this moment
+func _show_painted(c: CanvasItem) -> void:
+	for q in shown: c.draw_set_transform_matrix(q[1]); c.draw_texture_rect(q[0], Rect2(-q[2] * 0.5, q[2]), false, q[3])
+	if shown.size(): c.draw_set_transform_matrix(Transform2D.IDENTITY)
 func thing(n: String, at: Vector2, size: float, turn := 0.0, fade := 1.0, face := 1.0) -> void: # face: how far it has turned away, -1..1
+	var pt := picture(n)
+	if pt: # a breath of the colour of the spell, and the side that turns away is darker
+		var z := pt.get_size(); var h: float = size * LONG.get(n, 2.4); var c := Color.WHITE.lerp(col[3], 0.22); var dim := 0.72 + 0.28 * absf(face); shown.append([pt, Transform2D(turn, Vector2(face if absf(face) > 0.08 else 0.08, 1.0), 0.0, at), z * (h / maxf(z.x, z.y)), Color(c.r * dim * 1.08, c.g * dim * 1.08, c.b * dim * 1.08, fade)]); return
 	var m := mesh(n); var L: Lay = lay[5]; var s := L.P.size(); var x := Transform2D(turn, Vector2(size * 0.1 * face, size * 0.1), 0.0, at); var flat_ := matter < 0; var lit := 0.72 + 0.28 * absf(face)
 	for i in m.p.size():
 		var q: Vector2 = x * m.p[i]; var k: int = m.c[i]; var c: Color = col[k % 10]; L.P.append(q)
@@ -190,15 +202,17 @@ func _process(dt: float) -> void:
 	if int(t * 24.0) != step_: step_ = int(t * 24.0); queue_redraw() # flat paint: 24 pictures a second, like a cartoon
 func _draw() -> void:
 	if not job.is_valid(): return
-	lay = [Lay.new(), Lay.new(), Lay.new(), Lay.new(), Lay.new(), Lay.new()]; rough = int(t * 12.0); job.call()
+	lay = [Lay.new(), Lay.new(), Lay.new(), Lay.new(), Lay.new(), Lay.new()]; rough = int(t * 12.0); shown.clear(); job.call()
 	if matter >= 0:
 		mat_.set_shader_parameter("t", t); var A_: Lay = lay[0]
 		if A_.I.size() > 0: RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), A_.I, A_.P, A_.C, A_.U)
 		solid.queue_redraw(); return
 	for L in lay:
 		if L.I.size() > 0: RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), L.I, L.P, L.C)
+	_show_painted(self)
 func _draw_solid() -> void:
 	if lay.size() > 5 and lay[5].I.size() > 0: RenderingServer.canvas_item_add_triangle_array(solid.get_canvas_item(), lay[5].I, lay[5].P, lay[5].C)
+	_show_painted(solid)
 static func make(p: Node, at: Vector2, paint_: String, long_: float, z: int, shape := "") -> Vfx:
 	var n := Vfx.new(); n.position = at; n.col = paint(paint_); n.long = long_; n.z_index = z; n.salt = randf() * 9.0
 	if not paint_.begins_with("~"):

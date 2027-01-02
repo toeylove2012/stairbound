@@ -22,34 +22,34 @@
   { "k": "tale1", "g": "tale", "name": ["Waking", "ตื่น"], "say": ["Awake at last? Do not ask my name yet. Find your own first.", "ตื่นแล้วเหรอ อย่าเพิ่งถามชื่อฉัน นึกชื่อตัวเองให้ออกก่อน"],
     "me": "tale_you", "foe": "tale_hush", "p": { "mana": 1 }, "hand": ["tale_first_light", "mg_lantern_flame"], "deck": ["mg_lightning_bolt"],
     "steps": [
-     { "do": ["play", 0], "t": ["The number at the top left is the price, paid in mana. Drag First Light onto the table.", "เลขมุมซ้ายบนคือราคา จ่ายด้วยมานา ลาก First Light ลงสนาม"], "see": { "0.mana": 0, "0.board.length": 1 } },
-     { "do": ["end", []], "t": ["No mana left. End the turn.", "มานาหมดแล้ว กดจบเทิร์น"], "see": { "0.mana": 2, "0.hand.length": 2 } },
-     { "do": ["play", 0], "t": ["Every turn you get 1 more mana. Now you can pay for Lantern Flame.", "มานาเพิ่มให้เทิร์นละ 1 ตอนนี้จ่ายค่า Lantern Flame ไหวแล้ว"], "see": { "0.mana": 0, "0.board.length": 2 } }
+     { "do": ["play", 0], "t": ["The number at the top left is the price, paid in mana. Drag First Light onto the table.", "เลขมุมซ้ายบนคือราคา จ่ายด้วยมานา เอ้า ลาก First Light ลงสนามเลย"], "see": { "0.mana": 0, "0.board.length": 1 } },
+     { "do": ["end", []], "t": ["No mana left. End the turn.", "มานาหมดแล้วล่ะ กดจบเทิร์นเลย"], "see": { "0.mana": 2, "0.hand.length": 2 } },
+     { "do": ["play", 0], "t": ["Every turn you get 1 more mana. Now you can pay for Lantern Flame.", "มานาเพิ่มให้เทิร์นละ 1 ทีนี้จ่ายค่า Lantern Flame ไหวแล้วนะ"], "see": { "0.mana": 0, "0.board.length": 2 } }
     ], "end": ["Two lights. Good. Now the stair can see you again.", "สองดวงแล้ว ดี คราวนี้บันไดมองเห็นเธอแล้ว"] },
   { "k": "tale2", "g": "tale", "name": ["Chasing the shadow", "ไล่เงา"], "say": ["It is afraid of anybody who walks towards it.", "มันกลัวคนที่เดินเข้าใส่"],
     "me": "tale_you", "foe": "tale_hush", "board": [["mg_lantern_flame"]], "foes": [["tale_dimling"]], "foeHand": ["tale_dimling"],
     "steps": [
-     { "do": ["hit", "m0", "e0"], "t": ["A Dimling. It eats lamplight. Drag Lantern Flame onto it: both strike at once.", "ตัวนี้กินแสงโคม ลาก Lantern Flame ไปใส่มัน ทั้งคู่จะโดนพร้อมกัน"], "see": { "1.board.length": 0, "0.board.0.hp": 2 } },
-     { "do": ["end", [["play", 0]]], "t": ["A minion strikes once a turn. End the turn.", "มินเนี่ยนตีได้เทิร์นละ 1 ครั้ง กดจบเทิร์น"], "see": { "1.board.length": 1 } },
-     { "do": ["hit", "m0", "foe"], "t": ["Leave the small one. Strike The Hush itself: whoever has no Health left loses.", "ปล่อยตัวเล็กไว้ ตีตัวใหญ่เลย ใครเลือดหมดก่อน คนนั้นแพ้"], "see": { "1.hp": 28 } }
+     { "do": ["hit", "m0", "e0"], "t": ["A Dimling. It eats lamplight. Drag Lantern Flame onto it: both strike at once.", "ตัวนี้มันกินแสงโคม ลาก Lantern Flame ไปใส่เลย โดนพร้อมกันทั้งคู่นะ"], "see": { "1.board.length": 0, "0.board.0.hp": 2 } },
+     { "do": ["end", [["play", 0]]], "t": ["A minion strikes once a turn. End the turn.", "มินเนี่ยนตีได้เทิร์นละครั้งเท่านั้นแหละ กดจบเทิร์นเลย"], "see": { "1.board.length": 1 } },
+     { "do": ["hit", "m0", "foe"], "t": ["Leave the small one. Strike The Hush itself: whoever has no Health left loses.", "ช่างตัวเล็กเถอะ ตีตัวใหญ่เลย ใครเลือดหมดก่อน คนนั้นแพ้"], "see": { "1.hp": 28 } }
     ], "end": ["See? It stepped back. It always does.", "เห็นไหม มันถอย มันถอยทุกครั้งแหละ"] },
   { "k": "tale3", "g": "tale", "name": ["The child behind the rail", "เด็กหลังรั้ว"], "say": ["Stand in front. That child cannot outrun them.", "ยืนบังไว้ เขาวิ่งหนีไม่ทัน"],
     "me": "tale_you", "foe": "tale_hush", "board": [["tale_child"]], "hand": ["sw_orc_warrior"], "foes": [["tale_dimling"], ["tale_dimling"]],
     "steps": [
-     { "do": ["play", 0], "t": ["Doorshield Orc has Taunt: the enemy must strike it first. Put it on the table.", "Doorshield Orc มียั่วยุ ศัตรูต้องตีตัวนี้ก่อน ลากลงสนาม"], "see": { "0.board.length": 2, "0.armor": 2 } },
-     { "do": ["end", [["hit", "e0", "m1"], ["hit", "e0", "m1"]]], "t": ["End the turn, and keep an eye on the child.", "กดจบเทิร์น แล้วคอยดูเด็กไว้"], "see": { "0.board.length": 2, "0.board.0.hp": 1, "1.board.length": 0 } }
+     { "do": ["play", 0], "t": ["Doorshield Orc has Taunt: the enemy must strike it first. Put it on the table.", "Doorshield Orc มียั่วยุ ศัตรูต้องตีตัวนี้ก่อน ลากลงสนามเลย"], "see": { "0.board.length": 2, "0.armor": 2 } },
+     { "do": ["end", [["hit", "e0", "m1"], ["hit", "e0", "m1"]]], "t": ["End the turn, and keep an eye on the child.", "กดจบเทิร์น แล้วคอยดูเด็กไว้นะ"], "see": { "0.board.length": 2, "0.board.0.hp": 1, "1.board.length": 0 } }
     ], "end": ["Not a scratch. Somebody stood like that for me once.", "ไม่เป็นรอยเลย เคยมีคนยืนบังให้ฉันแบบนี้เหมือนกัน"] },
   { "k": "tale4", "g": "tale", "name": ["The gate of ice", "ประตูน้ำแข็ง"], "say": ["A small flame is enough, in the right place.", "ไฟดวงเล็กก็พอ ถ้าใช้ถูกที่"],
     "me": "tale_you", "foe": "tale_hush", "p": { "mana": 4 }, "hand": ["mg_lightning_bolt"], "foes": [["tale_gate"]],
     "steps": [
-     { "do": ["play", 0, "e0"], "t": ["A Spell works at once. Lightning beats Water, so it hits harder. Drag it onto the gate.", "เวทออกผลทันที สายฟ้าชนะน้ำ เลยแรงกว่าปกติ ลากใส่ประตู"], "see": { "1.board.0.hp": 1, "0.mana": 2 } },
-     { "do": ["power", "e0"], "t": ["1 left. That is for your Hero Power: 2 mana, once a turn. Drag it onto the gate.", "เหลืออีก 1 ใช้สกิลฮีโร่ จ่าย 2 มานา ได้เทิร์นละครั้ง ลากใส่ประตู"], "see": { "1.board.length": 0, "0.mana": 0 } }
+     { "do": ["play", 0, "e0"], "t": ["A Spell works at once. Lightning beats Water, so it hits harder. Drag it onto the gate.", "เวทใช้ปุ๊บออกผลปั๊บ สายฟ้าชนะน้ำ เลยแรงกว่าปกติ ลากใส่ประตูเลย"], "see": { "1.board.0.hp": 1, "0.mana": 2 } },
+     { "do": ["power", "e0"], "t": ["1 left. That is for your Hero Power: 2 mana, once a turn. Drag it onto the gate.", "เหลืออีก 1 ใช้สกิลฮีโร่สิ จ่าย 2 มานา ได้เทิร์นละครั้ง ลากใส่ประตู"], "see": { "1.board.length": 0, "0.mana": 0 } }
     ], "end": ["There. You had that flame the whole way and never knew.", "นั่นไง ไฟดวงนี้อยู่กับเธอมาตลอดทาง แค่ไม่รู้ตัว"] },
   { "k": "tale5", "g": "tale", "name": ["The one who stayed", "คนที่ไม่ได้กลับ"], "say": ["Let him finish. He has wanted to speak for a long time.", "ฟังเขาให้จบ เขาอยากพูดมานานแล้ว"],
     "me": "tale_you", "foe": "tale_hush", "board": [["tale_stayed"]], "foes": [["tale_old_dimling"]],
     "steps": [
      { "do": ["hit", "m0", "e0"], "t": ["He lit the lamps here once. He wants to go first. Let him: drag him onto the Dimling.", "เขาเคยจุดโคมที่นี่ เขาขอเดินนำหน้า ให้เขาไปเถอะ ลากเขาใส่ศัตรู"], "see": { "0.board.length": 1, "0.board.0.id": "tale_last_spark", "1.board.length": 0 } },
-     { "do": ["hit", "m0", "foe"], "t": ["Last Breath works when a minion dies. He left you his light, and it may strike right now.", "เสียงสุดท้ายออกผลตอนมินเนี่ยนตาย เขาทิ้งแสงไว้ให้ ตีได้ทันที ลากใส่ศัตรู"], "see": { "1.hp": 28 } }
+     { "do": ["hit", "m0", "foe"], "t": ["Last Breath works when a minion dies. He left you his light, and it may strike right now.", "เสียงสุดท้ายออกผลตอนมินเนี่ยนตาย เขาทิ้งแสงไว้ให้แล้ว ตีได้เลย ลากใส่ศัตรู"], "see": { "1.hp": 28 } }
     ], "end": ["Tobin. His name was Tobin. I had forgotten it too.", "โทบิน เขาชื่อโทบิน ฉันเองก็ลืมไปแล้ว"] }
  ],
  "last": ["Three lanterns. Pick one and go up.\nDo not look back at me.", "โคมสามดวง เลือกสักดวง\nแล้วเดินขึ้นไป อย่าหันมาดูฉัน"],

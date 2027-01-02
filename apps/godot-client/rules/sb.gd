@@ -239,6 +239,7 @@ static func boot():
 	MAX_MANA = 10
 	ENCH_ON = ["taunt", "shield", "charge", "rush", "lifesteal", "cleave", "poison", "stealth", "windfury", "reborn", "elusive", "dodge", "parry", "deflect"]
 	ENCH_N = ["thorns", "block", "spellDmg"]
+	gainCrowns = gainCoins
 	DOMAIN_CARD = {"kaleido": "gls_grand_kaleidoscope", "banquet": "chf_grand_banquet"}
 	MEMORY_MAX = 5
 	CLOCKWRIGHT_EFFECTS = {}
@@ -1307,7 +1308,7 @@ static func makePlayer(g = null, side = null, heroId = null, customDeck = null) 
 				i += 1
 	var deck = shuffle(g, ids.map((func(e = null): return ({"id": e} if (e is String) else e))).filter((func(e_2 = null): return (T(e_2) and T(g.cards.get(e_2.get("id")))))).map((func(e_3 = null): return (_merge([mk(g, e_3.get("id")), {"golden": true}]) if T(e_3.get("golden")) else mk(g, e_3.get("id"))))))
 	var hp = (h.get("bossHp") if T(h.get("bossHp")) else 30)
-	return _merge([{"side": side, "heroId": heroId, "baseHeroId": heroId, "name": h.get("name"), "hp": hp, "maxHp": hp, "armor": (h.get("bossArmor") if T(h.get("bossArmor")) else 0), "frozen": false, "frozenTurn": 0, "mana": 0, "maxMana": 0, "deck": deck, "hand": [], "board": [], "graveyard": [], "secrets": [], "weapon": null, "quest": null, "powerUsed": false, "fatigue": 0, "heroAttacks": 0, "heroAttacked": false, "played": 0, "crowns": 0, "coins": 0, "spellDiscount": 0, "enraged": false, "overload": 0, "overloaded": 0, "memory": 0, "memoryGainedThisTurn": false, "minionDiedSinceLastTurn": false, "totalMemorySpent": 0, "healthAtStartOfLastTurn": hp, "deadFriendlyHistory": []}, kilnState(), musicState()])
+	return _merge([{"side": side, "heroId": heroId, "baseHeroId": heroId, "name": h.get("name"), "hp": hp, "maxHp": hp, "armor": (h.get("bossArmor") if T(h.get("bossArmor")) else 0), "frozen": false, "frozenTurn": 0, "mana": 0, "maxMana": 0, "deck": deck, "hand": [], "board": [], "graveyard": [], "secrets": [], "weapon": null, "quest": null, "powerUsed": false, "fatigue": 0, "heroAttacks": 0, "heroAttacked": false, "played": 0, "coins": 0, "spellDiscount": 0, "enraged": false, "overload": 0, "overloaded": 0, "memory": 0, "memoryGainedThisTurn": false, "minionDiedSinceLastTurn": false, "totalMemorySpent": 0, "healthAtStartOfLastTurn": hp, "deadFriendlyHistory": []}, kilnState(), musicState()])
 static func heroPower(g = null, side = null) -> Variant:
 	var h = g.get("heroes").get(g.players[side].get("heroId"))
 	var p = g.players[side]
@@ -1360,18 +1361,13 @@ static func grantWindfury(m = null) -> Variant:
 	m["windfury"] = true
 	m["attacks"] += 1
 	return null
-static func gainCrowns(g = null, p = null, n = null) -> Variant:
-	var b = p.get("crowns")
-	p["crowns"] = min(20, (p.get("crowns") + n))
-	if _gt(p.get("crowns"), b):
-		emit(g, "coin", {"side": p.get("side"), "kind": "crowns", "n": (p.get("crowns") - b)})
-	return null
 static func gainCoins(g = null, p = null, n = null) -> Variant:
 	var b = p.get("coins")
-	p["coins"] = min(10, (p.get("coins") + n))
+	p["coins"] = max(b, min((10 if (p.get("baseHeroId") == "gunslinger") else 20), (b + n)))
 	if _gt(p.get("coins"), b):
 		emit(g, "coin", {"side": p.get("side"), "kind": "coins", "n": (p.get("coins") - b)})
 	return null
+static var gainCrowns
 # ---------- domain.js ----------
 static var DOMAIN_CARD
 static func nameOf(g = null, id = null) -> Variant:
@@ -2357,7 +2353,7 @@ static func addMods(g = null, e = null, side = null, p = null) -> Variant:
 	if T(e.get("armor")):
 		p["armor"] += e.get("armor")
 	if T(e.get("crowns")):
-		gainCrowns(g, p, e.get("crowns"))
+		gainCrowns.call(g, p, e.get("crowns"))
 	if T(e.get("coins")):
 		gainCoins(g, p, e.get("coins"))
 	if T(e.get("healSelf")):
@@ -2483,7 +2479,7 @@ static func EFFECTS_disarmTrick(_a110 = null) -> Variant:
 	if T(e.get("draw")):
 		draw(g, side)
 	if T(e.get("crowns")):
-		gainCrowns(g, p, e.get("crowns"))
+		gainCrowns.call(g, p, e.get("crowns"))
 	if T(e.get("coins")):
 		gainCoins(g, p, e.get("coins"))
 	return null
@@ -2534,7 +2530,7 @@ static func EFFECTS_acidVolley(_a113 = null) -> Variant:
 		bonus = min(5, int(floor((float(((g.players[target.get("side")].get("armor") if T(g.players[target.get("side")].get("armor")) else 0) + 4)) / 2))))
 	hit.call(target, (((e.get("base") if T(e.get("base")) else 3) + bonus) + sd))
 	if T(e.get("crowns")):
-		gainCrowns(g, p, e.get("crowns"))
+		gainCrowns.call(g, p, e.get("crowns"))
 	return null
 static func EFFECTS_shatterArmor(_a114 = null) -> Variant:
 	var e = _a114.get("e")
@@ -2957,7 +2953,7 @@ static func EFFECTS_buff(_a138 = null) -> Variant:
 		p.get("weapon")["durability"] += e.get("buffWeapon")
 		p.get("weapon")["maxDurability"] = ((p.get("weapon").get("maxDurability") if T(p.get("weapon").get("maxDurability")) else p.get("weapon").get("durability")) + e.get("buffWeapon"))
 	if T(e.get("crowns")):
-		gainCrowns(g, p, e.get("crowns"))
+		gainCrowns.call(g, p, e.get("crowns"))
 	if T(e.get("coins")):
 		gainCoins(g, p, e.get("coins"))
 	if _eq(f.get("side"), side):
@@ -3072,7 +3068,7 @@ static func EFFECTS_aoe(_a144 = null) -> Variant:
 	if T(e.get("armor")):
 		p["armor"] += e.get("armor")
 	if T(e.get("crowns")):
-		gainCrowns(g, p, e.get("crowns"))
+		gainCrowns.call(g, p, e.get("crowns"))
 	if T(e.get("coins")):
 		gainCoins(g, p, e.get("coins"))
 	if T(e.get("summonToken")):
@@ -3177,7 +3173,7 @@ static func EFFECTS_gainCrowns(_a152 = null) -> Variant:
 	var e = _a152.get("e")
 	var side = _a152.get("side")
 	var p = _a152.get("p")
-	gainCrowns(g, p, e.get("n"))
+	gainCrowns.call(g, p, e.get("n"))
 	if T(e.get("draw")):
 		var i = 0
 		while _lt(i, e.get("draw")):
@@ -3189,7 +3185,7 @@ static func EFFECTS_gainManaAndCrowns(_a153 = null) -> Variant:
 	var e = _a153.get("e")
 	var p = _a153.get("p")
 	p["mana"] = min(MAX_MANA, (p.get("mana") + e.get("n")))
-	gainCrowns(g, p, (e.get("crowns") if T(e.get("crowns")) else 0))
+	gainCrowns.call(g, p, (e.get("crowns") if T(e.get("crowns")) else 0))
 	return null
 static func EFFECTS_spendCrownsDmg(_a154 = null) -> Variant:
 	var e = _a154.get("e")
@@ -3199,8 +3195,8 @@ static func EFFECTS_spendCrownsDmg(_a154 = null) -> Variant:
 	var hit = _a154.get("hit")
 	if (not T(target)):
 		return null
-	var sp = min(p.get("crowns"), e.get("maxSpend"))
-	p["crowns"] -= sp
+	var sp = min(p.get("coins"), e.get("maxSpend"))
+	p["coins"] -= sp
 	hit.call(target, ((e.get("base") + (sp * e.get("perCrown"))) + sd))
 	return null
 static func EFFECTS_spendCrownsBuff(_a155 = null) -> Variant:
@@ -3216,8 +3212,8 @@ static func EFFECTS_spendCrownsBuff(_a155 = null) -> Variant:
 		return null
 	var a = e.get("baseAtk")
 	var h = e.get("baseHp")
-	if _ge(p.get("crowns"), e.get("costCrowns")):
-		p["crowns"] -= e.get("costCrowns")
+	if _ge(p.get("coins"), e.get("costCrowns")):
+		p["coins"] -= e.get("costCrowns")
 		a += e.get("bonusAtk")
 		h += e.get("bonusHp")
 	f.get("m")["atk"] += a
@@ -3234,8 +3230,8 @@ static func EFFECTS_spendCrownsAoE(_a156 = null) -> Variant:
 	var hit = _a156.get("hit")
 	var enemyMin = _a156.get("enemyMin")
 	var amt = e.get("base")
-	if _ge(p.get("crowns"), e.get("costCrowns")):
-		p["crowns"] -= e.get("costCrowns")
+	if _ge(p.get("coins"), e.get("costCrowns")):
+		p["coins"] -= e.get("costCrowns")
 		amt += e.get("bonus")
 	for m in enemyMin.call():
 		hit.call(MR(m), (amt + sd))
@@ -3359,7 +3355,6 @@ static func EFFECTS_locRuins(_a165 = null) -> Variant:
 	var p = _a165.get("p")
 	var elem = _a165.get("elem")
 	var hit = _a165.get("hit")
-	gainCrowns(g, p, 2)
 	gainCoins(g, p, 2)
 	var t = pick(g, enemyCands(g, side))
 	if T(t):
@@ -4960,7 +4955,7 @@ static func clockEval(c = null, side = null) -> Variant:
 static func purse(n = null) -> Variant:
 	return ((min((n if T(n) else 0), 6) * 1.25) + (max(0, ((n if T(n) else 0) - 6)) * 0.2))
 static func clockClassResources(c = null, me = null) -> Variant:
-	var v = (((me.get("secrets") if T(me.get("secrets")) else []).reduce((func(n = null, x = null): return ((n + 5.2) + (1.8 * max(0, (c.get("cards").get(x.get("id")).get("cost") - 2))))), 0) + purse(me.get("crowns"))) + purse(me.get("coins")))
+	var v = ((me.get("secrets") if T(me.get("secrets")) else []).reduce((func(n = null, x = null): return ((n + 5.2) + (1.8 * max(0, (c.get("cards").get(x.get("id")).get("cost") - 2))))), 0) + purse(me.get("coins")))
 	if T(me.get("quest")):
 		var q = c.get("quests").get(me.get("quest").get("id"))
 		v += (4 + ((float((3 * me.get("quest").get("progress"))) / q.get("goal")) if (T(q) and T(q.get("goal"))) else 0))
@@ -5169,7 +5164,7 @@ static func wall(x = null, side = null) -> Variant:
 	return ((-1000) if (T(x.get("over")) and _eq(x.get("winner"), side)) else ((q.get("hp") + q.get("armor")) + q.get("board").reduce((func(s = null, m = null): return (s + (((0.6 * m.get("hp")) + (1 if T(m.get("shield")) else 0)) if ((T(m.get("taunt")) and (not T(m.get("isLocation")))) and (m.get("hp") > 0)) else 0))), 0)))
 static func reach(g = null, side = null) -> Variant:
 	var p = g.players[side]
-	return (((p.get("board").reduce((func(s = null, m = null): return (s + (2 if T(m.get("isLocation")) else (m.get("atk") * max(1, (m.get("attacks") if T(m.get("attacks")) else 0)))))), 0) + ((p.get("weapon").get("atk") * 2) if T(p.get("weapon")) else 0)) + (((p.get("mana") + p.get("crowns")) + p.get("coins")) * 3)) + 6)
+	return (((p.get("board").reduce((func(s = null, m = null): return (s + (2 if T(m.get("isLocation")) else (m.get("atk") * max(1, (m.get("attacks") if T(m.get("attacks")) else 0)))))), 0) + ((p.get("weapon").get("atk") * 2) if T(p.get("weapon")) else 0)) + ((p.get("mana") + p.get("coins")) * 3)) + 6)
 static func killingMove(g = null, side = null) -> Variant:
 	var en = g.players[foe(side)]
 	if _lt(reach(g, side), (en.get("hp") + en.get("armor"))):
