@@ -8,7 +8,7 @@ func _ready() -> void:
 	if arg.has("mouse") or arg.has("touch") or arg.has("open"): Match.fixed = true; Match.desk = arg.has("mouse")
 	Match.know()
 	if arg.has("shot"): _shots()
-	if arg.has("th"): A.th = true
+	if arg.has("th"): A.th = true; A.say_th = true
 	if arg.has("nosong"): A.loud("Music", 0.0)
 	if arg.has("lines"): var y16: Node = load("res://test/lines.gd").new(); y16.main = self; add_child(y16); return
 	if arg.has("entry"): var y17: Node = load("res://test/entry.gd").new(); y17.main = self; add_child(y17); return
@@ -112,11 +112,12 @@ func _wheel() -> void: # what is set once: language, music, sounds, save code, c
 	var old := pages.box.get_node_or_null("drawer")
 	if old: pages.box.remove_child(old); old.queue_free()
 	var o := ColorRect.new(); o.name = "drawer"; o.color = Color(0, 0, 0, 0.45); o.position = Vector2(-2000, -1000); o.size = Vector2(5600, 2900); o.z_index = 60; pages.box.add_child(o); o.gui_input.connect(func(e: InputEvent): if e is InputEventMouseButton and e.pressed: o.queue_free())
-	var c := Panel.new(); c.add_theme_stylebox_override("panel", A.leather()); c.position = Vector2(3180, 1096); c.size = Vector2(392, 638); o.add_child(c); var y := 28.0
+	var c := Panel.new(); c.add_theme_stylebox_override("panel", A.leather()); c.position = Vector2(3180, 1096); c.size = Vector2(392, 735); o.add_child(c); var y := 28.0
 	for q in [["ภาษาไทย" if not A.th else "English", func(): A.th = not A.th; A.save(); await _menu(); _wheel()], [A.L("Save code", "โค้ดเซฟ"), pages.codes], [A.L("Credits", "เครดิต"), pages.credits]]:
 		pages.btn(Rect2(26, y, 340, 84), q[0], q[1], 27, c); y += 97.0
 		if y < 200.0:
 			for z in [["Music", "เพลง", "Music"], ["Effects", "เอฟเฟกต์", "Effects"], ["Voices", "เสียงพูด", "Voices"]]: A.fader(c, A.L(z[0], z[1]), z[2], 340).position = Vector2(26, y); y += 97.0
+			var vb: Button = pages.btn(Rect2(26, y, 340, 84), A.L("Spoken: %s", "เสียงพากย์: %s") % (A.L("Thai", "ไทย") if A.say_th else A.L("English", "อังกฤษ")), func(): A.hush(); A.say_th = not A.say_th; A.save(); _wheel(); A.tell(["tale_1_say"]), 27, c); vb.name = "spoken"; y += 97.0 # one sentence of Old Wick to hear it
 func duel(d: Dictionary, f: String, why: String) -> void: me = d.classId; foe = f; purpose = why; mine = Save.table(d); _go()
 var mine := [] # my own thirty cards; empty = the class's ready-made deck
 # every big move on a practice table, to try and to check

@@ -38,6 +38,13 @@ func _ready() -> void:
 	var ui: Control = main.ui; await _tap(_mid("go")); await _w(1.0)
 	if r.on or main.ui != ui or main.pages.box.get_node("go").modulate.a < 0.99 or main.logo.position.distance_to(r.p0) > 1.0: _no("rest does not wake")
 	await _tap(_mid("go")); await _w(1.5); (_no("after the rest") if main.ui == ui else null)
+	# the language of the voices is its own choice, and it is English until somebody chooses
+	var v0: bool = A.say_th; A.th = true; A.say_th = false; await main._menu(); main._wheel(); var said: String = A._told_as("tale_1_say")[0]; var card_: String = A._line_of("lord_nameless_ronin", "play"); var vb: Button = main.pages.box.find_child("spoken", true, false)
+	if not "_en_" in said or "_th_" in card_ or vb == null: _no("Thai words bring Thai voices %s %s" % [said, card_])
+	else:
+		vb.pressed.emit(); await _w(0.3)
+		if not A.say_th or not A.th or not "_th_" in A._told_as("tale_1_say")[0] or not "_th_" in A._line_of("lord_nameless_ronin", "play"): _no("the voices cannot be chosen")
+	A.hush(); A.say_th = v0
 	A.th = th; A.save(); print("WAYS DONE bad ", bad); get_tree().quit()
 func _no(n: String) -> void: bad += 1; print("WAYS leads nowhere ", n)
 func _film() -> void:

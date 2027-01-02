@@ -1,6 +1,7 @@
 extends Node
 # Autoload "A": data, pictures, sounds, language and the small drawing helpers every screen uses.
-var data := {}; var th := false; var speed := 1.0; var title: Font; var body: Font; var bold: Font
+var data := {}; var th := false; var say_th := false # the language of the voices, chosen apart from the words; English until the player says otherwise (the owner, 2 Jan 2027)
+var speed := 1.0; var title: Font; var body: Font; var bold: Font
 var _pics := {}; var _sounds := {}; var _players: Array[AudioStreamPlayer2D] = []; var _sets := {}
 const INK := Color("2b1a0a"); const GOLD := Color("ffe2a0"); const DARK := Color(0.04, 0.05, 0.1)
 const ELEM := {"fire": Color("ff7a2a"), "wood": Color("6fce3c"), "wind": Color("4fe0cc"), "earth": Color("c08a4e"), "lightning": Color("ffe21a"), "water": Color("4a9dff"), "holy": Color("fff0c4"), "shadow": Color("b06bff")} # in the order of the ring: each beats the next; light and shadow beat each other
@@ -10,7 +11,7 @@ func _enter_tree() -> void:
 	data = SB.ints(JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json"))); SB.boot()
 	title = load("res://art/bitter-card.woff"); body = load("res://art/Loma.otf"); bold = load("res://art/Loma-Bold.otf"); title.fallbacks = [bold]
 	var c := ConfigFile.new()
-	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); var was: Array = [1.0 if c.get_value("a", "tune", true) else 0.0, 1.0 if c.get_value("a", "sfx", true) else 0.0]; vol = {"Music": clampf(c.get_value("a", "vol_music", was[0]), 0.0, 1.0), "Effects": clampf(c.get_value("a", "vol_effects", was[1]), 0.0, 1.0), "Voices": clampf(c.get_value("a", "vol_voices", was[1]), 0.0, 1.0)}; last_songs = c.get_value("a", "songs", ["", ""]); learnt = c.get_value("a", "learnt", {})
+	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); say_th = c.get_value("a", "say_th", false); var was: Array = [1.0 if c.get_value("a", "tune", true) else 0.0, 1.0 if c.get_value("a", "sfx", true) else 0.0]; vol = {"Music": clampf(c.get_value("a", "vol_music", was[0]), 0.0, 1.0), "Effects": clampf(c.get_value("a", "vol_effects", was[1]), 0.0, 1.0), "Voices": clampf(c.get_value("a", "vol_voices", was[1]), 0.0, 1.0)}; last_songs = c.get_value("a", "songs", ["", ""]); learnt = c.get_value("a", "learnt", {})
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
 	AudioServer.bus_count = 1 + vol.size() # never add_bus(): in the browser the engine puts a bus added at the end in front of Master, Master then sends into it, and the whole game is silent (2 Jan 2027)
@@ -19,7 +20,7 @@ func _enter_tree() -> void:
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for k in _sounds: if k[-1].is_valid_int() and "_" in k: var b: String = k.get_slice("_", 0) if k.get_slice_count("_") == 2 else k.substr(0, k.rfind("_")); _sets[b] = _sets.get(b, []) + [k]
 	for i in 26: var p := AudioStreamPlayer2D.new(); p.max_distance = 100000.0; p.panning_strength = 3.2; add_child(p); _players.append(p)
-func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "vol_music", vol.Music); c.set_value("a", "vol_effects", vol.Effects); c.set_value("a", "vol_voices", vol.Voices); c.set_value("a", "songs", last_songs); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
+func save() -> void: var c := ConfigFile.new(); c.set_value("a", "th", th); c.set_value("a", "say_th", say_th); c.set_value("a", "vol_music", vol.Music); c.set_value("a", "vol_effects", vol.Effects); c.set_value("a", "vol_voices", vol.Voices); c.set_value("a", "songs", last_songs); c.set_value("a", "learnt", learnt); c.save("user://settings.cfg")
 var learnt := {} # lessons of the training hall that were played to the end
 func learn(k: String) -> void: learnt[k] = true; save()
 func L(en: String, thai: String) -> String: return thai if th else en
@@ -233,7 +234,7 @@ var _spoke := -9999
 # Spoken lines (data/lines.json, made by tools/audio/lines.py): a card that has them says them instead of a mere sound: when it is played, when it strikes, at its end. Thai ones in Thai if they are there, else English.
 var LINES: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines.json")) if FileAccess.file_exists("res://data/lines.json") else {}
 var _lines := {}; var _mouth: AudioStreamPlayer2D; var _told := {}; var _mouth_of := ""
-func _line_of(id: String, kind: String) -> String: var l: Dictionary = LINES.get(id, {}); return l.get(kind + "_th", l.get(kind, "")) if th else l.get(kind, "")
+func _line_of(id: String, kind: String) -> String: var l: Dictionary = LINES.get(id, {}); return l.get(kind + "_th", l.get(kind, "")) if say_th else l.get(kind, "")
 func bring_lines(id: String) -> void: # on the web: fetch them while the card is still in the hand
 	if not OS.has_feature("web") or not LINES.has(id): return
 	for k in ["play", "attack", "death", "enter", "leave"]:
@@ -269,7 +270,7 @@ func line(id: String, kind: String) -> bool: # kind: play, attack, death. True: 
 # The story, spoken (data/tale_lines.json: key -> {en, th: [file, seconds]}; order tools/audio/vo_tale.tsv, intake lines.py): the teller, Old Wick, the bosses. One after the other; whoever goes on does not listen any longer. A card that is just speaking is heard out first, and no card cuts in.
 var TALE: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tale_lines.json")) if FileAccess.file_exists("res://data/tale_lines.json") else {}
 var _telling := 0
-func _told_as(k: String) -> Array: var l: Dictionary = TALE.get(k, {}); return l.get("th" if th else "en", l.get("en", []))
+func _told_as(k: String) -> Array: var l: Dictionary = TALE.get(k, {}); return l.get("th" if say_th else "en", l.get("en", []))
 func told_s(k: String) -> float: var l := _told_as(k); return float(l[1]) if talk and not l.is_empty() else 0.0 # how long it takes; 0 = nothing is said
 func bring_tale(ks: Array) -> void: # on the web: fetch them before they are needed
 	if not OS.has_feature("web"): return
