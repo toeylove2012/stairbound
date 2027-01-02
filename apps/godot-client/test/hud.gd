@@ -23,6 +23,12 @@ func _ready() -> void:
 	await _tap(_mid(m.hud.open_btn)); await m.wait(0.2); await _tap(Vector2(1100, 420)); _ok(m.hud.drawer == null, "a tap beside the menu did not shut it")
 	await _tap(_mid(m.hud.open_btn)); await m.wait(0.2); await _tap(_mid(m.hud.drawer.get_child(2))); await m.wait(0.3); _ok(m.log_ != null, "no log"); await _shot("log"); await _tap(_mid(m.hud.open_btn)); _ok(m.log_ == null, "the cross did not shut the log")
 	if not Match.desk: m.open_ = true; m._fan(); await m.wait(0.4); await _shot("open"); m.src = {"read": me.hand[1].uid}; m._fan(); await m.wait(0.4); await _shot("read"); m._cancel(); m.open_ = false; m._fan()
+	# Attack and Health of every card in the hand are seen without touching it (the numbers stand in the picture since 2 Jan 2027)
+	var was_: Array = me.hand; me.hand = range(7).map(func(i): return SB.mk(g, ["sw_orc_warrior", "neu_ice_colossus", "lord_ifrit"][i % 3])); await A.want(CardFace.pics(g.cards.sw_orc_warrior) + CardFace.pics(g.cards.neu_ice_colossus) + CardFace.pics(g.cards.lord_ifrit)); m.sync(); m._fan(); await m.wait(0.8); await _shot("numbers")
+	for i in 7:
+		var f: CardFace = m.hand[me.hand[i].uid]; var r: Rect2 = f.get_transform() * f.nums; _ok(r.size.x > 0.0 and r.end.y < 898.0, "card %d: its numbers hang below the edge (%d)" % [i, r.end.y])
+		if i < 6: var nx: CardFace = m.hand[me.hand[i + 1].uid]; _ok(r.end.x < (nx.get_transform() * Rect2(Vector2(4, 300), Vector2(10, 100))).position.x + 4.0, "card %d: the next one lies over its numbers" % i)
+	me.hand = was_; m.sync(); m._fan(); await m.wait(0.5)
 	if Match.desk: # the hand keeps off the weapon and the bell, however many cards there are
 		me["weapon"] = {"id": "wpn_claymore", "name": "Claymore", "atk": 3, "durability": 2}; var few: Array = me.hand
 		for n in range(1, 11): me.hand = range(n).map(func(_i): return few[0]); var q := m._lane(); _ok(q[0] - (n - 1) * q[1] * 0.5 - 95.0 >= 540.0 and q[0] + (n - 1) * q[1] * 0.5 + 95.0 <= 1410.0, "%d cards lie over the weapon or the bell" % n)

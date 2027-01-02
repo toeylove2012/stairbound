@@ -8,7 +8,7 @@ signal ready_now # everything is warm, the loading picture may go
 const SLOTS := ["aldermere", "the_long_stair", "candlewick_court", "ember_forge", "frost_lake", "market_roof", "night_garden"]
 const HERO := [Rect2(8, 578, 270, 270), Rect2(1322, -14, 236, 236)] # where the two portraits stand
 const DECK := [Vector2(254, 858), Vector2(1560, 226)] # the small deck beside the Health (the owner's choice B)
-const ROW := [566.0, 318.0]; const POWER := [Vector2(352, 758), Vector2(1256, 96)]; const WEAPON := [Vector2(478, 786), Vector2(1136, 112)]; const TURN := 60.0; const MID := 442.0
+const ROW := [566.0, 318.0]; const POWER := [Vector2(352, 758), Vector2(1256, 96)]; const WEAPON := [Vector2(478, 786), Vector2(1136, 112)]; const TURN := 60.0; const MID := 442.0; const HAND_Y := 852.0 # the middle of a card that rests in the hand, with a mouse: high enough to read Attack and Health in the foot of its picture
 var practice := false # no mulligan: the table is already set
 var open_ := false; var ext := 0.0 # open_: the hand is spread out over the table; ext: how much wider than 16:9 the screen is, on each side
 var g := {}; var board := "aldermere"; var root: Node2D; var low: Node2D; var mid: Node2D; var hand_l: Node2D; var fx: Node2D; var top: CanvasLayer; var modal: Control
@@ -348,7 +348,7 @@ func _lane() -> Array: # [middle, step] of the hand along the lower edge
 	var n: int = g.players[0].hand.size(); var lo := 640.0 if g.players[0].get("weapon") else 596.0; var w := minf(128.0, (1310.0 - lo) / maxf(1, n - 1)); var half := (n - 1) * w * 0.5 # it never lies over the weapon and its numbers, nor over the bell
 	return [maxf(minf(910.0, 1310.0 - half), lo + half), w]
 func _under(p: Vector2) -> int: # the card whose place the pointer is on; the raised card does not count, or it would flicker
-	var l: Array = g.players[0].hand; var q := _lane(); if p.y < 796.0: return -1
+	var l: Array = g.players[0].hand; var q := _lane(); if p.y < HAND_Y - 142.0: return -1
 	for i in range(l.size() - 1, -1, -1): # a later card lies over the one before it
 		if absf(p.x - q[0] - (i - (l.size() - 1) * 0.5) * q[1]) < 95.0: return l[i].uid
 	return -1
@@ -372,8 +372,8 @@ func _fan_desk() -> void:
 		var f: CardFace = hand.get(l[i].uid)
 		if f == null or held.get("uid") == l[i].uid and src.has("card"): continue
 		var x := i - (n - 1) * 0.5; var up := i == k; f.z_index = 30 if up else i; var part := 0.0 if k < 0 or up else signf(i - k) * 46.0 / absf(i - k) # the others make room
-		if f.has_meta("fly"): f.set_meta("fly", [Vector2(q[0] + x * q[1] + part, 942.0 + x * x * 1.1), x * 0.018, 0.42]); continue
-		var at := Vector2(clampf(q[0] + x * q[1], 200, 1400), 646) if up else Vector2(q[0] + x * q[1] + part, 942.0 + x * x * 1.1)
+		if f.has_meta("fly"): f.set_meta("fly", [Vector2(q[0] + x * q[1] + part, HAND_Y + x * x * 0.6), x * 0.018, 0.42]); continue
+		var at := Vector2(clampf(q[0] + x * q[1], 200, 1400), 646) if up else Vector2(q[0] + x * q[1] + part, HAND_Y + x * x * 0.6)
 		if up: tip_x = at.x
 		_lay(f, at, 0.0 if up else x * 0.018, 0.69 if up else 0.42, 0.14)
 	_tip()

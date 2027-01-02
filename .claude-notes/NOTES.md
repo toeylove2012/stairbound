@@ -274,3 +274,7 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - His words: silly with a little real information, ends so that people say "ห้ะ?", cut hard. Made: tools/promo/clip.py (one list SHOTS = pictures, captions, times; `tall` 9:16 and `wide` 16:9; `--still 10,55` test frames, `--sound` only the sound again) + test/clip.gd (`--clip_shot=sea|lamps|door|wolf`). 33.5 s. Running joke: everybody carries a door; the turtle's real line in the tale ("then I may put the gate down") -> the orc's face in silence -> "so that door is" -> cut. No end card; name and link stand under the picture all the time.
 - No narrator: ElevenLabs was busy (free). Voices in it: the game's own Thai lines. Free plan = non-commercial, credit elevenlabs.io where the clip is posted.
 - Stills of the paintings work better for jokes than the small standee: jump cuts door -> ladle.
+
+## 2 Jan 2027, 22:10 - Attack / Health moved into the picture
+- "ไม่สวยสักอัน": plates on the spine (A), lying (B), three lanterns (C), bare numbers on the spine (D) all refused: the PLACE was wrong, not the shape ("ไม่ควรอยู่ตรงขอบ"). He chose E: large numbers in the foot of the picture, no plate.
+- DECISION: with a mouse the resting hand stands 90 px higher (HAND_Y 852, was 942), or the numbers would hang below the edge. Checked in hud.gd (7 cards, mouse and phone). With 10 cards the Health is partly covered: pointing at the card shows it.
