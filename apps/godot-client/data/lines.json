@@ -174,9 +174,9 @@
   "attack": "clk_belltower_bruiser_attack_69708c",
   "death": "clk_belltower_bruiser_death_6c1f71",
   "play": "clk_belltower_bruiser_play_9008ec",
-  "attack_th": "clk_belltower_bruiser_attack_th_98c9c2",
-  "death_th": "clk_belltower_bruiser_death_th_9a3cf3",
-  "play_th": "clk_belltower_bruiser_play_th_e873fb"
+  "attack_th": "clk_belltower_bruiser_attack_th_c77ee0",
+  "death_th": "clk_belltower_bruiser_death_th_7a07e9",
+  "play_th": "clk_belltower_bruiser_play_th_03eb8f"
  },
  "clk_captain_of_the_hours": {
   "attack": "clk_captain_of_the_hours_attack_600859",
@@ -224,9 +224,9 @@
   "attack": "clk_pendulum_wrecker_attack_ca2f6b",
   "death": "clk_pendulum_wrecker_death_2dcec3",
   "play": "clk_pendulum_wrecker_play_c82a20",
-  "attack_th": "clk_pendulum_wrecker_attack_th_0042df",
-  "death_th": "clk_pendulum_wrecker_death_th_e08d94",
-  "play_th": "clk_pendulum_wrecker_play_th_93be6b"
+  "attack_th": "clk_pendulum_wrecker_attack_th_ba96c7",
+  "death_th": "clk_pendulum_wrecker_death_th_468775",
+  "play_th": "clk_pendulum_wrecker_play_th_cbdbbc"
  },
  "clk_pocketwatch_thief": {
   "attack": "clk_pocketwatch_thief_attack_93463c",
@@ -510,9 +510,9 @@
   "play": "lord_captain_drownbeard_play_de7593",
   "enter": "lord_captain_drownbeard_enter_6bb777",
   "leave": "lord_captain_drownbeard_leave_0b3f5a",
-  "attack_th": "lord_captain_drownbeard_attack_th_43f4dc",
-  "death_th": "lord_captain_drownbeard_death_th_ac0e94",
-  "play_th": "lord_captain_drownbeard_play_th_eed67d"
+  "attack_th": "lord_captain_drownbeard_attack_th_0d2775",
+  "death_th": "lord_captain_drownbeard_death_th_9a5290",
+  "play_th": "lord_captain_drownbeard_play_th_0c4e78"
  },
  "lord_doppelganger": {
   "attack": "lord_doppelganger_attack_b426ff",
@@ -776,9 +776,9 @@
   "attack": "neu_orc_veteran_attack_2e620c",
   "death": "neu_orc_veteran_death_a834ca",
   "play": "neu_orc_veteran_play_1dc0cc",
-  "attack_th": "neu_orc_veteran_attack_th_ea376f",
-  "death_th": "neu_orc_veteran_death_th_2fbfd0",
-  "play_th": "neu_orc_veteran_play_th_4bcf96"
+  "attack_th": "neu_orc_veteran_attack_th_8cc388",
+  "death_th": "neu_orc_veteran_death_th_5fb081",
+  "play_th": "neu_orc_veteran_play_th_ee5cc9"
  },
  "neu_porcelain_violinist": {
   "attack": "neu_porcelain_violinist_attack_6ded3a",
