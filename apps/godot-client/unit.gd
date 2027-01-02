@@ -25,7 +25,7 @@ static func world(x: Dictionary, k: String) -> String:
 	return WORLD[e] if WORLD.has(e) else PEOPLE[t] if PEOPLE.has(t) else CLASS.get(x.get("cardClass", ""), "bolt")
 func _mat(n: Sprite2D, window := "") -> void: # window: the mask of the frame whose picture this is
 	if shader == null: shader = load("res://shaders/card.gdshader")
-	var m := ShaderMaterial.new(); m.shader = shader; m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("oval", false); m.set_shader_parameter("cut", window != "")
+	var m := ShaderMaterial.new(); m.shader = shader; m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("oval", false); m.set_shader_parameter("cut", window != ""); m.set_shader_parameter("lamp", 0.7 if window != "" else 0.0); m.set_shader_parameter("day", A.day(d) if window != "" else 0.0)
 	if window != "": var t := n.texture.get_size(); var k := 0.96; var r := box.x / box.y; m.set_shader_parameter("window", load(FR % (window + "_in"))); m.set_shader_parameter("crop", Vector2(k * minf(1.0, t.y * r / t.x), k * minf(1.0, t.x / r / t.y))); m.set_shader_parameter("mid", Vector2(0.5, 0.5))
 	n.material = m; mats.append(m)
 func _at(k: String, at: Vector2, big: Vector2, p: Node2D) -> Sprite2D: return A.sprite(load("res://art/%s.webp" % k), at, big, p)

@@ -311,7 +311,7 @@ func hall(g := "") -> void:
 	var cols := 5 if mine.size() <= 10 else 6; var w := 1516.0 / cols - 14.0 + 14.0 / cols; var h := 306.0; var rows := ceili(mine.size() / float(cols)); var y0 := 176.0 + (2 - rows) * 160.0
 	for i in mine.size():
 		var l: Dictionary = mine[i]; var in_row: int = cols if i / cols < rows - 1 else mine.size() - (rows - 1) * cols; var x := 800.0 - (in_row * (w + 14.0) - 14.0) * 0.5 + (i % cols) * (w + 14.0); var r := Rect2(x, y0 + (i / cols) * (h + 14.0), w, h); var ok: bool = A.learnt.has(l.k)
-		plate(r, Color(0.06, 0.08, 0.13, 0.94)).get_theme_stylebox("panel").border_color = Color("8dff7a") if ok else EDGE; heads(picture(A.art_of(_def(sample(l))), Rect2(r.position + Vector2(8, 8), Vector2(w - 16, h - 66))))
+		plate(r, Color(0.06, 0.08, 0.13, 0.94)).get_theme_stylebox("panel").border_color = Color("8dff7a") if ok else EDGE; var tp := picture(A.art_of(_def(sample(l))), Rect2(r.position + Vector2(8, 8), Vector2(w - 16, h - 66))); heads(tp); var tm := ShaderMaterial.new(); tm.shader = load("res://shaders/cardart.gdshader"); tm.set_shader_parameter("box", tp.size); tm.set_shader_parameter("day", A.day(_def(sample(l)))); tp.material = tm # the same night as on the cards
 		text(Vector2(r.get_center().x, r.end.y - 30), 27, Lesson.title(l.k), Color("fff6de"), w - 20)
 		if ok: picture("res://art/kit/ic_lamp.webp", Rect2(r.end.x - 62, r.position.y + 10, 52, 52), box, false)
 		touch(r, func(): main.lesson(l.k))

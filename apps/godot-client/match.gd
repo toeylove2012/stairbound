@@ -241,7 +241,7 @@ func _ready_marks() -> void:
 		var m = _m(u.uid); u.set_ready(mine and u.side == 0 and m != null and (SB.T(SB.minionCanAttack(g, m)) or SB.T(SB.titanReady(g, m)) or _loc_ready(m)), hot.get("uid") == u.uid, hurt.has(u.uid))
 	for i in g.players[0].hand.size():
 		var c = g.players[0].hand[i]
-		if hand.has(c.uid): hand[c.uid].glow.visible = mine and SB.T(SB.canPlay(g, 0, i)); hand[c.uid].set_cost(SB.effectiveCost(g, 0, c))
+		if hand.has(c.uid): hand[c.uid].glow.visible = mine and SB.T(SB.canPlay(g, 0, i)); hand[c.uid].set_cost(SB.effectiveCost(g, 0, c)); hand[c.uid].light(SB.effectiveCost(g, 0, c) <= (g.players[0].mana if g.active == 0 else mini(10, int(g.players[0].maxMana) + 1)))
 	end_btn.disabled = not mine; end_btn.text = A.L("END TURN", "จบเทิร์น") if g.active == 0 else A.L("ENEMY TURN", "ตาศัตรู"); if hud: hud.light()
 	for s in 2: hero[s].pring.queue_redraw(); hero[s].ring.queue_redraw()
 func can_act() -> bool: # is there anything left to do this turn

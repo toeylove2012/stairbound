@@ -69,6 +69,7 @@ func _put(k: String, b: PackedByteArray) -> void:
 	var i := Image.new()
 	_pics[k] = _blank() # also when the web did not deliver it: a missing picture is asked for once, not for ever
 	if i.load_webp_from_buffer(b) == OK: i.generate_mipmaps(); _pics[k] = ImageTexture.create_from_image(i)
+func day(d: Dictionary) -> float: return float(data.get("day", {}).get(art_of(d), 0.0)) # how much daylight its picture has (shaders/night.gdshaderinc)
 func art_of(d: Dictionary) -> String:
 	for k in [d.get("heroKey"), d.get("artKey")]:
 		if k and data.arts.has(k): return data.arts[k]
@@ -80,7 +81,7 @@ func motion(k: String) -> String: return "motion/" + k.get_file()
 func living(art_: String, box: Vector2, oval := false) -> ShaderMaterial: # box: the frame it is seen in
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/golden.gdshader"); var t := pic(art_); var s := t.get_size(); var q: Array = KINDS[data.kinds.get(art_.get_file(), "dust")]; var ia := s.x / s.y; var ca := box.x / box.y
 	var crop := Vector2(minf(1.0, ca / ia), minf(1.0, ia / ca)) * (0.94 if oval else 1.0)
-	for v in [["noise", load("res://art/noise.png")], ["art", t], ["map", pic(motion(art_))], ["crop", crop], ["whole", not oval], ["oval", oval], ["kind", q[0]], ["tint", Vector3(q[1].r, q[1].g, q[1].b)], ["seed", fmod(absf(float(art_.hash())), 1000.0) / 100.0], ["aspect", box.y / box.x]]: m.set_shader_parameter(v[0], v[1])
+	for v in [["noise", load("res://art/noise.png")], ["art", t], ["map", pic(motion(art_))], ["crop", crop], ["whole", not oval], ["oval", oval], ["kind", q[0]], ["tint", Vector3(q[1].r, q[1].g, q[1].b)], ["seed", fmod(absf(float(art_.hash())), 1000.0) / 100.0], ["aspect", box.y / box.x], ["day", float(data.get("day", {}).get(art_, 0.0))]]: m.set_shader_parameter(v[0], v[1])
 	return m
 func gilt(k: String) -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://shaders/gilt.gdshader"); m.set_shader_parameter("noise", load("res://art/noise.png")); m.set_shader_parameter("seed", fmod(absf(float(k.hash())), 1000.0) / 1000.0); return m
 func face(hero: String) -> String: return data.faces.get(hero, data.faces["swordsman"])

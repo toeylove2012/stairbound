@@ -608,3 +608,9 @@ The old class tree carried the job names of Ragnarok Online. Ids in the code sta
 - Before I let go (the owner: "show that this one will die, and the neighbours of a Cleave get a red edge too"): `_hot` asks `SB.previewAction` (three runs on a copy, without the enemy's hidden traps, only what all three agree on). Everybody who will be hurt has a red edge; who falls is dark, his lantern is out, "DIES / ตาย"; the others say what is left of them. Test in `--hud`: what is foreseen comes true.
 - Portraits: `tools/look/gemini/recut.py` takes the outline of Gemini's magenta sheet and the pixels of OUR portrait, so no face changes. New cut = `bust/<name>_c.webp`, listed in `data.cut`.
 - The voices have their own language setting (wheel on the main menu, `A.say_th`), English until the player chooses; the words may be Thai. The owner, 2 Jan 2027 20:43: Thai voices "as far as we have them", English first. Choosing plays one sentence of Old Wick. Test in `--ways`.
+
+## 2ct. The price lantern lights the picture (the owner asked for a mark of the art direction, got 6.5 of 10, and said "do it, change what can be changed", 2 Jan 2027)
+- One rule for all card art: it is night, and a warm light comes from the upper left, from the lantern that carries the price. `shaders/night.gdshaderinc`, used by `cardart` (hand cards), `card` (minions on the table, `lamp` 0.7) and `golden`. The paintings themselves are untouched.
+- `data.day` (build_client.py) says how much daylight a picture was painted with; only that much is taken away. 79 of 462 pictures were daytime, 40 of them in full sun.
+- The lantern burns as long as the card can be paid. If not, it is out and the picture lies in the dark (`CardFace.light`, from `_ready_marks`; in the enemy's turn it counts the mana of my next turn). Test in `--hud`.
+- New pictures: paint them at night, one warm lantern from the upper left.

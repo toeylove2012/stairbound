@@ -24,7 +24,14 @@ WHO = {
  'noon': '[cute] nv_prodigy ac_little_shield_angel tk_paper_charm_girl nj_kimono_doll tok_holy_spirit'}
 def rows(f): l = [x.split('\t') for x in open(D + f, encoding='utf8').read().split('\n') if x]; return [dict(zip(l[0], x)) for x in l[1:]]
 TALE = [(r['file'], r['line_th']) for r in rows('vo_tale.tsv')]; MIN = {r['card_id']: r for r in rows('vo_script_th.tsv')}
+MAX = 300; WHOLE = ('nop1', 'nop2', 'dara', 'mek', 'aoi') # these went out in one piece
 def order(o, full=False):
+    if '.' in o:
+        o, n = o.split('.'); tags, l = order(o, full); parts = [[]]; c = 0
+        for x in l:
+            if c + len(x[1]) > MAX and x[0].rsplit('_', 1)[1] in ('play', 'meet'): parts.append([]); c = 0
+            parts[-1].append(x); c += len(x[1])
+        return tags, parts[int(n) - 1] if int(n) <= len(parts) else []
     tags = re.findall(r'\[[^\]]+\]', WHO[o]); out = []
     for w in re.sub(r'\[[^\]]+\]', '', WHO[o]).split():
         if w in MIN: out += [(w + '_' + k, MIN[w][k + '_th']) for k in (('play', 'attack', 'death') if full else ('play',))]
@@ -54,14 +61,14 @@ def by_pauses(e, R, l): # no times given: those pauses that are long and lie whe
             if j - i >= 12 and i > 0 and j < len(q): P.append((i * h / R, j * h / R))
             i = j
         else: i += 1
-    on = np.where(~q)[0]; t0, t1 = on[0] * h / R, on[-1] * h / R; L = [len(bare(t)) + 3 for _, t in l]; N = len(l) - 1; best = {(-1, 0): (0., [])}
+    on = np.where(~q)[0]; t0, t1 = on[0] * h / R, on[-1] * h / R; L = [len(bare(t)) + 3 + 4 * t.rstrip('. ').count('...') + 2 * t.rstrip().count(' ') + (2 if t.endswith('...') else 0) for _, t in l]; N = len(l) - 1; best = {(-1, 0): (0., [])}
     inner = sum(b - a for a, b in sorted(P, key=lambda p: p[0] - p[1])[:N]); rate = (t1 - t0 - inner) / sum(L); assert len(P) >= N, ('pauses', len(P), 'of', N)
     for k in range(N):
         new = {}
         for (i, _), (c, w) in best.items():
             s = t0 if i < 0 else P[i][1]
             for j in range(i + 1, len(P)):
-                d = (P[j][0] - s) / (L[k] * rate); cost = c + (4 * np.log(max(d, .05))) ** 2 * .5 - 5 * min(P[j][1] - P[j][0], 1.2)
+                d = (P[j][0] - s) / (L[k] * rate); cost = c + (4 * np.log(max(d, .05))) ** 2 * (.35 + L[k] / 30) - 4 * min(P[j][1] - P[j][0], 1.2)
                 if (j, 0) not in new or new[(j, 0)][0] > cost: new[(j, 0)] = (cost, w + [j])
         best = new
     w = min(((c + (4 * np.log(max((t1 - P[i][1]) / (L[-1] * rate), .05))) ** 2 * .5, w) for (i, _), (c, w) in best.items()), key=lambda q: q[0])[1]; return [P[j] for j in w]
@@ -76,6 +83,6 @@ if __name__ == '__main__':
     full = '--all' in sys.argv; a = [x for x in sys.argv[1:] if x != '--all']
     if a[0] == '--orders':
         said = [w for o in WHO for w, _ in order(o)[1]]; miss = [t[0] for t in TALE if t[0] not in said] + [k for k in MIN if k + '_play' not in said]; twice = {w for w in said if said.count(w) > 1}; print('without a voice:', miss, 'twice:', twice); s = 0
-        for o in WHO: p = prompt(o, full); s += len(p); print('\n==', o, VOICE[re.sub(r'\d', '', o)], len(p)); print(p) if len(a) > 1 and a[1] in (o, 'text') else None
+        for o in [q for w in WHO for q in ([w] if w in WHOLE else [w + '.%d' % i for i in range(1, 9) if order(w + '.%d' % i, full)[1]])]: p = prompt(o, full); s += len(p); print('\n==', o, VOICE[re.sub(r'[\d.]', '', o)], len(p)); print(p) if len(a) > 1 and a[1] in (o, 'text') else None
         print('\nall', s)
     else: cut(*a[:4], full)

@@ -22,7 +22,13 @@ if not PICS:
     for k, t in thai.pop('powers').items(): a, b = k.split('.'); h['HEROES'][a][b]['textTH'] = t
     for k, t in thai.pop('bosses').items(): h['HEROES'][k]['p2DescTH'] = t
     cards.update(tale['cards']); h['HEROES'].update(tale['heroes']); rar.update({k: 'common' for k in tale['cards']})
-    json.dump({'cut': sorted(f[:-7] for f in os.listdir(PUB + '/assets/bust') if f.endswith('_c.webp')), 'econ': econ, 'tale': {k: tale[k] for k in ('intro', 'scenes', 'last', 'bosses')}, 'thai': thai, 'lessons': lessons, 'kinds': {k.rsplit('.', 1)[0]: v for k, v in j('golden-kinds.json').items()}, 'rarity': rar, 'melee': melee, 'cards': cards, 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
+    from PIL import Image; import numpy as np # how much daylight a picture has: shaders/night.gdshaderinc makes it night
+    def day(k):
+        f = f'{PUB}/assets/{k}.webp'
+        if not os.path.exists(f): return 0
+        a = np.asarray(Image.open(f).convert('RGB').resize((64, 64))).astype(float) / 255 @ np.array([.3, .59, .11]); t = min(1, max(0, (.5 * a.mean() + .5 * a[:26].mean() - .27) / .23)); return round(t * t * (3 - 2 * t), 2)
+    days = {k: day(k) for k in sorted(set(arts.values()))}; days = {k: v for k, v in days.items() if v}
+    json.dump({'day': days, 'cut': sorted(f[:-7] for f in os.listdir(PUB + '/assets/bust') if f.endswith('_c.webp')), 'econ': econ, 'tale': {k: tale[k] for k in ('intro', 'scenes', 'last', 'bosses')}, 'thai': thai, 'lessons': lessons, 'kinds': {k.rsplit('.', 1)[0]: v for k, v in j('golden-kinds.json').items()}, 'rarity': rar, 'melee': melee, 'cards': cards, 'heroes': h['HEROES'], 'bosses': h['OVERLORD_BOSSES'], 'quests': q['QUESTS'], 'lodestar': q['LODESTAR_POOLS'], 'decks': j('decks.json'), 'arts': arts, 'faces': faces},
               open(OUT + '/data/game.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
 for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden', 'aldermere', 'the_long_stair', 'candlewick_court'): want[f'ui/load_{b}'], want[f'stage_{b}'] = (1800, 80), (2100, 86)

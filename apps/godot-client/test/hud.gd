@@ -40,6 +40,8 @@ func _ready() -> void:
 	me["secrets"] = [{"id": "ar_land_mine"}, {"id": "ar_sleep_dust_trap"}]; g.players[1]["secrets"] = [{"id": "gs_mine_trap"}]; await A.want(CardFace.pics(g.cards.ar_land_mine) + CardFace.pics(g.cards.ar_sleep_dust_trap)); m.sync(); await m.wait(0.3) # my own trap may be read again, his may not
 	for i in 2: m._hover((m.hero[0].secrets as Node2D).position + Vector2(0, i * 25.0)); await m.wait(0.35); _ok(m.trap_ == i and m.peek != null, "my trap %d does not show its card" % i); (await _shot("trap") if i == 1 else null)
 	m._hover((m.hero[1].secrets as Node2D).position); await m.wait(0.1); _ok(m.trap_ == -1 and m.peek == null, "the enemy's trap can be read"); m._hover(Vector2(800, 430)); me.secrets = []; g.players[1].secrets = []; m.sync()
+	me.mana = 5; m.sync(); await m.wait(0.5); await _shot("lanterns") # the lantern of the price burns only on what can be paid
+	for c in me.hand: _ok(m.hand[c.uid].lit == (int(SB.effectiveCost(g, 0, c)) <= 5), "the lantern of %s lies" % c.id)
 	me.mana = 0; me.powerUsed = true; me.board = []; me.heroAttacks = 0; m.sync(); await m.wait(0.5); _ok(m.hud.state == "none", "END TURN with nothing to do is " + m.hud.state); m._banner(A.L("YOUR TURN", "ตาคุณ"), 0.42); await m.wait(0.4); await _shot("none")
 	g.active = 1; m.sync(); m._banner(A.L("ENEMY TURN", "ตาศัตรู"), 0.42, Color(0.86, 0.72, 0.70), 0.8); await m.wait(0.7); _ok(m.hud.state == "foe", "END TURN in his turn is " + m.hud.state); await _shot("foe")
 	await m.wait(0.6); m._banner(A.L("DEFEAT", "แพ้"), 1.0, Color(0.72, 0.80, 1.0), 1.35); await m.wait(0.6); await _shot("defeat")

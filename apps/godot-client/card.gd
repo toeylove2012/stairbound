@@ -20,6 +20,7 @@ func _build(inst: Dictionary) -> void: # the owner's card (2 Jan 2027, tools/loo
 	gold = SB.T(inst.get("golden")); var rare := rarity(d, id); var rich := rare == "legend" or gold; var body: bool = d.type in ["minion", "weapon", "location"]
 	var pc := _tex(A.pic(A.art_of(d)), Rect2(88, 18, 348, 430), true); var fr := _tex(load("res://art/cd/%s.webp" % ("legend" if rich else "weapon" if d.type == "weapon" else "minion" if body else "spell")), Rect2(Vector2.ZERO, SIZE)); fr.stretch_mode = TextureRect.STRETCH_SCALE
 	if not rich: var m := ShaderMaterial.new(); m.shader = load("res://shaders/cardtint.gdshader"); var k: Color = DYE[skin(d)]; m.set_shader_parameter("col", Vector3(k.r, k.g, k.b)); fr.material = m
+	art_ = ShaderMaterial.new(); art_.shader = load("res://shaders/cardart.gdshader"); art_.set_shader_parameter("day", A.day(d)); art_.set_shader_parameter("seed_", fmod(absf(float(id.hash())), 100.0)); pc.material = art_
 	if gold: _gild(pc, fr)
 	var many: int = {"common": 1, "rare": 2, "epic": 3, "legend": 3}.get(rare, 1)
 	for i in many: _tex(load("res://art/cd/gem_%s.webp" % (rare if rare in ["rare", "epic", "legend"] else "common")), Rect2(33, 514 - i * 50, 49, 53))
@@ -31,7 +32,7 @@ func _build(inst: Dictionary) -> void: # the owner's card (2 Jan 2027, tools/loo
 	r.text = A.drawn(t, _fs).replace("[b]", "[b][color=#ffc46b]").replace("[/b]", "[/color][/b]"); r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.autowrap_mode = TextServer.AUTOWRAP_OFF; r.position = Vector2(108, 529 - (5 if rich else 0)); r.size = Vector2(340, 160); add_child(r)
 	var what := kind(d) # a tribe, a trap, a place: what the other cards speak of
 	if what != "" and not what in ["Minion", "Spell", "Weapon", TRIBE_TH.Minion, TRIBE_TH.Spell, TRIBE_TH.Weapon] and not (d.type == "spell" and not d.get("isSecret") and sign_of(d) != null): var kl := A.label(self, Vector2(263, 424), 23, what, Color("ffe9c0"), 320); kl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_tex(load("res://art/cd/price.webp"), Rect2(-22, -32, 126, 142)); cost_l = A.label(self, Vector2(41, 43), 54, str(int(d.get("cost", 0))), Color.WHITE, 130)
+	price = _tex(load("res://art/cd/price.webp"), Rect2(-22, -32, 126, 142)); cost_l = A.label(self, Vector2(41, 43), 54, str(int(d.get("cost", 0))), Color.WHITE, 130)
 	var a: int = d.get("atk", 0) + inst.get("bonusAtk", 0) + inst.get("atkBuff", 0); var h: int = d.get("hp", d.get("durability", 2)) + inst.get("bonusDur", 0) + inst.get("hpBuff", 0)
 	if d.type in ["minion", "weapon"]: _tex(load("res://art/cd/atk.webp"), Rect2(-16, 122, 136, 72)); _n(A.label(self, Vector2(75, 157), 46, str(a), Color.WHITE, 90), a, d.get("atk", 0))
 	if d.type == "minion": _tex(load("res://art/cd/hp.webp"), Rect2(-16, 200, 136, 70)); _n(A.label(self, Vector2(75, 234), 46, str(h), Color.WHITE, 90), h, d.get("hp", 0))
@@ -42,7 +43,7 @@ func _build(inst: Dictionary) -> void: # the owner's card (2 Jan 2027, tools/loo
 func _gild(pc: TextureRect, fr: TextureRect) -> void: # at once when its map is here, else as soon as it has come
 	var a := A.art_of(d); var need := pics(d, true); fr.material = A.gilt(id)
 	if need.any(func(k): return not A._pics.has(k)): await A.want(need)
-	if is_instance_valid(pc): pc.material = A.living(a, pc.size)
+	if is_instance_valid(pc): art_ = A.living(a, pc.size); pc.material = art_; _shine(1.0 if lit else 0.0)
 func _n(l: Label, now: int, was: int) -> void: l.add_theme_color_override("font_color", Color("a6ee84") if now > was else Color.WHITE)
 func _name() -> void:
 	var t := str(d.name).replace("&amp;", "&"); var rich := gold or rarity(d, id) == "legend"; var wide := 262.0 if rich else 312.0; var fs := 38
@@ -54,6 +55,11 @@ static func kind(x: Dictionary) -> String:
 	var k: String = {"minion": x.get("tribe", "Minion") if x.get("tribe") else "Minion", "spell": "Secret" if x.get("isSecret") else A.ELEM_NAME[x.elem][0] if x.get("elem") else "Spell", "weapon": "Weapon", "location": "Location", "hero": "Job Card", "quest": "Job Quest"}.get(x.type, "")
 	if A.th and x.type == "spell" and x.get("elem") and not x.get("isSecret"): return A.ELEM_NAME[x.elem][1] # the school of a Spell (the owner, 1 Jan 2027)
 	return TRIBE_TH.get(k, A.data.thai.tribes.get(k, k)) if A.th else k
+var art_: ShaderMaterial; var price: TextureRect; var lit := true; var _lit: Tween
+func _shine(v: float) -> void: art_.set_shader_parameter("lit", v); if price: price.modulate = Color(0.46, 0.50, 0.66).lerp(Color.WHITE, v)
+func light(on: bool) -> void: # the lantern of the price burns as long as the card can be paid, and its light falls on the picture
+	if on == lit: return
+	lit = on; (_lit.kill() if _lit else null); _lit = create_tween(); _lit.tween_method(_shine, 0.0 if on else 1.0, 1.0 if on else 0.0, 0.35)
 func set_cost(now: int) -> void: var was: int = d.get("cost", 0); cost_l.text = str(now); cost_l.add_theme_color_override("font_color", Color("a6ee84") if now < was else Color("ff8a78") if now > was else Color.WHITE)
 # ---------- what the words on the card mean: one line each, beside it ----------
 const LIVE := ["taunt", "shield", "charge", "rush", "lifesteal", "cleave", "thorns", "block", "dodge", "parry", "deflect", "poison", "stealth", "windfury", "reborn", "elusive", "frozen", "bleed"]
