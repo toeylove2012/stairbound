@@ -278,3 +278,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 ## 2 Jan 2027, 22:10 - Attack / Health moved into the picture
 - "ไม่สวยสักอัน": plates on the spine (A), lying (B), three lanterns (C), bare numbers on the spine (D) all refused: the PLACE was wrong, not the shape ("ไม่ควรอยู่ตรงขอบ"). He chose E: large numbers in the foot of the picture, no plate.
 - DECISION: with a mouse the resting hand stands 90 px higher (HAND_Y 852, was 942), or the numbers would hang below the edge. Checked in hud.gd (7 cards, mouse and phone). With 10 cards the Health is partly covered: pointing at the card shows it.
+- Old Wick's sentences of chapters 3-5 were cut at the wrong pauses (Gemini's transcript 22:00): mended with /tmp/fixcut.py (split where the letters say), 13 new files. LESSON: always get a transcript before a long recording goes into the game.
