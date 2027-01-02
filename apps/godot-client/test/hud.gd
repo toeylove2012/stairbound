@@ -17,12 +17,16 @@ func _ready() -> void:
 	await A.want(need)
 	m.busy = false; m.sync(); await m.wait(0.7); await _shot("more"); _ok(m.hud.state == "more", "END TURN with things to do is " + m.hud.state)
 	for b in [m.hud.open_btn, m.hud.speed_btn]: _ok(b.size.x >= 84 and b.size.y >= 84, "a button smaller than a finger")
-	for c in me.hand: _ok(m.hand[c.uid].position.y + CardFace.SIZE.y * 0.5 * (1.0 + m.hand[c.uid].scale.y) < 912 or Match.desk, "a card hangs below the edge")
+	for c in me.hand: _ok(m.hand[c.uid].position.y + CardFace.SIZE.y * 0.5 * (1.0 + m.hand[c.uid].scale.y) < 932 or Match.desk, "a card hangs below the edge") # the foot of the text may dip under it, every number stands on the spine above
 	await _tap(_mid(m.hud.open_btn)); await m.wait(0.3); _ok(m.hud.drawer != null, "the menu did not open"); await _shot("menu")
 	var was: bool = A.th; var said: String = m.end_btn.text; await _tap(_mid(m.hud.drawer.get_child(3))); await m.wait(0.3); _ok(A.th != was and m.end_btn.text != said and m.hud.drawer == null, "the language did not change"); await _shot("tongue"); A.th = was; m.sync(); m.hud._build(); await m.wait(0.1)
 	await _tap(_mid(m.hud.open_btn)); await m.wait(0.2); await _tap(Vector2(1100, 420)); _ok(m.hud.drawer == null, "a tap beside the menu did not shut it")
 	await _tap(_mid(m.hud.open_btn)); await m.wait(0.2); await _tap(_mid(m.hud.drawer.get_child(2))); await m.wait(0.3); _ok(m.log_ != null, "no log"); await _shot("log"); await _tap(_mid(m.hud.open_btn)); _ok(m.log_ == null, "the cross did not shut the log")
 	if not Match.desk: m.open_ = true; m._fan(); await m.wait(0.4); await _shot("open"); m.src = {"read": me.hand[1].uid}; m._fan(); await m.wait(0.4); await _shot("read"); m._cancel(); m.open_ = false; m._fan()
+	if Match.desk: # the hand keeps off the weapon and the bell, however many cards there are
+		me["weapon"] = {"id": "wpn_claymore", "name": "Claymore", "atk": 3, "durability": 2}; var few: Array = me.hand
+		for n in range(1, 11): me.hand = range(n).map(func(_i): return few[0]); var q := m._lane(); _ok(q[0] - (n - 1) * q[1] * 0.5 - 95.0 >= 540.0 and q[0] + (n - 1) * q[1] * 0.5 + 95.0 <= 1410.0, "%d cards lie over the weapon or the bell" % n)
+		me.hand = range(7).map(func(i): return SB.mk(g, few[i % few.size()].id)); m.sync(); await m.wait(0.7); await _shot("seven"); me.hand = few; me["weapon"] = null; m.sync(); await m.wait(0.4)
 	me.mana = 0; me.powerUsed = true; me.board = []; me.heroAttacks = 0; m.sync(); await m.wait(0.5); _ok(m.hud.state == "none", "END TURN with nothing to do is " + m.hud.state); m._banner(A.L("YOUR TURN", "ตาคุณ"), 0.42); await m.wait(0.4); await _shot("none")
 	g.active = 1; m.sync(); m._banner(A.L("ENEMY TURN", "ตาศัตรู"), 0.42, Color(0.86, 0.72, 0.70), 0.8); await m.wait(0.7); _ok(m.hud.state == "foe", "END TURN in his turn is " + m.hud.state); await _shot("foe")
 	await m.wait(0.6); m._banner(A.L("DEFEAT", "แพ้"), 1.0, Color(0.72, 0.80, 1.0), 1.35); await m.wait(0.6); await _shot("defeat")

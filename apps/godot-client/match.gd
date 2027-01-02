@@ -344,7 +344,8 @@ func _input(e: InputEvent) -> void:
 func _info() -> void: # what stands low beside my Hero makes room for the hand along the edge
 	_meter(0)
 func _lane() -> Array: # [middle, step] of the hand along the lower edge
-	var n: int = g.players[0].hand.size(); return [910.0, minf(128.0, 800.0 / maxf(1, n))]
+	var n: int = g.players[0].hand.size(); var lo := 640.0 if g.players[0].get("weapon") else 596.0; var w := minf(128.0, (1310.0 - lo) / maxf(1, n - 1)); var half := (n - 1) * w * 0.5 # it never lies over the weapon and its numbers, nor over the bell
+	return [maxf(minf(910.0, 1310.0 - half), lo + half), w]
 func _under(p: Vector2) -> int: # the card whose place the pointer is on; the raised card does not count, or it would flicker
 	var l: Array = g.players[0].hand; var q := _lane(); if p.y < 796.0: return -1
 	for i in range(l.size() - 1, -1, -1): # a later card lies over the one before it
