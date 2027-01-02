@@ -46,6 +46,10 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/site/music" && cp music/*.mp3 "$GITHUB_WORKSPACE/site/music/" # fetched song by song, see _bring in game.gd
           mkdir -p "$GITHUB_WORKSPACE/site/lines" && (cp lines/*.mp3 "$GITHUB_WORKSPACE/site/lines/" 2>/dev/null || true) # spoken lines, one by one
           test -s "$GITHUB_WORKSPACE/site/index.pck" && du -sh "$GITHUB_WORKSPACE/site"
+      - name: Is the game heard? # 2 Jan 2027: a web version without any sound went online; now a silent one stops here
+        run: |
+          npm i --silent --prefix /tmp/pw playwright-core@1
+          for i in 1 2; do PW=/tmp/pw/node_modules/playwright-core/index.js CH="$(command -v google-chrome)" timeout 200 node tools/web_sound.mjs "$GITHUB_WORKSPACE/site" 120 && exit 0; done; exit 1
       - uses: actions/configure-pages@v6
         with:
           enablement: true

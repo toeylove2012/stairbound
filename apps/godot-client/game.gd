@@ -13,7 +13,8 @@ func _enter_tree() -> void:
 	if c.load("user://settings.cfg") == OK: th = c.get_value("a", "th", false); var was: Array = [1.0 if c.get_value("a", "tune", true) else 0.0, 1.0 if c.get_value("a", "sfx", true) else 0.0]; vol = {"Music": clampf(c.get_value("a", "vol_music", was[0]), 0.0, 1.0), "Effects": clampf(c.get_value("a", "vol_effects", was[1]), 0.0, 1.0), "Voices": clampf(c.get_value("a", "vol_voices", was[1]), 0.0, 1.0)}; last_songs = c.get_value("a", "songs", ["", ""]); learnt = c.get_value("a", "learnt", {})
 	else: th = OS.get_locale_language() == "th"
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -1.0; AudioServer.add_bus_effect(0, lim) # many blows at once never crackle
-	for k in vol: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, k); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master"); loud(k, vol[k])
+	AudioServer.bus_count = 1 + vol.size() # never add_bus(): in the browser the engine puts a bus added at the end in front of Master, Master then sends into it, and the whole game is silent (2 Jan 2027)
+	for i in vol.size(): var k: String = vol.keys()[i]; AudioServer.set_bus_name(i + 1, k); AudioServer.set_bus_send(i + 1, "Master"); loud(k, vol[k])
 	for f in ResourceLoader.list_directory("res://sfx/"):
 		if f.ends_with(".mp3"): _sounds[f.trim_suffix(".mp3")] = load("res://sfx/" + f) # nothing is loaded in the middle of a blow
 	for k in _sounds: if k[-1].is_valid_int() and "_" in k: var b: String = k.get_slice("_", 0) if k.get_slice_count("_") == 2 else k.substr(0, k.rfind("_")); _sets[b] = _sets.get(b, []) + [k]

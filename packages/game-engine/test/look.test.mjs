@@ -34,3 +34,8 @@ test('no class, skill or quest carries a job name of another game', () => {
   assert.ok(mine.length > 80 && quests.length > 30); assert.deepEqual([...mine, ...quests].filter((n) => theirs.test(n)), []);
   for (const n of ['Fire Bolt', 'Heal', 'Overcharge', 'Double Shot', 'Fire Ball', 'Lightning Bolt', 'Blessing', 'Orc Warrior', 'Kobold Archer', 'Stalactite Golem', 'Whisper', 'Baphomet', 'Doppelganger', 'Hunter Bow', 'Novice Cutter']) assert.ok(![...Object.values(data.cards), ...Object.values(data.heroes), ...Object.values(data.heroes).map((h) => h.power || {})].some((x) => x.name === n), n);
 });
+// add_bus() in the browser puts the new bus in front of Master: every sound runs in a circle and nobody hears anything (2 Jan 2027). `tools/web_sound.mjs` listens to the finished web build before it goes online.
+test('the sound buses are made with bus_count, never with add_bus, and the deploy listens first', () => {
+  const gd = fs.readdirSync(at('apps/godot-client')).filter((f) => f.endsWith('.gd')).map((f) => read('apps/godot-client/' + f).replace(/#.*$/gm, '')).join('\n');
+  assert.ok(!/\.add_bus\(/.test(gd)); assert.match(gd, /AudioServer\.bus_count = /); assert.match(read('.github/workflows/pages.yml'), /web_sound\.mjs/);
+});
