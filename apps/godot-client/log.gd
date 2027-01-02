@@ -47,7 +47,7 @@ func _who(c: Control, at: Vector2, z: float, x: Dictionary, h: Dictionary) -> vo
 	if x.id == "hero": art = A.face(x.hero)
 	elif x.id == "power": art = A.art_of(A.data.heroes[x.hero].power)
 	elif x.id != "" and A.data.cards.has(x.id): art = A.art_of(A.data.cards[x.id])
-	var ring := Color("7fd66f") if x.side == 0 else Color("f0786a"); var dead: bool = h.get("dead", false); var p := Control.new(); p.position = at; p.mouse_filter = MOUSE_FILTER_IGNORE; c.add_child(p); var pic := [A.pic(art) if art and A._pics.has(art) else load("res://art/cardback_stair.webp")]; if art and not A._pics.has(art): _late(p, art, pic)
+	var ring := Color("7fd66f") if x.side == 0 else Color("f0786a"); var dead: bool = h.get("dead", false); var p := Control.new(); p.position = at; p.mouse_filter = MOUSE_FILTER_IGNORE; c.add_child(p); var pic := [A.pic(art) if art and A._pics.has(art) else load("res://art/back_nightstair.webp")]; if art and not A._pics.has(art): _late(p, art, pic)
 	p.draw.connect(func():
 		var tex: Texture2D = pic[0]; var pts := PackedVector2Array(); var uv := PackedVector2Array(); var s := tex.get_size(); var k := minf(s.x, s.y) / z
 		for i in 40: var d := Vector2.from_angle(TAU * i / 40.0) * z * 0.5; pts.append(d); uv.append((s * Vector2(0.5, 0.5 if x.id == "" else 0.46) + d * k * 0.92) / s)

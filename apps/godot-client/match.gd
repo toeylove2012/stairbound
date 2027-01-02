@@ -172,7 +172,7 @@ func _power(s: int) -> void:
 		if s == 0 and not busy and SB.T(SB.powerUsable(g, 0)):
 			for i in 5: var r := 74.0 - i * 4.0; ring.draw_colored_polygon(PackedVector2Array([Vector2(0, -r), Vector2(r, 0), Vector2(0, r), Vector2(-r, 0)]), Color(0.3, 1.0, 0.4, 0.16 + i * 0.07))); coin.add_child(ring); hero[s]["pring"] = ring
 	var front := _gem(coin, A.pic(A.art_of(pw)), 0.96, 84.0 * k); var bk := _gem(coin, load(back(s)), 0.70, 84.0 * k); bk.modulate = Color(0.62, 0.62, 0.72); hero[s]["psprite"] = front; hero[s]["pback"] = bk; A.sprite(load("res://art/ui/talis.webp"), Vector2.ZERO, Vector2(124, 124) * k, coin)
-	var cost := Node2D.new(); coin.add_child(cost); hero[s]["pcost"] = cost; A.sprite(load("res://art/cd/star.webp"), Vector2(0, -52 * k), Vector2(54, 54) * k, cost); A.label(cost, Vector2(0, -53 * k), int(23 * k), str(int(pw.cost)), Color.WHITE, 60)
+	var cost := Node2D.new(); coin.add_child(cost); hero[s]["pcost"] = cost; A.sprite(load("res://art/cd/cost.webp"), Vector2(0, -52 * k), Vector2(54, 54) * k, cost); A.label(cost, Vector2(0, -53 * k), int(23 * k), str(int(pw.cost)), Color.WHITE, 60)
 	front.visible = not used; cost.visible = not used; bk.visible = used
 	var name_ := A.label(n, Vector2(0, 72 * k), 18 if s == 0 else 16, str(pw.name), Color("fff3d6"), 240); hero[s]["pname"] = name_; _info()
 func _gem(at: Node2D, t: Texture2D, crop: float, wide: float) -> Polygon2D: # the picture of a power behind its diamond frame
@@ -187,15 +187,21 @@ func _flip(s: int, used: bool) -> void:
 func _draw_ring(s: int) -> void:
 	var hot_: bool = hot.get("kind") == "hero" and hot.get("side") == s; var on: bool = s == 0 and not busy and SB.T(SB.canHeroAttack(g, 0))
 	if hot_ or on: (hero[s].light as ShaderMaterial).set_shader_parameter("ring", Color("ff4a2c") if hot_ else Color("4dff5e")); var z: Vector2 = (hero[s].box as Rect2).size; (hero[s].ring as Node2D).draw_texture_rect(hero[s].pic.texture, Rect2(-z * 0.5, z), false)
-var orbs := [load("res://art/ui/orb_off.webp"), load("res://art/ui/orb.webp")] # held: a picture that is only loaded while drawing is gone before it is seen
-func _draw_mana() -> void: # a crystal ball for every point, and the number beside them
+var wick: Texture2D = load("res://art/ln/lit.webp") # held: a picture that is only loaded while drawing is gone before it is seen
+var oil := [0.0, 0.0] # how high the light stands in the two lanterns; it runs after the number
+func _draw_mana() -> void: # mana is the light in a sky lantern: full at the start of my turn, lower with every card. No row of crystals.
 	for s in 2:
-		var p: Dictionary = g.players[s]; var t := "%d/%d" % [p.mana, p.maxMana]; var most := int(maxi(p.maxMana, p.mana)); var z := 38.0 if s == 0 else 27.0; var fs := 32 if s == 0 else 23
-		for i in most:
-			var at := Vector2(1408 + (i % 5) * 40.0, 648 - (i / 5) * 41.0) if s == 0 else Vector2(1068 - i * 28.0, 30); var on: bool = i < p.mana
-			if on: mana.draw_texture_rect(dot(), Rect2(at - Vector2(z, z) * 0.85, Vector2(z, z) * 1.7), false, Color(0.35, 0.65, 1.0, 0.45))
-			mana.draw_texture_rect(orbs[int(on)], Rect2(at - Vector2(z, z * 1.03) * 0.5, Vector2(z, z * 1.03)), false)
-		var q := Vector2(1418, 619 if most <= 5 else 578) if s == 0 else Vector2(1086, 38); var al := HORIZONTAL_ALIGNMENT_CENTER if s == 0 else HORIZONTAL_ALIGNMENT_LEFT; mana.draw_string_outline(A.title, q, t, al, 140, fs, int(fs * 0.24), Color(0.04, 0.05, 0.13, 0.9)); mana.draw_string(A.title, q, t, al, 140, fs, Color("fff6e2"))
+		var p: Dictionary = g.players[s]; var t := "%d/%d" % [p.mana, p.maxMana]; var z := wick.get_size(); var h := 168.0 if s == 0 else 62.0; var w := h * z.x / z.y; var at := Vector2(1492, 584) if s == 0 else Vector2(1066, 31); var r := Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h)); var q: float = oil[s]
+		if q > 0.0: var b := h * (1.25 + 0.5 * q); mana.draw_texture_rect(dot(), Rect2(at - Vector2(b, b) * 0.5 + Vector2(0, h * 0.06), Vector2(b, b)), false, Color(1.0, 0.62, 0.24, 0.16 + 0.30 * q))
+		mana.draw_texture_rect(wick, r, false, Color(0.30, 0.34, 0.52)); var k := 0.10 + 0.86 * q # the paper between the lower and the upper ring of the frame
+		if q > 0.0: mana.draw_texture_rect_region(wick, Rect2(r.position + Vector2(0, h * (1.0 - k)), Vector2(w, h * k)), Rect2(0, z.y * (1.0 - k), z.x, z.y * k), Color(1.12, 1.08, 1.0))
+		var fs := 44 if s == 0 else 24; var c := Vector2(at.x - 80.0, at.y + 18.0) if s == 0 else Vector2(1094, 39); var al := HORIZONTAL_ALIGNMENT_CENTER if s == 0 else HORIZONTAL_ALIGNMENT_LEFT; mana.draw_string_outline(A.title, c, t, al, 160, fs, int(fs * 0.30), Color(0.06, 0.05, 0.11, 0.95)); mana.draw_string(A.title, c, t, al, 160, fs, Color("fff6e2"))
+func _oil(dt: float) -> void: # the light follows
+	var new := false
+	for s in 2:
+		var to: float = clampf(float(g.players[s].mana) / maxf(1.0, maxf(g.players[s].maxMana, g.players[s].mana)), 0.0, 1.0) if g.players[s].maxMana > 0 or g.players[s].mana > 0 else 0.0
+		if oil[s] != to: oil[s] = move_toward(oil[s], to, dt * (0.35 + 3.0 * absf(oil[s] - to))); new = true
+	if new: mana.queue_redraw()
 
 # ---------- the scene follows the state ----------
 func sync() -> void:
@@ -777,7 +783,7 @@ func foe_hand_out() -> void:
 		foe_hand.pop_back().queue_free()
 func _reveal(id: String, side: int, t: float, note := "", goes := false) -> void: # the card is shown to both players
 	var at := Vector2(_side(), 420); var n: Node; A.at(at).sound("put", 0.5, 0.9)
-	if id == "": n = A.sprite(load("res://art/cardback_stair.webp"), at, Vector2(190, 254), fx)
+	if id == "": n = A.sprite(load("res://art/back_nightstair.webp"), at, Vector2(190, 254), fx)
 	else:
 		await A.want(CardFace.pics(g.cards[id])); n = CardFace.make(id, g.cards); fx.add_child(n); _place(n, at); n.scale = Vector2.ONE * 0.64
 	if note != "": var l := A.label(fx, at + Vector2(0, -262), 30, note, A.GOLD); get_tree().create_timer(t + 0.1).timeout.connect(l.queue_free)
@@ -943,6 +949,7 @@ func _finish() -> void:
 
 # ---------- fingers ----------
 func _process(dt: float) -> void:
+	if mana and g: _oil(dt)
 	clock += dt; kick_t += dt; shake = maxf(0.0, shake - dt * 2.8 * maxf(shake, 0.3)); _fit(); root.position += Vector2(sin(clock * 61.0), cos(clock * 47.0)) * 11.0 * shake * shake + kick_v * exp(-kick_t * 10.0) * cos(kick_t * 42.0)
 	if aim.visible: aim.queue_redraw(); _pull()
 	else: pulled = 0.0
@@ -1149,9 +1156,9 @@ var pulled := 0.0
 func _pull() -> void: # the longer the arrow, the tauter it sounds
 	var a = src.get("at", null); var from: Vector2 = a if a is Vector2 else Vector2(800, 700); var l := root.get_local_mouse_position().distance_to(from)
 	if absf(l - pulled) > 78.0: (A.at(root.get_local_mouse_position()).sound("creak", clampf(0.10 + l / 3600.0, 0.0, 0.34), lerpf(0.9, 1.7, clampf(l / 800.0, 0.0, 1.0))) if l > pulled else null); pulled = l
-func _crystals() -> void: # they light up one by one
+func _crystals() -> void: # the lantern fills
 	var n := int(g.players[0].maxMana)
-	for i in n: get_tree().create_timer(0.22 + i * 0.052, true, false, true).timeout.connect(func(): A.at(Vector2(1180 + i * 42, 840)).sound("ui_tick", 0.16, 0.9 + i * 0.09))
+	for i in n: get_tree().create_timer(0.22 + i * 0.052, true, false, true).timeout.connect(func(): A.at(Vector2(1492, 584)).sound("ui_tick", 0.16, 0.9 + i * 0.09))
 func _draw_aim() -> void:
 	if not src.has("at"): return
 	if not hot.is_empty():

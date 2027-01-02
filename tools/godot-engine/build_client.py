@@ -27,9 +27,8 @@ if not PICS:
 want = {k: (560, 80) for k in [*arts.values(), *faces.values()]}
 for b in ('ember_forge', 'frost_lake', 'market_roof', 'night_garden', 'aldermere', 'the_long_stair', 'candlewick_court'): want[f'ui/load_{b}'], want[f'stage_{b}'] = (1800, 80), (2100, 86)
 for f in os.listdir(PUB + '/assets/bust'): want['bust/' + f[:-5]] = (440, 88) # the Heroes at the table, cut out of their portraits
-for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/room_' + r for r in 'library bindery stall parcel forge victory defeat stairwell training'.split()]: want[k] = (1600, 82)
+for k in ['ui/scene_hub', 'ui/scene_stair'] + ['ui/night_' + r for r in 'archive landing market terrace dawn out tower yard'.split()]: want[k] = (2100 if 'night_' in k else 1600, 84)
 for k in {v.rsplit('/', 1)[-1] for v in arts.values() if not v.startswith('tale/')}: want['motion/' + k] = (224, 92) # golden cards: what flows in each picture
-want['pack_moonstair'] = (700, 86)
 for f in os.listdir(PUB + '/assets/fx'): want['fx/' + f[:-5]] = (2400, 88) # the painted layers of a legend's entrance (entry.gd)
 def one(it):
     k, (size, quality) = it; src, dst = f'{PUB}/assets/{k}.webp', f'{OUT}/pics/{k}.pic'

@@ -4,9 +4,9 @@ extends RefCounted
 
 # ---------- the meeting ----------
 const SLANT := [Vector2(110, 0), Vector2(700, 0), Vector2(590, 500), Vector2(0, 500)]
-static func stone(p: Node, r: Rect2, tint := Color.WHITE) -> NinePatchRect: # dark stone with gold corners, the material of the ribbon
-	var n := NinePatchRect.new(); n.texture = load("res://art/kit/button_turn.webp"); n.patch_margin_left = 64; n.patch_margin_right = 64; n.patch_margin_top = 60; n.patch_margin_bottom = 60; var k := r.size.y / 146.0 if r.size.y < 146.0 else 1.0; n.size = r.size / k; n.scale = Vector2(k, k); n.position = r.position; n.modulate = tint; n.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(n); return n
-static func plank(p: Node, r: Rect2, k := 1.5) -> Panel: # the plaque of wood and bronze, larger
+static func stone(p: Node, r: Rect2, tint := Color.WHITE) -> NinePatchRect: # a large plate of dark steel
+	var n := NinePatchRect.new(); n.texture = load("res://art/kit/plate.webp"); n.patch_margin_left = 60; n.patch_margin_right = 60; n.patch_margin_top = 56; n.patch_margin_bottom = 56; var k := r.size.y / 146.0 if r.size.y < 146.0 else 1.0; n.size = r.size / k; n.scale = Vector2(k, k); n.position = r.position; n.modulate = tint; n.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(n); return n
+static func plank(p: Node, r: Rect2, k := 1.5) -> Panel: # the small slot, larger
 	var n := Panel.new(); n.add_theme_stylebox_override("panel", A.pill()); n.size = r.size / k; n.scale = Vector2(k, k); n.position = r.position; n.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(n); return n
 static func banner(p: Node, id: String, s: int) -> Node2D: # a tall slanted flag with the Hero on it
 	var h: Dictionary = A.data.heroes[id]; var n := Node2D.new(); p.add_child(n); n.position = Vector2(40 + 820 * s, 170); var edge: Color = [Color("b98a4a"), Color("b0603e")][s]
@@ -14,12 +14,12 @@ static func banner(p: Node, id: String, s: int) -> Node2D: # a tall slanted flag
 	var t := A.pic(A.face(id)); var z := t.get_size(); var k := maxf(700.0 / z.x, 500.0 / z.y); var off := Vector2((z.x - 700.0 / k) * 0.5, (z.y - 500.0 / k) * 0.22)
 	var f := Polygon2D.new(); f.polygon = PackedVector2Array(SLANT); f.uv = PackedVector2Array(SLANT.map(func(v): return v / k + off)); f.texture = t; f.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; n.add_child(f)
 	var low := Polygon2D.new(); low.polygon = PackedVector2Array([Vector2(652, 220), Vector2(590, 500), Vector2(0, 500), Vector2(61, 220)]); low.vertex_colors = PackedColorArray([Color(0, 0, 0, 0), Color(0.02, 0.01, 0.05, 0.85), Color(0.02, 0.01, 0.05, 0.85), Color(0, 0, 0, 0)]); n.add_child(low)
-	var fe := Line2D.new(); fe.points = PackedVector2Array(SLANT); fe.closed = true; fe.width = 30.0; fe.default_color = Color(0.09, 0.045, 0.03); fe.joint_mode = Line2D.LINE_JOINT_SHARP; fe.antialiased = true; n.add_child(fe)
+	var fe := Line2D.new(); fe.points = PackedVector2Array(SLANT); fe.closed = true; fe.width = 30.0; fe.default_color = Color(0.05, 0.06, 0.11); fe.joint_mode = Line2D.LINE_JOINT_SHARP; fe.antialiased = true; n.add_child(fe)
 	var fr := Line2D.new(); fr.points = PackedVector2Array(SLANT); fr.closed = true; fr.width = 24.0; fr.texture = load("res://art/kit/rim.webp"); fr.texture_mode = Line2D.LINE_TEXTURE_TILE; fr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED; fr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; fr.joint_mode = Line2D.LINE_JOINT_SHARP; fr.antialiased = true; fr.default_color = [Color(0.92, 0.88, 0.78), Color(0.88, 0.70, 0.62)][s]; n.add_child(fr) # the worn bronze rim of the plaques
 	var nm := str(h.name).trim_prefix("Overlord "); var w := clampf(A.title.get_string_size(nm, 0, -1, 40).x + 150.0, 330.0, 560.0); plank(n, Rect2(310 - w * 0.5, 424, w, 92)); var lb := A.label(n, Vector2(310, 468), 40, nm, A.GOLD, w - 60)
 	while A.title.get_string_size(nm, 0, -1, lb.get_theme_font_size("font_size")).x > w - 70: lb.add_theme_font_size_override("font_size", lb.get_theme_font_size("font_size") - 1)
 	A.label(n, Vector2(326, 392), 25, (str(h.get("etFloorLabel", "")) if h.get("boss") else "") if s == 1 and h.get("boss") else A.L("YOU", "คุณ") if s == 0 else A.L("OPPONENT", "คู่ต่อสู้"), edge.lightened(0.4), 400)
-	var em := "res://art/kit/emblem_%s.webp" % id
+	var em := "res://art/kit/sign_%s.webp" % id
 	if ResourceLoader.exists(em): A.sprite(load(em), Vector2(112, 26) if s == 0 else Vector2(690, 26), Vector2(128, 128), n)
 	return n
 # lays the two flags over the picture of the place; returns the bar that fills while everything is fetched

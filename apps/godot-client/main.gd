@@ -77,30 +77,27 @@ func _spot(b: Control, n: String, r: Rect2, f: Callable) -> Button: # a place on
 	for z in [[k.mouse_entered, 1.06], [k.mouse_exited, 1.0], [k.button_down, 0.95], [k.button_up, 1.0]]: z[0].connect(func(): k.create_tween().tween_property(k, "scale", Vector2.ONE * z[1], 0.10))
 	return k
 func _menu() -> void:
-	trying = false; var d := Save.deck(); await pages.want(["ui/scene_hub", "ui/scene_stair"]); var b: Control = pages.room("ui/scene_hub", 0.98); pages.home = true; A.music(A.lobby)
+	trying = false; var d := Save.deck(); await pages.want(["ui/scene_hub", "ui/night_tower"]); var b: Control = pages.room("ui/scene_hub", 0.98); pages.home = true; A.music(A.lobby)
 	for q in [[Rect2(-700, -200, 3000, 350), 0.66, 0.0], [Rect2(-700, 640, 3000, 460), 0.0, 1.0]]:
 		var gt := GradientTexture2D.new(); gt.gradient = Gradient.new(); gt.fill_from = Vector2.ZERO; gt.fill_to = Vector2(0, 1); gt.gradient.set_color(0, Color(0.03, 0.02, 0.07, q[1])); gt.gradient.set_color(1, Color(0.03, 0.02, 0.07, q[2]))
 		var t := TextureRect.new(); t.texture = gt; t.stretch_mode = TextureRect.STRETCH_SCALE; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.position = q[0].position; t.size = q[0].size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 	logo = Title.living(b, HOME)
 	var own := Control.new(); own.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(own); var x := 1478.0 # what I own: no boxes, only the thing and its number
-	for q in [["pack", int(Save.s.packs)], ["dust", int(Save.s.dust)], ["gold", int(Save.s.gold)]]:
-		var w: float = A.title.get_string_size(str(q[1]), 0, -1, 27).x; pages.text(Vector2(x - w * 0.5, 44), 27, str(q[1]), Color("f6e7c6"), 160, own); pages.picture("res://art/kit/icon_%s.webp" % q[0], Rect2(x - w - 60, 18, 50, 50), own, false); x -= w + 92
-	var wheel := _spot(b, "wheel", Rect2(1500, 0, 92, 88), _wheel); wheel.draw.connect(func():
-		var pts := PackedVector2Array(); var o := Vector2(46, 44)
-		for i in 32: pts.append(o + Vector2.from_angle(TAU * (i - 0.5) / 32.0) * (23.0 if i % 4 < 2 else 17.0))
-		wheel.draw_set_transform(Vector2(1, 3)); wheel.draw_colored_polygon(pts, Color(0, 0, 0, 0.6)); wheel.draw_set_transform(Vector2.ZERO); wheel.draw_colored_polygon(pts, Color("e2c48a")); wheel.draw_circle(o, 11.0, Color("a07a3c")); wheel.draw_circle(o, 7.5, Color("2a2233")))
+	for q in [["shut", int(Save.s.packs)], ["oil", int(Save.s.dust)], ["coin", int(Save.s.gold)]]:
+		var w: float = A.title.get_string_size(str(q[1]), 0, -1, 27).x; pages.text(Vector2(x - w * 0.5, 44), 27, str(q[1]), Color("f6e7c6"), 160, own); pages.picture("res://art/kit/ic_%s.webp" % q[0], Rect2(x - w - 66, 13, 60, 60), own, false); x -= w + 92
+	var wheel := _spot(b, "wheel", Rect2(1500, 0, 92, 88), _wheel); pages.picture("res://art/kit/ic_wheel.webp", Rect2(14, 10, 66, 66), wheel, false)
 	var i := 0
-	for q in [["library", A.L("Cards, decks", "การ์ดและเด็ค"), "", func(): pages.tab = ""; pages.library()], ["pack", A.L("Packs", "ซองการ์ด"), str(int(Save.s.packs)) if Save.s.packs > 0 else "", pages.stall], ["check", A.L("Training", "ห้องฝึก"), "%d/%d" % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall()], ["star", A.L("Big moves", "ลองท่าใหญ่"), "", _moves], ["key", A.L("Card back", "หลังการ์ด"), "", func(): pages.goal = "menu"; pages.backs()]]:
-		var k := _spot(b, "shelf_" + q[0], Rect2(36 + i * 172, 738, 168, 156), q[3]); var sh := A.sprite(Unit.soft(), Vector2(84, 104), Vector2(130, 34), k); sh.modulate = Color(0, 0, 0, 0.7); pages.picture("res://art/kit/icon_%s.webp" % q[0], Rect2(42, 14, 84, 84), k, false); pages.text(Vector2(84, 126), 24, q[1], Color("f3e3c0"), 168, k)
-		if q[2] != "": var w: float = maxf(34.0, A.title.get_string_size(q[2], 0, -1, 21).x + 20.0); pages.plate(Rect2(106, 6, w, 34), INK, k).add_theme_stylebox_override("panel", A.box(Color("9e2a22") if q[0] == "pack" else Color("2c241c"), Color("d9b36a"), 2, 17)); pages.text(Vector2(106 + w * 0.5, 23), 21, q[2], Color.WHITE, 90, k)
+	for q in [["book", A.L("Cards, decks", "การ์ดและเด็ค"), "", func(): pages.tab = ""; pages.library()], ["shut", A.L("Lanterns", "โคมการ์ด"), str(int(Save.s.packs)) if Save.s.packs > 0 else "", pages.stall], ["dummy", A.L("Training", "ห้องฝึก"), "%d/%d" % [A.data.lessons.filter(func(l): return A.learnt.has(l.k)).size(), A.data.lessons.size()], func(): pages.hall()], ["comet", A.L("Big moves", "ลองท่าใหญ่"), "", _moves], ["cards", A.L("Card back", "หลังการ์ด"), "", func(): pages.goal = "menu"; pages.backs()]]:
+		var k := _spot(b, "shelf_" + q[0], Rect2(36 + i * 172, 738, 168, 156), q[3]); var sh := A.sprite(Unit.soft(), Vector2(84, 104), Vector2(130, 34), k); sh.modulate = Color(0, 0, 0, 0.7); pages.picture("res://art/kit/ic_%s.webp" % q[0], Rect2(36, 8, 96, 96), k, false); pages.text(Vector2(84, 126), 24, q[1], Color("f3e3c0"), 168, k)
+		if q[2] != "": var w: float = maxf(34.0, A.title.get_string_size(q[2], 0, -1, 21).x + 20.0); pages.plate(Rect2(106, 6, w, 34), INK, k).add_theme_stylebox_override("panel", A.box(Color("9a5a12") if q[0] == "shut" else Color("1c2638"), Color("c98a52"), 2, 17)); pages.text(Vector2(106 + w * 0.5, 23), 21, q[2], Color.WHITE, 90, k)
 		i += 1
-	var up := _spot(b, "stair", Rect2(1157, 557, 406, 138), func(): pages.floor_ = ""; pages.stair()); pages.picture("ui/scene_stair", Rect2(3, 3, 400, 132), up).modulate = Color(1.9, 1.7, 1.6); pages.plate(Rect2(0, 0, 406, 138), INK, up).add_theme_stylebox_override("panel", A.box(Color(0.03, 0.02, 0.06, 0.12), Color("c59a55"), 3, 6))
+	var up := _spot(b, "stair", Rect2(1157, 557, 406, 138), func(): pages.floor_ = ""; pages.stair()); pages.plate(Rect2(0, 0, 406, 138), INK, up).add_theme_stylebox_override("panel", A.wood(138)); var tw := pages.picture("ui/night_tower", Rect2(22, 20, 362, 98), up); var ta := AtlasTexture.new(); ta.atlas = tw.texture; var tz := ta.atlas.get_size(); ta.region = Rect2(tz.x * 0.05, tz.y * 0.30, tz.x * 0.62, tz.x * 0.62 * 98.0 / 362.0); tw.texture = ta; tw.modulate = Color(0.86, 0.86, 0.95)
 	pages.text(Vector2(203, 55), 33, A.L("The Long Stair", "บันไดไร้สิ้นสุด"), Color("fff0cf"), 390, up); pages.text(Vector2(203, 99), 22, A.L("%d of %d floors", "ผ่านแล้ว %d จาก %d ชั้น") % [Save.floors().filter(func(k): return Save.s.etCleared.has(k)).size(), Save.floors().size()], Color("e6d6b4"), 390, up)
-	var go := _spot(b, "go", Rect2(1140, 712, 440, 168), func(): pages.play()); pages.picture("res://art/kit/button_turn_on.webp", Rect2(0, 0, 440, 168), go, false).stretch_mode = TextureRect.STRETCH_SCALE; pages.text(Vector2(220, 74), 66, A.L("PLAY", "เล่น"), Color("fff6de"), 400, go)
-	if d.has("classId"): pages.picture("res://art/kit/emblem_%s.webp" % d.classId, Rect2(36, 38, 92, 92), go, false); pages.text(Vector2(228, 126), 22, pages.name_of(d.classId), Color("fff0c8"), 250, go)
+	var go := _spot(b, "go", Rect2(1140, 712, 440, 168), func(): pages.play()); pages.picture("res://art/kit/go.webp", Rect2(-6, -12, 452, 190), go, false).stretch_mode = TextureRect.STRETCH_SCALE; pages.text(Vector2(228 if d.has("classId") else 220, 72), 60, A.L("PLAY", "เล่น"), Color("fff6de"), 400, go)
+	if d.has("classId"): pages.picture("res://art/kit/sign_%s.webp" % d.classId, Rect2(70, 38, 88, 88), go, false); pages.text(Vector2(242, 116), 20, pages.name_of(d.classId), Color("fff0c8"), 250, go)
 	if Save.beginner():
-		if A.learnt.size() >= 5: var q := Save.task("words"); (pages.say("%s  +%d %s" % [q.name, q.packs, A.L("pack", "ซอง")], Color("8dff7a")) if q else null)
-		if Save.s.road.done.size() < Save.TASKS.size(): pages.lead(pages.sign_("star", Rect2(1157, 452, 406, 92), A.L("First steps  %d/%d", "เส้นทางผู้เริ่มต้น  %d/%d") % [Save.s.road.done.size(), Save.TASKS.size()], func(): Road.steps(pages), 25))
+		if A.learnt.size() >= 5: var q := Save.task("words"); (pages.say("%s  +%d %s" % [q.name, q.packs, A.L("lantern", "โคม")], Color("8dff7a")) if q else null)
+		if Save.s.road.done.size() < Save.TASKS.size(): pages.lead(pages.sign_("lamp", Rect2(1157, 452, 406, 92), A.L("First steps  %d/%d", "เส้นทางผู้เริ่มต้น  %d/%d") % [Save.s.road.done.size(), Save.TASKS.size()], func(): Road.steps(pages), 25))
 	if not A.held: tell() # behind the dark of the opening nobody would read it: title.gd says it when the menu is there
 	Rest.watch(self)
 func tell() -> void: # a word about the save, once
@@ -147,7 +144,7 @@ func waiting(d: Dictionary) -> void: # the first page after the opening, when a 
 	var h: Dictionary = A.data.heroes; var a: String = str(d.get("me", "")); var b: String = str(d.get("foe", ""))
 	if not h.has(a) or not h.has(b) or not d.get("g") is Dictionary: Save.drop_match(); return
 	await pages.want(["ui/scene_stair", A.face(a), A.face(b)]); pages.room("ui/scene_stair", 0.32); pages.text(Vector2(800, 130), 50, A.L("Your match is waiting", "แมตช์ของคุณยังค้างอยู่"), A.GOLD, 1200)
-	for i in 2: var r := Rect2(440 + i * 420, 210, 300, 300); pages.plate(r.grow(8), INK).add_theme_stylebox_override("panel", A.box(Color("20160f"), Color("c89a4a"), 4, 12)); pages.heads(pages.picture(A.face([a, b][i]), r)); pages.text(Vector2(r.get_center().x, 548), 30, str(h[[a, b][i]].name).trim_prefix("Overlord "), Color("f3e3c0"), 400)
+	for i in 2: var r := Rect2(440 + i * 420, 210, 300, 300); pages.plate(r.grow(8), INK).add_theme_stylebox_override("panel", A.box(Color("172030"), Color("c98a52"), 4, 12)); pages.heads(pages.picture(A.face([a, b][i]), r)); pages.text(Vector2(r.get_center().x, 548), 30, str(h[[a, b][i]].name).trim_prefix("Overlord "), Color("f3e3c0"), 400)
 	A.sprite(load("res://art/badge_duel.webp"), Vector2(800, 360), Vector2(150, 150), pages.box); var p: Array = d.g.get("players", [{}, {}]); pages.text(Vector2(800, 606), 25, A.L("Turn %d   Health %d : %d", "เทิร์น %d   เลือด %d : %d") % [int(d.g.get("turn", 1)), int(p[0].get("hp", 0)), int(p[1].get("hp", 0))], Color("cfc3ad"), 700)
 	pages.lead(pages.btn(Rect2(800, 668, 380, 116), A.L("Go on", "เล่นต่อ"), func(): _resume(d), 38)); pages.btn(Rect2(420, 676, 340, 100), A.L("Give up", "ยอมแพ้"), func(): _give_up(d), 30); A.music(A.lobby)
 func _give_up(d: Dictionary) -> void:
@@ -165,7 +162,7 @@ func _way() -> void:
 	m.ready_now.connect(func(): var u := ui; ui = null; Gate.clash(u, r), CONNECT_ONE_SHOT); add_child(m); (m._log() if arg.has("log") else null); m.open_ = arg.has("open"); m.finished.connect(_end); m.quit.connect(_leave)
 func lesson(k: String) -> void: # a small table is laid in a moment: no way there, no VS
 	if m and is_instance_valid(m): m.queue_free()
-	var l := Lesson.find(k); var hall_ := "ui/scene_stair" if l.g == "tale" else "ui/room_training"; await A.want([hall_]); pages.room(hall_, 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics() + (["tale/wick"] if l.g == "tale" else [])); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
+	var l := Lesson.find(k); var hall_ := "ui/scene_stair" if l.g == "tale" else "ui/night_yard"; await A.want([hall_]); pages.room(hall_, 0.35); pages.text(Vector2(800, 430), 52, Lesson.title(k), A.GOLD, 900); over = false; m = Match.new(); m.start_lesson(l); await A.want(m.pics() + (["tale/wick"] if l.g == "tale" else [])); m.ready_now.connect(_clear, CONNECT_ONE_SHOT); add_child(m)
 	m.quit.connect(_lesson_out.bind("hall"))
 	while m.lesson == null: await get_tree().process_frame
 	m.lesson.leave.connect(_lesson_out)

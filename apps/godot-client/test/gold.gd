@@ -29,6 +29,6 @@ func _sheet() -> void:
 		if not seen.has(k) and Save.collectible(id): seen[k] = true; ids.append(id)
 	ids = ids.slice(0, 12)
 	for id in ids: await A.want(CardFace.pics(A.data.cards[id], true))
-	var r: Control = main.pages.room("ui/room_library", 0.35)
+	var r: Control = main.pages.room("ui/night_archive", 0.35)
 	for i in ids.size(): main.pages.face(ids[i], Vector2(150 + (i % 6) * 260, 232 + (i / 6) * 430), 246, r, true)
 	for n in 3: await get_tree().create_timer(0.8).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/gold%d.jpg" % [main.arg.get("out", "."), n], 0.92)

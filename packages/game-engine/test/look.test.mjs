@@ -14,3 +14,16 @@ test('every class has its own colour on the card, and no two are alike', () => {
   const dye = [...card.match(/const DYE := \{(.*?)\}/)[1].matchAll(/"(\w+)": (Color\([^)]*\))/g)].map((m) => [m[1], m[2]]); const names = dye.map((d) => d[0]);
   assert.deepEqual([...new Set(Object.values(data.cards).map((c) => c.cardClass || 'neutral'))].filter((k) => !names.includes(k)), []); assert.equal(new Set(dye.map((d) => d[1])).size, dye.length);
 });
+// The pages (2 Jan 2027): one world of our own, a stone stair at night with sky lanterns. Nothing of the old kit (wood, leather, foil packs, a violet dust bottle, a row of blue crystals) may come back, and no page may ask for a picture that is not there.
+test('the pages are made of steel, stone and lanterns, and every piece they ask for is there', () => {
+  const gd = fs.readdirSync(at('apps/godot-client')).filter((f) => f.endsWith('.gd')).map((f) => [f, read('apps/godot-client/' + f)]), all = gd.map((x) => x[1]).join('\n');
+  const asked = [...new Set([...all.matchAll(/"res:\/\/(art\/[\w/]+\.(?:webp|png))"/g)].map((m) => m[1]))]; assert.ok(asked.length > 25); assert.deepEqual(asked.filter((f) => !has('apps/godot-client/' + f)), []);
+  const names = [...all.matchAll(/\[?"((?:ic|sq|plate)_?\w*)"/g)].map((m) => m[1]).filter((n) => /^(ic_\w+|sq(_on)?)$/.test(n)); assert.ok(names.length > 2); assert.deepEqual([...new Set([...names, ...'shut oil coin book dummy comet cards lamp dark lock wheel back stair'.split(' ').map((k) => 'ic_' + k)])].filter((n) => !has(`apps/godot-client/art/kit/${n}.webp`)), []);
+  const rooms = [...new Set([...all.matchAll(/"(ui\/(?:night|scene|room)_\w+)"/g)].map((m) => m[1]))]; assert.ok(rooms.length >= 9); assert.deepEqual(rooms.filter((r) => !has(`apps/web-client/public/assets/${r}.webp`)), []); assert.deepEqual(rooms.filter((r) => r.startsWith('ui/room_')), []);
+  for (const k of Object.keys(data.heroes).filter((k) => data.heroes[k].selectable)) assert.ok(has(`apps/godot-client/art/kit/sign_${k}.webp`), 'sign of ' + k);
+  for (const old of ['button_wood', 'kit/plaque', 'panel_dark', 'icon_pack', 'icon_dust', 'pack_moonstair', 'cardback_stair', 'orb.webp', 'emblem_']) assert.ok(!all.includes(old), 'the old kit is back: ' + old);
+});
+test('the new words are the same in both languages: lanterns and lamp oil, no packs and no dust', () => {
+  const pages = ['pages.gd', 'main.gd', 'road.gd'].map((f) => read('apps/godot-client/' + f)).join('\n'); const said = [...pages.matchAll(/A\.L\("([^"]*)",\s*"([^"]*)"/g)].filter((m) => !/Sound Pack|Audio Pack/.test(m[1]));
+  assert.ok(said.length > 120); assert.deepEqual(said.filter((m) => /\bpacks?\b|\bdust\b/i.test(m[1]) || /ซอง(?!อ)|ผง/.test(m[2])).map((m) => m[1]), []);
+});

@@ -416,23 +416,23 @@ func steel(id: String) -> bool: return data.melee.get(id.trim_suffix("_forged"),
 func sprite(t: Texture2D, at: Vector2, size: Vector2, p: Node) -> Sprite2D:
 	var s := Sprite2D.new(); s.texture = t; s.position = at; s.scale = size / t.get_size(); s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; p.add_child(s); return s
 func label(p: Node, at: Vector2, size: int, text := "", color := Color.WHITE, width := 400.0) -> Label:
-	var l := Label.new(); l.text = text; l.add_theme_font_override("font", title); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", color); l.add_theme_color_override("font_outline_color", Color(0.10, 0.06, 0.035)); l.add_theme_constant_override("outline_size", int(size * 0.24)); l.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.015, 0.75)); l.add_theme_constant_override("shadow_offset_x", 0); l.add_theme_constant_override("shadow_offset_y", maxi(1, int(size * 0.07))); l.add_theme_constant_override("shadow_outline_size", int(size * 0.26)) # ink and a shadow, not a thick black line
+	var l := Label.new(); l.text = text; l.add_theme_font_override("font", title); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", color); l.add_theme_color_override("font_outline_color", Color(0.045, 0.05, 0.095)); l.add_theme_constant_override("outline_size", int(size * 0.24)); l.add_theme_color_override("font_shadow_color", Color(0.02, 0.02, 0.06, 0.75)); l.add_theme_constant_override("shadow_offset_x", 0); l.add_theme_constant_override("shadow_offset_y", maxi(1, int(size * 0.07))); l.add_theme_constant_override("shadow_outline_size", int(size * 0.26)) # ink and a shadow, not a thick black line
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.size = Vector2(width, size * 1.6); l.position = at - l.size * 0.5; l.pivot_offset = l.size * 0.5; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(l); return l
 func box(bg: Color, edge: Color, w := 3, r := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = edge; s.set_border_width_all(w); s.set_corner_radius_all(r); s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 7; s.set_content_margin_all(10); return s
-# the painted boards of the menu kit, cut in nine: three sizes, so that the brass corners stay corners
+# the plates of the night stair: dark steel and worn bronze; lit = the lamp behind it burns. Cut in nine, in three sizes, so that the corners stay corners (tools/look/gemini/bake6.py)
 func wood(h: float, lit := false, tint := Color.WHITE) -> StyleBoxTexture:
-	var k := "_s" if h < 72 else "_m" if h < 108 else ""; var m: float = {"_s": 21.0, "_m": 35.0, "": 50.0}[k]; var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/button_wood%s%s.webp" % ["_on" if lit else "", k]); s.set_texture_margin_all(m); s.set_content_margin_all(8); s.modulate_color = tint; return s
+	var k := "_s" if h < 72 else "_m" if h < 108 else ""; var m: float = {"_s": 21.0, "_m": 31.0, "": 50.0}[k]; var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/plate%s%s.webp" % ["_on" if lit else "", k]); s.set_texture_margin_all(m); s.set_content_margin_all(8); s.modulate_color = tint; return s
 func painted(k: String, m := 0.0, tint := Color.WHITE) -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/%s.webp" % k); s.set_texture_margin_all(m); s.modulate_color = tint; return s
-func pill() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/plaque.webp"); s.texture_margin_left = 24; s.texture_margin_right = 24; s.texture_margin_top = 18; s.texture_margin_bottom = 18; return s # a plaque of wood and bronze; the oval before it looked like a web page
-func leather() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/panel_dark.webp"); s.set_texture_margin_all(48); return s
+func pill() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/slot.webp"); s.texture_margin_left = 26; s.texture_margin_right = 26; s.texture_margin_top = 18; s.texture_margin_bottom = 18; return s # a small slot of dark steel
+func leather() -> StyleBoxTexture: var s := StyleBoxTexture.new(); s.texture = load("res://art/kit/panel.webp"); s.set_texture_margin_all(54); return s
 func fader(p: Node, name_: String, bus_: String, w: float) -> Control: # a finger anywhere on it moves it; ten steps, each with a small click
 	var c := Control.new(); c.custom_minimum_size = Vector2(w, 84); c.size = c.custom_minimum_size; c.name = "fader_" + bus_; p.add_child(c); var held := [false]
 	c.draw.connect(func():
 		var v: float = vol[bus_]; var x0 := 20.0; var x1 := w - 20.0; var y := 60.0; var x := lerpf(x0, x1, v); c.draw_string(title, Vector2(4, 28), name_, HORIZONTAL_ALIGNMENT_LEFT, w * 0.7, 25, GOLD); c.draw_string(title, Vector2(w - 104, 28), L("off", "ปิด") if v <= 0.0 else "%d" % roundi(v * 10.0), HORIZONTAL_ALIGNMENT_RIGHT, 100, 25, Color("cfc3ad"))
-		c.draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.05, 0.03, 0.02), 16.0); c.draw_line(Vector2(x0, y), Vector2(x1, y), Color("4a3826"), 9.0)
-		if v > 0.0: c.draw_line(Vector2(x0, y), Vector2(x, y), Color("e0a848"), 9.0)
-		c.draw_circle(Vector2(x, y + 2), 20.0, Color(0, 0, 0, 0.5)); c.draw_circle(Vector2(x, y), 18.0, Color("6a4522")); c.draw_circle(Vector2(x, y), 14.5, Color("d8a45a")); c.draw_circle(Vector2(x, y), 6.0, Color("7d5128")))
+		c.draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.03, 0.035, 0.07), 16.0); c.draw_line(Vector2(x0, y), Vector2(x1, y), Color("33405a"), 9.0)
+		if v > 0.0: c.draw_line(Vector2(x0, y), Vector2(x, y), Color("ffc45e"), 9.0)
+		c.draw_circle(Vector2(x, y + 2), 20.0, Color(0, 0, 0, 0.5)); c.draw_circle(Vector2(x, y), 18.0, Color("5a4030")); c.draw_circle(Vector2(x, y), 14.5, Color("c98a52")); c.draw_circle(Vector2(x, y), 9.0, Color("fff0b8") if v > 0.0 else Color("2c3548")))
 	c.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			held[0] = e.pressed
@@ -447,6 +447,6 @@ func line_of_proof() -> void: # one short human sound, so that the ear can judge
 func button(p: Node, text: String, size: Vector2, f: Callable, font_size := 27) -> Button:
 	var b := Button.new(); b.text = text; b.custom_minimum_size = size; b.size = size; b.focus_mode = Control.FOCUS_NONE; b.add_theme_font_override("font", title); b.add_theme_font_size_override("font_size", font_size)
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, GOLD)
-	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.52)); b.add_theme_constant_override("outline_size", int(font_size * 0.22)); b.add_theme_color_override("font_outline_color", Color(0.09, 0.04, 0.02))
+	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.58, 0.52)); b.add_theme_constant_override("outline_size", int(font_size * 0.22)); b.add_theme_color_override("font_outline_color", Color(0.045, 0.05, 0.095))
 	for q in [["normal", false, Color.WHITE], ["hover", true, Color(0.92, 0.92, 0.92)], ["pressed", true, Color(1.15, 1.1, 1.0)], ["disabled", false, Color(0.5, 0.5, 0.55)]]: b.add_theme_stylebox_override(q[0], wood(size.y, q[1], q[2]))
-	b.button_down.connect(func(): at(b.get_global_rect().get_center()).sound("ui_click", 0.38)); b.mouse_entered.connect(func(): if not b.disabled: at(b.get_global_rect().get_center()).sound("ui_tick", 0.10, 1.1)); b.pressed.connect(f); p.add_child(b); return b # wood goes down under the finger, and comes up again
+	b.button_down.connect(func(): at(b.get_global_rect().get_center()).sound("ui_click", 0.38)); b.mouse_entered.connect(func(): if not b.disabled: at(b.get_global_rect().get_center()).sound("ui_tick", 0.10, 1.1)); b.pressed.connect(f); p.add_child(b); return b # a plate goes down under the finger, and comes up again

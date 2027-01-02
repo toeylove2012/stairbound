@@ -184,7 +184,7 @@ func back_open(k: String) -> bool:
 	return k != "clock" or int(s.stats.get("wins", 0)) >= 20
 func back_how(k: String) -> String: return {"clock": A.L("Win 20 matches", "ชนะครบ 20 แมตช์"), "rose": A.L("Clear the Lower Stair", "ผ่านบันไดช่วงล่างครบ"), "ember": A.L("Clear the Middle Stair", "ผ่านบันไดช่วงกลางครบ"), "frost": A.L("Clear the Upper Stair", "ผ่านบันไดช่วงบนครบ"), "summit": A.L("Clear the Summit", "ผ่านยอดบันไดครบ")}.get(k, "")
 func back() -> String: var k = s.get("back", "stair"); return k if k in BACKS and back_open(k) else "stair"
-static func back_pic(k: String) -> String: return "res://art/cardback_stair.webp" if k == "stair" else "res://art/kit/back_%s.webp" % k
+static func back_pic(k: String) -> String: return "res://art/back_nightstair.webp" if k == "stair" else "res://art/kit/back_%s.webp" % k
 
 # ---------- packs ----------
 func buy_pack() -> bool:
