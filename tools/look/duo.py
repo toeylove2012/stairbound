@@ -21,16 +21,16 @@ def duo(name,W,H,split,sw,fl,k=5):
     if sw is not None: C,A=sword(H*k,W*k,k,sw,H*.50,np.pi/4,C,A,H/100*1.25)
     if fl is not None: C,A=fire(H*k,W*k,k,fl,H*.49,H*.86,C,A)
     C,A=dark(C,A,2.5); out(name,C,A,2)
-duo('duo',170,52,82,24,106); duo('hp',96,52,None,None,26); duo('hpbig',140,60,None,None,34)
+if __name__=="__main__": duo('duo',170,52,82,24,106); duo('hp',96,52,None,None,26); duo('hpbig',140,60,None,None,34)
 
-duo('atk',96,52,None,24,None)
+if __name__=="__main__": duo('atk',96,52,None,24,None)
 
 def bar(name,W,H,taunt=0,k=5):
     m=svg(f'<path d="M12 2H{W-12}L{W-2} {H/2} {W-12} {H-2}H12L2 {H/2}Z" fill="#fff"/>',W*k,H*k,f'0 0 {W} {H}')[...,3]; y,x=grid(H*k,W*k); v=y/(H*k); n=fbm(H*k,W*k,8,4,7)
     def inn(ci,d):
         t=np.clip((x/k-W/2-(H/2-y/k)*.3)*k+.5,0,1)[...,None]; q=np.clip(.30+.26*(1-v)+(n-.5)*.16,0,1); return ramp(q,'enamel')*1.1*(1-t)+ramp(q,AMB)*t
     (C,A),d_=rimmed(m,0,H*.055*k,'moon' if taunt else 'iron','iron',inner=inn); X=x/k; q=np.clip((.8-np.abs(X-W/2-(H/2-y/k)*.3))*k+.5,0,1)*m; C=C*(1-.8*q[...,None])+np.array([.62,.68,.82])*.8*q[...,None]; C,A=dark(C,A,2); out(name,C,A,2)
-bar('bar',132,42); bar('bar_t',148,48,1); bar('bar_h',150,50)
+if __name__=="__main__": bar('bar',132,42); bar('bar_t',148,48,1); bar('bar_h',150,50)
 
 def orb(name,on,k=6,S=60):
     y,x=grid(S*k,S*k); r=np.hypot(x-S*k/2,y-S*k/2)/k; m=np.clip((27-r)*k+.5,0,1); hh=np.clip(1-((r-23.5)/3.6)**2,0,1)**.5*3.4*k; c=shade(hh,m,'bronze' if on else 'iron',7*k,.5,6); g=np.clip((20.2-r)*k+.5,0,1); n=fbm(S*k,S*k,6,4,5); X=(x/k-S/2)/20; Y=(y/k-S/2)/20; b=np.clip(1-(X**2+Y**2),0,1)**.5
@@ -39,4 +39,4 @@ def orb(name,on,k=6,S=60):
     if on: ci=ci+gl[...,None]*np.array([.30,.55,.75])*.9+sm_[...,None]*.75
     else: ci=ci*(1-.35*sm_[...,None])
     ci+=(np.exp(-(((X+.32)/.30)**2+((Y+.50)/.16)**2))*(.55 if on else .16))[...,None]; ci*=(1-.45*np.exp(-np.clip(20.2-r,0,99)/2.2))[...,None]; C,A=over(c,m,np.clip(ci,0,1),g); C,A=dark(C,A,3); out(name,C,A,2)
-orb('orb',1); orb('orb_off',0)
+if __name__=="__main__": orb('orb',1); orb('orb_off',0)

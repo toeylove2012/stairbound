@@ -1,7 +1,7 @@
 const A='file:///home/claude/stairbound/apps/web-client/public/assets/', G='file:///home/claude/stairbound/apps/godot-client/art/';
 const EL={fire:'#ff8a3c',water:'#5fb4ff',wood:'#7fca5e',earth:'#c79a5b',wind:'#74e0b4',lightning:'#ffd84d',holy:'#fff0b8',shadow:'#a777ff'};
 const CL={swordsman:['#7a2a2a','#3b1216'],magician:['#2f4f8f','#141d44'],archer:['#3d6a3a','#16301c'],neutral:['#4a4660','#1f1d33'],thief:['#5b3f78','#221636'],acolyte:['#8a7a4a','#3a3218']};
-const th=s=>(s||'').replace(/<br>/g,'<br>');
+const th=s=>(s||'').replace(/<br>/g,'<br>').replace(/มินเนี่ยน/g,'<span style="white-space:nowrap">มินเนี่ยน</span>');
 let uid=0;
 const M='file:///home/claude/mock/art/';
 const num=(n,f,x,y,col='#fff',st='#1a0c08')=>`<svg class="abs" style="left:0;top:0;overflow:visible" width="1" height="1"><text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" font-weight="700" font-family="Lora" fill="${col}" stroke="${st}" stroke-width="${f*.16}" paint-order="stroke" stroke-linejoin="round">${n}</text></svg>`;
