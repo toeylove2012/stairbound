@@ -286,3 +286,4 @@ Read this first. Fix or delete a line that is wrong or old. No tokens, keys or p
 - ffmpeg `amix` with `adelay` lost up to 0.8 s over a minute: the sound is now laid sample by sample in numpy (measured: 10 ms).
 - Theme check of all 389 card pictures: 6 out of tone (Runaway Dumpling, Runaway Dumplings, Burnt Tongue, Dough Man, Bubbling Flask, Sentry Turret), 6 on the edge (Slip of the Tongue, Call the Flock, Mossling, Copycat Scroll, Ace of the Outlaws, Noonday Blade). Not repainted yet: waits for his yes.
 - Web published 22:23 (bbfe131): new place of Attack / Health, mended Old Wick.
+- 23:40: portraits 18 of 30 have the clean outline (sheet 4 done). A second order in the same Gemini image chat errors at once: open https://gemini.google.com/image (new chat) for every sheet.
