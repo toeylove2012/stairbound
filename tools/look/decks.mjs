@@ -1,0 +1,14 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'; import fs from 'fs';
+const D=fs.readFileSync('data.json','utf8'),kit=fs.readFileSync('kit.js','utf8'),css=fs.readFileSync('kit.css','utf8');
+const S=`
+const mine=G+'cardback_stair.webp',foe=G+'kit/back_ember.webp';
+const tag=(n,x,y)=>'<div class="abs" style="left:'+x+'px;top:'+y+'px;min-width:46px;text-align:center;background:linear-gradient(#1b2658,#0d1330);border:2px solid #c9a05c;border-radius:18px;font-weight:700;font-size:23px;line-height:28px;box-shadow:0 3px 5px #000a">'+n+'</div>';
+const base=f=>'<div class="bg" style="background-image:url(file:///home/claude/mock/'+f+'.png);background-size:100% 100%"></div>'+orbs(4,5,1190,662,44,47)+txt('4/5',1446,660,34,'font-weight:700;text-shadow:0 0 8px #000,0 2px 4px #000')+'<div class="abs" style="left:1396px;top:704px">'+bell('จบเทิร์น')+'</div>';
+// a pack lying on the stone: layers give the height, a number of layers by cards left
+const lying=(img,x,y,n,w)=>{let s='';const L=Math.ceil(n/2);for(let i=0;i<=L;i++)s+='<div class="abs" style="left:0;top:0;width:'+w+'px;height:'+(w*1.42)+'px;border-radius:7px;transform:perspective(900px) translateY('+(-i*2.6)+'px) rotateX(56deg) rotateZ(-7deg);'+(i<L?'background:'+(i%2?'#e9dcc0':'#8c7a5c')+';box-shadow:0 0 0 1px #3a2c1a':'background:url('+img+') center/cover;box-shadow:0 0 0 1.5px #c9a05c')+'"></div>';return '<div class="abs" style="left:'+(x-w/2)+'px;top:'+(y-w*.71)+'px;width:'+w+'px;height:'+(w*1.42)+'px;filter:drop-shadow(0 9px 7px #000c)">'+s+'</div>'};
+const mini_=(img,n,x,y)=>'<div class="abs" style="left:'+x+'px;top:'+y+'px;width:92px;height:50px;filter:drop-shadow(0 3px 4px #000)">'+[2,1,0].map(i=>'<div class="abs" style="left:'+(2+i*3)+'px;top:'+(1-i*2)+'px;width:33px;height:46px;border-radius:4px;background:url('+img+') center/cover;box-shadow:0 0 0 1px #c9a05c;transform:rotate('+(i*5-4)+'deg)"></div>').join('')+'<div class="abs" style="left:50px;top:8px;font-weight:700;font-size:29px;line-height:34px;text-shadow:0 2px 3px #000,0 0 6px #000">'+n+'</div></div>';
+const SC={A:()=>base('deck_base2')+lying(mine,182,376,23,76)+tag(23,159,412)+lying(foe,1424,380,24,70)+tag(24,1401,414),
+B:()=>base('deck_base')+mini_(mine,23,252,838)+mini_(foe,24,1284,272)};`;
+fs.writeFileSync('d.html',`<meta charset=utf8><style>${css}</style><body></body><script>const D=${D};${kit}${S}</script>`);
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:1.61}); p.on('pageerror',e=>console.log('ERR',e.message)); await p.goto('file:///home/claude/mock/d.html');
+for(const k of ['A','B']){await p.evaluate(k=>{document.body.innerHTML=SC[k]()},k); await p.waitForLoadState('networkidle'); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(300); await p.screenshot({path:`out/deck_${k}.png`})} await b.close();
